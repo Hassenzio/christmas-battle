@@ -85,10 +85,15 @@ export const api = {
       p_choice: choice,
     }),
   usePower: (token: string, targets: string[], copiedPower?: CharacterId | null) =>
-    callMutation<{ ok: boolean; event_id: string }>(fnRef.usePower, {
+    callMutation<{ ok: boolean; event_id: string; shot?: boolean; summary?: string }>(fnRef.usePower, {
       p_token: token,
       p_targets: targets,
       p_copied_power: copiedPower ?? null,
+    }),
+  finishPowerAnimation: (gameId: string, eventId: string) =>
+    callMutation<{ ok: boolean; already_done: boolean }>(fnRef.finishPowerAnimation, {
+      p_game_id: gameId,
+      p_event_id: eventId,
     }),
   masterResetSlot: (masterToken: string, characterId: CharacterId) =>
     callMutation<{ ok: boolean; mode: 'freed' | 'reset'; reclaim_token?: string }>(fnRef.masterResetSlot, {

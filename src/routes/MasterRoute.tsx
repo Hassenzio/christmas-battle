@@ -32,6 +32,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const [rem, setRem] = useState(0);
   const inFlightRef = useRef(false);
   const autoKeyRef = useRef<string | null>(null);
+  const activePowerCtxRef = useRef<{ gameId: string; eventId: string } | null>(null);
 
   useEffect(() => {
     if (!demoSnapshot && !session) {
@@ -64,10 +65,26 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     [demoSnapshot, session, refresh],
   );
 
-  // FIX A3: callback stabile per MangaSequence (evita restart timeline in loop!)
+  // FIX A3: callback stabile per MangaSequence (chiusura automatica idempotente per tutti i client!)
+  useEffect(() => {
+    const g = snapshot?.game;
+    if (
+      g &&
+      (g.phase === 'power_playing' || (g.phase === 'question_closed' && g.q_kind === 'shot')) &&
+      g.current_power_event_id
+    ) {
+      activePowerCtxRef.current = { gameId: g.id, eventId: g.current_power_event_id };
+    } else {
+      activePowerCtxRef.current = null;
+    }
+  }, [snapshot?.game.phase, snapshot?.game.q_kind, snapshot?.game.current_power_event_id, snapshot?.game.id]);
+
   const handlePowerDone = useCallback(() => {
-    if (!demoSnapshot) void run(api.masterPowerDone);
-  }, [demoSnapshot, run]);
+    const ctx = activePowerCtxRef.current;
+    if (!demoSnapshot && ctx) {
+      void api.finishPowerAnimation(ctx.gameId, ctx.eventId).catch(() => undefined);
+    }
+  }, [demoSnapshot]);
 
   // Live countdown ticker
   useEffect(() => {
@@ -732,12 +749,12 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                       </div>
                     )}
 
-                    {/* Ready MANA alert banner */}
+                    {/* Informational MANA badge (players activate powers freely between rounds!) */}
                     {manaCanOpen && readyMana.length > 0 && (
                       <div
                         className="center"
                         style={{
-                          background: 'linear-gradient(90deg, rgba(168,85,247,0.38), rgba(214,40,57,0.38))',
+                          background: 'linear-gradient(90deg, rgba(168,85,247,0.34), rgba(214,40,57,0.34))',
                           border: '2px solid #FFE98A',
                           borderRadius: 12,
                           padding: '7px 10px',
@@ -745,8 +762,9 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                           fontWeight: 700,
                         }}
                       >
-                        ⚡ {readyMana.length} {readyMana.length === 1 ? 'pronto' : 'pronti'} al potere:{' '}
-                        {readyMana.map((p) => characters.find((c) => c.id === p.character_id)?.short_name).join(', ')}
+                        ⚡ Potere carico:{' '}
+                        {readyMana.map((p) => characters.find((c) => c.id === p.character_id)?.short_name).join(', ')}{' '}
+                        — attivabile liberamente ora!
                       </div>
                     )}
 
@@ -761,26 +779,15 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                         ← CHIUDI CLASSIFICA
                       </button>
                     ) : game.phase !== 'final_ceremony' && (
-                      <div className="grid-2">
-                        {manaCanOpen && (
-                          <button
-                            type="button"
-                            className={`toy-btn toy-btn-purple ${readyMana.length > 0 ? 'pulse-ready' : ''}`}
-                            disabled={busy}
-                            onClick={() => run((tok) => api.masterOpenMana(tok, 60))}
-                          >
-                            ⚡ APRI MANA (60s)
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="toy-btn toy-btn-blue"
-                          disabled={busy}
-                          onClick={() => run(api.masterShowOverall)}
-                        >
-                          📊 GENERALE
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        className="toy-btn toy-btn-blue"
+                        disabled={busy}
+                        onClick={() => run(api.masterShowOverall)}
+                        style={{ inlineSize: '100%' }}
+                      >
+                        📊 CLASSIFICA GENERALE
+                      </button>
                     )}
 
                     {!(game.phase === 'overall_reveal' && game.prev_phase === 'round_intro') && (

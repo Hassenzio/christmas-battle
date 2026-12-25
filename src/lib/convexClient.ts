@@ -40,6 +40,7 @@ export const fnRef = {
   masterSetManaThreshold: makeFunctionReference<'mutation'>('game:masterSetManaThreshold'),
   masterOpenMana: makeFunctionReference<'mutation'>('game:masterOpenMana'),
   usePower: makeFunctionReference<'mutation'>('game:usePower'),
+  finishPowerAnimation: makeFunctionReference<'mutation'>('game:finishPowerAnimation'),
   masterCloseMana: makeFunctionReference<'mutation'>('game:masterCloseMana'),
   masterPlayNextPower: makeFunctionReference<'mutation'>('game:masterPlayNextPower'),
   masterCloseShot: makeFunctionReference<'mutation'>('game:masterCloseShot'),

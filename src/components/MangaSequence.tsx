@@ -68,8 +68,8 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
     if (splashRef.current) {
       tl.fromTo(
         splashRef.current,
-        { scale: 1.4, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.45, ease: 'expo.out' },
+        { scale: 1.35, opacity: 0, rotateY: -22 },
+        { scale: 1, opacity: 1, rotateY: 0, duration: 0.48, ease: 'expo.out' },
         0.04,
       );
     }
@@ -129,7 +129,11 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
     <div
       ref={rootRef}
       className="manga-overlay"
-      style={{ background: spec.bgDark }}
+      style={{
+        background: spec.bgDark,
+        boxShadow: `inset 0 0 0 4px ${spec.accentB}, 0 0 40px ${spec.accentA}`,
+        perspective: 900,
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={`Potere attivato da ${casterChar?.name ?? ''}`}

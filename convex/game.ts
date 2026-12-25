@@ -1389,6 +1389,163 @@ export const masterOpenMana = mutationGeneric({
   },
 });
 
+const FREE_MANA_PHASES = new Set<string>(['round_intro', 'round_results', 'overall_reveal', 'mana_window']);
+
+async function executePowerEvent(
+  ctx: MCtx,
+  game: Doc<'games'>,
+  ev: Doc<'power_events'>,
+  caster: Doc<'players'>,
+) {
+  const effPower = ev.copied_power ?? ev.power_id;
+  const now = Date.now();
+  await ctx.db.patch(ev._id, { status: 'playing' });
+  await ctx.db.patch(game._id, {
+    current_power_event_id: ev._id,
+    updated_at: now,
+  });
+
+  const deltas: Record<string, { premio: number; mana: number }> = {};
+  let summary = '';
+
+  if (effPower === 'giovanni') {
+    const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
+    if (target) {
+      await ctx.db.patch(target._id, { premio: target.premio + 10 });
+      addDelta(deltas, target._id, 10, 0);
+    }
+    await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + 7 });
+    addDelta(deltas, caster._id, 5, 7);
+    summary = 'Dona +10 PREMIO e si ricarica di +5 PREMIO e +7 MANA!';
+  } else if (effPower === 'elvira') {
+    const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
+    let taken = 0;
+    if (target) {
+      taken = Math.min(target.premio, 10);
+      await ctx.db.patch(target._id, { premio: target.premio - taken });
+      addDelta(deltas, target._id, -taken, 0);
+    }
+    await ctx.db.patch(caster._id, { premio: caster.premio + taken, mana: caster.mana + 5 });
+    addDelta(deltas, caster._id, taken, 5);
+    summary = `Ruba ${taken} PREMIO e si ricarica di +5 MANA!`;
+  } else if (effPower === 'roberto') {
+    for (const tid of ev.targets) {
+      const t = await ctx.db.get(tid as Id<'players'>);
+      if (t) {
+        const taken = Math.min(t.premio, 10);
+        await ctx.db.patch(t._id, { premio: t.premio - taken });
+        addDelta(deltas, t._id, -taken, 0);
+      }
+    }
+    await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + 5 });
+    addDelta(deltas, caster._id, 5, 5);
+    summary = `Cancella fino a 10 PREMIO a ${ev.targets.length} avversari e ottiene +5 PREMIO e +5 MANA!`;
+  } else if (effPower === 'angelo') {
+    const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    let totalStolen = 0;
+    for (const t of allPlayers) {
+      if (t._id === caster._id) continue;
+      const taken = Math.min(t.premio, 2);
+      await ctx.db.patch(t._id, { premio: t.premio - taken });
+      addDelta(deltas, t._id, -taken, 0);
+      totalStolen += taken;
+    }
+    await ctx.db.patch(caster._id, { premio: caster.premio + totalStolen });
+    addDelta(deltas, caster._id, totalStolen, 0);
+    summary = `Ruba ${totalStolen} PREMIO totali con il Nastro di Chiffon!`;
+  } else if (effPower === 'marco') {
+    const nextRk = nextRoundKey(game);
+    await ctx.db.patch(caster._id, { mana: caster.mana + 5 });
+    addDelta(deltas, caster._id, 0, 5);
+    await ctx.db.patch(game._id, { boost_player_id: caster._id, boost_round_key: nextRk });
+    summary = 'Ruba 5 s agli altri per la prossima manche (15 s vs 5 s) e ottiene +5 MANA!';
+  } else if (effPower === 'salvatore') {
+    const usedShots = await ctx.db.query('used_shots').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const usedIds = new Set(usedShots.map((u: Doc<'used_shots'>) => u.question_id));
+    const poolUnused = QUIZ_BANK.filter((q) => q.level === 'extreme' && !usedIds.has(q.id));
+    const poolAll = QUIZ_BANK.filter((q) => q.level === 'extreme');
+    const pool = poolUnused.length > 0 ? poolUnused : poolAll;
+    if (pool.length === 0) throw new Error('Nessuna domanda extreme disponibile');
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    const order = shuffle4();
+    const shotSeq = game.shot_seq + 1;
+    const qkey = `shot-${shotSeq}`;
+
+    await ctx.db.insert('used_shots', {
+      game_id: game._id,
+      qkey,
+      question_id: picked.id,
+      opt_order: order,
+      caster_id: caster._id,
+    });
+    await upsertLiveQuestion(ctx, game._id, {
+      qkey,
+      kind: 'shot',
+      theme: picked.theme,
+      variants: { extreme: { text: picked.text, options: applyOrder(picked.options, order) } },
+      correct_reveal: null,
+    });
+    await ctx.db.patch(game._id, {
+      phase: 'question_live',
+      q_kind: 'shot',
+      qkey,
+      shot_seq: shotSeq,
+      q_prep_deadline: null,
+      q_opened_at: now,
+      q_deadline: now + 10000,
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'shot_started', {
+      event_id: ev._id,
+      caster_character: caster.character_id,
+      qkey,
+    });
+    return { ok: true, empty: false, event_id: ev._id, shot: true, qkey };
+  }
+
+  await ctx.db.patch(ev._id, {
+    result: { deltas, summary, effective_power: effPower },
+  });
+  await ctx.db.patch(game._id, { phase: 'power_playing', updated_at: now });
+  await logEvent(ctx, game._id, 'power_played', {
+    event_id: ev._id,
+    caster_character: caster.character_id,
+    effective_power: effPower,
+    summary,
+    deltas,
+  });
+  return { ok: true, empty: false, event_id: ev._id, shot: false, deltas, summary };
+}
+
+async function restoreAfterPower(ctx: MCtx, game: Doc<'games'>) {
+  if (game.current_power_event_id) {
+    await ctx.db.patch(game.current_power_event_id as Id<'power_events'>, { status: 'done' });
+  }
+  const restorePhase = (game.power_return_phase ?? 'round_results') as Doc<'games'>['phase'];
+  const patch: Record<string, unknown> = {
+    phase: restorePhase,
+    q_kind: 'normal',
+    current_power_event_id: null,
+    power_return_phase: null,
+    power_return_reveal_kind: null,
+    power_return_reveal_step: null,
+    power_return_revealed_ids: null,
+    updated_at: Date.now(),
+  };
+  if (game.power_return_reveal_kind !== undefined && game.power_return_reveal_kind !== null) {
+    patch.reveal_kind = game.power_return_reveal_kind;
+  }
+  if (game.power_return_reveal_step !== undefined && game.power_return_reveal_step !== null) {
+    patch.reveal_step = game.power_return_reveal_step;
+  }
+  if (Array.isArray(game.power_return_revealed_ids)) {
+    patch.revealed_player_ids = game.power_return_revealed_ids;
+  }
+  await ctx.db.patch(game._id, patch as Partial<Doc<'games'>>);
+  const allEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+  return { ok: true, remaining: allEvs.filter((e) => e.status === 'queued').length, phase: restorePhase };
+}
+
 export const usePower = mutationGeneric({
   args: {
     p_token: v.string(),
@@ -1400,16 +1557,18 @@ export const usePower = mutationGeneric({
     const game = await ctx.db.get(player.game_id);
     if (!game) throw new Error('Partita non trovata');
     if (game.paused) throw new Error('La partita è in pausa');
-    if (game.phase !== 'mana_window') throw new Error('La finestra MANA non è aperta');
-    if (!game.mana_window_until || Date.now() > game.mana_window_until + 5000) {
-      throw new Error('Finestra MANA scaduta');
+    if (game.stage >= 6) throw new Error('Nessun MANAPOWER nella Tappa Finale');
+    if (!FREE_MANA_PHASES.has(game.phase)) {
+      throw new Error('Puoi attivare il MANAPOWER solo tra una manche e l\'altra (nessuna manche attiva)');
     }
+    const existingEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    if (existingEvs.some((e) => e.status === 'playing')) {
+      throw new Error('Un altro potere è già in corso, attendi la fine dell\'animazione');
+    }
+
     const threshold = getGameConfig(game).manaThreshold;
     if (player.mana < threshold) {
       throw new Error(`Servono almeno ${threshold} punti MANA per attivare il potere`);
-    }
-    if (player.power_used_window === game.mana_window_seq) {
-      throw new Error('Hai già usato un potere in questa finestra');
     }
 
     let effPower = player.character_id;
@@ -1447,9 +1606,17 @@ export const usePower = mutationGeneric({
       targets = [];
     }
 
+    // Scala il costo MANA e salva lo stato di ritorno prima di lanciare l'animazione globale!
     await ctx.db.patch(player._id, {
       mana: player.mana - threshold,
       power_used_window: game.mana_window_seq,
+    });
+    await ctx.db.patch(game._id, {
+      power_return_phase: game.phase,
+      power_return_reveal_kind: game.reveal_kind,
+      power_return_reveal_step: game.reveal_step,
+      power_return_revealed_ids: game.revealed_player_ids ?? [],
+      updated_at: Date.now(),
     });
     const evId = await ctx.db.insert('power_events', {
       game_id: game._id,
@@ -1461,12 +1628,30 @@ export const usePower = mutationGeneric({
       result: null,
       created_at: Date.now(),
     });
-    await logEvent(ctx, game._id, 'power_queued', {
-      event_id: evId,
-      caster_character: player.character_id,
-      copied_power: copied,
-    });
-    return { ok: true, event_id: evId };
+
+    const freshGame = (await ctx.db.get(game._id))!;
+    const freshCaster = (await ctx.db.get(player._id))!;
+    const freshEv = (await ctx.db.get(evId))!;
+    return await executePowerEvent(ctx, freshGame, freshEv, freshCaster);
+  },
+});
+
+export const finishPowerAnimation = mutationGeneric({
+  args: {
+    p_game_id: v.id('games'),
+    p_event_id: v.id('power_events'),
+  },
+  handler: async (ctx, { p_game_id, p_event_id }) => {
+    const game = await ctx.db.get(p_game_id);
+    if (!game) return { ok: true, already_done: true };
+    if (game.current_power_event_id !== p_event_id) {
+      return { ok: true, already_done: true };
+    }
+    if (!(game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot'))) {
+      return { ok: true, already_done: true };
+    }
+    const res = await restoreAfterPower(ctx, game);
+    return { ...res, already_done: false };
   },
 });
 
@@ -1495,129 +1680,14 @@ export const masterPlayNextPower = mutationGeneric({
     const queued = allEvs.filter((e) => e.status === 'queued').sort((a, b) => a.created_at - b.created_at);
     const ev = queued[0];
     if (!ev) return { ok: true, empty: true };
-
-    const effPower = ev.copied_power ?? ev.power_id;
     const caster = await ctx.db.get(ev.caster_id);
     if (!caster) throw new Error('Caster non trovato');
-
-    const now = Date.now();
-    await ctx.db.patch(ev._id, { status: 'playing' });
     await ctx.db.patch(game._id, {
-      mana_window_until: Math.min(game.mana_window_until ?? now, now),
-      current_power_event_id: ev._id,
-      updated_at: now,
+      mana_window_until: Math.min(game.mana_window_until ?? Date.now(), Date.now()),
+      power_return_phase: game.power_return_phase ?? 'mana_window',
     });
-
-    const deltas: Record<string, { premio: number; mana: number }> = {};
-    let summary = '';
-
-    if (effPower === 'giovanni') {
-      const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
-      if (target) {
-        await ctx.db.patch(target._id, { premio: target.premio + 10 });
-        addDelta(deltas, target._id, 10, 0);
-      }
-      await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + 7 });
-      addDelta(deltas, caster._id, 5, 7);
-      summary = 'Dona +10 PREMIO e si ricarica di +5 PREMIO e +7 MANA!';
-    } else if (effPower === 'elvira') {
-      const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
-      let taken = 0;
-      if (target) {
-        taken = Math.min(target.premio, 10);
-        await ctx.db.patch(target._id, { premio: target.premio - taken });
-        addDelta(deltas, target._id, -taken, 0);
-      }
-      await ctx.db.patch(caster._id, { premio: caster.premio + taken, mana: caster.mana + 5 });
-      addDelta(deltas, caster._id, taken, 5);
-      summary = `Ruba ${taken} PREMIO e si ricarica di +5 MANA!`;
-    } else if (effPower === 'roberto') {
-      for (const tid of ev.targets) {
-        const t = await ctx.db.get(tid as Id<'players'>);
-        if (t) {
-          const taken = Math.min(t.premio, 10);
-          await ctx.db.patch(t._id, { premio: t.premio - taken });
-          addDelta(deltas, t._id, -taken, 0);
-        }
-      }
-      await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + 5 });
-      addDelta(deltas, caster._id, 5, 5);
-      summary = `Cancella fino a 10 PREMIO a ${ev.targets.length} avversari e ottiene +5 PREMIO e +5 MANA!`;
-    } else if (effPower === 'angelo') {
-      const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
-      let totalStolen = 0;
-      for (const t of allPlayers) {
-        if (t._id === caster._id) continue;
-        const taken = Math.min(t.premio, 2);
-        await ctx.db.patch(t._id, { premio: t.premio - taken });
-        addDelta(deltas, t._id, -taken, 0);
-        totalStolen += taken;
-      }
-      await ctx.db.patch(caster._id, { premio: caster.premio + totalStolen });
-      addDelta(deltas, caster._id, totalStolen, 0);
-      summary = `Ruba ${totalStolen} PREMIO totali con il Nastro di Chiffon!`;
-    } else if (effPower === 'marco') {
-      const nextRk = nextRoundKey(game);
-      await ctx.db.patch(caster._id, { mana: caster.mana + 5 });
-      addDelta(deltas, caster._id, 0, 5);
-      await ctx.db.patch(game._id, { boost_player_id: caster._id, boost_round_key: nextRk });
-      summary = 'Ruba 5 s agli altri per la prossima manche (15 s vs 5 s) e ottiene +5 MANA!';
-    } else if (effPower === 'salvatore') {
-      const usedShots = await ctx.db.query('used_shots').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
-      const usedIds = new Set(usedShots.map((u) => u.question_id));
-      const poolUnused = QUIZ_BANK.filter((q) => q.level === 'extreme' && !usedIds.has(q.id));
-      const poolAll = QUIZ_BANK.filter((q) => q.level === 'extreme');
-      const pool = poolUnused.length > 0 ? poolUnused : poolAll;
-      if (pool.length === 0) throw new Error('Nessuna domanda extreme disponibile');
-      const picked = pool[Math.floor(Math.random() * pool.length)];
-      const order = shuffle4();
-      const shotSeq = game.shot_seq + 1;
-      const qkey = `shot-${shotSeq}`;
-
-      await ctx.db.insert('used_shots', {
-        game_id: game._id,
-        qkey,
-        question_id: picked.id,
-        opt_order: order,
-        caster_id: caster._id,
-      });
-      await upsertLiveQuestion(ctx, game._id, {
-        qkey,
-        kind: 'shot',
-        theme: picked.theme,
-        variants: { extreme: { text: picked.text, options: applyOrder(picked.options, order) } },
-        correct_reveal: null,
-      });
-      await ctx.db.patch(game._id, {
-        phase: 'question_live',
-        q_kind: 'shot',
-        qkey,
-        shot_seq: shotSeq,
-        q_prep_deadline: null,
-        q_opened_at: now,
-        q_deadline: now + 10000,
-        updated_at: now,
-      });
-      await logEvent(ctx, game._id, 'shot_started', {
-        event_id: ev._id,
-        caster_character: caster.character_id,
-        qkey,
-      });
-      return { ok: true, empty: false, event_id: ev._id, shot: true, qkey };
-    }
-
-    await ctx.db.patch(ev._id, {
-      result: { deltas, summary, effective_power: effPower },
-    });
-    await ctx.db.patch(game._id, { phase: 'power_playing', updated_at: now });
-    await logEvent(ctx, game._id, 'power_played', {
-      event_id: ev._id,
-      caster_character: caster.character_id,
-      effective_power: effPower,
-      summary,
-      deltas,
-    });
-    return { ok: true, empty: false, event_id: ev._id, shot: false, deltas, summary };
+    const freshGame = (await ctx.db.get(game._id))!;
+    return await executePowerEvent(ctx, freshGame, ev, caster);
   },
 });
 
@@ -1712,17 +1782,7 @@ export const masterPowerDone = mutationGeneric({
     if (!(game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot'))) {
       throw new Error('Nessun potere in riproduzione');
     }
-    if (game.current_power_event_id) {
-      await ctx.db.patch(game.current_power_event_id as Id<'power_events'>, { status: 'done' });
-    }
-    await ctx.db.patch(game._id, {
-      phase: 'mana_window',
-      q_kind: 'normal',
-      current_power_event_id: null,
-      updated_at: Date.now(),
-    });
-    const allEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
-    return { ok: true, remaining: allEvs.filter((e) => e.status === 'queued').length };
+    return await restoreAfterPower(ctx, game);
   },
 });
 

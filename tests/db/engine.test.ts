@@ -31,6 +31,7 @@ const fn = {
   masterSetManaThreshold: makeFunctionReference<'mutation'>('game:masterSetManaThreshold'),
   masterOpenMana: makeFunctionReference<'mutation'>('game:masterOpenMana'),
   usePower: makeFunctionReference<'mutation'>('game:usePower'),
+  finishPowerAnimation: makeFunctionReference<'mutation'>('game:finishPowerAnimation'),
   masterPlayNextPower: makeFunctionReference<'mutation'>('game:masterPlayNextPower'),
   masterCloseShot: makeFunctionReference<'mutation'>('game:masterCloseShot'),
   masterPowerDone: makeFunctionReference<'mutation'>('game:masterPowerDone'),
@@ -269,9 +270,20 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       });
     }
 
-    await t.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 60 });
+    // Verifica blocco durante manche attiva (question_prep / question_live)
+    await t.run(async (ctx) => {
+      await ctx.db.patch(game_id, { phase: 'question_live' });
+    });
+    await expect(
+      t.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.elvira.player_id], p_copied_power: null }),
+    ).rejects.toThrow(/nessuna manche attiva/i);
 
-    // Opzione B1: Giovanni ha 9 -> rifiutato! A 10 -> attivo!
+    // Ritorna a round_results: NESSUNA apertura Master richiesta!
+    await t.run(async (ctx) => {
+      await ctx.db.patch(game_id, { phase: 'round_results' });
+    });
+
+    // Opzione B1: Giovanni ha 9 -> rifiutato! A 10 -> attivo istantaneamente!
     await expect(
       t.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.elvira.player_id], p_copied_power: null }),
     ).rejects.toThrow(/10 punti MANA/);
@@ -284,22 +296,6 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       p_reason: '+1 (arriva a 10)',
     });
 
-    await t.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.humberto.player_id], p_copied_power: null });
-    await t.mutation(fn.usePower, { p_token: players.elvira.token, p_targets: [players.marco.player_id], p_copied_power: null });
-    await t.mutation(fn.usePower, {
-      p_token: players.roberto.token,
-      p_targets: [players.angelo.player_id, players.salvatore.player_id, players.humberto.player_id],
-      p_copied_power: null,
-    });
-    await t.mutation(fn.usePower, { p_token: players.angelo.token, p_targets: [], p_copied_power: null });
-    await t.mutation(fn.usePower, { p_token: players.marco.token, p_targets: [], p_copied_power: null });
-    await t.mutation(fn.usePower, { p_token: players.salvatore.token, p_targets: [], p_copied_power: null });
-    await t.mutation(fn.usePower, {
-      p_token: players.humberto.token,
-      p_targets: [players.giovanni.player_id],
-      p_copied_power: 'elvira',
-    });
-
     const getP = async () => {
       const s = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
       const m: Record<string, any> = {};
@@ -307,42 +303,59 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       return { snap: s, p: m };
     };
 
-    // 1. Giovanni
-    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
-    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    // 1. Giovanni — esecuzione ISTANTANEA senza masterOpenMana/masterPlayNextPower!
+    const gEv = (await t.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.humberto.player_id], p_copied_power: null })) as any;
+    expect((await getP()).snap.game.phase).toBe('power_playing');
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: gEv.event_id });
+    expect((await getP()).snap.game.phase).toBe('round_results');
+
     // 2. Elvira su Marco (floor 0!)
-    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    const eEv = (await t.mutation(fn.usePower, { p_token: players.elvira.token, p_targets: [players.marco.player_id], p_copied_power: null })) as any;
     let after = await getP();
     expect(after.p.marco.premio).toBe(0);
-    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: eEv.event_id });
+
     // 3. Roberto
-    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
-    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    const rEv = (await t.mutation(fn.usePower, {
+      p_token: players.roberto.token,
+      p_targets: [players.angelo.player_id, players.salvatore.player_id, players.humberto.player_id],
+      p_copied_power: null,
+    })) as any;
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: rEv.event_id });
+
     // 4. Angelo
-    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
-    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    const aEv = (await t.mutation(fn.usePower, { p_token: players.angelo.token, p_targets: [], p_copied_power: null })) as any;
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: aEv.event_id });
+
     // 5. Marco boost
-    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    const mEv = (await t.mutation(fn.usePower, { p_token: players.marco.token, p_targets: [], p_copied_power: null })) as any;
     after = await getP();
     expect(after.snap.game.boost_round_key).toBe('1-2');
-    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
-    // 6. Salvatore shot
-    const shot = (await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token })) as any;
-    expect(shot.shot).toBe(true);
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: mEv.event_id });
+
+    // 6. Salvatore shot (istantaneo!)
+    const sEv = (await t.mutation(fn.usePower, { p_token: players.salvatore.token, p_targets: [], p_copied_power: null })) as any;
+    expect(sEv.shot).toBe(true);
     const shotSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     await t.mutation(fn.submitAnswer, {
       p_token: players.giovanni.token,
       p_choice: shotSnap.master_preview.correct.extreme,
     });
     await t.mutation(fn.masterCloseShot, { p_master_token: master_token });
-    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: sEv.event_id });
+
     // 7. Humberto copia Elvira
     const beforeH = await getP();
-    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    const hEv = (await t.mutation(fn.usePower, {
+      p_token: players.humberto.token,
+      p_targets: [players.giovanni.player_id],
+      p_copied_power: 'elvira',
+    })) as any;
     const afterH = await getP();
     const expected = Math.min(beforeH.p.giovanni.premio, 10);
     expect(afterH.p.giovanni.premio).toBe(beforeH.p.giovanni.premio - expected);
-    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: hEv.event_id });
+    expect((await getP()).snap.game.phase).toBe('round_results');
 
     // Boost Marco attivo in 1-2
     await t.mutation(fn.masterNext, { p_master_token: master_token });
@@ -475,12 +488,11 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(rev2.revealed_id).toBe(p1.player_id);
     expect(rev2.reveal_step).toBe(2);
 
-    // Master abbassa soglia MANA live a 7 -> chi ha 7 MANA può attivare il potere!
+    // Master abbassa soglia MANA live a 7 -> chi ha 7 MANA può attivare il potere SENZA apertura Master!
     const winner = snapAfter.players.find((p: any) => p.mana === 7);
     const loser = snapAfter.players.find((p: any) => p.mana === 0);
     const winnerToken = winner.character_id === 'giovanni' ? p1.token : p2.token;
     await t.mutation(fn.masterSetManaThreshold, { p_master_token: master_token, p_threshold: 7 });
-    await t.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 60 });
     const powRes = (await t.mutation(fn.usePower, {
       p_token: winnerToken,
       p_targets: [loser.id],
@@ -489,10 +501,13 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(powRes.ok).toBe(true);
     const snapAfterPow = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     expect(snapAfterPow.game.mana_threshold).toBe(7);
+    expect(snapAfterPow.game.phase).toBe('power_playing');
     const winnerAfter = snapAfterPow.players.find((p: any) => p.id === winner.id);
-    expect(winnerAfter.mana).toBe(0);
-    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
-    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    // Esecuzione ISTANTANEA: costo -7 + ricarica potere immediata (+7 Giovanni / +5 Elvira)
+    const expectedMana = winner.character_id === 'giovanni' ? 7 : 5;
+    expect(winnerAfter.mana).toBe(expectedMana);
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: powRes.event_id });
+    expect(((await t.query(fn.getSnapshot, { game_id, token: master_token })) as any).game.phase).toBe('round_results');
 
     const next1 = (await t.mutation(fn.masterNext, { p_master_token: master_token })) as any;
     expect(next1.stage).toBe(1);

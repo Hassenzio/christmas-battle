@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, MiniTrack } from '../components/Board';
 import { BottomHUD } from '../components/BottomHUD';
 import { Feed } from '../components/Feed';
@@ -43,6 +43,7 @@ export function PlayerRoute({
   const lastSoundQkeyRef = useRef<string | null>(null);
   const lastPhaseRef = useRef<string | null>(null);
   const boardSectionRef = useRef<HTMLDivElement | null>(null);
+  const activePowerCtxRef = useRef<{ gameId: string; eventId: string } | null>(null);
 
   useEffect(() => {
     if (!demoSnapshot && !session) {
@@ -87,15 +88,20 @@ export function PlayerRoute({
       } else if (game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') {
         setBoardSheetOpen(false);
         setTab('board');
-      } else if (game.phase === 'mana_window' && me && me.mana >= (game.mana_threshold ?? 10)) {
+      } else if (game.phase === 'power_playing') {
         setBoardSheetOpen(false);
         setTab('board');
-        sfx.powerCharge();
-        haptics.impact();
-        showToast('⚡ FINESTRA MANA APERTA! Attiva il tuo potere!');
       }
     }
     lastPhaseRef.current = pKey;
+
+    if (game.phase === 'power_playing' && game.current_power_event_id) {
+      activePowerCtxRef.current = { gameId: game.id, eventId: game.current_power_event_id };
+    } else if (game.phase === 'question_closed' && game.q_kind === 'shot' && game.current_power_event_id) {
+      activePowerCtxRef.current = { gameId: game.id, eventId: game.current_power_event_id };
+    } else {
+      activePowerCtxRef.current = null;
+    }
 
     if (
       me?.answer &&
@@ -113,6 +119,13 @@ export function PlayerRoute({
       }
     }
   }, [snapshot]);
+
+  const handlePowerFinish = useCallback(() => {
+    const ctx = activePowerCtxRef.current;
+    if (!demoSnapshot && ctx) {
+      void api.finishPowerAnimation(ctx.gameId, ctx.eventId).catch(() => undefined);
+    }
+  }, [demoSnapshot]);
 
   // FIX M1: durante round_results nasconde in TopHUD/Board i guadagni delle posizioni NON ancora svelate da SVELA!
   // Posizionato prima del return condizionale per rispettare le Rules of Hooks (React #310).
@@ -235,14 +248,19 @@ export function PlayerRoute({
       return;
     }
     await api.usePower(session.token, targets, copiedPower);
+    setTab('board');
+    setBoardSheetOpen(false);
     sfx.powerCharge();
-    showToast('⚡ Potere in coda! Attendi il via del Master!');
     await refresh();
   };
 
-  // Bottom HUD contextual center button (always responsive!)
+  // Bottom HUD contextual center button — giocatore può lanciare il potere liberamente a manche ferma!
   const manaThreshold = game.mana_threshold ?? 10;
-  const manaReady = me.mana >= manaThreshold && game.phase === 'mana_window';
+  const isFreeManaPhase =
+    ['round_intro', 'round_results', 'overall_reveal', 'mana_window'].includes(game.phase) &&
+    game.stage < 6 &&
+    !game.paused;
+  const canUseManaNow = isFreeManaPhase && me.mana >= manaThreshold;
   let centerLabel = 'LA PISTA';
   let centerVariant: 'red' | 'green' | 'gold' | 'blue' | 'purple' | 'dark' = 'green';
   let centerPulse = false;
@@ -264,7 +282,7 @@ export function PlayerRoute({
       setBoardSheetOpen(false);
       setTab('board');
     };
-  } else if (manaReady) {
+  } else if (canUseManaNow) {
     centerLabel = '⚡ USA POTERE!';
     centerVariant = 'purple';
     centerPulse = true;
@@ -535,7 +553,12 @@ export function PlayerRoute({
       )}
 
       {activePowerEvent && (
-        <MangaSequence event={activePowerEvent} players={players} characters={characters} />
+        <MangaSequence
+          event={activePowerEvent}
+          players={players}
+          characters={characters}
+          onFinish={handlePowerFinish}
+        />
       )}
 
       <BottomHUD
@@ -548,7 +571,7 @@ export function PlayerRoute({
         onTab={handleTabChange}
         boardSheetOpen={boardSheetOpen}
         onOpenBoard={handleOpenBoard}
-        powerBadge={me.mana >= manaThreshold && game.phase === 'mana_window'}
+        powerBadge={canUseManaNow}
         feedCount={0}
       />
     </>

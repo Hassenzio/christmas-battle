@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { MANGA_SPECS, portraitUrl } from '../lib/constants';
-import { remainingMs } from '../lib/clock';
 import { haptics } from '../lib/haptics';
 import { sfx } from '../lib/sfx';
 import type { Character, CharacterId, Game, MeInfo, Player } from '../lib/types';
@@ -13,6 +12,8 @@ interface PowerCardProps {
   onUsePower: (targets: string[], copiedPower?: CharacterId | null) => Promise<void>;
   onClose?: () => void;
 }
+
+const FREE_PHASES = new Set<Game['phase']>(['round_intro', 'round_results', 'overall_reveal', 'mana_window']);
 
 export function PowerCard({
   game,
@@ -27,16 +28,8 @@ export function PowerCard({
   const [targets, setTargets] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [rem, setRem] = useState(() => remainingMs(game.mana_window_until));
-
-  useEffect(() => {
-    const id = window.setInterval(() => setRem(remainingMs(game.mana_window_until)), 150);
-    return () => window.clearInterval(id);
-  }, [game.mana_window_until]);
 
   const others = players.filter((p) => p.id !== me.id);
-  const myPlayerObj = players.find((p) => p.id === me.id);
-  const usedThisWindow = myPlayerObj?.power_used_window === game.mana_window_seq && game.mana_window_seq > 0;
   const isHumberto = me.character_id === 'humberto';
   const effPower: CharacterId | null = isHumberto ? copiedPower : me.character_id;
   const effSpec = effPower ? MANGA_SPECS[effPower] : null;
@@ -45,10 +38,10 @@ export function PowerCard({
   const needTargets = effPower === 'roberto' ? Math.min(3, others.length) : rawNeedTargets;
 
   const threshold = Math.max(5, game.mana_threshold ?? 10);
-  const canWindow = game.phase === 'mana_window' && rem > 0;
+  const canUsePhase = FREE_PHASES.has(game.phase) && game.stage < 6 && !game.paused;
   const hasMana = me.mana >= threshold;
   const targetsReady = targets.length === needTargets && (!isHumberto || copiedPower !== null);
-  const canFire = canWindow && hasMana && !usedThisWindow && targetsReady && !busy;
+  const canFire = canUsePhase && hasMana && targetsReady && !busy;
 
   const toggleTarget = (id: string) => {
     haptics.light();
@@ -81,7 +74,7 @@ export function PowerCard({
 
   return (
     <div
-      className="toy-card col"
+      className="toy-card col cb-phase-enter"
       style={{
         gap: 10,
         border: `3px solid ${hasMana ? '#FFE98A' : '#0A1428'}`,
@@ -125,14 +118,23 @@ export function PowerCard({
         </div>
       </div>
 
-      {game.phase === 'mana_window' && (
-        <div className="pill" style={{ alignSelf: 'center', background: rem > 0 ? '#D62839' : '#334155' }}>
-          {rem > 0 ? `⏱️ Finestra aperta: ${Math.ceil(rem / 1000)} s` : 'Finestra chiusa: attendi i poteri'}
+      {/* Free-activation availability pill */}
+      {game.stage >= 6 ? (
+        <div className="pill" style={{ alignSelf: 'center', background: '#334155' }}>
+          🔒 Disattivato nella Tappa Finale
         </div>
-      )}
+      ) : canUsePhase && hasMana ? (
+        <div className="pill" style={{ alignSelf: 'center', background: '#2A9D5C', color: '#fff' }}>
+          ⚡ POTERE PRONTO — PUOI ATTIVARLO ORA!
+        </div>
+      ) : !canUsePhase ? (
+        <div className="pill" style={{ alignSelf: 'center', background: '#334155' }}>
+          🔒 Attivabile solo tra una manche e l&apos;altra
+        </div>
+      ) : null}
 
       {/* Humberto copies one of the other 6 powers */}
-      {isHumberto && canWindow && hasMana && !usedThisWindow && (
+      {isHumberto && canUsePhase && hasMana && (
         <div className="col" style={{ gap: 6 }}>
           <strong style={{ fontSize: '0.85rem', color: '#FFE98A' }}>1. Scegli quale potere duplicare:</strong>
           <div className="grid-3">
@@ -177,7 +179,7 @@ export function PowerCard({
       )}
 
       {/* Direct target selector with Funko avatar buttons */}
-      {needTargets > 0 && canWindow && hasMana && !usedThisWindow && (
+      {needTargets > 0 && canUsePhase && hasMana && (
         <div className="col" style={{ gap: 6 }}>
           <strong style={{ fontSize: '0.85rem', color: '#FFE98A' }}>
             {isHumberto ? '2. ' : ''}Scegli {needTargets === 1 ? '1 bersaglio' : `${needTargets} bersagli`} ({targets.length}/{needTargets}):
@@ -238,15 +240,13 @@ export function PowerCard({
         onClick={fire}
         style={{ inlineSize: '100%' }}
       >
-        {usedThisWindow
-          ? '✓ POTERE GIÀ USATO IN QUESTA FINESTRA'
-          : !canWindow
-            ? 'DISPONIBILE NELLA FINESTRA MANA'
-            : !hasMana
-              ? `SERVONO ${threshold} MANA (HAI ${me.mana})`
-              : busy
-                ? 'INVIO...'
-                : `⚡ ATTIVA POTERE! (-${threshold} MANA)`}
+        {!canUsePhase
+          ? 'ATTIVABILE A MANCHE FERMA'
+          : !hasMana
+            ? `SERVONO ${threshold} MANA (HAI ${me.mana})`
+            : busy
+              ? 'LANCIO...'
+              : `⚡ LANCIA POTERE ORA! (-${threshold} MANA)`}
       </button>
     </div>
   );

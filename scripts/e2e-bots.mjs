@@ -46,6 +46,7 @@ const fn = {
   masterRevealNext: makeFunctionReference('game:masterRevealNext'),
   masterOpenMana: makeFunctionReference('game:masterOpenMana'),
   usePower: makeFunctionReference('game:usePower'),
+  finishPowerAnimation: makeFunctionReference('game:finishPowerAnimation'),
   masterPlayNextPower: makeFunctionReference('game:masterPlayNextPower'),
   masterCloseShot: makeFunctionReference('game:masterCloseShot'),
   masterPowerDone: makeFunctionReference('game:masterPowerDone'),
@@ -93,7 +94,7 @@ for (let q = 1; q <= 5; q++) {
 await http.mutation(fn.masterFinishRound, { p_master_token: master_token });
 for (let i = 0; i < 7; i++) await http.mutation(fn.masterRevealNext, { p_master_token: master_token });
 
-console.log('4) Finestra MANA + 4 poteri (Giovanni, Elvira, Salvatore shot, Humberto copia)...');
+console.log('4) Lancio libero dei 4 poteri (senza apertura Master: Giovanni, Elvira, Salvatore shot, Humberto copia)...');
 for (const c of ['giovanni', 'elvira', 'salvatore', 'humberto']) {
   await http.mutation(fn.masterAdjust, {
     p_master_token: master_token,
@@ -103,25 +104,21 @@ for (const c of ['giovanni', 'elvira', 'salvatore', 'humberto']) {
     p_reason: 'e2e test',
   });
 }
-await http.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 60 });
-await http.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.marco.player_id], p_copied_power: null });
-await http.mutation(fn.usePower, { p_token: players.elvira.token, p_targets: [players.giovanni.player_id], p_copied_power: null });
-await http.mutation(fn.usePower, { p_token: players.salvatore.token, p_targets: [], p_copied_power: null });
-await http.mutation(fn.usePower, { p_token: players.humberto.token, p_targets: [], p_copied_power: 'angelo' });
+const gEv = await http.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.marco.player_id], p_copied_power: null });
+await http.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: gEv.event_id });
 
-for (let i = 0; i < 2; i++) {
-  await http.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
-  await http.mutation(fn.masterPowerDone, { p_master_token: master_token });
-}
-const shot = await http.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+const eEv = await http.mutation(fn.usePower, { p_token: players.elvira.token, p_targets: [players.giovanni.player_id], p_copied_power: null });
+await http.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: eEv.event_id });
+
+const shot = await http.mutation(fn.usePower, { p_token: players.salvatore.token, p_targets: [], p_copied_power: null });
 if (!shot.shot) throw new Error('Expected Salvatore shot');
 const sSnap = await http.query(fn.getSnapshot, { game_id, token: master_token });
 await http.mutation(fn.submitAnswer, { p_token: players.giovanni.token, p_choice: sSnap.master_preview.correct.extreme });
 await http.mutation(fn.masterCloseShot, { p_master_token: master_token });
-await http.mutation(fn.masterPowerDone, { p_master_token: master_token });
+await http.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: shot.event_id });
 
-await http.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
-await http.mutation(fn.masterPowerDone, { p_master_token: master_token });
+const hEv = await http.mutation(fn.usePower, { p_token: players.humberto.token, p_targets: [], p_copied_power: 'angelo' });
+await http.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: hEv.event_id });
 
 const next = await http.mutation(fn.masterNext, { p_master_token: master_token });
 if (next.stage !== 1 || next.round !== 2) throw new Error('Unexpected next round');
