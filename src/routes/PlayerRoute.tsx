@@ -87,7 +87,7 @@ export function PlayerRoute({
       } else if (game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') {
         setBoardSheetOpen(false);
         setTab('board');
-      } else if (game.phase === 'mana_window' && me && me.mana >= 10) {
+      } else if (game.phase === 'mana_window' && me && me.mana >= (game.mana_threshold ?? 10)) {
         setBoardSheetOpen(false);
         setTab('board');
         sfx.powerCharge();
@@ -241,7 +241,8 @@ export function PlayerRoute({
   };
 
   // Bottom HUD contextual center button (always responsive!)
-  const manaReady = me.mana >= 10 && game.phase === 'mana_window';
+  const manaThreshold = game.mana_threshold ?? 10;
+  const manaReady = me.mana >= manaThreshold && game.phase === 'mana_window';
   let centerLabel = 'LA PISTA';
   let centerVariant: 'red' | 'green' | 'gold' | 'blue' | 'purple' | 'dark' = 'green';
   let centerPulse = false;
@@ -547,7 +548,7 @@ export function PlayerRoute({
         onTab={handleTabChange}
         boardSheetOpen={boardSheetOpen}
         onOpenBoard={handleOpenBoard}
-        powerBadge={me.mana >= 10 && game.phase === 'mana_window'}
+        powerBadge={me.mana >= manaThreshold && game.phase === 'mana_window'}
         feedCount={0}
       />
     </>

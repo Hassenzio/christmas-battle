@@ -47,6 +47,7 @@ export default defineSchema({
     rounds_per_stage: v.optional(v.number()),
     quizzes_per_round: v.optional(v.number()),
     include_final: v.optional(v.boolean()),
+    mana_threshold: v.optional(v.number()),
     created_at: v.number(),
     updated_at: v.number(),
     // Campi server-only: MAI restituiti dalle query pubbliche

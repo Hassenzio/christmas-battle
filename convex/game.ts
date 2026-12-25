@@ -79,11 +79,13 @@ function getGameConfig(g: Doc<'games'>) {
   const roundsPerStage = Math.max(1, Math.min(5, Math.floor(g.rounds_per_stage ?? 5)));
   const quizzesPerRound = Math.max(1, Math.min(5, Math.floor(g.quizzes_per_round ?? 5)));
   const includeFinal = g.include_final ?? true;
+  const manaThreshold = Math.max(5, Math.min(20, Math.floor(g.mana_threshold ?? 10)));
   return {
     stagesCount,
     roundsPerStage,
     quizzesPerRound,
     includeFinal,
+    manaThreshold,
     totalRounds: stagesCount * roundsPerStage + (includeFinal ? 1 : 0),
   };
 }
@@ -148,6 +150,7 @@ function sanitizeGame(g: Doc<'games'>) {
     rounds_per_stage: cfg.roundsPerStage,
     quizzes_per_round: cfg.quizzesPerRound,
     include_final: cfg.includeFinal,
+    mana_threshold: cfg.manaThreshold,
     total_rounds: cfg.totalRounds,
     created_at: new Date(g.created_at).toISOString(),
     updated_at: new Date(g.updated_at).toISOString(),
@@ -577,8 +580,12 @@ export const createGame = mutationGeneric({
     p_rounds_per_stage: v.optional(v.number()),
     p_quizzes_per_round: v.optional(v.number()),
     p_include_final: v.optional(v.boolean()),
+    p_mana_threshold: v.optional(v.number()),
   },
-  handler: async (ctx, { p_pin, p_stages_count, p_rounds_per_stage, p_quizzes_per_round, p_include_final }) => {
+  handler: async (
+    ctx,
+    { p_pin, p_stages_count, p_rounds_per_stage, p_quizzes_per_round, p_include_final, p_mana_threshold },
+  ) => {
     const cleanPin = p_pin.trim();
     if (cleanPin.length < 4) throw new Error('Il PIN Master deve avere almeno 4 caratteri');
 
@@ -586,6 +593,7 @@ export const createGame = mutationGeneric({
     const roundsPerStage = Math.max(1, Math.min(5, Math.floor(p_rounds_per_stage ?? 5)));
     const quizzesPerRound = Math.max(1, Math.min(5, Math.floor(p_quizzes_per_round ?? 5)));
     const includeFinal = p_include_final ?? true;
+    const manaThreshold = Math.max(5, Math.min(20, Math.floor(p_mana_threshold ?? 10)));
 
     let code = '';
     for (let i = 0; i < 30; i++) {
@@ -633,6 +641,7 @@ export const createGame = mutationGeneric({
       rounds_per_stage: roundsPerStage,
       quizzes_per_round: quizzesPerRound,
       include_final: includeFinal,
+      mana_threshold: manaThreshold,
       created_at: now,
       updated_at: now,
       master_token: masterToken,
@@ -1331,6 +1340,17 @@ export const masterCloseOverall = mutationGeneric({
 
 // ===================== FINESTRA MANA & 7 POTERI =====================
 
+export const masterSetManaThreshold = mutationGeneric({
+  args: { p_master_token: v.string(), p_threshold: v.number() },
+  handler: async (ctx, { p_master_token, p_threshold }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const val = Math.max(5, Math.min(20, Math.floor(p_threshold)));
+    await ctx.db.patch(game._id, { mana_threshold: val, updated_at: Date.now() });
+    await logEvent(ctx, game._id, 'mana_threshold_changed', { mana_threshold: val });
+    return { ok: true, mana_threshold: val };
+  },
+});
+
 export const masterOpenMana = mutationGeneric({
   args: { p_master_token: v.string(), p_seconds: v.optional(v.number()) },
   handler: async (ctx, { p_master_token, p_seconds }) => {
@@ -1384,7 +1404,10 @@ export const usePower = mutationGeneric({
     if (!game.mana_window_until || Date.now() > game.mana_window_until + 5000) {
       throw new Error('Finestra MANA scaduta');
     }
-    if (player.mana < 10) throw new Error('Servono almeno 10 punti MANA per attivare il potere');
+    const threshold = getGameConfig(game).manaThreshold;
+    if (player.mana < threshold) {
+      throw new Error(`Servono almeno ${threshold} punti MANA per attivare il potere`);
+    }
     if (player.power_used_window === game.mana_window_seq) {
       throw new Error('Hai già usato un potere in questa finestra');
     }
@@ -1425,7 +1448,7 @@ export const usePower = mutationGeneric({
     }
 
     await ctx.db.patch(player._id, {
-      mana: player.mana - 10,
+      mana: player.mana - threshold,
       power_used_window: game.mana_window_seq,
     });
     const evId = await ctx.db.insert('power_events', {

@@ -30,10 +30,11 @@ export function TopHUD({ game, me, character, myRoundStat, connState }: TopHUDPr
   const [popKey, setPopKey] = useState<{ premio: number; mini: number; mana: number }>({ premio: 0, mini: 0, mana: 0 });
   const prevRef = useRef({ premio: me.premio, mini: myRoundStat?.minidoni ?? 0, mana: me.mana });
   const stage = getStageMeta(game.stage);
-  const manaPct = Math.min(100, (me.mana / 10) * 100);
-  const manaCharged = me.mana >= 10;
-  const manaReady = me.mana >= 10;
-  const overflow = Math.max(0, me.mana - 10);
+  const threshold = Math.max(5, game.mana_threshold ?? 10);
+  const manaPct = Math.min(100, (me.mana / threshold) * 100);
+  const manaCharged = me.mana >= threshold;
+  const manaReady = me.mana >= threshold;
+  const overflow = Math.max(0, me.mana - threshold);
 
   useEffect(() => {
     const mini = myRoundStat?.minidoni ?? 0;
@@ -118,7 +119,7 @@ export function TopHUD({ game, me, character, myRoundStat, connState }: TopHUDPr
           </span>
         </div>
 
-        <div className={`mana-bar ${manaReady ? 'ready' : ''}`} role="progressbar" aria-valuenow={Math.min(10, me.mana)} aria-valuemin={0} aria-valuemax={10} aria-label="Barra MANA POWER">
+        <div className={`mana-bar ${manaReady ? 'ready' : ''}`} role="progressbar" aria-valuenow={Math.min(threshold, me.mana)} aria-valuemin={0} aria-valuemax={threshold} aria-label={`Barra MANA POWER (soglia ${threshold})`}>
           <div className={`mana-bar-fill ${manaCharged ? 'charged' : ''}`} style={{ inlineSize: `${manaPct}%` }} />
         </div>
       </div>

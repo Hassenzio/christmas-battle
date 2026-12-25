@@ -37,6 +37,7 @@ export const fnRef = {
   masterRevealNext: makeFunctionReference<'mutation'>('game:masterRevealNext'),
   masterShowOverall: makeFunctionReference<'mutation'>('game:masterShowOverall'),
   masterCloseOverall: makeFunctionReference<'mutation'>('game:masterCloseOverall'),
+  masterSetManaThreshold: makeFunctionReference<'mutation'>('game:masterSetManaThreshold'),
   masterOpenMana: makeFunctionReference<'mutation'>('game:masterOpenMana'),
   usePower: makeFunctionReference<'mutation'>('game:usePower'),
   masterCloseMana: makeFunctionReference<'mutation'>('game:masterCloseMana'),

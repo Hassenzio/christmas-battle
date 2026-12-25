@@ -4,9 +4,9 @@ import { api, sessionStore } from '../lib/api';
 import { sfx, unlockAudio } from '../lib/sfx';
 
 const PRESETS = [
-  { label: '⚡ Veloce', stages: 2, rounds: 2, quizzes: 3, includeFinal: true },
-  { label: '🎄 Serata', stages: 3, rounds: 3, quizzes: 5, includeFinal: true },
-  { label: '🏆 Completa', stages: 5, rounds: 5, quizzes: 5, includeFinal: true },
+  { label: '⚡ Veloce', stages: 2, rounds: 2, quizzes: 3, includeFinal: true, manaThreshold: 7 },
+  { label: '🎄 Serata', stages: 3, rounds: 3, quizzes: 5, includeFinal: true, manaThreshold: 10 },
+  { label: '🏆 Completa', stages: 5, rounds: 5, quizzes: 5, includeFinal: true, manaThreshold: 10 },
 ] as const;
 
 export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) => void }) {
@@ -17,6 +17,7 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
   const [rounds, setRounds] = useState(3);
   const [quizzes, setQuizzes] = useState(5);
   const [includeFinal, setIncludeFinal] = useState(true);
+  const [manaThreshold, setManaThreshold] = useState(10);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -37,6 +38,7 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               roundsPerStage: rounds,
               quizzesPerRound: quizzes,
               includeFinal,
+              manaThreshold,
             })
           : await api.masterLogin(code, pin);
       sessionStore.setMaster({
@@ -113,6 +115,7 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
                         setRounds(p.rounds);
                         setQuizzes(p.quizzes);
                         setIncludeFinal(p.includeFinal);
+                        setManaThreshold(p.manaThreshold);
                       }}
                     >
                       {p.label}
@@ -154,6 +157,18 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
                   <button type="button" className="stepper-btn" disabled={quizzes <= 1} onClick={() => setQuizzes((q) => Math.max(1, q - 1))} aria-label="Riduci quiz">−</button>
                   <strong className="txt-outline" style={{ minInlineSize: 22, textAlign: 'center', fontSize: '1.15rem', color: '#FFE98A' }}>{quizzes}</strong>
                   <button type="button" className="stepper-btn" disabled={quizzes >= 5} onClick={() => setQuizzes((q) => Math.min(5, q + 1))} aria-label="Aumenta quiz">+</button>
+                </div>
+              </div>
+
+              <div className="stepper-row">
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>⚡ Soglia MANA</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>Punti per attivare il potere (5–20)</div>
+                </div>
+                <div className="stepper-ctrl">
+                  <button type="button" className="stepper-btn" disabled={manaThreshold <= 5} onClick={() => setManaThreshold((m) => Math.max(5, m - 1))} aria-label="Riduci soglia MANA">−</button>
+                  <strong className="txt-outline" style={{ minInlineSize: 28, textAlign: 'center', fontSize: '1.15rem', color: '#7BDFF2' }}>{manaThreshold}</strong>
+                  <button type="button" className="stepper-btn" disabled={manaThreshold >= 20} onClick={() => setManaThreshold((m) => Math.min(20, m + 1))} aria-label="Aumenta soglia MANA">+</button>
                 </div>
               </div>
 

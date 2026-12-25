@@ -28,6 +28,7 @@ const fn = {
   masterRevealNext: makeFunctionReference<'mutation'>('game:masterRevealNext'),
   masterShowOverall: makeFunctionReference<'mutation'>('game:masterShowOverall'),
   masterCloseOverall: makeFunctionReference<'mutation'>('game:masterCloseOverall'),
+  masterSetManaThreshold: makeFunctionReference<'mutation'>('game:masterSetManaThreshold'),
   masterOpenMana: makeFunctionReference<'mutation'>('game:masterOpenMana'),
   usePower: makeFunctionReference<'mutation'>('game:usePower'),
   masterPlayNextPower: makeFunctionReference<'mutation'>('game:masterPlayNextPower'),
@@ -473,6 +474,25 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const rev2 = (await t.mutation(fn.masterRevealNext, { p_master_token: master_token })) as any;
     expect(rev2.revealed_id).toBe(p1.player_id);
     expect(rev2.reveal_step).toBe(2);
+
+    // Master abbassa soglia MANA live a 7 -> chi ha 7 MANA può attivare il potere!
+    const winner = snapAfter.players.find((p: any) => p.mana === 7);
+    const loser = snapAfter.players.find((p: any) => p.mana === 0);
+    const winnerToken = winner.character_id === 'giovanni' ? p1.token : p2.token;
+    await t.mutation(fn.masterSetManaThreshold, { p_master_token: master_token, p_threshold: 7 });
+    await t.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 60 });
+    const powRes = (await t.mutation(fn.usePower, {
+      p_token: winnerToken,
+      p_targets: [loser.id],
+      p_copied_power: null,
+    })) as any;
+    expect(powRes.ok).toBe(true);
+    const snapAfterPow = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(snapAfterPow.game.mana_threshold).toBe(7);
+    const winnerAfter = snapAfterPow.players.find((p: any) => p.id === winner.id);
+    expect(winnerAfter.mana).toBe(0);
+    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
 
     const next1 = (await t.mutation(fn.masterNext, { p_master_token: master_token })) as any;
     expect(next1.stage).toBe(1);

@@ -186,6 +186,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const { game, characters, players, round_stats, power_events, events, master_preview, answered_count, chosen_count = 0 } = snapshot;
   const quizzesPerRound = game.quizzes_per_round ?? 5;
   const totalRounds = game.total_rounds ?? 26;
+  const manaThreshold = game.mana_threshold ?? 10;
   const queuedPowers = power_events.filter((e) => e.status === 'queued');
   const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
   const playingPower =
@@ -334,6 +335,64 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
         {panel === 'tools' && (
           <div className="col" style={{ gap: 10 }}>
             <div className="toy-card col" style={{ gap: 8 }}>
+              <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#7BDFF2' }}>
+                ⚡ Soglia attivazione MANA
+              </h2>
+              <div className="muted" style={{ fontSize: '0.76rem' }}>
+                Modifica in tempo reale quanti punti MANA servono ai giocatori per attivare (e pagare) il proprio potere.
+              </div>
+              <div className="stepper-row">
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>Soglia attuale</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>Da 5 a 20 punti</div>
+                </div>
+                <div className="stepper-ctrl">
+                  <button
+                    type="button"
+                    className="stepper-btn"
+                    disabled={busy || manaThreshold <= 5}
+                    onClick={() => run((tok) => api.masterSetManaThreshold(tok, manaThreshold - 1))}
+                    aria-label="Riduci soglia MANA"
+                  >
+                    −
+                  </button>
+                  <strong className="txt-outline" style={{ minInlineSize: 30, textAlign: 'center', fontSize: '1.25rem', color: '#FFE98A' }}>
+                    {manaThreshold}
+                  </strong>
+                  <button
+                    type="button"
+                    className="stepper-btn"
+                    disabled={busy || manaThreshold >= 20}
+                    onClick={() => run((tok) => api.masterSetManaThreshold(tok, manaThreshold + 1))}
+                    aria-label="Aumenta soglia MANA"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                {[7, 10, 11, 15].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    disabled={busy}
+                    className="pill"
+                    style={{
+                      minBlockSize: 40,
+                      paddingInline: 12,
+                      background: manaThreshold === preset ? '#F4C430' : 'rgba(255,255,255,0.1)',
+                      color: manaThreshold === preset ? '#0A1428' : '#fff',
+                      fontSize: '0.78rem',
+                    }}
+                    onClick={() => run((tok) => api.masterSetManaThreshold(tok, preset))}
+                  >
+                    {preset} MANA
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="toy-card col" style={{ gap: 8 }}>
               <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#FFE98A' }}>
                 🛠️ Correzione manuale punti
               </h2>
@@ -366,7 +425,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
             <div className="toy-card col" style={{ gap: 8 }}>
               <div className="muted" style={{ fontSize: '0.78rem', textAlign: 'center' }}>
-                Configurazione: {game.stages_count ?? 5} tappe · {game.rounds_per_stage ?? 5} manche/tappa · {quizzesPerRound} quiz/manche
+                Configurazione: {game.stages_count ?? 5} tappe · {game.rounds_per_stage ?? 5} manche/tappa · {quizzesPerRound} quiz/manche · MANA ≥ {manaThreshold}
                 {game.include_final !== false ? ' + Finale ×2' : ''}
               </div>
               <button type="button" className="toy-btn toy-btn-green" onClick={exportCsv}>
@@ -593,7 +652,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               const seq = revealOrder === 'top_down' ? orderedList : [...orderedList].reverse();
               const nextCandidate = seq.find((x) => !revealedSet.has(x.p.id)) ?? null;
               const unrevealed = orderedList.filter((x) => !revealedSet.has(x.p.id));
-              const readyMana = players.filter((p) => p.mana >= 10);
+              const readyMana = players.filter((p) => p.mana >= manaThreshold);
               const manaCanOpen = game.phase !== 'final_ceremony' && game.stage < 6 && game.last_mana_round_key !== `${game.stage}-${game.round}`;
 
               return (

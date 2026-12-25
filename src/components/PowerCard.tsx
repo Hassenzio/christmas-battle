@@ -44,8 +44,9 @@ export function PowerCard({
   // FIX A6: per Roberto adatta il numero bersagli agli avversari reali in partite da 2-3 giocatori
   const needTargets = effPower === 'roberto' ? Math.min(3, others.length) : rawNeedTargets;
 
+  const threshold = Math.max(5, game.mana_threshold ?? 10);
   const canWindow = game.phase === 'mana_window' && rem > 0;
-  const hasMana = me.mana >= 10;
+  const hasMana = me.mana >= threshold;
   const targetsReady = targets.length === needTargets && (!isHumberto || copiedPower !== null);
   const canFire = canWindow && hasMana && !usedThisWindow && targetsReady && !busy;
 
@@ -114,13 +115,13 @@ export function PowerCard({
       {/* Charge indicator */}
       <div className="col" style={{ gap: 4 }}>
         <div className="row-between" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-          <span>Ricarica energia (attivo da 10, costa 10)</span>
+          <span>Ricarica energia (attivo a {threshold}, costa {threshold})</span>
           <span style={{ color: hasMana ? '#FFE98A' : '#BDD2EE' }}>
-            {hasMana ? 'PRONTO!' : `${me.mana}/10`}
+            {hasMana ? 'PRONTO!' : `${me.mana}/${threshold}`}
           </span>
         </div>
         <div className={`mana-bar ${hasMana ? 'ready' : ''}`}>
-          <div className={`mana-bar-fill ${hasMana ? 'charged' : ''}`} style={{ inlineSize: `${Math.min(100, (me.mana / 10) * 100)}%` }} />
+          <div className={`mana-bar-fill ${hasMana ? 'charged' : ''}`} style={{ inlineSize: `${Math.min(100, (me.mana / threshold) * 100)}%` }} />
         </div>
       </div>
 
@@ -242,10 +243,10 @@ export function PowerCard({
           : !canWindow
             ? 'DISPONIBILE NELLA FINESTRA MANA'
             : !hasMana
-              ? `SERVONO 10 MANA (HAI ${me.mana})`
+              ? `SERVONO ${threshold} MANA (HAI ${me.mana})`
               : busy
                 ? 'INVIO...'
-                : '⚡ ATTIVA POTERE! (-10 MANA)'}
+                : `⚡ ATTIVA POTERE! (-${threshold} MANA)`}
       </button>
     </div>
   );

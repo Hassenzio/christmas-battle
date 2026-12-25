@@ -31,6 +31,7 @@ export const api = {
       roundsPerStage?: number;
       quizzesPerRound?: number;
       includeFinal?: boolean;
+      manaThreshold?: number;
     },
   ) =>
     callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, {
@@ -39,6 +40,7 @@ export const api = {
       p_rounds_per_stage: config?.roundsPerStage,
       p_quizzes_per_round: config?.quizzesPerRound,
       p_include_final: config?.includeFinal,
+      p_mana_threshold: config?.manaThreshold,
     }),
   masterLogin: async (code: string, pin: string) => {
     const res = await callMutation<
@@ -121,6 +123,11 @@ export const api = {
     callMutation<{ ok: boolean }>(fnRef.masterShowOverall, { p_master_token: masterToken }),
   masterCloseOverall: (masterToken: string) =>
     callMutation<{ ok: boolean; phase: string }>(fnRef.masterCloseOverall, { p_master_token: masterToken }),
+  masterSetManaThreshold: (masterToken: string, threshold: number) =>
+    callMutation<{ ok: boolean; mana_threshold: number }>(fnRef.masterSetManaThreshold, {
+      p_master_token: masterToken,
+      p_threshold: threshold,
+    }),
   masterOpenMana: (masterToken: string, seconds = 60) =>
     callMutation<{ ok: boolean; seconds: number }>(fnRef.masterOpenMana, {
       p_master_token: masterToken,

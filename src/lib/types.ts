@@ -65,6 +65,7 @@ export interface Game {
   rounds_per_stage?: number;
   quizzes_per_round?: number;
   include_final?: boolean;
+  mana_threshold?: number;
   total_rounds?: number;
   created_at: string;
   updated_at: string;
