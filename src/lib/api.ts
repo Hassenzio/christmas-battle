@@ -19,7 +19,8 @@ async function callQuery<T>(ref: typeof fnRef.serverTime, args: Record<string, u
 }
 
 export const api = {
-  serverTime: () => callQuery<string>(fnRef.serverTime),
+  serverTime: (nonce?: number) =>
+    callQuery<string>(fnRef.serverTime, nonce !== undefined ? { nonce } : {}),
   lookupGameByCode: (code: string) =>
     callQuery<string | null>(fnRef.lookupGameByCode, { code: code.trim().toUpperCase() }),
   getSnapshot: (gameId: string, token?: string | null) =>

@@ -473,6 +473,8 @@ export function PlayerRoute({
             level={isShot ? 'extreme' : me.chosen_level ?? 'basic'}
             openedAt={game.q_opened_at}
             allowedMs={me.allowed_ms}
+            baseDurationMs={(game.round_time_sec ?? 10) * 1000}
+            boostActive={Boolean(activeBoostId)}
             myAnswer={me.answer}
             closed={game.phase === 'question_closed'}
             isShotCaster={amShotCaster}

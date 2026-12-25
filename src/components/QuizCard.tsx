@@ -11,6 +11,8 @@ interface QuizCardProps {
   level: AnyLevel;
   openedAt: string | null;
   allowedMs: number;
+  baseDurationMs?: number;
+  boostActive?: boolean;
   myAnswer: MyAnswer | null;
   closed: boolean;
   isShotCaster?: boolean;
@@ -26,6 +28,8 @@ export function QuizCard({
   level,
   openedAt,
   allowedMs,
+  baseDurationMs = 10000,
+  boostActive = false,
   myAnswer,
   closed,
   isShotCaster = false,
@@ -61,7 +65,7 @@ export function QuizCard({
   const secsDisplay = Math.ceil(rem / 1000);
   const ringR = 22;
   const ringC = 2 * Math.PI * ringR;
-  const boostActive = question.kind === 'normal' && allowedMs !== 10000;
+  const showBoost = question.kind === 'normal' && Boolean(boostActive) && allowedMs !== baseDurationMs;
   const expiredLocal = !closed && openedAt !== null && serverNowMs() > new Date(openedAt).getTime() + allowedMs;
 
   if (isShotCaster) {
@@ -105,9 +109,9 @@ export function QuizCard({
           <span className="pill" style={{ fontSize: '0.7rem' }}>
             {tMeta.emoji} {tMeta.label}
           </span>
-          {boostActive && (
-            <span className="pill" style={{ background: allowedMs > 10000 ? '#FFB300' : '#D62839', color: allowedMs > 10000 ? '#0A1428' : '#fff', fontSize: '0.68rem' }}>
-              {allowedMs > 10000 ? '🐺 15s BOOST' : '🐺 5s!'}
+          {showBoost && (
+            <span className="pill" style={{ background: allowedMs > baseDurationMs ? '#FFB300' : '#D62839', color: allowedMs > baseDurationMs ? '#0A1428' : '#fff', fontSize: '0.68rem' }}>
+              {allowedMs > baseDurationMs ? `🐺 ${Math.round(allowedMs / 1000)}s BOOST` : `🐺 ${Math.round(allowedMs / 1000)}s!`}
             </span>
           )}
         </div>

@@ -10,6 +10,7 @@
 
 import type * as characters from "../characters.js";
 import type * as game from "../game.js";
+import type * as minigameCatalog from "../minigameCatalog.js";
 import type * as quizBank from "../quizBank.js";
 
 import type {
@@ -21,6 +22,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   characters: typeof characters;
   game: typeof game;
+  minigameCatalog: typeof minigameCatalog;
   quizBank: typeof quizBank;
 }>;
 

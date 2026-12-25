@@ -1,7 +1,6 @@
 import { api } from './api';
 
 let offsetMs = 0;
-let synced = false;
 
 /**
  * Estimates server_time - Date.now() using the median of 5 RTT-compensated samples.
@@ -11,7 +10,7 @@ export async function syncClock(): Promise<number> {
   for (let i = 0; i < 5; i++) {
     try {
       const t0 = Date.now();
-      const serverIso = await api.serverTime();
+      const serverIso = await api.serverTime(t0 + i + Math.random());
       const t1 = Date.now();
       const rtt = t1 - t0;
       const serverMs = new Date(serverIso).getTime();
@@ -25,17 +24,13 @@ export async function syncClock(): Promise<number> {
   if (samples.length > 0) {
     samples.sort((a, b) => a - b);
     offsetMs = samples[Math.floor(samples.length / 2)];
-    synced = true;
   }
   return offsetMs;
 }
 
-export function nudgeClock(serverIso: string | undefined) {
-  if (!serverIso || synced) return;
-  const serverMs = new Date(serverIso).getTime();
-  if (Number.isFinite(serverMs)) {
-    offsetMs = serverMs - Date.now();
-  }
+export function nudgeClock(_serverIso: string | undefined) {
+  // Intentionally a no-op: reactive snapshots can carry a cached server_time.
+  // syncClock() with a fresh nonce is the single RTT-compensated source of offsetMs.
 }
 
 export function serverNowMs(): number {

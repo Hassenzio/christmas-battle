@@ -449,7 +449,7 @@ function addDelta(
 // ===================== QUERIES =====================
 
 export const serverTime = queryGeneric({
-  args: {},
+  args: { nonce: v.optional(v.number()) },
   handler: async () => new Date(Date.now()).toISOString(),
 });
 
