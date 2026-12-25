@@ -8,4 +8,6 @@ assets-src/
 playwright-report/
 test-results/
 tests/e2e/screenshots/
+__pycache__/
+*.pyc
 .DS_Store
