@@ -18,6 +18,8 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
   const [quizzes, setQuizzes] = useState(5);
   const [includeFinal, setIncludeFinal] = useState(true);
   const [manaThreshold, setManaThreshold] = useState(10);
+  const [roundTimeSec, setRoundTimeSec] = useState(10);
+  const [includeMinigame, setIncludeMinigame] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -39,6 +41,8 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               quizzesPerRound: quizzes,
               includeFinal,
               manaThreshold,
+              roundTimeSec,
+              includeMinigame,
             })
           : await api.masterLogin(code, pin);
       sessionStore.setMaster({
@@ -171,6 +175,34 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
                   <button type="button" className="stepper-btn" disabled={manaThreshold >= 20} onClick={() => setManaThreshold((m) => Math.min(20, m + 1))} aria-label="Aumenta soglia MANA">+</button>
                 </div>
               </div>
+
+              <div className="stepper-row">
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>⏱️ Tempo risposta quiz</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>Modificabile in ogni manche (5–60 s)</div>
+                </div>
+                <div className="stepper-ctrl">
+                  <button type="button" className="stepper-btn" disabled={roundTimeSec <= 5} onClick={() => setRoundTimeSec((s) => Math.max(5, s - 1))} aria-label="Riduci tempo quiz">−</button>
+                  <strong className="txt-outline" style={{ minInlineSize: 30, textAlign: 'center', fontSize: '1.1rem', color: '#FFE98A' }}>{roundTimeSec}s</strong>
+                  <button type="button" className="stepper-btn" disabled={roundTimeSec >= 60} onClick={() => setRoundTimeSec((s) => Math.min(60, s + 5))} aria-label="Aumenta tempo quiz">+</button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="stepper-row"
+                style={{ cursor: 'pointer', textAlign: 'left', inlineSize: '100%' }}
+                onClick={() => setIncludeMinigame((v) => !v)}
+                aria-pressed={includeMinigame}
+              >
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>🎮 Mini-Game a fine manche</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>Sudoku, Puzzle, UNO, Impiccato e altri (30s+)</div>
+                </div>
+                <span className="pill" style={{ background: includeMinigame ? '#2A9D5C' : '#334155', fontSize: '0.72rem' }}>
+                  {includeMinigame ? 'ON' : 'OFF'}
+                </span>
+              </button>
 
               <button
                 type="button"

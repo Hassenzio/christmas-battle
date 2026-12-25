@@ -20,12 +20,13 @@ export default defineSchema({
     stage: v.number(),
     round: v.number(),
     q_index: v.number(),
-    q_kind: v.union(v.literal('normal'), v.literal('shot')),
+    q_kind: v.union(v.literal('normal'), v.literal('shot'), v.literal('minigame')),
     qkey: v.union(v.string(), v.null()),
     shot_seq: v.number(),
     q_prep_deadline: v.union(v.number(), v.null()),
     q_opened_at: v.union(v.number(), v.null()),
     q_deadline: v.union(v.number(), v.null()),
+    q_duration_ms: v.optional(v.number()),
     reveal_kind: v.union(v.literal('round'), v.literal('overall'), v.literal('final'), v.null()),
     reveal_step: v.number(),
     reveal_order: v.optional(v.union(v.literal('bottom_up'), v.literal('top_down'))),
@@ -52,6 +53,8 @@ export default defineSchema({
     quizzes_per_round: v.optional(v.number()),
     include_final: v.optional(v.boolean()),
     mana_threshold: v.optional(v.number()),
+    round_time_sec: v.optional(v.number()),
+    include_minigame: v.optional(v.boolean()),
     created_at: v.number(),
     updated_at: v.number(),
     // Campi server-only: MAI restituiti dalle query pubbliche
@@ -111,12 +114,22 @@ export default defineSchema({
   live_question: defineTable({
     game_id: v.id('games'),
     qkey: v.string(),
-    kind: v.union(v.literal('normal'), v.literal('shot')),
+    kind: v.union(v.literal('normal'), v.literal('shot'), v.literal('minigame')),
     theme: v.string(),
     variants: v.any(),
     correct_reveal: v.any(),
     updated_at: v.number(),
   }).index('by_game', ['game_id']),
+
+  minigame_plan: defineTable({
+    game_id: v.id('games'),
+    stage: v.number(),
+    round: v.number(),
+    minigame_id: v.string(),
+    minigame_type: v.string(),
+  })
+    .index('by_game', ['game_id'])
+    .index('by_game_round', ['game_id', 'stage', 'round']),
 
   question_choices: defineTable({
     game_id: v.id('games'),

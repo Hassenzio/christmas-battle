@@ -4,6 +4,7 @@ import { BottomHUD } from '../components/BottomHUD';
 import { Feed } from '../components/Feed';
 import { LevelPicker } from '../components/LevelPicker';
 import { MangaSequence } from '../components/MangaSequence';
+import { MinigameHost } from '../components/minigames/MinigameHost';
 import { PowerCard } from '../components/PowerCard';
 import { QuizCard } from '../components/QuizCard';
 import { RevealCeremony } from '../components/RevealCeremony';
@@ -243,6 +244,22 @@ export function PlayerRoute({
     }
   };
 
+  const handleMinigameSubmit = async (solved: boolean) => {
+    if (demoSnapshot || !session || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setBusy(true);
+    try {
+      await api.submitMinigame(session.token, solved);
+      showToast(solved ? '🏆 Mini-Game risolto!' : '⏰ Mini-Game concluso');
+      await refresh();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Errore invio mini-game');
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
   const handleUsePower = async (targets: string[], copiedPower?: CharacterId | null) => {
     if (demoSnapshot || !session) {
       showToast('Potere inviato in demo!');
@@ -427,10 +444,29 @@ export function PlayerRoute({
             chosenLevel={me.chosen_level}
             onChoose={handleChooseLevel}
             busy={busy}
+            isMinigame={live_question.kind === 'minigame'}
+            minigameTitle={live_question.variants?.title}
+            minigameEmoji={live_question.variants?.emoji}
+            minigameDurations={live_question.variants?.durations}
           />
         )}
 
-        {(game.phase === 'question_live' || game.phase === 'question_closed') && live_question && (
+        {(game.phase === 'question_live' || game.phase === 'question_closed') && live_question && live_question.kind === 'minigame' && (
+          <MinigameHost
+            key={game.qkey ?? 'mg'}
+            minigameId={String(live_question.variants?.minigame_id ?? '')}
+            level={(game.stage === 6 ? 'advanced' : me.chosen_level ?? 'basic') as QuizLevel}
+            openedAt={game.q_opened_at}
+            allowedMs={me.allowed_ms}
+            myAnswer={me.answer}
+            closed={game.phase === 'question_closed'}
+            characters={characters}
+            onSubmit={handleMinigameSubmit}
+            busy={busy}
+          />
+        )}
+
+        {(game.phase === 'question_live' || game.phase === 'question_closed') && live_question && live_question.kind !== 'minigame' && (
           <QuizCard
             key={game.qkey ?? 'live'}
             question={live_question}

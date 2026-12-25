@@ -14,6 +14,10 @@ interface LevelPickerProps {
   chosenLevel: QuizLevel | null;
   onChoose: (level: QuizLevel) => void;
   busy?: boolean;
+  isMinigame?: boolean;
+  minigameTitle?: string;
+  minigameEmoji?: string;
+  minigameDurations?: { basic: number; medium: number; advanced: number };
 }
 
 export function LevelPicker({
@@ -25,6 +29,10 @@ export function LevelPicker({
   chosenLevel,
   onChoose,
   busy = false,
+  isMinigame = false,
+  minigameTitle,
+  minigameEmoji,
+  minigameDurations,
 }: LevelPickerProps) {
   const [rem, setRem] = useState(() => remainingMs(prepDeadline));
   const tMeta = getThemeMeta(theme);
@@ -39,8 +47,8 @@ export function LevelPicker({
   return (
     <div className="toy-card col cb-phase-enter" style={{ gap: 12 }}>
       <div className="row-between">
-        <span className="pill" style={{ background: isFinal ? '#C99700' : '#D62839', color: '#fff' }}>
-          {isFinal ? `⭐ FINALE · ${qIndex}/${totalQuizzes}` : `QUIZ ${qIndex} / ${totalQuizzes}`}
+        <span className="pill" style={{ background: isMinigame ? '#9D4EDD' : isFinal ? '#C99700' : '#D62839', color: '#fff' }}>
+          {isMinigame ? '🎮 MINI-GAME' : isFinal ? `⭐ FINALE · ${qIndex}/${totalQuizzes}` : `QUIZ ${qIndex} / ${totalQuizzes}`}
         </span>
         <span className={`pill ${secs <= 2 ? 'quiz-urgent' : ''}`} style={{ color: '#FFE98A' }}>
           ⏱️ {secs} s
@@ -48,14 +56,18 @@ export function LevelPicker({
       </div>
 
       <div className="center" style={{ paddingBlock: 4 }}>
-        <div className="float-slow" style={{ fontSize: '2.5rem' }} aria-hidden="true">{tMeta.emoji}</div>
-        <h2 className="txt-outline-lg" style={{ fontSize: '1.55rem', color: '#FFE98A' }}>
-          {tMeta.label}
+        <div className="float-slow" style={{ fontSize: '2.5rem' }} aria-hidden="true">
+          {isMinigame ? minigameEmoji ?? '🎮' : tMeta.emoji}
+        </div>
+        <h2 className="txt-outline-lg" style={{ fontSize: '1.45rem', color: '#FFE98A' }}>
+          {isMinigame ? minigameTitle ?? 'Sfida Logica' : tMeta.label}
         </h2>
-        <p className="muted" style={{ fontSize: '0.88rem', marginTop: 4 }}>
+        <p className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>
           {isFinal
             ? 'Tappa Finale: livello ADVANCED obbligatorio (PREMIO ×2!)'
-            : 'Scegli la difficoltà! Chi non sceglie gioca BASIC.'}
+            : isMinigame
+              ? 'Scegli difficoltà e tempo disponibile!'
+              : 'Scegli la difficoltà! Chi non sceglie gioca BASIC.'}
         </p>
       </div>
 
@@ -64,7 +76,9 @@ export function LevelPicker({
           className="toy-btn toy-btn-red"
           style={{ inlineSize: '100%', cursor: 'default', flexDirection: 'column', gap: 2, paddingBlock: 16 }}
         >
-          <span style={{ fontSize: '1.25rem' }}>🔥 ADVANCED · 3 MINIDONI</span>
+          <span style={{ fontSize: '1.2rem' }}>
+            🔥 ADVANCED · 3 MINIDONI{isMinigame && minigameDurations ? ` · ${minigameDurations.advanced}s` : ''}
+          </span>
           <span style={{ fontSize: '0.82rem', fontFamily: 'var(--cb-font-body)' }}>
             Attendi il VIA del Master!
           </span>
@@ -74,6 +88,7 @@ export function LevelPicker({
           {(['basic', 'medium', 'advanced'] as QuizLevel[]).map((lvl) => {
             const m = LEVEL_META[lvl];
             const selected = (chosenLevel ?? 'basic') === lvl && chosenLevel !== null;
+            const dur = isMinigame && minigameDurations ? ` · ${minigameDurations[lvl]}s` : '';
             return (
               <button
                 key={lvl}
@@ -94,7 +109,7 @@ export function LevelPicker({
                   transform: selected ? 'scale(1.02)' : undefined,
                 }}
               >
-                <span>{selected ? '✓ ' : ''}{m.label}</span>
+                <span>{selected ? '✓ ' : ''}{m.label}{dur}</span>
                 <span style={{ fontFamily: 'var(--cb-font-body)', fontWeight: 700, fontSize: '0.9rem' }}>
                   🍬 {m.desc}
                 </span>

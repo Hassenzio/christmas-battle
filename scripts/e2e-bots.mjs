@@ -41,6 +41,7 @@ const fn = {
   chooseLevel: makeFunctionReference('game:chooseLevel'),
   masterGo: makeFunctionReference('game:masterGo'),
   submitAnswer: makeFunctionReference('game:submitAnswer'),
+  submitMinigame: makeFunctionReference('game:submitMinigame'),
   masterClose: makeFunctionReference('game:masterClose'),
   masterFinishRound: makeFunctionReference('game:masterFinishRound'),
   masterRevealNext: makeFunctionReference('game:masterRevealNext'),
@@ -90,6 +91,17 @@ for (let q = 1; q <= 5; q++) {
   }
   await http.mutation(fn.masterClose, { p_master_token: master_token });
 }
+
+console.log('3b) Mini-Game di fine manche...');
+await http.mutation(fn.masterPrepare, { p_master_token: master_token });
+for (const c of CHARS) {
+  await http.mutation(fn.chooseLevel, { p_token: players[c].token, p_level: 'basic' });
+}
+await http.mutation(fn.masterGo, { p_master_token: master_token });
+for (const c of CHARS) {
+  await http.mutation(fn.submitMinigame, { p_token: players[c].token, p_solved: c !== 'humberto' });
+}
+await http.mutation(fn.masterClose, { p_master_token: master_token });
 
 await http.mutation(fn.masterFinishRound, { p_master_token: master_token });
 for (let i = 0; i < 7; i++) await http.mutation(fn.masterRevealNext, { p_master_token: master_token });

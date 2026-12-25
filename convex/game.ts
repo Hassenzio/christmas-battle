@@ -1,6 +1,7 @@
 import { mutationGeneric, queryGeneric, type GenericMutationCtx, type GenericQueryCtx } from 'convex/server';
 import { v, type GenericId } from 'convex/values';
 import { CHARACTERS, CHARACTER_MAP } from './characters';
+import { MINIGAME_BY_ID, MINIGAME_CATALOG, MINIGAME_TYPES } from './minigameCatalog';
 import { QUIZ_BANK, QUIZ_BY_ID, type QuizQuestion } from './quizBank';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -80,12 +81,17 @@ function getGameConfig(g: Doc<'games'>) {
   const quizzesPerRound = Math.max(1, Math.min(5, Math.floor(g.quizzes_per_round ?? 5)));
   const includeFinal = g.include_final ?? true;
   const manaThreshold = Math.max(6, Math.min(20, Math.floor(g.mana_threshold ?? 10)));
+  const roundTimeSec = Math.max(5, Math.min(60, Math.floor(g.round_time_sec ?? 10)));
+  const includeMinigame = g.include_minigame ?? true;
   return {
     stagesCount,
     roundsPerStage,
     quizzesPerRound,
     includeFinal,
     manaThreshold,
+    roundTimeSec,
+    includeMinigame,
+    slotsPerRound: quizzesPerRound + (includeMinigame ? 1 : 0),
     totalRounds: stagesCount * roundsPerStage + (includeFinal ? 1 : 0),
   };
 }
@@ -106,16 +112,29 @@ function nextRoundKey(g: Doc<'games'>): string | null {
   return cfg.includeFinal ? '6-1' : null;
 }
 
-function allowedMsFor(game: Doc<'games'>, playerId: Id<'players'>): number {
+function allowedMsFor(
+  game: Doc<'games'>,
+  playerId: Id<'players'>,
+  chosenLevel?: string | null,
+  minigameDurations?: { basic: number; medium: number; advanced: number } | null,
+): number {
   if (game.q_kind === 'shot') return 10000;
+  if (game.q_kind === 'minigame') {
+    const effLvl = (game.stage === 6 ? 'advanced' : chosenLevel ?? 'basic') as 'basic' | 'medium' | 'advanced';
+    if (minigameDurations && minigameDurations[effLvl]) {
+      return minigameDurations[effLvl] * 1000;
+    }
+    return game.q_duration_ms ?? 35000;
+  }
+  const baseMs = Math.max(5, Math.min(60, Math.floor(game.round_time_sec ?? 10))) * 1000;
   if (
     game.boost_round_key &&
     game.boost_round_key === roundKey(game.stage, game.round) &&
     game.boost_player_id
   ) {
-    return game.boost_player_id === playerId ? 15000 : 5000;
+    return game.boost_player_id === playerId ? baseMs + 5000 : Math.max(3000, baseMs - 5000);
   }
-  return 10000;
+  return baseMs;
 }
 
 function levelPoints(level: string): number {
@@ -159,6 +178,9 @@ function sanitizeGame(g: Doc<'games'>) {
     quizzes_per_round: cfg.quizzesPerRound,
     include_final: cfg.includeFinal,
     mana_threshold: cfg.manaThreshold,
+    round_time_sec: cfg.roundTimeSec,
+    include_minigame: cfg.includeMinigame,
+    slots_per_round: cfg.slotsPerRound,
     total_rounds: cfg.totalRounds,
     created_at: new Date(g.created_at).toISOString(),
     updated_at: new Date(g.updated_at).toISOString(),
@@ -219,6 +241,49 @@ function pickQuestion(theme: string, level: 'basic' | 'medium' | 'advanced', use
   const picked = pool[Math.floor(Math.random() * pool.length)];
   used.add(picked.id);
   return picked;
+}
+
+async function generateMinigamePlan(
+  ctx: MCtx,
+  gameId: Id<'games'>,
+  cfg: { stagesCount: number; roundsPerStage: number; includeFinal: boolean },
+) {
+  const usedIds = new Set<string>();
+  let typeIdx = Math.floor(Math.random() * MINIGAME_TYPES.length);
+  const pickForRound = async (stage: number, round: number) => {
+    const t = MINIGAME_TYPES[typeIdx % MINIGAME_TYPES.length];
+    typeIdx += 1;
+    const unused = MINIGAME_CATALOG.filter((m) => m.type === t && !usedIds.has(m.id));
+    const pool = unused.length > 0 ? unused : MINIGAME_CATALOG.filter((m) => m.type === t);
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    usedIds.add(chosen.id);
+    await ctx.db.insert('minigame_plan', {
+      game_id: gameId,
+      stage,
+      round,
+      minigame_id: chosen.id,
+      minigame_type: chosen.type,
+    });
+  };
+  for (let stage = 1; stage <= cfg.stagesCount; stage++) {
+    for (let round = 1; round <= cfg.roundsPerStage; round++) {
+      await pickForRound(stage, round);
+    }
+  }
+  if (cfg.includeFinal) {
+    await pickForRound(6, 1);
+  }
+}
+
+async function getCurrentMinigameMeta(ctx: QCtx | MCtx, game: Doc<'games'>) {
+  const plan = await ctx.db
+    .query('minigame_plan')
+    .withIndex('by_game_round', (q: any) =>
+      q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round),
+    )
+    .unique();
+  if (!plan) return null;
+  return MINIGAME_BY_ID[plan.minigame_id] ?? null;
 }
 
 async function generateRoundPlan(
@@ -356,7 +421,7 @@ async function upsertLiveQuestion(
   gameId: Id<'games'>,
   data: {
     qkey: string;
-    kind: 'normal' | 'shot';
+    kind: 'normal' | 'shot' | 'minigame';
     theme: string;
     variants: unknown;
     correct_reveal: unknown;
@@ -561,8 +626,13 @@ export const getSnapshot = queryGeneric({
             character_id: me.character_id,
             premio: me.premio,
             mana: me.mana,
-            allowed_ms: allowedMsFor(game, me._id),
-            chosen_level: game.stage === 6 && game.q_kind === 'normal' ? 'advanced' : myLevel,
+            allowed_ms: allowedMsFor(
+              game,
+              me._id,
+              myLevel,
+              game.q_kind === 'minigame' && liveQ?.variants?.durations ? liveQ.variants.durations : null,
+            ),
+            chosen_level: game.stage === 6 && game.q_kind !== 'shot' ? 'advanced' : myLevel,
             answer: myAnswer
               ? {
                   qkey: myAnswer.qkey,
@@ -590,10 +660,21 @@ export const createGame = mutationGeneric({
     p_quizzes_per_round: v.optional(v.number()),
     p_include_final: v.optional(v.boolean()),
     p_mana_threshold: v.optional(v.number()),
+    p_round_time_sec: v.optional(v.number()),
+    p_include_minigame: v.optional(v.boolean()),
   },
   handler: async (
     ctx,
-    { p_pin, p_stages_count, p_rounds_per_stage, p_quizzes_per_round, p_include_final, p_mana_threshold },
+    {
+      p_pin,
+      p_stages_count,
+      p_rounds_per_stage,
+      p_quizzes_per_round,
+      p_include_final,
+      p_mana_threshold,
+      p_round_time_sec,
+      p_include_minigame,
+    },
   ) => {
     const cleanPin = p_pin.trim();
     if (cleanPin.length < 4) throw new Error('Il PIN Master deve avere almeno 4 caratteri');
@@ -603,6 +684,8 @@ export const createGame = mutationGeneric({
     const quizzesPerRound = Math.max(1, Math.min(5, Math.floor(p_quizzes_per_round ?? 5)));
     const includeFinal = p_include_final ?? true;
     const manaThreshold = Math.max(6, Math.min(20, Math.floor(p_mana_threshold ?? 10)));
+    const roundTimeSec = Math.max(5, Math.min(60, Math.floor(p_round_time_sec ?? 10)));
+    const includeMinigame = p_include_minigame ?? true;
 
     let code = '';
     for (let i = 0; i < 30; i++) {
@@ -651,6 +734,8 @@ export const createGame = mutationGeneric({
       quizzes_per_round: quizzesPerRound,
       include_final: includeFinal,
       mana_threshold: manaThreshold,
+      round_time_sec: roundTimeSec,
+      include_minigame: includeMinigame,
       created_at: now,
       updated_at: now,
       master_token: masterToken,
@@ -661,6 +746,9 @@ export const createGame = mutationGeneric({
     });
 
     await generateRoundPlan(ctx, gameId, { stagesCount, roundsPerStage, quizzesPerRound, includeFinal });
+    if (includeMinigame) {
+      await generateMinigamePlan(ctx, gameId, { stagesCount, roundsPerStage, includeFinal });
+    }
     await logEvent(ctx, gameId, 'game_created', { code });
 
     return { game_id: gameId, code, master_token: masterToken };
@@ -836,18 +924,62 @@ export const masterStart = mutationGeneric({
   },
 });
 
+export const masterSetRoundTime = mutationGeneric({
+  args: { p_master_token: v.string(), p_seconds: v.number() },
+  handler: async (ctx, { p_master_token, p_seconds }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const val = Math.max(5, Math.min(60, Math.floor(p_seconds)));
+    await ctx.db.patch(game._id, { round_time_sec: val, updated_at: Date.now() });
+    await logEvent(ctx, game._id, 'round_time_changed', { round_time_sec: val });
+    return { ok: true, round_time_sec: val };
+  },
+});
+
 export const masterPrepare = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (game.paused) throw new Error('La partita è in pausa');
-    if (!(game.phase === 'round_intro' || (game.phase === 'question_closed' && game.q_kind === 'normal'))) {
-      throw new Error('Stato non valido per preparare il prossimo quiz');
+    if (!(game.phase === 'round_intro' || (game.phase === 'question_closed' && game.q_kind !== 'shot'))) {
+      throw new Error('Stato non valido per preparare il prossimo elemento');
     }
     const cfg = getGameConfig(game);
     const nextQ = game.q_index + 1;
-    if (nextQ > cfg.quizzesPerRound) {
-      throw new Error(`Tutti i ${cfg.quizzesPerRound} quiz della manche sono completati: calcola la classifica`);
+    if (nextQ > cfg.slotsPerRound) {
+      throw new Error(`Tutti i ${cfg.slotsPerRound} turni della manche sono completati: calcola la classifica`);
+    }
+
+    const now = Date.now();
+    // Slot finale = Mini-Game logico/manuale (se abilitato)!
+    if (cfg.includeMinigame && nextQ === cfg.quizzesPerRound + 1) {
+      const meta = await getCurrentMinigameMeta(ctx, game);
+      if (!meta) throw new Error('Piano mini-game mancante per questa manche');
+      const qkey = `${game.stage}-${game.round}-mg`;
+      await upsertLiveQuestion(ctx, game._id, {
+        qkey,
+        kind: 'minigame',
+        theme: meta.type,
+        variants: {
+          minigame_id: meta.id,
+          minigame_type: meta.type,
+          title: meta.title,
+          emoji: meta.emoji,
+          durations: meta.durations,
+        },
+        correct_reveal: null,
+      });
+      await ctx.db.patch(game._id, {
+        phase: 'question_prep',
+        q_kind: 'minigame',
+        q_index: nextQ,
+        qkey,
+        q_prep_deadline: now + 6000,
+        q_opened_at: null,
+        q_deadline: null,
+        q_duration_ms: meta.durations.advanced * 1000,
+        updated_at: now,
+      });
+      return { ok: true, qkey, theme: meta.type, kind: 'minigame' };
     }
 
     const qkey = `${game.stage}-${game.round}-${nextQ}`;
@@ -859,7 +991,6 @@ export const masterPrepare = mutationGeneric({
       .unique();
     if (!plan) throw new Error('Piano domande mancante');
 
-    const now = Date.now();
     await upsertLiveQuestion(ctx, game._id, {
       qkey,
       kind: 'normal',
@@ -877,7 +1008,7 @@ export const masterPrepare = mutationGeneric({
       q_deadline: null,
       updated_at: now,
     });
-    return { ok: true, qkey, theme: plan.theme };
+    return { ok: true, qkey, theme: plan.theme, kind: 'normal' };
   },
 });
 
@@ -888,7 +1019,7 @@ export const chooseLevel = mutationGeneric({
     const game = await ctx.db.get(player.game_id);
     if (!game) throw new Error('Partita non trovata');
     if (game.paused) throw new Error('La partita è in pausa');
-    if (game.phase !== 'question_prep' || game.q_kind !== 'normal' || !game.qkey) {
+    if (game.phase !== 'question_prep' || game.q_kind === 'shot' || !game.qkey) {
       throw new Error('La scelta della difficoltà non è aperta');
     }
     if (!['basic', 'medium', 'advanced'].includes(p_level)) throw new Error('Livello non valido');
@@ -920,14 +1051,41 @@ export const masterGo = mutationGeneric({
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (game.paused) throw new Error('La partita è in pausa');
-    if (game.phase !== 'question_prep' || game.q_kind !== 'normal' || !game.qkey) {
-      throw new Error('Prepara prima la domanda');
+    if (game.phase !== 'question_prep' || game.q_kind === 'shot' || !game.qkey) {
+      throw new Error('Prepara prima la domanda o il mini-game');
     }
+    const now = Date.now();
+    if (game.q_kind === 'minigame') {
+      const meta = await getCurrentMinigameMeta(ctx, game);
+      if (!meta) throw new Error('Mini-game mancante');
+      const choices = await ctx.db
+        .query('question_choices')
+        .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
+        .collect();
+      const maxChosen =
+        game.stage === 6
+          ? meta.durations.advanced
+          : choices.reduce(
+              (acc: number, c: Doc<'question_choices'>) =>
+                Math.max(acc, meta.durations[c.level as 'basic' | 'medium' | 'advanced'] ?? meta.durations.basic),
+              meta.durations.basic,
+            );
+      const durationSec = Math.max(30, maxChosen);
+      await ctx.db.patch(game._id, {
+        phase: 'question_live',
+        q_opened_at: now,
+        q_deadline: now + durationSec * 1000,
+        q_duration_ms: durationSec * 1000,
+        updated_at: now,
+      });
+      return { ok: true, duration_sec: durationSec, kind: 'minigame' };
+    }
+
     const built = await buildNormalVariants(ctx, game._id, game.stage, game.round, game.q_index);
+    const baseSec = getGameConfig(game).roundTimeSec;
     const hasBoost =
       game.boost_round_key === roundKey(game.stage, game.round) && Boolean(game.boost_player_id);
-    const durationSec = hasBoost ? 15 : 10;
-    const now = Date.now();
+    const durationSec = hasBoost ? baseSec + 5 : baseSec;
 
     await upsertLiveQuestion(ctx, game._id, {
       qkey: game.qkey,
@@ -940,9 +1098,59 @@ export const masterGo = mutationGeneric({
       phase: 'question_live',
       q_opened_at: now,
       q_deadline: now + durationSec * 1000,
+      q_duration_ms: durationSec * 1000,
       updated_at: now,
     });
-    return { ok: true, duration_sec: durationSec };
+    return { ok: true, duration_sec: durationSec, kind: 'normal' };
+  },
+});
+
+export const submitMinigame = mutationGeneric({
+  args: { p_token: v.string(), p_solved: v.boolean() },
+  handler: async (ctx, { p_token, p_solved }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game) throw new Error('Partita non trovata');
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'question_live' || game.q_kind !== 'minigame' || !game.qkey || game.q_opened_at === null) {
+      throw new Error('Tempo scaduto o mini-game non attivo');
+    }
+    const dup = await ctx.db
+      .query('answers')
+      .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', player._id).eq('qkey', game.qkey!))
+      .unique();
+    if (dup) throw new Error('Hai già concluso questo mini-game');
+
+    const ch = await ctx.db
+      .query('question_choices')
+      .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', player._id).eq('qkey', game.qkey!))
+      .unique();
+    const level = (game.stage === 6 ? 'advanced' : ch?.level ?? 'basic') as 'basic' | 'medium' | 'advanced';
+    const meta = await getCurrentMinigameMeta(ctx, game);
+    const allowed = allowedMsFor(game, player._id, level, meta?.durations ?? null);
+    const now = Date.now();
+    const rawElapsed = Math.max(0, Math.floor(now - game.q_opened_at));
+    if (rawElapsed > allowed + 2000) {
+      throw new Error('Tempo scaduto');
+    }
+    const elapsedMs = Math.min(rawElapsed, allowed);
+    const minidoni = p_solved ? levelPoints(level) : 0;
+
+    await ctx.db.insert('answers', {
+      game_id: game._id,
+      player_id: player._id,
+      stage: game.stage,
+      round: game.round,
+      qkey: game.qkey,
+      level,
+      choice: p_solved ? 1 : 0,
+      correct: p_solved,
+      elapsed_ms: elapsedMs,
+      minidoni,
+      answered_at: now,
+    });
+    await ctx.db.patch(player._id, { answered_qkey: game.qkey, last_seen: now });
+    return { ok: true, level, elapsed_ms: elapsedMs, solved: p_solved };
   },
 });
 
@@ -1042,10 +1250,11 @@ export const masterClose = mutationGeneric({
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (game.paused) throw new Error('La partita è in pausa');
-    if (game.phase !== 'question_live' || game.q_kind !== 'normal' || !game.qkey) {
-      throw new Error('Nessun quiz normale attivo da chiudere');
+    if (game.phase !== 'question_live' || game.q_kind === 'shot' || !game.qkey) {
+      throw new Error('Nessun quiz o mini-game attivo da chiudere');
     }
 
+    const mgMeta = game.q_kind === 'minigame' ? await getCurrentMinigameMeta(ctx, game) : null;
     const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
     const now = Date.now();
     for (const p of players) {
@@ -1073,11 +1282,17 @@ export const masterClose = mutationGeneric({
           level: lvl,
           choice: null,
           correct: false,
-          elapsed_ms: allowedMsFor(game, p._id),
+          elapsed_ms: allowedMsFor(game, p._id, lvl, mgMeta?.durations ?? null),
           minidoni: 0,
           answered_at: now,
         });
       }
+    }
+
+    if (game.q_kind === 'minigame') {
+      await recomputeRoundStats(ctx, game._id, game.stage, game.round);
+      await ctx.db.patch(game._id, { phase: 'question_closed', updated_at: now });
+      return { ok: true, correct_reveal: {} };
     }
 
     const built = await buildNormalVariants(ctx, game._id, game.stage, game.round, game.q_index);
@@ -1100,11 +1315,11 @@ export const masterRedoQuestion = mutationGeneric({
     const game = await assertMaster(ctx, p_master_token);
     if (game.paused) throw new Error('La partita è in pausa');
     if (
-      game.q_kind !== 'normal' ||
+      game.q_kind === 'shot' ||
       !game.qkey ||
       !['question_prep', 'question_live', 'question_closed'].includes(game.phase)
     ) {
-      throw new Error('Puoi ripetere solo il quiz corrente');
+      throw new Error('Puoi ripetere solo il turno corrente');
     }
 
     const oldAnswers = await ctx.db
@@ -1152,8 +1367,8 @@ export const masterFinishRound = mutationGeneric({
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
     const cfg = getGameConfig(game);
-    if (game.phase !== 'question_closed' || game.q_kind !== 'normal' || game.q_index !== cfg.quizzesPerRound) {
-      throw new Error(`La manche non è pronta per il calcolo finale (servono ${cfg.quizzesPerRound} quiz chiusi)`);
+    if (game.phase !== 'question_closed' || game.q_kind === 'shot' || game.q_index !== cfg.slotsPerRound) {
+      throw new Error(`La manche non è pronta per il calcolo finale (servono ${cfg.slotsPerRound} turni chiusi)`);
     }
 
     await recomputeRoundStats(ctx, game._id, game.stage, game.round);

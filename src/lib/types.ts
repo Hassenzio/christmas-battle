@@ -41,7 +41,7 @@ export interface Game {
   stage: number;
   round: number;
   q_index: number;
-  q_kind: 'normal' | 'shot';
+  q_kind: 'normal' | 'shot' | 'minigame';
   qkey: string | null;
   shot_seq: number;
   q_prep_deadline: string | null;
@@ -66,6 +66,9 @@ export interface Game {
   quizzes_per_round?: number;
   include_final?: boolean;
   mana_threshold?: number;
+  round_time_sec?: number;
+  include_minigame?: boolean;
+  slots_per_round?: number;
   total_rounds?: number;
   created_at: string;
   updated_at: string;
@@ -93,9 +96,9 @@ export interface QuestionVariant {
 export interface LiveQuestion {
   game_id: string;
   qkey: string;
-  kind: 'normal' | 'shot';
+  kind: 'normal' | 'shot' | 'minigame';
   theme: string;
-  variants: Partial<Record<AnyLevel, QuestionVariant>> | null;
+  variants: Record<string, any> | null;
   correct_reveal: Partial<Record<AnyLevel, number>> | null;
   updated_at: string;
 }

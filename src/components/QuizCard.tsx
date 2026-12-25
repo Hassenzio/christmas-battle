@@ -165,7 +165,7 @@ export function QuizCard({
       </div>
 
       <div className="col" style={{ gap: 9 }}>
-        {(variant?.options ?? []).map((opt, idx) => {
+        {(variant?.options ?? []).map((opt: string, idx: number) => {
           const isMine = myAnswer?.choice === idx;
           const isCorrectOpt = revealedCorrect === idx;
           let cls = 'quiz-opt';

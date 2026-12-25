@@ -3,6 +3,7 @@ import { convexTest } from 'convex-test';
 import { makeFunctionReference } from 'convex/server';
 import schema from '../../convex/schema';
 import * as gameMod from '../../convex/game';
+import { MINIGAME_CATALOG, MINIGAME_TYPES } from '../../convex/minigameCatalog';
 
 const modules = {
   '../../convex/game.ts': () => Promise.resolve(gameMod),
@@ -17,10 +18,12 @@ const fn = {
   masterLogin: makeFunctionReference<'mutation'>('game:masterLogin'),
   joinGame: makeFunctionReference<'mutation'>('game:joinGame'),
   masterStart: makeFunctionReference<'mutation'>('game:masterStart'),
+  masterSetRoundTime: makeFunctionReference<'mutation'>('game:masterSetRoundTime'),
   masterPrepare: makeFunctionReference<'mutation'>('game:masterPrepare'),
   chooseLevel: makeFunctionReference<'mutation'>('game:chooseLevel'),
   masterGo: makeFunctionReference<'mutation'>('game:masterGo'),
   submitAnswer: makeFunctionReference<'mutation'>('game:submitAnswer'),
+  submitMinigame: makeFunctionReference<'mutation'>('game:submitMinigame'),
   masterClose: makeFunctionReference<'mutation'>('game:masterClose'),
   masterRedoQuestion: makeFunctionReference<'mutation'>('game:masterRedoQuestion'),
   masterFinishRound: makeFunctionReference<'mutation'>('game:masterFinishRound'),
@@ -127,7 +130,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
   });
 
   it('A1 + A2 + manche completa (PREMIO 7..1, MANA 7..3 esclusi ultimi 2, ripeti quiz, pausa)', async () => {
-    const { game_id, code, master_token } = (await t.mutation(fn.createGame, { p_pin: '2512' })) as any;
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_include_minigame: false,
+    })) as any;
     const players: Record<string, any> = {};
     for (const c of CHARS) {
       players[c] = await t.mutation(fn.joinGame, { p_code: code, p_character_id: c, p_token: null });
@@ -236,7 +242,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
   });
 
   it('7 poteri MANA (soglia 11, floor 0, Salvatore shot, Marco boost, Humberto copia) + Finale x2', async () => {
-    const { game_id, code, master_token } = (await t.mutation(fn.createGame, { p_pin: '2512' })) as any;
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_include_minigame: false,
+    })) as any;
     const players: Record<string, any> = {};
     for (const c of CHARS) {
       players[c] = await t.mutation(fn.joinGame, { p_code: code, p_character_id: c, p_token: null });
@@ -432,6 +441,7 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       p_rounds_per_stage: 2,
       p_quizzes_per_round: 3,
       p_include_final: true,
+      p_include_minigame: false,
     })) as any;
 
     const plans = await t.run(async (ctx: any) =>
@@ -466,7 +476,7 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     }
 
     // 4th quiz rejected because quizzes_per_round = 3
-    await expect(t.mutation(fn.masterPrepare, { p_master_token: master_token })).rejects.toThrow(/3 quiz/);
+    await expect(t.mutation(fn.masterPrepare, { p_master_token: master_token })).rejects.toThrow(/3 turni/);
     const fin = (await t.mutation(fn.masterFinishRound, { p_master_token: master_token })) as any;
     expect(fin.ok).toBe(true);
 
@@ -518,5 +528,60 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const next1 = (await t.mutation(fn.masterNext, { p_master_token: master_token })) as any;
     expect(next1.stage).toBe(1);
     expect(next1.round).toBe(2);
+  });
+
+  it('48 mini-game (6x8, timer >= 30s) + tempo risposta per manche personalizzato', async () => {
+    expect(MINIGAME_TYPES.length).toBe(8);
+    expect(MINIGAME_CATALOG.length).toBe(48);
+    for (const type of MINIGAME_TYPES) {
+      const ofType = MINIGAME_CATALOG.filter((m) => m.type === type);
+      expect(ofType.length).toBe(6);
+      for (const m of ofType) {
+        expect(m.durations.basic).toBeGreaterThanOrEqual(30);
+        expect(m.durations.medium).toBeGreaterThan(m.durations.basic);
+        expect(m.durations.advanced).toBeGreaterThan(m.durations.medium);
+      }
+    }
+
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 1,
+      p_rounds_per_stage: 1,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: true,
+    })) as any;
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+
+    // Master imposta tempo quiz personalizzato per la manche -> 15 s
+    await t.mutation(fn.masterSetRoundTime, { p_master_token: master_token, p_seconds: 15 });
+    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+    const sQuiz = (await t.query(fn.getSnapshot, { game_id, token: p1.token })) as any;
+    expect(sQuiz.me.allowed_ms).toBe(15000);
+    await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: 0 });
+    await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: 0 });
+    await t.mutation(fn.masterClose, { p_master_token: master_token });
+
+    // Slot 2 = Mini-Game!
+    const prepMg = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    expect(prepMg.kind).toBe('minigame');
+    await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'advanced' });
+    await t.mutation(fn.chooseLevel, { p_token: p2.token, p_level: 'basic' });
+    const goMg = (await t.mutation(fn.masterGo, { p_master_token: master_token })) as any;
+    expect(goMg.duration_sec).toBeGreaterThanOrEqual(30);
+
+    const sMg = (await t.query(fn.getSnapshot, { game_id, token: p1.token })) as any;
+    expect(sMg.me.allowed_ms).toBeGreaterThanOrEqual(50000);
+
+    const r1 = (await t.mutation(fn.submitMinigame, { p_token: p1.token, p_solved: true })) as any;
+    expect(r1.solved).toBe(true);
+    await t.mutation(fn.submitMinigame, { p_token: p2.token, p_solved: false });
+    await t.mutation(fn.masterClose, { p_master_token: master_token });
+
+    const fin = (await t.mutation(fn.masterFinishRound, { p_master_token: master_token })) as any;
+    expect(fin.ok).toBe(true);
   });
 });

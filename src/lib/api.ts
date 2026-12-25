@@ -32,6 +32,8 @@ export const api = {
       quizzesPerRound?: number;
       includeFinal?: boolean;
       manaThreshold?: number;
+      roundTimeSec?: number;
+      includeMinigame?: boolean;
     },
   ) =>
     callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, {
@@ -41,6 +43,8 @@ export const api = {
       p_quizzes_per_round: config?.quizzesPerRound,
       p_include_final: config?.includeFinal,
       p_mana_threshold: config?.manaThreshold,
+      p_round_time_sec: config?.roundTimeSec,
+      p_include_minigame: config?.includeMinigame,
     }),
   masterLogin: async (code: string, pin: string) => {
     const res = await callMutation<
@@ -102,10 +106,20 @@ export const api = {
     }),
   masterStart: (masterToken: string) =>
     callMutation<{ ok: boolean }>(fnRef.masterStart, { p_master_token: masterToken }),
+  masterSetRoundTime: (masterToken: string, seconds: number) =>
+    callMutation<{ ok: boolean; round_time_sec: number }>(fnRef.masterSetRoundTime, {
+      p_master_token: masterToken,
+      p_seconds: seconds,
+    }),
   masterPrepare: (masterToken: string) =>
-    callMutation<{ ok: boolean; qkey: string; theme: string }>(fnRef.masterPrepare, { p_master_token: masterToken }),
+    callMutation<{ ok: boolean; qkey: string; theme: string; kind?: string }>(fnRef.masterPrepare, { p_master_token: masterToken }),
   masterGo: (masterToken: string) =>
     callMutation<{ ok: boolean; duration_sec: number }>(fnRef.masterGo, { p_master_token: masterToken }),
+  submitMinigame: (token: string, solved: boolean) =>
+    callMutation<{ ok: boolean; level: string; elapsed_ms: number; solved: boolean }>(fnRef.submitMinigame, {
+      p_token: token,
+      p_solved: solved,
+    }),
   masterClose: (masterToken: string) =>
     callMutation<{ ok: boolean; correct_reveal: Record<string, number> }>(fnRef.masterClose, {
       p_master_token: masterToken,
