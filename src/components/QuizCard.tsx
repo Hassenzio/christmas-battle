@@ -63,8 +63,6 @@ export function QuizCard({
   const revealedCorrect = question.correct_reveal?.[level];
   const pct = Math.max(0, Math.min(1, rem / Math.max(1, allowedMs)));
   const secsDisplay = Math.ceil(rem / 1000);
-  const ringR = 22;
-  const ringC = 2 * Math.PI * ringR;
   const showBoost = question.kind === 'normal' && Boolean(boostActive) && allowedMs !== baseDurationMs;
   const expiredLocal = !closed && openedAt !== null && serverNowMs() > new Date(openedAt).getTime() + allowedMs;
 
@@ -116,23 +114,23 @@ export function QuizCard({
           )}
         </div>
 
-        {/* SVG ring timer */}
+        {/* Enlarged SVG ring timer */}
         <div
-          className={!closed && secsDisplay <= 3 ? 'quiz-urgent' : undefined}
-          style={{ position: 'relative', inlineSize: 52, blockSize: 52, flexShrink: 0, borderRadius: '50%' }}
+          className={!closed && secsDisplay <= 3 ? 'quiz-urgent cb-countdown-urgent' : undefined}
+          style={{ position: 'relative', inlineSize: 64, blockSize: 64, flexShrink: 0, borderRadius: '50%' }}
         >
-          <svg viewBox="0 0 52 52" style={{ inlineSize: '100%', blockSize: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
-            <circle cx="26" cy="26" r={ringR} fill="#071226" stroke="rgba(255,255,255,0.2)" strokeWidth="5" />
+          <svg viewBox="0 0 64 64" style={{ inlineSize: '100%', blockSize: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
+            <circle cx="32" cy="32" r={27} fill="#071226" stroke="rgba(255,255,255,0.2)" strokeWidth="6" />
             <circle
-              cx="26"
-              cy="26"
-              r={ringR}
+              cx="32"
+              cy="32"
+              r={27}
               fill="none"
-              stroke={closed ? '#42c97d' : secsDisplay <= 3 ? '#ff4d6d' : '#FFE066'}
-              strokeWidth="5"
+              stroke={closed ? '#42c97d' : secsDisplay <= 3 ? '#ff4d6d' : secsDisplay <= 6 ? '#f97316' : '#FFE066'}
+              strokeWidth="6"
               strokeLinecap="round"
-              strokeDasharray={ringC}
-              strokeDashoffset={ringC * (closed ? 0 : 1 - pct)}
+              strokeDasharray={2 * Math.PI * 27}
+              strokeDashoffset={(2 * Math.PI * 27) * (closed ? 0 : 1 - pct)}
             />
           </svg>
           <span
@@ -142,7 +140,7 @@ export function QuizCard({
               inset: 0,
               display: 'grid',
               placeItems: 'center',
-              fontSize: '1.15rem',
+              fontSize: '1.45rem',
               color: secsDisplay <= 3 && !closed ? '#ff9aa2' : '#FFE98A',
             }}
           >
@@ -150,6 +148,24 @@ export function QuizCard({
           </span>
         </div>
       </div>
+
+      {/* High-visibility full-width countdown bar */}
+      {!closed && (
+        <div
+          className={`cb-countdown-bar ${secsDisplay <= 3 ? 'cb-countdown-urgent' : ''}`}
+          role="timer"
+          aria-live="off"
+          aria-label={`Tempo rimasto ${secsDisplay} secondi`}
+        >
+          <div
+            className={`cb-countdown-fill ${secsDisplay <= 3 ? 'urgent' : secsDisplay <= 6 ? 'warn' : ''}`}
+            style={{ inlineSize: `${Math.round(pct * 100)}%` }}
+          />
+          <span className="cb-countdown-label">
+            {secsDisplay <= 3 ? `⚠️ ${secsDisplay} s!` : `⏱️ ${secsDisplay} s`}
+          </span>
+        </div>
+      )}
 
       <div
         style={{

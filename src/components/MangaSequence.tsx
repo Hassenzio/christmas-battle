@@ -10,24 +10,33 @@ interface MangaSequenceProps {
   event: PowerEvent;
   players: Player[];
   characters: Character[];
+  isMaster?: boolean;
   onFinish?: () => void;
 }
 
 /**
- * Sequenza animata Shonen Manga a 4 atti (~8.5 s):
- * 1) 0.0–1.8s: Cut-in diagonale + caricamento aura energetica del caster
- * 2) 1.8–4.2s: Flash + slam 3D della carta manga 2D + speed-lines rotanti + banner nome potere
- * 3) 4.2–6.0s: Onomatopea gigante + onda d'urto + coriandoli + shake impatto
- * 4) 6.0–8.5s: Scheda riepilogo + ingresso scaglionato dei delta punti di ogni giocatore
+ * Sequenza animata Shonen Manga a 4 atti (~8.4 s) differenziata per ciascuno dei 7 personaggi:
+ * - grido di battaglia unico (`spec.cry` + `spec.subCry`)
+ * - effetto sonoro firmato (`sfx.powerSignature(motif)`)
+ * - animazione / SVG tematico unico per ogni potere
+ * - failsafe temporale indipendente (10.2 s) + pulsante CHIUDI immediato per il Master
  */
-export function MangaSequence({ event, players, characters, onFinish }: MangaSequenceProps) {
+export function MangaSequence({
+  event,
+  players,
+  characters,
+  isMaster = false,
+  onFinish,
+}: MangaSequenceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const cutinRef = useRef<HTMLDivElement | null>(null);
   const chargePortraitRef = useRef<HTMLDivElement | null>(null);
   const splashRef = useRef<HTMLDivElement | null>(null);
   const speedRef = useRef<SVGSVGElement | null>(null);
+  const motifRef = useRef<HTMLDivElement | null>(null);
   const shockRef = useRef<HTMLDivElement | null>(null);
   const bannerRef = useRef<HTMLDivElement | null>(null);
+  const cryRef = useRef<HTMLDivElement | null>(null);
   const onomRef = useRef<HTMLDivElement | null>(null);
   const deltasRef = useRef<HTMLDivElement | null>(null);
   const flashRef = useRef<HTMLDivElement | null>(null);
@@ -53,6 +62,12 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
     doneRef.current = false;
   }, [event.id, effId, hasSplashAsset]);
 
+  const triggerManualClose = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onFinishRef.current?.();
+  };
+
   useEffect(() => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const finishOnce = () => {
@@ -60,38 +75,78 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
       doneRef.current = true;
       onFinishRef.current?.();
     };
+
+    // Hard wall-clock failsafe so backgrounded/throttled mobile tabs never hang power_playing
+    const failsafeId = window.setTimeout(finishOnce, reduce ? 3400 : 10200);
+
     sfx.powerCharge();
     haptics.medium();
 
     if (reduce) {
       setBurstOn(true);
       const t = window.setTimeout(finishOnce, 3000);
-      return () => window.clearTimeout(t);
+      return () => {
+        window.clearTimeout(t);
+        window.clearTimeout(failsafeId);
+      };
     }
 
     const tl = gsap.timeline({ onComplete: finishOnce });
+    const m = spec.motif;
 
-    // === ACT 1 (0.0–1.8s): Cut-in & Energy Charge ===
+    // === ACT 1 (0.0–1.8s): Cut-in with unique character battle cry & charging portrait ===
     if (cutinRef.current) {
       tl.fromTo(
         cutinRef.current,
-        { xPercent: -120, opacity: 0, skewX: -12 },
-        { xPercent: 0, opacity: 1, skewX: -12, duration: 0.4, ease: 'expo.out' },
+        { xPercent: -120, opacity: 0, skewX: m === 'digital' ? 0 : -10 },
+        { xPercent: 0, opacity: 1, skewX: m === 'digital' ? 0 : -10, duration: 0.42, ease: 'expo.out' },
         0,
-      ).to(cutinRef.current, { opacity: 0, yPercent: -35, duration: 0.35, ease: 'power2.in' }, 1.5);
-    }
-    if (chargePortraitRef.current) {
-      tl.fromTo(
-        chargePortraitRef.current,
-        { scale: 0.35, rotation: -30, opacity: 0 },
-        { scale: 1.05, rotation: 0, opacity: 1, duration: 0.55, ease: 'back.out(2)' },
-        0.1,
-      )
-        .to(chargePortraitRef.current, { scale: 1.22, duration: 0.75, ease: 'power1.inOut' }, 0.65)
-        .to(chargePortraitRef.current, { scale: 2.1, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.5);
+      ).to(cutinRef.current, { opacity: 0, yPercent: -40, duration: 0.35, ease: 'power2.in' }, 1.5);
     }
 
-    // === ACT 2 (1.8–4.2s): Full 2D Manga Card Slam ===
+    if (chargePortraitRef.current) {
+      if (m === 'fire') {
+        tl.fromTo(
+          chargePortraitRef.current,
+          { scale: 0.2, rotation: -540, opacity: 0 },
+          { scale: 1.08, rotation: 0, opacity: 1, duration: 0.72, ease: 'back.out(1.8)' },
+          0.08,
+        ).to(chargePortraitRef.current, { scale: 2.2, rotation: 180, opacity: 0, duration: 0.38, ease: 'power2.in' }, 1.48);
+      } else if (m === 'tropical') {
+        tl.fromTo(
+          chargePortraitRef.current,
+          { scale: 0.4, y: 60, opacity: 0 },
+          { scale: 1.05, y: 0, opacity: 1, duration: 0.45, ease: 'back.out(2)' },
+          0.08,
+        )
+          .to(chargePortraitRef.current, { rotation: -12, x: -16, duration: 0.22, ease: 'sine.inOut' })
+          .to(chargePortraitRef.current, { rotation: 12, x: 16, duration: 0.22, ease: 'sine.inOut' })
+          .to(chargePortraitRef.current, { rotation: -10, x: -12, duration: 0.22, ease: 'sine.inOut' })
+          .to(chargePortraitRef.current, { scale: 2, opacity: 0, duration: 0.3, ease: 'power2.in' }, 1.5);
+      } else if (m === 'digital') {
+        tl.fromTo(
+          chargePortraitRef.current,
+          { scale: 0.7, opacity: 0, x: -18 },
+          { scale: 1.05, opacity: 1, x: 18, duration: 0.14, ease: 'steps(2)' },
+          0.08,
+        )
+          .to(chargePortraitRef.current, { x: -12, duration: 0.08 })
+          .to(chargePortraitRef.current, { x: 8, duration: 0.08 })
+          .to(chargePortraitRef.current, { x: 0, scale: 1.15, duration: 0.8 })
+          .to(chargePortraitRef.current, { scaleY: 0.08, scaleX: 2.2, opacity: 0, duration: 0.25 }, 1.52);
+      } else {
+        tl.fromTo(
+          chargePortraitRef.current,
+          { scale: 0.35, rotation: m === 'koala' ? 20 : -28, opacity: 0 },
+          { scale: 1.06, rotation: 0, opacity: 1, duration: 0.55, ease: 'back.out(2)' },
+          0.1,
+        )
+          .to(chargePortraitRef.current, { scale: 1.24, duration: 0.72, ease: 'power1.inOut' }, 0.65)
+          .to(chargePortraitRef.current, { scale: 2.1, opacity: 0, duration: 0.34, ease: 'power2.in' }, 1.48);
+      }
+    }
+
+    // === ACT 2 (1.8–4.2s): Full 2D Manga Card Slam + Signature Audio ===
     if (flashRef.current) {
       tl.fromTo(
         flashRef.current,
@@ -103,14 +158,21 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
     if (splashRef.current) {
       tl.fromTo(
         splashRef.current,
-        { scale: 1.48, opacity: 0, rotateY: -35 },
+        m === 'arrow'
+          ? { scale: 1.55, x: 80, y: -60, opacity: 0 }
+          : m === 'digital'
+            ? { scale: 1.25, opacity: 0, skewX: 12 }
+            : { scale: 1.48, opacity: 0, rotateY: -32 },
         {
           scale: 1,
+          x: 0,
+          y: 0,
+          skewX: 0,
           opacity: 1,
           rotateY: 0,
           duration: 0.62,
           ease: 'expo.out',
-          onStart: () => sfx.whoosh(),
+          onStart: () => sfx.powerSignature(m),
         },
         1.8,
       );
@@ -119,7 +181,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
       tl.fromTo(
         speedRef.current,
         { opacity: 0, scale: 0.7, rotation: 0 },
-        { opacity: 0.58, scale: 1.12, rotation: 36, duration: 2.4, ease: 'none' },
+        { opacity: 0.58, scale: 1.12, rotation: m === 'fire' || m === 'sun' ? 95 : 32, duration: 2.4, ease: 'none' },
         1.85,
       );
     }
@@ -128,18 +190,84 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
         bannerRef.current,
         { xPercent: -125, opacity: 0 },
         { xPercent: 0, opacity: 1, duration: 0.45, ease: 'back.out(1.6)' },
-        2.15,
+        2.12,
       );
     }
-    if (rootRef.current) {
-      tl.to(rootRef.current, { x: -10, y: 5, duration: 0.06 }, 1.95)
-        .to(rootRef.current, { x: 10, y: -5, duration: 0.06 })
-        .to(rootRef.current, { x: -6, y: 3, duration: 0.06 })
-        .to(rootRef.current, { x: 6, y: -3, duration: 0.06 })
-        .to(rootRef.current, { x: 0, y: 0, duration: 0.08 });
+    if (cryRef.current) {
+      tl.fromTo(
+        cryRef.current,
+        { scale: 0.5, y: 24, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.38, ease: 'back.out(2)' },
+        2.45,
+      );
     }
 
-    // === ACT 3 (4.2–6.0s): Special Attack Onomatopoeia & Shockwave ===
+    // Character-specific animated SVG motif choreography
+    if (motifRef.current) {
+      const items = motifRef.current.querySelectorAll('.motif-anim');
+      if (m === 'arrow' && items.length > 0) {
+        tl.fromTo(
+          items,
+          { x: -340, y: -200, opacity: 0 },
+          { x: 340, y: 200, opacity: 1, duration: 0.48, stagger: 0.28, ease: 'power3.in' },
+          2.05,
+        );
+      } else if (m === 'koala' && items.length >= 2) {
+        tl.fromTo(items[0], { xPercent: -110, opacity: 0 }, { xPercent: -10, opacity: 0.92, duration: 0.65, ease: 'expo.out' }, 2.1)
+          .fromTo(items[1], { xPercent: 110, opacity: 0 }, { xPercent: 10, opacity: 0.92, duration: 0.65, ease: 'expo.out' }, 2.1)
+          .to(items, { xPercent: 0, duration: 0.28, ease: 'power4.in' }, 3.85);
+      } else if (m === 'ribbon' && items.length > 0) {
+        tl.fromTo(
+          items,
+          { strokeDashoffset: 900, opacity: 0.95 },
+          { strokeDashoffset: 0, duration: 1.5, stagger: 0.2, ease: 'power2.inOut' },
+          2.05,
+        );
+      } else if (m === 'sun' && items.length > 0) {
+        tl.fromTo(
+          items[0],
+          { rotation: 0, scale: 0.6, opacity: 0 },
+          { rotation: 180, scale: 1.15, opacity: 0.85, duration: 2.8, ease: 'power1.out' },
+          1.9,
+        );
+        if (items[1]) {
+          tl.fromTo(items[1], { rotation: 0 }, { rotation: -720, duration: 2.8, ease: 'power2.inOut' }, 1.9);
+        }
+      } else if (m === 'fire' && items.length > 0) {
+        tl.fromTo(
+          items[0],
+          { rotation: 0, scale: 0.4, opacity: 0 },
+          { rotation: 540, scale: 1.25, opacity: 0.88, duration: 2.6, ease: 'power2.out' },
+          1.95,
+        );
+      } else if (m === 'digital' && items.length > 0) {
+        tl.fromTo(
+          items,
+          { scale: 0.2, opacity: 0, y: 20 },
+          { scale: 1, opacity: 0.92, y: 0, duration: 0.28, stagger: 0.14, ease: 'back.out(2)' },
+          2.05,
+        );
+      }
+    }
+
+    // Distinct screen-shake feel
+    if (rootRef.current) {
+      if (m === 'digital') {
+        tl.to(rootRef.current, { x: -12, duration: 0.04 }, 1.95)
+          .to(rootRef.current, { x: 12, duration: 0.04 })
+          .to(rootRef.current, { x: -8, duration: 0.04 })
+          .to(rootRef.current, { x: 8, duration: 0.04 })
+          .to(rootRef.current, { x: 0, duration: 0.05 });
+      } else if (m !== 'ribbon' && m !== 'tropical') {
+        tl.to(rootRef.current, { x: -10, y: 5, duration: 0.06 }, 1.95)
+          .to(rootRef.current, { x: 10, y: -5, duration: 0.06 })
+          .to(rootRef.current, { x: -6, y: 3, duration: 0.06 })
+          .to(rootRef.current, { x: 6, y: -3, duration: 0.06 })
+          .to(rootRef.current, { x: 0, y: 0, duration: 0.08 });
+      }
+    }
+
+    // === ACT 3 (4.2–6.0s): Impact Onomatopoeia & Shockwave ===
     if (shockRef.current) {
       tl.fromTo(
         shockRef.current,
@@ -162,18 +290,17 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
       tl.fromTo(
         onomRef.current,
         { scale: 0.18, rotation: -24, opacity: 0 },
-        { scale: 1.08, rotation: -7, opacity: 1, duration: 0.45, ease: 'back.out(2.4)' },
+        { scale: 1.08, rotation: -6, opacity: 1, duration: 0.45, ease: 'back.out(2.4)' },
         4.12,
       ).to(onomRef.current, { scale: 1, duration: 0.25, ease: 'power1.out' }, 4.58);
     }
     if (rootRef.current) {
-      tl.to(rootRef.current, { x: -9, y: 4, duration: 0.06 }, 4.22)
-        .to(rootRef.current, { x: 9, y: -4, duration: 0.06 })
-        .to(rootRef.current, { x: -5, y: 2, duration: 0.06 })
+      tl.to(rootRef.current, { x: -8, y: 4, duration: 0.06 }, 4.22)
+        .to(rootRef.current, { x: 8, y: -4, duration: 0.06 })
         .to(rootRef.current, { x: 0, y: 0, duration: 0.08 });
     }
 
-    // === ACT 4 (6.0–8.5s): Outcome Summary & Staggered Deltas ===
+    // === ACT 4 (5.6–8.4s): Outcome Summary & Staggered Deltas ===
     if (deltasRef.current) {
       tl.fromTo(
         deltasRef.current,
@@ -192,19 +319,20 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
         tl.fromTo(
           pills,
           { scale: 0.4, opacity: 0, y: 18 },
-          { scale: 1, opacity: 1, y: 0, duration: 0.34, stagger: 0.12, ease: 'back.out(2)' },
+          { scale: 1, opacity: 1, y: 0, duration: 0.34, stagger: 0.11, ease: 'back.out(2)' },
           5.85,
         );
       }
     }
 
-    // Hold final card so everyone reads deltas clearly before closing (~8.5s total)
-    tl.to({}, { duration: 2.55 });
+    // Hold final card briefly so deltas are readable before closing (~8.4s total)
+    tl.to({}, { duration: 2.35 });
 
     return () => {
+      window.clearTimeout(failsafeId);
       tl.kill();
     };
-  }, [event.id]);
+  }, [event.id, spec.motif]);
 
   const deltas = event.result?.deltas ?? {};
   const deltaEntries = Object.entries(deltas).map(([pid, d]) => {
@@ -212,6 +340,8 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
     const ch = p ? characters.find((c) => c.id === p.character_id) : undefined;
     return { pid, ch, d };
   });
+
+  const m = spec.motif;
 
   return (
     <div
@@ -228,17 +358,40 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
     >
       <Confetti active={burstOn} />
 
-      {/* ACT 1: Cut-in bar + Charging Caster Portrait */}
+      {/* Master-only immediate close button so regia can never stay blocked */}
+      {isMaster && (
+        <button
+          type="button"
+          onClick={triggerManualClose}
+          className="pill"
+          style={{
+            position: 'absolute',
+            top: 'max(10px, env(safe-area-inset-top, 0px))',
+            right: 10,
+            zIndex: 20,
+            minBlockSize: 38,
+            paddingInline: 12,
+            background: '#0A1428',
+            borderColor: '#FFE98A',
+            color: '#FFE98A',
+            fontSize: '0.74rem',
+          }}
+        >
+          ⏭️ CHIUDI
+        </button>
+      )}
+
+      {/* ACT 1: Character-unique battle cry cut-in bar */}
       <div
         ref={cutinRef}
         aria-hidden="true"
         style={{
           position: 'absolute',
-          top: '18%',
-          left: -12,
-          right: -12,
+          top: '17%',
+          left: -14,
+          right: -14,
           zIndex: 7,
-          padding: '10px 16px',
+          padding: '11px 16px',
           background: `linear-gradient(90deg, ${spec.accentA}, ${spec.accentB}, ${spec.accentA})`,
           borderTop: '4px solid #fff',
           borderBottom: '4px solid #0A1428',
@@ -247,11 +400,12 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
           pointerEvents: 'none',
         }}
       >
-        <div className="txt-outline-lg" style={{ fontSize: '1.15rem', color: '#0A1428', letterSpacing: '0.08em' }}>
-          ⚡ ATTIVAZIONE MANAPOWER! ⚡
+        <div className="txt-outline-lg" style={{ fontSize: '1.08rem', color: '#0A1428', letterSpacing: '0.04em' }}>
+          {spec.cry}
         </div>
       </div>
 
+      {/* ACT 1: Charging Caster Portrait */}
       <div
         ref={chargePortraitRef}
         aria-hidden="true"
@@ -297,6 +451,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
             src={splashUrl(effId)}
             alt={effChar?.name ?? effId}
             onError={() => setImgFailed(true)}
+            className={m === 'tropical' ? 'manga-salsa-sway' : undefined}
             style={{
               inlineSize: '100%',
               blockSize: '100%',
@@ -310,21 +465,44 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
               inlineSize: '100%',
               blockSize: '100%',
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              background: `radial-gradient(circle at 50% 42%, ${spec.accentB} 0%, ${spec.accentA} 42%, ${spec.bgDark} 100%)`,
+              gap: 10,
+              background: `radial-gradient(circle at 50% 42%, ${spec.accentB} 0%, ${spec.accentA} 44%, ${spec.bgDark} 100%)`,
             }}
           >
-            <img
-              src={avatarUrl(effId)}
-              alt={effChar?.name ?? effId}
-              style={{
-                inlineSize: '82%',
-                maxInlineSize: 350,
-                objectFit: 'contain',
-                filter: 'drop-shadow(0 16px 28px rgba(0,0,0,0.65)) contrast(1.1)',
-              }}
-            />
+            {/* Humberto Caribbean prism + copied power badge */}
+            <div className={m === 'tropical' ? 'manga-salsa-sway' : undefined} style={{ position: 'relative' }}>
+              <img
+                src={avatarUrl(event.power_id)}
+                alt={casterChar?.name ?? event.power_id}
+                style={{
+                  inlineSize: '66%',
+                  maxInlineSize: 280,
+                  marginInline: 'auto',
+                  display: 'block',
+                  objectFit: 'contain',
+                  filter: 'drop-shadow(0 14px 26px rgba(0,0,0,0.65))',
+                }}
+              />
+              {event.copied_power && (
+                <div
+                  className="pill"
+                  style={{
+                    position: 'absolute',
+                    bottom: -8,
+                    right: 12,
+                    background: '#0A1428',
+                    border: '3px solid #FFE98A',
+                    padding: '4px 9px',
+                  }}
+                >
+                  <img src={portraitUrl(event.copied_power)} alt="" style={{ inlineSize: 28, blockSize: 28, borderRadius: '50%' }} />
+                  <span style={{ color: '#FFE98A', fontSize: '0.72rem' }}>COPIA {effChar?.short_name}!</span>
+                </div>
+              )}
+            </div>
           </div>
         )}
         <div
@@ -332,9 +510,235 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.06) 36%, rgba(0,0,0,0.2) 64%, rgba(0,0,0,0.9) 100%)',
+              'linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.08) 38%, rgba(0,0,0,0.22) 66%, rgba(0,0,0,0.92) 100%)',
           }}
         />
+      </div>
+
+      {/* CHARACTER-UNIQUE SVG/MOTION MOTIF LAYER */}
+      <div
+        ref={motifRef}
+        aria-hidden="true"
+        style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none', overflow: 'clip' }}
+      >
+        {m === 'fire' && (
+          <>
+            <svg viewBox="0 0 380 680" className="motif-anim" style={{ position: 'absolute', inset: 0, inlineSize: '100%', blockSize: '100%', opacity: 0 }}>
+              <defs>
+                <radialGradient id="fireVortex" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFE98A" stopOpacity="0.55" />
+                  <stop offset="55%" stopColor="#FF5722" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#2B0909" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="190" cy="340" r="190" fill="url(#fireVortex)" />
+              {Array.from({ length: 8 }, (_, i) => (
+                <path
+                  key={i}
+                  d="M190,340 Q260,220 190,120"
+                  fill="none"
+                  stroke={i % 2 === 0 ? '#FFD166' : '#FF5722'}
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  transform={`rotate(${i * 45} 190 340)`}
+                  opacity="0.72"
+                />
+              ))}
+            </svg>
+            {Array.from({ length: 10 }, (_, i) => (
+              <span
+                key={i}
+                className="manga-ember-rise"
+                style={{
+                  position: 'absolute',
+                  bottom: 100 + (i % 3) * 40,
+                  left: `${8 + i * 9}%`,
+                  fontSize: i % 2 === 0 ? '1.35rem' : '0.95rem',
+                  animationDelay: `${i * 0.18}s`,
+                }}
+              >
+                {i % 2 === 0 ? '🔥' : '✨'}
+              </span>
+            ))}
+          </>
+        )}
+
+        {m === 'koala' && (
+          <>
+            <div
+              className="motif-anim"
+              style={{
+                position: 'absolute',
+                top: '28%',
+                left: 0,
+                fontSize: '5.5rem',
+                filter: 'drop-shadow(0 0 18px #E040FB)',
+                opacity: 0,
+              }}
+            >
+              🦾
+            </div>
+            <div
+              className="motif-anim"
+              style={{
+                position: 'absolute',
+                top: '28%',
+                right: 0,
+                fontSize: '5.5rem',
+                transform: 'scaleX(-1)',
+                filter: 'drop-shadow(0 0 18px #FF4D8D)',
+                opacity: 0,
+              }}
+            >
+              🦾
+            </div>
+            {Array.from({ length: 7 }, (_, i) => (
+              <span
+                key={i}
+                className="manga-float-heart"
+                style={{
+                  position: 'absolute',
+                  bottom: 120 + (i % 3) * 50,
+                  left: `${12 + i * 12}%`,
+                  fontSize: i % 2 === 0 ? '1.5rem' : '1.15rem',
+                  animationDelay: `${i * 0.25}s`,
+                }}
+              >
+                {i % 3 === 0 ? '👻' : i % 2 === 0 ? '💜' : '🐨'}
+              </span>
+            ))}
+          </>
+        )}
+
+        {m === 'arrow' && (
+          <svg viewBox="0 0 380 680" style={{ position: 'absolute', inset: 0, inlineSize: '100%', blockSize: '100%' }}>
+            {[160, 320, 480].map((y, idx) => (
+              <g key={y} className="motif-anim" opacity="0">
+                <line x1="-180" y1={y - 120} x2="120" y2={y + 60} stroke="#7BDFF2" strokeWidth={idx === 1 ? 12 : 7} strokeLinecap="round" />
+                <polygon points={`135,${y + 68} 96,${y + 68} 116,${y + 38}`} fill="#FFFFFF" />
+              </g>
+            ))}
+          </svg>
+        )}
+
+        {m === 'ribbon' && (
+          <svg viewBox="0 0 380 680" style={{ position: 'absolute', inset: 0, inlineSize: '100%', blockSize: '100%' }}>
+            <path
+              className="motif-anim"
+              d="M-20,160 C110,40 270,300 400,140"
+              fill="none"
+              stroke="#00BFA5"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeDasharray="900"
+              strokeDashoffset="900"
+            />
+            <path
+              className="motif-anim"
+              d="M400,360 C240,220 140,480 -20,340"
+              fill="none"
+              stroke="#F4D35E"
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeDasharray="900"
+              strokeDashoffset="900"
+            />
+            <path
+              className="motif-anim"
+              d="M-20,520 C120,420 260,600 400,480"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeDasharray="900"
+              strokeDashoffset="900"
+            />
+          </svg>
+        )}
+
+        {m === 'digital' && (
+          <>
+            <div
+              className="manga-scanlines"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundImage:
+                  'repeating-linear-gradient(0deg, rgba(0,176,255,0.12) 0px 2px, transparent 2px 8px)',
+              }}
+            />
+            {[
+              { top: '20%', left: '6%', text: '0101 ERR::EXTREME' },
+              { top: '34%', right: '6%', text: 'CPU 999% ⚡' },
+              { top: '48%', left: '10%', text: 'QUIZ.LOAD(MAX)' },
+              { top: '58%', right: '8%', text: '11001011 // SHOT' },
+            ].map((win, idx) => (
+              <div
+                key={idx}
+                className="motif-anim"
+                style={{
+                  position: 'absolute',
+                  top: win.top,
+                  left: win.left,
+                  right: win.right,
+                  padding: '5px 8px',
+                  borderRadius: 6,
+                  border: '2px solid #90E0EF',
+                  background: 'rgba(4,25,46,0.88)',
+                  color: '#7BDFF2',
+                  fontFamily: 'monospace',
+                  fontWeight: 700,
+                  fontSize: '0.7rem',
+                  boxShadow: '0 0 12px #00B0FF',
+                  opacity: 0,
+                }}
+              >
+                {win.text}
+              </div>
+            ))}
+          </>
+        )}
+
+        {m === 'sun' && (
+          <svg viewBox="0 0 380 680" style={{ position: 'absolute', inset: 0, inlineSize: '100%', blockSize: '100%' }}>
+            <g className="motif-anim" transform="translate(190 320)" opacity="0">
+              {Array.from({ length: 12 }, (_, i) => (
+                <polygon
+                  key={i}
+                  points="0,-40 16,-220 -16,-220"
+                  fill={i % 2 === 0 ? '#FFE66D' : '#FFB300'}
+                  opacity="0.48"
+                  transform={`rotate(${i * 30})`}
+                />
+              ))}
+            </g>
+            <g className="motif-anim" transform="translate(190 320)">
+              <circle r="76" fill="none" stroke="#FFE66D" strokeWidth="5" strokeDasharray="10 8" opacity="0.7" />
+              <line x1="0" y1="0" x2="0" y2="-56" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
+              <line x1="0" y1="0" x2="36" y2="18" stroke="#D62839" strokeWidth="5" strokeLinecap="round" />
+            </g>
+          </svg>
+        )}
+
+        {m === 'tropical' && (
+          <>
+            {Array.from({ length: 8 }, (_, i) => (
+              <span
+                key={i}
+                className="manga-ember-rise"
+                style={{
+                  position: 'absolute',
+                  bottom: 90 + (i % 3) * 45,
+                  left: `${8 + i * 11}%`,
+                  fontSize: '1.6rem',
+                  animationDelay: `${i * 0.2}s`,
+                }}
+              >
+                {i % 3 === 0 ? '🌴' : i % 2 === 0 ? '🎶' : '💃'}
+              </span>
+            ))}
+          </>
+        )}
       </div>
 
       {/* Rotating radial manga speed-lines */}
@@ -401,13 +805,13 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
         aria-hidden="true"
         style={{
           position: 'absolute',
-          top: '13%',
+          top: '14%',
           right: 10,
           zIndex: 3,
           writingMode: 'vertical-rl',
-          fontSize: '3.8rem',
+          fontSize: '3.6rem',
           fontWeight: 900,
-          color: 'rgba(255,255,255,0.26)',
+          color: 'rgba(255,255,255,0.28)',
           textShadow: `0 0 22px ${spec.accentA}`,
           pointerEvents: 'none',
         }}
@@ -429,44 +833,64 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
         }}
       />
 
-      {/* Top banner with power name */}
-      <div ref={bannerRef} className="manga-banner" style={{ opacity: 0 }}>
-        <div className="manga-banner-text">
-          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: spec.accentB, letterSpacing: '0.1em' }}>
-            ⚡ {casterChar?.name ?? caster?.character_id}
-            {event.copied_power ? ` COPIA ${effChar?.name}!` : ''}
+      {/* Top banner with power name + unique battle cry pill */}
+      <div className="col" style={{ position: 'relative', zIndex: 5, inlineSize: '100%', gap: 6 }}>
+        <div ref={bannerRef} className="manga-banner" style={{ opacity: 0 }}>
+          <div className="manga-banner-text">
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: spec.accentB, letterSpacing: '0.09em' }}>
+              ⚡ {casterChar?.name ?? caster?.character_id}
+              {event.copied_power ? ` COPIA ${effChar?.name}!` : ''}
+            </div>
+            <div
+              className="txt-outline"
+              style={{
+                fontSize: '1.08rem',
+                lineHeight: 1.15,
+                color: '#FFFFFF',
+                marginTop: 2,
+              }}
+            >
+              {effChar?.power_name}
+            </div>
           </div>
-          <div
-            className="txt-outline"
-            style={{
-              fontSize: '1.12rem',
-              lineHeight: 1.15,
-              color: '#FFFFFF',
-              marginTop: 2,
-            }}
-          >
-            {effChar?.power_name}
-          </div>
+        </div>
+
+        <div
+          ref={cryRef}
+          className="pill"
+          style={{
+            alignSelf: 'center',
+            background: spec.accentA,
+            color: ['marco', 'angelo', 'salvatore'].includes(effId) ? '#0A1428' : '#FFFFFF',
+            border: '2.5px solid #FFFFFF',
+            fontSize: '0.76rem',
+            padding: '4px 12px',
+            boxShadow: `0 0 18px ${spec.accentB}`,
+            opacity: 0,
+            textAlign: 'center',
+          }}
+        >
+          “{spec.cry}”
         </div>
       </div>
 
       {/* ACT 3: Giant impact onomatopoeia */}
       <div
         ref={onomRef}
-        className="txt-outline-lg"
+        className="txt-outline-lg center"
         style={{
           position: 'relative',
           zIndex: 5,
           marginTop: 'auto',
-          marginBottom: 14,
-          fontSize: '3.1rem',
+          marginBottom: 12,
+          fontSize: '2.7rem',
           color: spec.accentB,
           textShadow: `4px 4px 0 #000, 0 0 28px ${spec.accentA}`,
-          letterSpacing: '0.07em',
+          letterSpacing: '0.06em',
           opacity: 0,
         }}
       >
-        {spec.onomatopoeia}
+        {spec.subCry}
       </div>
 
       {/* ACT 4: Bottom result card & staggered deltas */}
@@ -480,7 +904,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
               padding: '10px 12px',
               textAlign: 'center',
               fontWeight: 700,
-              fontSize: '0.96rem',
+              fontSize: '0.94rem',
               boxShadow: `0 0 20px ${spec.accentA}88`,
             }}
           >

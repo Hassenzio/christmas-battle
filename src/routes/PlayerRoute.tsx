@@ -8,6 +8,7 @@ import { MinigameHost } from '../components/minigames/MinigameHost';
 import { PowerCard } from '../components/PowerCard';
 import { QuizCard } from '../components/QuizCard';
 import { RevealCeremony } from '../components/RevealCeremony';
+import { RulesGuide } from '../components/RulesGuide';
 import { TopHUD } from '../components/TopHUD';
 import { api, sessionStore } from '../lib/api';
 import { avatarUrl } from '../lib/constants';
@@ -36,6 +37,7 @@ export function PlayerRoute({
     demoTab === 'power' || demoTab === 'feed' ? demoTab : 'board',
   );
   const [boardSheetOpen, setBoardSheetOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [pulseMeKey, setPulseMeKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -123,9 +125,19 @@ export function PlayerRoute({
 
   const handlePowerFinish = useCallback(() => {
     const ctx = activePowerCtxRef.current;
-    if (!demoSnapshot && ctx) {
-      void api.finishPowerAnimation(ctx.gameId, ctx.eventId).catch(() => undefined);
-    }
+    if (demoSnapshot || !ctx) return;
+    // Staggered fallback: let Master close first without 7 simultaneous write conflicts on Convex
+    const delay = 1100 + Math.floor(Math.random() * 1200);
+    window.setTimeout(() => {
+      if (activePowerCtxRef.current?.eventId !== ctx.eventId) return;
+      void api
+        .finishPowerAnimation(ctx.gameId, ctx.eventId)
+        .catch(() =>
+          new Promise((r) => window.setTimeout(r, 700)).then(() =>
+            api.finishPowerAnimation(ctx.gameId, ctx.eventId).catch(() => undefined),
+          ),
+        );
+    }, delay);
   }, [demoSnapshot]);
 
   // FIX M1: durante round_results nasconde in TopHUD/Board i guadagni delle posizioni NON ancora svelate da SVELA!
@@ -325,6 +337,11 @@ export function PlayerRoute({
         character={myChar}
         myRoundStat={myRoundStat}
         connState={connState}
+        onOpenRules={() => {
+          unlockAudio();
+          sfx.tap();
+          setRulesOpen(true);
+        }}
       />
 
       <main className="cb-content with-hud" style={{ gap: 8 }}>
@@ -629,8 +646,20 @@ export function PlayerRoute({
         </div>
       )}
 
+      {rulesOpen && (
+        <RulesGuide
+          characters={characters}
+          manaThreshold={manaThreshold}
+          roundTimeSec={game.round_time_sec ?? 10}
+          quizzesPerRound={quizzesPerRound}
+          includeMinigame={game.include_minigame ?? true}
+          onClose={() => setRulesOpen(false)}
+        />
+      )}
+
       {activePowerEvent && (
         <MangaSequence
+          key={activePowerEvent.id}
           event={activePowerEvent}
           players={players}
           characters={characters}

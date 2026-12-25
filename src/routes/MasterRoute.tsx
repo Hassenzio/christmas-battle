@@ -79,12 +79,34 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     }
   }, [snapshot?.game.phase, snapshot?.game.q_kind, snapshot?.game.current_power_event_id, snapshot?.game.id]);
 
+  const powerClosingRef = useRef<string | null>(null);
   const handlePowerDone = useCallback(() => {
     const ctx = activePowerCtxRef.current;
-    if (!demoSnapshot && ctx) {
-      void api.finishPowerAnimation(ctx.gameId, ctx.eventId).catch(() => undefined);
-    }
-  }, [demoSnapshot]);
+    if (demoSnapshot || !ctx || powerClosingRef.current === ctx.eventId) return;
+    powerClosingRef.current = ctx.eventId;
+    void (async () => {
+      try {
+        let closed = false;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            await api.finishPowerAnimation(ctx.gameId, ctx.eventId);
+            closed = true;
+            break;
+          } catch {
+            await new Promise((r) => window.setTimeout(r, 400));
+          }
+        }
+        if (!closed && session) {
+          await api.masterPowerDone(session.masterToken).catch(() => undefined);
+        }
+        await refresh();
+      } finally {
+        if (powerClosingRef.current === ctx.eventId) {
+          powerClosingRef.current = null;
+        }
+      }
+    })();
+  }, [demoSnapshot, session, refresh]);
 
   // Live countdown ticker
   useEffect(() => {
@@ -607,6 +629,47 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   </span>
                 </div>
 
+                {/* High-visibility Master Countdown Banner */}
+                {(() => {
+                  const totalMs =
+                    game.phase === 'question_prep'
+                      ? game.q_kind === 'minigame' ? 6000 : 5000
+                      : game.phase === 'question_live'
+                        ? game.q_opened_at && game.q_deadline
+                          ? Math.max(1000, new Date(game.q_deadline).getTime() - new Date(game.q_opened_at).getTime())
+                          : roundTimeSec * 1000
+                        : 1000;
+                  const secsLeft = Math.ceil(rem / 1000);
+                  const pctLeft = Math.max(0, Math.min(100, Math.round((rem / totalMs) * 100)));
+                  const isUrgent = game.phase !== 'question_closed' && rem > 0 && secsLeft <= (game.q_kind === 'minigame' ? 8 : 3);
+                  const expected = game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length;
+                  return (
+                    <div className={`cb-master-countdown ${isUrgent ? 'urgent cb-countdown-urgent' : ''}`}>
+                      <div className="row-between">
+                        <span className="cb-master-timer-num">
+                          {game.phase === 'question_closed' ? '✓ CHIUSA' : `⏱️ ${secsLeft} s`}
+                        </span>
+                        <span className="pill" style={{ background: 'rgba(255,255,255,0.14)', color: '#FFE98A', fontSize: '0.8rem' }}>
+                          {game.phase === 'question_prep'
+                            ? `Scelte: ${chosen_count}/${players.length}`
+                            : `Risposte: ${answered_count}/${expected}`}
+                        </span>
+                      </div>
+                      {game.phase !== 'question_closed' && (
+                        <div className="cb-countdown-bar" role="timer" aria-live="off">
+                          <div
+                            className={`cb-countdown-fill ${isUrgent ? 'urgent' : pctLeft <= 40 ? 'warn' : ''}`}
+                            style={{ inlineSize: `${pctLeft}%` }}
+                          />
+                          <span className="cb-countdown-label">
+                            {game.phase === 'question_prep' ? `Scelta difficoltà: ${secsLeft} s` : `${secsLeft} s rimasti`}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
                 {game.q_kind === 'minigame' && snapshot.live_question?.variants && (
                   <div className="center" style={{ background: 'rgba(157,78,221,0.24)', border: '2px solid #C77DFF', borderRadius: 12, padding: 10 }}>
                     <div style={{ fontSize: '1.4rem' }}>{snapshot.live_question.variants.emoji}</div>
@@ -871,6 +934,27 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               );
             })()}
 
+            {/* POWER PLAYING (fallback regia card if Master closes overlay) */}
+            {game.phase === 'power_playing' && (
+              <div className="toy-card col center cb-phase-enter" style={{ gap: 10, borderColor: '#c084fc' }}>
+                <div className="pill" style={{ background: '#9D4EDD' }}>⚡ ANIMAZIONE MANAPOWER IN CORSO</div>
+                <p className="muted" style={{ fontSize: '0.84rem' }}>
+                  {playingPower
+                    ? `Potere di ${characters.find((c) => c.id === playingPower.power_id)?.short_name ?? playingPower.power_id} in riproduzione su tutti gli schermi...`
+                    : 'Ripristino stato partita...'}
+                </p>
+                <button
+                  type="button"
+                  className="toy-btn toy-btn-gold"
+                  disabled={busy}
+                  onClick={() => run(api.masterPowerDone)}
+                  style={{ inlineSize: '100%' }}
+                >
+                  ⏭️ TERMINA ANIMAZIONE POTERE
+                </button>
+              </div>
+            )}
+
             {/* MANA WINDOW & POWER QUEUE */}
             {game.phase === 'mana_window' && (
               <div className="toy-card col cb-phase-enter" style={{ gap: 10 }}>
@@ -878,10 +962,19 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   <h2 className="txt-outline" style={{ fontSize: '1.2rem', color: '#FFE98A' }}>
                     ⚡ Finestra MANA
                   </h2>
-                  <span className="pill" style={{ background: rem > 0 ? '#D62839' : '#334155' }}>
-                    {rem > 0 ? `${Math.ceil(rem / 1000)} s` : 'Chiusa'}
+                  <span className={`pill ${rem > 0 && Math.ceil(rem / 1000) <= 10 ? 'cb-countdown-urgent' : ''}`} style={{ background: rem > 0 ? '#D62839' : '#334155', fontSize: '0.9rem' }}>
+                    {rem > 0 ? `⏱️ ${Math.ceil(rem / 1000)} s` : 'Chiusa'}
                   </span>
                 </div>
+                {rem > 0 && (
+                  <div className={`cb-countdown-bar ${Math.ceil(rem / 1000) <= 10 ? 'cb-countdown-urgent' : ''}`} role="timer" aria-live="off">
+                    <div
+                      className={`cb-countdown-fill ${Math.ceil(rem / 1000) <= 10 ? 'urgent' : Math.ceil(rem / 1000) <= 20 ? 'warn' : ''}`}
+                      style={{ inlineSize: `${Math.max(0, Math.min(100, Math.round((rem / 60000) * 100)))}%` }}
+                    />
+                    <span className="cb-countdown-label">{Math.ceil(rem / 1000)} s rimasti</span>
+                  </div>
+                )}
 
                 {rem > 0 && (
                   <button type="button" className="toy-btn toy-btn-dark" disabled={busy} onClick={() => run(api.masterCloseMana)}>
@@ -950,9 +1043,11 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
       {playingPower && (
         <MangaSequence
+          key={playingPower.id}
           event={playingPower}
           players={players}
           characters={characters}
+          isMaster
           onFinish={handlePowerDone}
         />
       )}

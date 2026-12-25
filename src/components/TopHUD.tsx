@@ -9,6 +9,7 @@ interface TopHUDProps {
   character: Character | undefined;
   myRoundStat: RoundStat | undefined;
   connState: 'connecting' | 'live' | 'reconnecting';
+  onOpenRules?: () => void;
 }
 
 const PHASE_LABEL: Record<Game['phase'], string> = {
@@ -25,7 +26,7 @@ const PHASE_LABEL: Record<Game['phase'], string> = {
   finished: 'FINALE',
 };
 
-export function TopHUD({ game, me, character, myRoundStat, connState }: TopHUDProps) {
+export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRules }: TopHUDProps) {
   const [muted, setMuted] = useState(isMuted());
   const [popKey, setPopKey] = useState<{ premio: number; mini: number; mana: number }>({ premio: 0, mini: 0, mana: 0 });
   const prevRef = useRef({ premio: me.premio, mini: myRoundStat?.minidoni ?? 0, mana: me.mana });
@@ -124,17 +125,33 @@ export function TopHUD({ game, me, character, myRoundStat, connState }: TopHUDPr
         </div>
       </div>
 
-      <button
-        type="button"
-        className="hud-icon-btn"
-        style={{ minInlineSize: 44, minBlockSize: 44 }}
-        onClick={() => setMuted(toggleMute())}
-        aria-label={muted ? 'Attiva audio' : 'Disattiva audio'}
-      >
-        <span style={{ fontSize: '1.15rem' }} aria-hidden="true">
-          {muted ? '🔇' : '🔊'}
-        </span>
-      </button>
+      <div className="row" style={{ gap: 4 }}>
+        {onOpenRules && (
+          <button
+            type="button"
+            className="hud-icon-btn"
+            style={{ minInlineSize: 40, minBlockSize: 40 }}
+            onClick={onOpenRules}
+            aria-label="Regolamento e guida di gioco"
+            title="Regolamento"
+          >
+            <span style={{ fontSize: '1.1rem' }} aria-hidden="true">
+              📖
+            </span>
+          </button>
+        )}
+        <button
+          type="button"
+          className="hud-icon-btn"
+          style={{ minInlineSize: 40, minBlockSize: 40 }}
+          onClick={() => setMuted(toggleMute())}
+          aria-label={muted ? 'Attiva audio' : 'Disattiva audio'}
+        >
+          <span style={{ fontSize: '1.1rem' }} aria-hidden="true">
+            {muted ? '🔇' : '🔊'}
+          </span>
+        </button>
+      </div>
     </header>
   );
 }

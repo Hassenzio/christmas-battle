@@ -1086,3 +1086,132 @@ p {
 .stepper-btn:disabled {
   opacity: 0.4;
 }
+
+/* ==================== PROMINENT COUNTDOWN BARS ==================== */
+.cb-countdown-bar {
+  position: relative;
+  inline-size: 100%;
+  block-size: 26px;
+  border-radius: 999px;
+  border: 3px solid var(--cb-ink);
+  background: rgba(5, 12, 26, 0.9);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.55), 0 3px 0 var(--cb-ink);
+  overflow: clip;
+}
+
+.cb-countdown-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #2a9d5c 0%, #f4c430 65%, #ffe98a 100%);
+  transition: inline-size 110ms linear, background 180ms ease;
+}
+
+.cb-countdown-fill.warn {
+  background: linear-gradient(90deg, #f97316 0%, #facc15 100%);
+}
+
+.cb-countdown-fill.urgent {
+  background: linear-gradient(90deg, #dc2626 0%, #ff6b6b 100%);
+}
+
+.cb-countdown-label {
+  position: relative;
+  z-index: 2;
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  place-items: center;
+  font-family: var(--cb-font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #0a1428, 1px 0 0 #0a1428, -1px 0 0 #0a1428, 0 -1px 0 #0a1428;
+}
+
+.cb-master-countdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 3px solid var(--cb-ink);
+  background: linear-gradient(180deg, rgba(10, 24, 52, 0.96), rgba(6, 14, 30, 0.96));
+  box-shadow: 0 4px 0 var(--cb-ink);
+}
+
+.cb-master-countdown.urgent {
+  border-color: #ff4d6d;
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.95), rgba(69, 10, 10, 0.95));
+}
+
+.cb-master-timer-num {
+  font-family: var(--cb-font-display);
+  font-size: 2rem;
+  line-height: 1;
+  color: #ffe98a;
+  text-shadow: 0 3px 0 #0a1428;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cb-countdown-urgent {
+    animation: cb-urgent-pulse 0.45s ease-in-out infinite alternate;
+  }
+  .manga-salsa-sway {
+    animation: cb-salsa 0.7s ease-in-out infinite alternate;
+  }
+  .manga-scanlines {
+    animation: cb-scan 2.4s linear infinite;
+  }
+  .manga-ember-rise {
+    animation: cb-ember 1.8s ease-out infinite;
+  }
+  .manga-float-heart {
+    animation: cb-soul-rise 2.2s ease-out infinite;
+  }
+}
+
+@keyframes cb-salsa {
+  from {
+    transform: rotate(-7deg) translateX(-6px);
+  }
+  to {
+    transform: rotate(7deg) translateX(6px);
+  }
+}
+
+@keyframes cb-scan {
+  from {
+    background-position-y: 0px;
+  }
+  to {
+    background-position-y: 64px;
+  }
+}
+
+@keyframes cb-ember {
+  0% {
+    transform: translateY(30px) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-220px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes cb-soul-rise {
+  0% {
+    transform: translateY(40px) scale(0.75);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-180px) scale(1.15);
+    opacity: 0;
+  }
+}

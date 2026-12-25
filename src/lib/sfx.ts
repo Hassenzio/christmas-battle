@@ -222,4 +222,39 @@ export const sfx = {
     tone(95, 0.42, 'sine', 0.32, 0.02, 28);
   },
   whoosh: () => tone(240, 0.24, 'triangle', 0.2, 0, 960),
+  powerSignature: (motif: 'fire' | 'koala' | 'arrow' | 'ribbon' | 'digital' | 'sun' | 'tropical') => {
+    if (motif === 'fire') {
+      tone(110, 0.55, 'sawtooth', 0.26, 0, 420);
+      tone(220, 0.4, 'triangle', 0.22, 0.14, 880);
+      tone(70, 0.5, 'sawtooth', 0.24, 0.28, 35);
+    } else if (motif === 'koala') {
+      tone(520, 0.22, 'sine', 0.26, 0, 260);
+      tone(340, 0.45, 'triangle', 0.28, 0.14, 140);
+      tone(780, 0.28, 'sine', 0.18, 0.32, 1180);
+    } else if (motif === 'arrow') {
+      tone(1280, 0.16, 'sawtooth', 0.2, 0, 180);
+      tone(1480, 0.16, 'sawtooth', 0.22, 0.18, 160);
+      tone(1680, 0.24, 'sawtooth', 0.26, 0.36, 95);
+    } else if (motif === 'ribbon') {
+      tone(660, 0.24, 'sine', 0.22, 0, 990);
+      tone(880, 0.24, 'triangle', 0.2, 0.16, 520);
+      tone(1046, 0.34, 'sine', 0.24, 0.3, 1320);
+    } else if (motif === 'digital') {
+      for (let i = 0; i < 6; i++) {
+        tone(i % 2 === 0 ? 1120 : 440, 0.055, 'square', 0.16, i * 0.065, i % 2 === 0 ? 1760 : 220);
+      }
+      tone(240, 0.28, 'sawtooth', 0.2, 0.42, 80);
+    } else if (motif === 'sun') {
+      tone(220, 0.38, 'triangle', 0.28, 0, 560);
+      tone(560, 0.52, 'sine', 0.28, 0.22, 310);
+      tone(440, 0.35, 'triangle', 0.2, 0.45, 220);
+    } else {
+      // tropical cha-cha-cha
+      tone(392, 0.11, 'triangle', 0.26, 0);
+      tone(493.88, 0.11, 'triangle', 0.26, 0.12);
+      tone(587.33, 0.12, 'square', 0.2, 0.24);
+      tone(659.25, 0.14, 'triangle', 0.28, 0.34);
+      tone(783.99, 0.28, 'sine', 0.28, 0.46);
+    }
+  },
 };

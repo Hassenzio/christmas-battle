@@ -1881,6 +1881,10 @@ export const finishPowerAnimation = mutationGeneric({
     if (game.current_power_event_id !== p_event_id) {
       return { ok: true, already_done: true };
     }
+    const ev = await ctx.db.get(p_event_id);
+    if (!ev || ev.status === 'done') {
+      return { ok: true, already_done: true };
+    }
     if (!(game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot'))) {
       return { ok: true, already_done: true };
     }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Confetti } from '../components/Confetti';
 import { LogoBadge } from '../components/LogoBadge';
+import { RulesGuide } from '../components/RulesGuide';
 import { api, sessionStore } from '../lib/api';
 import { avatarUrl, portraitUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
@@ -32,6 +33,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
   const [locking, setLocking] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [muted, setMuted] = useState(isMuted());
+  const [rulesOpen, setRulesOpen] = useState(false);
 
   const existing = useMemo(() => sessionStore.getPlayer(code), [code]);
   const inFlightRef = useRef(false);
@@ -196,15 +198,33 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
         <span className="pill" style={{ background: '#D62839', fontSize: '0.74rem' }}>
           🎮 PLAYER SELECT · {code.toUpperCase()}
         </span>
-        <button
-          type="button"
-          className="hud-icon-btn"
-          style={{ minInlineSize: 44, minBlockSize: 44 }}
-          onClick={() => setMuted(toggleMute())}
-          aria-label={muted ? 'Attiva audio' : 'Disattiva audio'}
-        >
-          <span style={{ fontSize: '1.1rem' }} aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
-        </button>
+        <div className="row" style={{ gap: 4 }}>
+          {snapshot && (
+            <button
+              type="button"
+              className="hud-icon-btn"
+              style={{ minInlineSize: 44, minBlockSize: 44 }}
+              onClick={() => {
+                unlockAudio();
+                sfx.tap();
+                setRulesOpen(true);
+              }}
+              aria-label="Leggi regolamento"
+              title="Regolamento"
+            >
+              <span style={{ fontSize: '1.1rem' }} aria-hidden="true">📖</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="hud-icon-btn"
+            style={{ minInlineSize: 44, minBlockSize: 44 }}
+            onClick={() => setMuted(toggleMute())}
+            aria-label={muted ? 'Attiva audio' : 'Disattiva audio'}
+          >
+            <span style={{ fontSize: '1.1rem' }} aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
+          </button>
+        </div>
       </div>
 
       {existing && (
@@ -384,6 +404,17 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
                   ? `↩️ RIENTRA CON ${activeChar.short_name.toUpperCase()}`
                   : `🎮 CONFERMA ${activeChar.short_name.toUpperCase()}!`}
           </button>
+
+          {rulesOpen && (
+            <RulesGuide
+              characters={snapshot.characters}
+              manaThreshold={snapshot.game.mana_threshold ?? 10}
+              roundTimeSec={snapshot.game.round_time_sec ?? 10}
+              quizzesPerRound={snapshot.game.quizzes_per_round ?? 5}
+              includeMinigame={snapshot.game.include_minigame ?? true}
+              onClose={() => setRulesOpen(false)}
+            />
+          )}
         </>
       )}
     </main>

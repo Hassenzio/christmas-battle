@@ -43,6 +43,7 @@ export function LevelPicker({
   }, [prepDeadline]);
 
   const secs = Math.ceil(rem / 1000);
+  const prepPct = Math.max(0, Math.min(100, Math.round((rem / (isMinigame ? 6000 : 5000)) * 100)));
 
   return (
     <div className="toy-card col cb-phase-enter" style={{ gap: 12 }}>
@@ -50,9 +51,17 @@ export function LevelPicker({
         <span className="pill" style={{ background: isMinigame ? '#9D4EDD' : isFinal ? '#C99700' : '#D62839', color: '#fff' }}>
           {isMinigame ? '🎮 MINI-GAME' : isFinal ? `⭐ FINALE · ${qIndex}/${totalQuizzes}` : `QUIZ ${qIndex} / ${totalQuizzes}`}
         </span>
-        <span className={`pill ${secs <= 2 ? 'quiz-urgent' : ''}`} style={{ color: '#FFE98A' }}>
+        <span className={`pill ${secs <= 2 ? 'quiz-urgent cb-countdown-urgent' : ''}`} style={{ color: '#FFE98A', fontSize: '0.88rem' }}>
           ⏱️ {secs} s
         </span>
+      </div>
+
+      <div className={`cb-countdown-bar ${secs <= 2 ? 'cb-countdown-urgent' : ''}`} role="timer" aria-live="off">
+        <div
+          className={`cb-countdown-fill ${secs <= 2 ? 'urgent' : secs <= 3 ? 'warn' : ''}`}
+          style={{ inlineSize: `${prepPct}%` }}
+        />
+        <span className="cb-countdown-label">Scegli in {secs} s</span>
       </div>
 
       <div className="center" style={{ paddingBlock: 4 }}>

@@ -109,6 +109,8 @@ export const CHARACTER_ORDER: CharacterId[] = [
 export interface MangaPowerSpec {
   kanji: string;
   onomatopoeia: string;
+  cry: string;
+  subCry: string;
   accentA: string;
   accentB: string;
   bgDark: string;
@@ -121,6 +123,8 @@ export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
   giovanni: {
     kanji: '炎龍',
     onomatopoeia: 'FOOOOM!!',
+    cry: '🔥 CHE ARDA IL FUOCO CELESTE!! 🔥',
+    subCry: 'VORTEX FOOOOM!!',
     accentA: '#FF5722',
     accentB: '#FFD166',
     bgDark: '#2B0909',
@@ -131,6 +135,8 @@ export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
   elvira: {
     kanji: '抱撃',
     onomatopoeia: 'GYUUU!!',
+    cry: '🐨 ABBRACCIO ASTRALE… NON SCAPPI!! 💜',
+    subCry: 'CRUSH GYUUU!!',
     accentA: '#E040FB',
     accentB: '#FF4D8D',
     bgDark: '#220636',
@@ -141,6 +147,8 @@ export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
   roberto: {
     kanji: '虚矢',
     onomatopoeia: 'ZDOOOOM!!',
+    cry: '🏹 FRECCIA DEL NULLA… FINE DEI SOGNI!! 🌌',
+    subCry: 'PIERCE ZDOOOOM!!',
     accentA: '#3A56D4',
     accentB: '#7BDFF2',
     bgDark: '#060D2A',
@@ -151,6 +159,8 @@ export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
   angelo: {
     kanji: '絹縛',
     onomatopoeia: 'SHUUT!!',
+    cry: '🎀 SACRO NASTRO DI KATHMANDU… AVVOLGI TUTTI!! ✨',
+    subCry: 'SWISH SHUUT!!',
     accentA: '#00BFA5',
     accentB: '#F4D35E',
     bgDark: '#042724',
@@ -161,6 +171,8 @@ export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
   salvatore: {
     kanji: '電脳',
     onomatopoeia: 'BZZZZT!!',
+    cry: '💻 OVERLOAD DEI MILLE DISPLAY… QUIZ ESTREMO!! ⚡',
+    subCry: 'GLITCH BZZZZT!!',
     accentA: '#00B0FF',
     accentB: '#90E0EF',
     bgDark: '#04192E',
@@ -171,6 +183,8 @@ export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
   marco: {
     kanji: '太陽',
     onomatopoeia: 'AWOOOOO!!',
+    cry: '🐺 SALUTO AL SOLE… VI RUBO IL TEMPO!! ☀️',
+    subCry: 'ULULO AWOOOOO!!',
     accentA: '#FFB300',
     accentB: '#FFE66D',
     bgDark: '#2C1700',
@@ -181,6 +195,8 @@ export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
   humberto: {
     kanji: '南風',
     onomatopoeia: 'CHA-CHA!!',
+    cry: '🌴 RITMO CARAIBICO… COPIO IL TUO POTERE!! 💃',
+    subCry: 'SALSA CHA-CHA!!',
     accentA: '#26A69A',
     accentB: '#FF6B6B',
     bgDark: '#062624',
