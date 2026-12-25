@@ -85,6 +85,23 @@ export function PlayerRoute({
     }
   }, [snapshot]);
 
+  // FIX M1: durante round_results nasconde in TopHUD/Board i guadagni delle posizioni NON ancora svelate da SVELA!
+  // Posizionato prima del return condizionale per rispettare le Rules of Hooks (React #310).
+  const maskedMe = useMemo(() => {
+    if (!snapshot || !snapshot.me) return null;
+    const { game: g, players: ps, round_stats: rs, me: curMe } = snapshot;
+    if (g.phase !== 'round_results' || g.reveal_step >= ps.length) return curMe;
+    const myStat = rs.find((s) => s.player_id === curMe.id);
+    if (!myStat || myStat.rank === null) return curMe;
+    const revealedThreshold = ps.length - g.reveal_step + 1;
+    if (myStat.rank >= revealedThreshold) return curMe;
+    return {
+      ...curMe,
+      premio: Math.max(0, curMe.premio - myStat.premio_gain),
+      mana: Math.max(0, curMe.mana - myStat.mana_gain),
+    };
+  }, [snapshot]);
+
   if (loading || !snapshot || !snapshot.me) {
     return (
       <main className="cb-content" style={{ justifyContent: 'center', alignItems: 'center' }}>
@@ -121,20 +138,6 @@ export function PlayerRoute({
 
   // FIX B4: boost attivo solo nella manche corretta
   const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
-
-  // FIX M1: durante round_results nasconde in TopHUD/Board i guadagni delle posizioni NON ancora svelate da SVELA!
-  const maskedMe = useMemo(() => {
-    if (game.phase !== 'round_results' || game.reveal_step >= players.length) return me;
-    const myStat = round_stats.find((s) => s.player_id === me.id);
-    if (!myStat || myStat.rank === null) return me;
-    const revealedThreshold = players.length - game.reveal_step + 1;
-    if (myStat.rank >= revealedThreshold) return me;
-    return {
-      ...me,
-      premio: Math.max(0, me.premio - myStat.premio_gain),
-      mana: Math.max(0, me.mana - myStat.mana_gain),
-    };
-  }, [game.phase, game.reveal_step, players.length, round_stats, me]);
 
   const handleChooseLevel = async (level: QuizLevel) => {
     if (demoSnapshot || !session || inFlightRef.current) return;
@@ -207,7 +210,7 @@ export function PlayerRoute({
     <>
       <TopHUD
         game={game}
-        me={maskedMe}
+        me={maskedMe ?? me}
         character={myChar}
         myRoundStat={myRoundStat}
         connState={connState}

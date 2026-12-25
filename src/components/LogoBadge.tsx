@@ -1,24 +1,4 @@
-import { useState } from 'react';
-import { logoUrl } from '../lib/constants';
-
 export function LogoBadge({ compact = false }: { compact?: boolean }) {
-  const [useFallback, setUseFallback] = useState(false);
-
-  if (!useFallback) {
-    return (
-      <img
-        src={logoUrl()}
-        alt="Christmas Battle"
-        onError={() => setUseFallback(true)}
-        style={{
-          inlineSize: compact ? '180px' : '290px',
-          marginInline: 'auto',
-          filter: 'drop-shadow(0 8px 14px rgba(0,0,0,0.45))',
-        }}
-      />
-    );
-  }
-
   return (
     <div
       className="center"

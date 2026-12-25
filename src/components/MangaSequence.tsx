@@ -26,6 +26,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
   const effId: CharacterId = event.copied_power ?? event.power_id;
   const effChar = characters.find((c) => c.id === effId);
   const spec = MANGA_SPECS[effId];
+  const hasSplashAsset = effId !== 'humberto';
 
   const onFinishRef = useRef(onFinish);
   const doneRef = useRef(false);
@@ -34,9 +35,9 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
   }, [onFinish]);
 
   useEffect(() => {
-    setImgFailed(false);
+    setImgFailed(!hasSplashAsset);
     doneRef.current = false;
-  }, [event.id, effId]);
+  }, [event.id, effId, hasSplashAsset]);
 
   useEffect(() => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -143,7 +144,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
           overflow: 'clip',
         }}
       >
-        {!imgFailed ? (
+        {hasSplashAsset && !imgFailed ? (
           <img
             src={splashUrl(effId)}
             alt={effChar?.name ?? effId}
