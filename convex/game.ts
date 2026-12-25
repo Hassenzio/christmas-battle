@@ -79,7 +79,7 @@ function getGameConfig(g: Doc<'games'>) {
   const roundsPerStage = Math.max(1, Math.min(5, Math.floor(g.rounds_per_stage ?? 5)));
   const quizzesPerRound = Math.max(1, Math.min(5, Math.floor(g.quizzes_per_round ?? 5)));
   const includeFinal = g.include_final ?? true;
-  const manaThreshold = Math.max(5, Math.min(20, Math.floor(g.mana_threshold ?? 10)));
+  const manaThreshold = Math.max(6, Math.min(20, Math.floor(g.mana_threshold ?? 10)));
   return {
     stagesCount,
     roundsPerStage,
@@ -88,6 +88,14 @@ function getGameConfig(g: Doc<'games'>) {
     manaThreshold,
     totalRounds: stagesCount * roundsPerStage + (includeFinal ? 1 : 0),
   };
+}
+
+// Scala proporzionalmente la ricarica MANA alla soglia configurata dal Master
+// impedendo loop infiniti (ricarica massima = threshold - 2).
+function scaledManaRefund(baseRefund: number, threshold: number): number {
+  if (baseRefund <= 0) return 0;
+  const scaled = Math.round((baseRefund * threshold) / 10);
+  return Math.max(1, Math.min(scaled, threshold - 2));
 }
 
 function nextRoundKey(g: Doc<'games'>): string | null {
@@ -167,6 +175,7 @@ function sanitizePlayer(p: Doc<'players'>, now: number) {
     connected: p.connected && p.last_seen > now - 60000,
     last_seen: new Date(p.last_seen).toISOString(),
     power_used_window: p.power_used_window,
+    power_used_round_key: p.power_used_round_key ?? null,
     answered_qkey: p.answered_qkey,
     chosen_level_qkey: p.chosen_level_qkey,
   };
@@ -593,7 +602,7 @@ export const createGame = mutationGeneric({
     const roundsPerStage = Math.max(1, Math.min(5, Math.floor(p_rounds_per_stage ?? 5)));
     const quizzesPerRound = Math.max(1, Math.min(5, Math.floor(p_quizzes_per_round ?? 5)));
     const includeFinal = p_include_final ?? true;
-    const manaThreshold = Math.max(5, Math.min(20, Math.floor(p_mana_threshold ?? 10)));
+    const manaThreshold = Math.max(6, Math.min(20, Math.floor(p_mana_threshold ?? 10)));
 
     let code = '';
     for (let i = 0; i < 30; i++) {
@@ -1344,7 +1353,7 @@ export const masterSetManaThreshold = mutationGeneric({
   args: { p_master_token: v.string(), p_threshold: v.number() },
   handler: async (ctx, { p_master_token, p_threshold }) => {
     const game = await assertMaster(ctx, p_master_token);
-    const val = Math.max(5, Math.min(20, Math.floor(p_threshold)));
+    const val = Math.max(6, Math.min(20, Math.floor(p_threshold)));
     await ctx.db.patch(game._id, { mana_threshold: val, updated_at: Date.now() });
     await logEvent(ctx, game._id, 'mana_threshold_changed', { mana_threshold: val });
     return { ok: true, mana_threshold: val };
@@ -1398,6 +1407,7 @@ async function executePowerEvent(
   caster: Doc<'players'>,
 ) {
   const effPower = ev.copied_power ?? ev.power_id;
+  const threshold = getGameConfig(game).manaThreshold;
   const now = Date.now();
   await ctx.db.patch(ev._id, { status: 'playing' });
   await ctx.db.patch(game._id, {
@@ -1409,15 +1419,17 @@ async function executePowerEvent(
   let summary = '';
 
   if (effPower === 'giovanni') {
+    const mRefund = scaledManaRefund(7, threshold);
     const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
     if (target) {
       await ctx.db.patch(target._id, { premio: target.premio + 10 });
       addDelta(deltas, target._id, 10, 0);
     }
-    await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + 7 });
-    addDelta(deltas, caster._id, 5, 7);
-    summary = 'Dona +10 PREMIO e si ricarica di +5 PREMIO e +7 MANA!';
+    await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + mRefund });
+    addDelta(deltas, caster._id, 5, mRefund);
+    summary = `Dona +10 PREMIO e si ricarica di +5 PREMIO e +${mRefund} MANA!`;
   } else if (effPower === 'elvira') {
+    const mRefund = scaledManaRefund(5, threshold);
     const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
     let taken = 0;
     if (target) {
@@ -1425,10 +1437,11 @@ async function executePowerEvent(
       await ctx.db.patch(target._id, { premio: target.premio - taken });
       addDelta(deltas, target._id, -taken, 0);
     }
-    await ctx.db.patch(caster._id, { premio: caster.premio + taken, mana: caster.mana + 5 });
-    addDelta(deltas, caster._id, taken, 5);
-    summary = `Ruba ${taken} PREMIO e si ricarica di +5 MANA!`;
+    await ctx.db.patch(caster._id, { premio: caster.premio + taken, mana: caster.mana + mRefund });
+    addDelta(deltas, caster._id, taken, mRefund);
+    summary = `Ruba ${taken} PREMIO e si ricarica di +${mRefund} MANA!`;
   } else if (effPower === 'roberto') {
+    const mRefund = scaledManaRefund(5, threshold);
     for (const tid of ev.targets) {
       const t = await ctx.db.get(tid as Id<'players'>);
       if (t) {
@@ -1437,9 +1450,9 @@ async function executePowerEvent(
         addDelta(deltas, t._id, -taken, 0);
       }
     }
-    await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + 5 });
-    addDelta(deltas, caster._id, 5, 5);
-    summary = `Cancella fino a 10 PREMIO a ${ev.targets.length} avversari e ottiene +5 PREMIO e +5 MANA!`;
+    await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + mRefund });
+    addDelta(deltas, caster._id, 5, mRefund);
+    summary = `Cancella fino a 10 PREMIO a ${ev.targets.length} avversari e ottiene +5 PREMIO e +${mRefund} MANA!`;
   } else if (effPower === 'angelo') {
     const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
     let totalStolen = 0;
@@ -1454,11 +1467,12 @@ async function executePowerEvent(
     addDelta(deltas, caster._id, totalStolen, 0);
     summary = `Ruba ${totalStolen} PREMIO totali con il Nastro di Chiffon!`;
   } else if (effPower === 'marco') {
+    const mRefund = scaledManaRefund(5, threshold);
     const nextRk = nextRoundKey(game);
-    await ctx.db.patch(caster._id, { mana: caster.mana + 5 });
-    addDelta(deltas, caster._id, 0, 5);
+    await ctx.db.patch(caster._id, { mana: caster.mana + mRefund });
+    addDelta(deltas, caster._id, 0, mRefund);
     await ctx.db.patch(game._id, { boost_player_id: caster._id, boost_round_key: nextRk });
-    summary = 'Ruba 5 s agli altri per la prossima manche (15 s vs 5 s) e ottiene +5 MANA!';
+    summary = `Ruba 5 s agli altri per la prossima manche (15 s vs 5 s) e ottiene +${mRefund} MANA!`;
   } else if (effPower === 'salvatore') {
     const usedShots = await ctx.db.query('used_shots').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
     const usedIds = new Set(usedShots.map((u: Doc<'used_shots'>) => u.question_id));
@@ -1567,6 +1581,10 @@ export const usePower = mutationGeneric({
     }
 
     const threshold = getGameConfig(game).manaThreshold;
+    const curRoundKey = `${game.stage}-${game.round}-${game.completed_rounds}`;
+    if (player.power_used_round_key === curRoundKey) {
+      throw new Error('Hai già usato il tuo MANAPOWER in questa pausa: potrai riusarlo dopo la prossima manche!');
+    }
     if (player.mana < threshold) {
       throw new Error(`Servono almeno ${threshold} punti MANA per attivare il potere`);
     }
@@ -1610,6 +1628,7 @@ export const usePower = mutationGeneric({
     await ctx.db.patch(player._id, {
       mana: player.mana - threshold,
       power_used_window: game.mana_window_seq,
+      power_used_round_key: curRoundKey,
     });
     await ctx.db.patch(game._id, {
       power_return_phase: game.phase,
@@ -1753,12 +1772,14 @@ export const masterCloseShot = mutationGeneric({
     }
 
     const caster = await ctx.db.get(ev.caster_id);
+    const maxShotMana = Math.max(1, getGameConfig(game).manaThreshold - 2);
+    const cappedMana = Math.min(gainMana, maxShotMana);
     if (caster) {
-      await ctx.db.patch(caster._id, { premio: caster.premio + gainPremio, mana: caster.mana + gainMana });
-      addDelta(deltas, caster._id, gainPremio, gainMana);
+      await ctx.db.patch(caster._id, { premio: caster.premio + gainPremio, mana: caster.mana + cappedMana });
+      addDelta(deltas, caster._id, gainPremio, cappedMana);
     }
 
-    const summary = `Quiz single-shot chiuso: +${gainPremio} PREMIO e +${gainMana} MANA incassati!`;
+    const summary = `Quiz single-shot chiuso: +${gainPremio} PREMIO e +${cappedMana} MANA incassati!`;
     await upsertLiveQuestion(ctx, game._id, {
       qkey: game.qkey,
       kind: 'shot',

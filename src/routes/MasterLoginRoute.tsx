@@ -163,10 +163,10 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               <div className="stepper-row">
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>⚡ Soglia MANA</div>
-                  <div className="muted" style={{ fontSize: '0.7rem' }}>Punti per attivare il potere (5–20)</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>Da 6 a 20 (ricarica scalata anti-loop)</div>
                 </div>
                 <div className="stepper-ctrl">
-                  <button type="button" className="stepper-btn" disabled={manaThreshold <= 5} onClick={() => setManaThreshold((m) => Math.max(5, m - 1))} aria-label="Riduci soglia MANA">−</button>
+                  <button type="button" className="stepper-btn" disabled={manaThreshold <= 6} onClick={() => setManaThreshold((m) => Math.max(6, m - 1))} aria-label="Riduci soglia MANA">−</button>
                   <strong className="txt-outline" style={{ minInlineSize: 28, textAlign: 'center', fontSize: '1.15rem', color: '#7BDFF2' }}>{manaThreshold}</strong>
                   <button type="button" className="stepper-btn" disabled={manaThreshold >= 20} onClick={() => setManaThreshold((m) => Math.min(20, m + 1))} aria-label="Aumenta soglia MANA">+</button>
                 </div>

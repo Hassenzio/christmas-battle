@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { Confetti } from '../components/Confetti';
 import { LogoBadge } from '../components/LogoBadge';
 import { api, sessionStore } from '../lib/api';
 import { avatarUrl, portraitUrl } from '../lib/constants';
@@ -14,6 +15,16 @@ interface JoinRouteProps {
   demoSnapshot?: Snapshot | null;
 }
 
+const FIGHTER_STATS: Record<CharacterId, { power: number; style: number; chaos: number }> = {
+  giovanni: { power: 88, style: 92, chaos: 96 },
+  elvira: { power: 94, style: 86, chaos: 90 },
+  roberto: { power: 98, style: 80, chaos: 95 },
+  angelo: { power: 84, style: 96, chaos: 82 },
+  salvatore: { power: 92, style: 84, chaos: 98 },
+  marco: { power: 86, style: 90, chaos: 88 },
+  humberto: { power: 96, style: 98, chaos: 94 },
+};
+
 export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
   const [gameId, setGameId] = useState<string | null>(demoSnapshot?.game.id ?? null);
   const [lookupErr, setLookupErr] = useState<string | null>(null);
@@ -24,8 +35,9 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
 
   const existing = useMemo(() => sessionStore.getPlayer(code), [code]);
   const inFlightRef = useRef(false);
-  const spotlightRef = useRef<HTMLDivElement | null>(null);
   const fighterImgRef = useRef<HTMLImageElement | null>(null);
+  const auraRingRef = useRef<HTMLDivElement | null>(null);
+  const readyStampRef = useRef<HTMLDivElement | null>(null);
   const flashRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -45,7 +57,6 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
     demoSnapshot,
   });
 
-  // Auto-highlight first available fighter when snapshot arrives
   useEffect(() => {
     if (!snapshot || selectedId) return;
     const mine = existing?.characterId;
@@ -59,7 +70,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
     setSelectedId((firstFree ?? snapshot.characters[0])?.id ?? null);
   }, [snapshot, selectedId, existing]);
 
-  // 90s Arcade GSAP spotlight entrance whenever highlighted character changes
+  // Enhanced 90s Arcade GSAP spotlight entrance on character switch
   useEffect(() => {
     if (!selectedId || !fighterImgRef.current) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -67,19 +78,20 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
     const tl = gsap.timeline();
     tl.fromTo(
       fighterImgRef.current,
-      { scale: 0.55, y: 26, rotation: -12, opacity: 0.4 },
-      { scale: 1, y: 0, rotation: 0, opacity: 1, duration: 0.42, ease: 'back.out(2.2)' },
-    ).to(fighterImgRef.current, {
-      scaleX: 1.07,
-      scaleY: 0.94,
-      duration: 0.08,
-      ease: 'power1.inOut',
-    }).to(fighterImgRef.current, {
-      scaleX: 1,
-      scaleY: 1,
-      duration: 0.14,
-      ease: 'elastic.out(1.2, 0.4)',
-    });
+      { scale: 0.42, x: -34, y: 28, rotation: -18, opacity: 0.25 },
+      { scale: 1.06, x: 0, y: -4, rotation: 0, opacity: 1, duration: 0.46, ease: 'back.out(2.2)' },
+    )
+      .to(fighterImgRef.current, { scaleX: 1.1, scaleY: 0.9, y: 0, duration: 0.1, ease: 'power1.inOut' })
+      .to(fighterImgRef.current, { scaleX: 1, scaleY: 1, duration: 0.22, ease: 'elastic.out(1.2, 0.35)' });
+
+    if (auraRingRef.current) {
+      tl.fromTo(
+        auraRingRef.current,
+        { scale: 0.45, opacity: 0.9 },
+        { scale: 1.25, opacity: 0.25, duration: 0.55, ease: 'power2.out' },
+        0,
+      );
+    }
     return () => {
       tl.kill();
     };
@@ -108,20 +120,34 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
     haptics.impact();
     sfx.fighterLock();
 
-    // 90s Arcade lock-in flash & jump!
+    // Extended ~1.4s 90s Arcade lock-in celebration!
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce && fighterImgRef.current && flashRef.current) {
+    if (!reduce) {
       const tl = gsap.timeline();
-      tl.fromTo(flashRef.current, { opacity: 0.85 }, { opacity: 0, duration: 0.32, ease: 'power2.out' }, 0)
-        .to(fighterImgRef.current, { scaleX: 1.25, scaleY: 0.78, duration: 0.09 }, 0)
-        .to(fighterImgRef.current, { y: -24, scaleX: 0.9, scaleY: 1.2, duration: 0.18, ease: 'power2.out' })
-        .to(fighterImgRef.current, { y: 0, scaleX: 1, scaleY: 1, duration: 0.22, ease: 'bounce.out' });
+      if (flashRef.current) {
+        tl.fromTo(flashRef.current, { opacity: 0.92 }, { opacity: 0, duration: 0.42, ease: 'power2.out' }, 0);
+      }
+      if (readyStampRef.current) {
+        tl.fromTo(
+          readyStampRef.current,
+          { scale: 2.2, rotation: -18, opacity: 0 },
+          { scale: 1, rotation: -6, opacity: 1, duration: 0.4, ease: 'back.out(2)' },
+          0.12,
+        );
+      }
+      if (fighterImgRef.current) {
+        tl.to(fighterImgRef.current, { scaleX: 1.28, scaleY: 0.74, duration: 0.1 }, 0)
+          .to(fighterImgRef.current, { y: -32, scaleX: 0.88, scaleY: 1.22, rotation: 8, duration: 0.24, ease: 'power2.out' })
+          .to(fighterImgRef.current, { y: 0, scaleX: 1.12, scaleY: 0.88, rotation: 0, duration: 0.16, ease: 'bounce.out' })
+          .to(fighterImgRef.current, { y: -18, scale: 1.08, rotation: -6, duration: 0.2, ease: 'power2.out' })
+          .to(fighterImgRef.current, { y: 0, scale: 1, rotation: 0, duration: 0.24, ease: 'bounce.out' });
+      }
     }
 
     try {
       const [res] = await Promise.all([
         api.joinGame(code, selectedId, existing?.token ?? null),
-        new Promise((r) => window.setTimeout(r, 620)),
+        new Promise((r) => window.setTimeout(r, reduce ? 350 : 1380)),
       ]);
       sessionStore.setPlayer({
         gameId: res.game_id,
@@ -156,14 +182,16 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
   }
 
   const activeChar = snapshot?.characters.find((c) => c.id === selectedId) ?? snapshot?.characters[0];
+  const activeStats = activeChar ? FIGHTER_STATS[activeChar.id] : { power: 90, style: 90, chaos: 90 };
   const activeTaken = activeChar
     ? snapshot?.players.some((p) => p.character_id === activeChar.id) && existing?.characterId !== activeChar.id
     : false;
   const isMyExisting = Boolean(activeChar && existing?.characterId === activeChar.id);
 
   return (
-    <main className="cb-content" style={{ gap: 10, paddingBlock: 10 }}>
-      {/* Arcade Header Bar */}
+    <main className="cb-content" style={{ gap: 9, paddingBlock: 10 }}>
+      <Confetti active={locking} />
+
       <div className="row-between" style={{ paddingInline: 2 }}>
         <span className="pill" style={{ background: '#D62839', fontSize: '0.74rem' }}>
           🎮 PLAYER SELECT · {code.toUpperCase()}
@@ -207,9 +235,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
         </div>
       ) : (
         <>
-          {/* 90s Arcade Spotlight Stage */}
           <div
-            ref={spotlightRef}
             className={`arcade-select-stage ${locking ? 'arcade-locking' : ''}`}
             style={{
               background: `radial-gradient(circle at 50% 42%, ${activeChar.color}cc 0%, #0c1d3a 68%, #071022 100%)`,
@@ -228,31 +254,80 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
             </div>
 
             <div className="arcade-fighter-wrap">
+              <div
+                ref={auraRingRef}
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inlineSize: 138,
+                  blockSize: 138,
+                  borderRadius: '50%',
+                  border: `4px solid ${activeChar.accent_color || '#FFE98A'}`,
+                  boxShadow: `0 0 26px ${activeChar.color}`,
+                  pointerEvents: 'none',
+                }}
+              />
               <img
                 ref={fighterImgRef}
                 src={avatarUrl(activeChar.id)}
                 alt={activeChar.name}
                 className="arcade-fighter-img"
               />
+              {locking && (
+                <div
+                  ref={readyStampRef}
+                  className="txt-outline-lg"
+                  style={{
+                    position: 'absolute',
+                    top: '40%',
+                    padding: '6px 14px',
+                    borderRadius: 12,
+                    border: '4px solid #0A1428',
+                    background: '#FFE98A',
+                    color: '#D62839',
+                    fontSize: '1.45rem',
+                    boxShadow: '0 6px 0 #0A1428',
+                    zIndex: 5,
+                  }}
+                >
+                  READY! 🎄
+                </div>
+              )}
             </div>
 
             <div className="arcade-fighter-info">
-              <h1
-                className="txt-outline-lg"
-                style={{ fontSize: '1.75rem', color: '#FFE98A', lineHeight: 1 }}
-              >
+              <h1 className="txt-outline-lg" style={{ fontSize: '1.65rem', color: '#FFE98A', lineHeight: 1 }}>
                 {activeChar.name}
               </h1>
-              <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#7BDFF2', marginTop: 3, letterSpacing: '0.02em' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#7BDFF2', marginTop: 3 }}>
                 ⚡ {activeChar.power_name}
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.88)', marginTop: 2, lineHeight: 1.2 }}>
-                {activeChar.power_desc}
+
+              {/* 90s arcade attribute bars */}
+              <div className="col" style={{ gap: 3, marginTop: 5 }}>
+                {([
+                  ['⚡ POT', activeStats.power, '#a855f7'],
+                  ['🎄 STILE', activeStats.style, '#42c97d'],
+                  ['🔥 CAOS', activeStats.chaos, '#ff5a69'],
+                ] as const).map(([lbl, val, clr]) => (
+                  <div key={lbl} className="row" style={{ gap: 6, fontSize: '0.62rem', fontWeight: 800 }}>
+                    <span style={{ inlineSize: 48, textAlign: 'left', color: '#FFE98A' }}>{lbl}</span>
+                    <div style={{ flex: 1, blockSize: 7, borderRadius: 99, background: 'rgba(255,255,255,0.16)', overflow: 'clip' }}>
+                      <div
+                        style={{
+                          inlineSize: `${val}%`,
+                          blockSize: '100%',
+                          background: clr,
+                          transition: 'inline-size 360ms cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* 90s Roster Grid (7 fighters) */}
           <div className="arcade-roster" role="listbox" aria-label="Scegli il tuo personaggio">
             {snapshot.characters.map((c) => {
               const taken = snapshot.players.some((p) => p.character_id === c.id);

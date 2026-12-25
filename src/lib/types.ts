@@ -80,6 +80,7 @@ export interface Player {
   connected: boolean;
   last_seen: string;
   power_used_window: number | null;
+  power_used_round_key?: string | null;
   answered_qkey: string | null;
   chosen_level_qkey: string | null;
 }

@@ -37,11 +37,14 @@ export function PowerCard({
   // FIX A6: per Roberto adatta il numero bersagli agli avversari reali in partite da 2-3 giocatori
   const needTargets = effPower === 'roberto' ? Math.min(3, others.length) : rawNeedTargets;
 
-  const threshold = Math.max(5, game.mana_threshold ?? 10);
+  const threshold = Math.max(6, game.mana_threshold ?? 10);
+  const myPlayerObj = players.find((p) => p.id === me.id);
+  const curRoundKey = `${game.stage}-${game.round}-${game.completed_rounds}`;
+  const usedThisBreak = myPlayerObj?.power_used_round_key === curRoundKey;
   const canUsePhase = FREE_PHASES.has(game.phase) && game.stage < 6 && !game.paused;
   const hasMana = me.mana >= threshold;
   const targetsReady = targets.length === needTargets && (!isHumberto || copiedPower !== null);
-  const canFire = canUsePhase && hasMana && targetsReady && !busy;
+  const canFire = canUsePhase && hasMana && !usedThisBreak && targetsReady && !busy;
 
   const toggleTarget = (id: string) => {
     haptics.light();
@@ -123,6 +126,10 @@ export function PowerCard({
         <div className="pill" style={{ alignSelf: 'center', background: '#334155' }}>
           🔒 Disattivato nella Tappa Finale
         </div>
+      ) : usedThisBreak ? (
+        <div className="pill" style={{ alignSelf: 'center', background: '#334155' }}>
+          ✓ Già usato in questa pausa (riusabile dopo la prossima manche)
+        </div>
       ) : canUsePhase && hasMana ? (
         <div className="pill" style={{ alignSelf: 'center', background: '#2A9D5C', color: '#fff' }}>
           ⚡ POTERE PRONTO — PUOI ATTIVARLO ORA!
@@ -134,7 +141,7 @@ export function PowerCard({
       ) : null}
 
       {/* Humberto copies one of the other 6 powers */}
-      {isHumberto && canUsePhase && hasMana && (
+      {isHumberto && canUsePhase && hasMana && !usedThisBreak && (
         <div className="col" style={{ gap: 6 }}>
           <strong style={{ fontSize: '0.85rem', color: '#FFE98A' }}>1. Scegli quale potere duplicare:</strong>
           <div className="grid-3">
@@ -179,7 +186,7 @@ export function PowerCard({
       )}
 
       {/* Direct target selector with Funko avatar buttons */}
-      {needTargets > 0 && canUsePhase && hasMana && (
+      {needTargets > 0 && canUsePhase && hasMana && !usedThisBreak && (
         <div className="col" style={{ gap: 6 }}>
           <strong style={{ fontSize: '0.85rem', color: '#FFE98A' }}>
             {isHumberto ? '2. ' : ''}Scegli {needTargets === 1 ? '1 bersaglio' : `${needTargets} bersagli`} ({targets.length}/{needTargets}):
@@ -240,13 +247,15 @@ export function PowerCard({
         onClick={fire}
         style={{ inlineSize: '100%' }}
       >
-        {!canUsePhase
-          ? 'ATTIVABILE A MANCHE FERMA'
-          : !hasMana
-            ? `SERVONO ${threshold} MANA (HAI ${me.mana})`
-            : busy
-              ? 'LANCIO...'
-              : `⚡ LANCIA POTERE ORA! (-${threshold} MANA)`}
+        {usedThisBreak
+          ? '✓ GIÀ USATO IN QUESTA PAUSA'
+          : !canUsePhase
+            ? 'ATTIVABILE A MANCHE FERMA'
+            : !hasMana
+              ? `SERVONO ${threshold} MANA (HAI ${me.mana})`
+              : busy
+                ? 'LANCIO...'
+                : `⚡ LANCIA POTERE ORA! (-${threshold} MANA)`}
       </button>
     </div>
   );

@@ -72,6 +72,7 @@ export default defineSchema({
     connected: v.boolean(),
     last_seen: v.number(),
     power_used_window: v.union(v.number(), v.null()),
+    power_used_round_key: v.optional(v.union(v.string(), v.null())),
     answered_qkey: v.union(v.string(), v.null()),
     chosen_level_qkey: v.union(v.string(), v.null()),
     // Token privato server-only: MAI restituito nello snapshot pubblico

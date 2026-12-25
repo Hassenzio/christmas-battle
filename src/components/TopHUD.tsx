@@ -30,7 +30,7 @@ export function TopHUD({ game, me, character, myRoundStat, connState }: TopHUDPr
   const [popKey, setPopKey] = useState<{ premio: number; mini: number; mana: number }>({ premio: 0, mini: 0, mana: 0 });
   const prevRef = useRef({ premio: me.premio, mini: myRoundStat?.minidoni ?? 0, mana: me.mana });
   const stage = getStageMeta(game.stage);
-  const threshold = Math.max(5, game.mana_threshold ?? 10);
+  const threshold = Math.max(6, game.mana_threshold ?? 10);
   const manaPct = Math.min(100, (me.mana / threshold) * 100);
   const manaCharged = me.mana >= threshold;
   const manaReady = me.mana >= threshold;

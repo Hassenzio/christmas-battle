@@ -170,7 +170,8 @@ export function PlayerRoute({
   const myRoundStat = round_stats.find((s) => s.player_id === me.id);
   const totalRounds = game.total_rounds ?? 26;
   const quizzesPerRound = game.quizzes_per_round ?? 5;
-  const boardInlineInPhase = game.phase === 'lobby' || game.phase === 'round_intro';
+  const roundRevealDone = game.phase === 'round_results' && game.reveal_step >= players.length;
+  const boardInlineInPhase = game.phase === 'lobby' || game.phase === 'round_intro' || roundRevealDone;
   const isShot = game.q_kind === 'shot' && live_question?.kind === 'shot';
   const currentShotEvent = isShot && game.current_power_event_id
     ? power_events.find((e) => e.id === game.current_power_event_id) ?? null
@@ -260,7 +261,10 @@ export function PlayerRoute({
     ['round_intro', 'round_results', 'overall_reveal', 'mana_window'].includes(game.phase) &&
     game.stage < 6 &&
     !game.paused;
-  const canUseManaNow = isFreeManaPhase && me.mana >= manaThreshold;
+  const myPlayerObj = players.find((p) => p.id === me.id);
+  const curRoundKey = `${game.stage}-${game.round}-${game.completed_rounds}`;
+  const usedPowerThisBreak = myPlayerObj?.power_used_round_key === curRoundKey;
+  const canUseManaNow = isFreeManaPhase && !usedPowerThisBreak && me.mana >= manaThreshold;
   let centerLabel = 'LA PISTA';
   let centerVariant: 'red' | 'green' | 'gold' | 'blue' | 'purple' | 'dark' = 'green';
   let centerPulse = false;
@@ -441,8 +445,43 @@ export function PlayerRoute({
           />
         )}
 
-        {/* Rankings are strictly Master-triggered phases */}
-        {(game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') && (
+        {/* Rankings are strictly Master-triggered phases; once round reveal finishes, auto-return all players to the animated Board! */}
+        {roundRevealDone ? (
+          <div className="col cb-phase-enter" style={{ gap: 8 }}>
+            <div className="toy-card center col" style={{ gap: 4, paddingBlock: 9, paddingInline: 10 }}>
+              <span className="pill" style={{ background: '#2A9D5C', alignSelf: 'center', fontSize: '0.72rem' }}>
+                🏁 AVANZAMENTO IN PISTA!
+              </span>
+              <div className="muted" style={{ fontSize: '0.8rem' }}>
+                Guarda le pedine avanzare!{' '}
+                {canUseManaNow
+                  ? '⚡ Il tuo MANAPOWER è pronto!'
+                  : 'Attendi la prossima manche del Master.'}
+              </div>
+            </div>
+            <div ref={boardSectionRef}>
+              <Board
+                players={players}
+                characters={characters}
+                completedRounds={game.completed_rounds}
+                totalRounds={totalRounds}
+                myPlayerId={me.id}
+                boostPlayerId={activeBoostId}
+                currentStage={game.stage}
+                pulseMeKey={pulseMeKey}
+              />
+            </div>
+            <RevealCeremony
+              kind="round"
+              revealStep={game.reveal_step}
+              revealOrder={game.reveal_order}
+              revealedPlayerIds={game.revealed_player_ids}
+              players={players}
+              characters={characters}
+              roundStats={round_stats}
+            />
+          </div>
+        ) : (game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') && (
           <div className="cb-phase-enter">
             <RevealCeremony
               kind={game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round')}

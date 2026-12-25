@@ -503,11 +503,17 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(snapAfterPow.game.mana_threshold).toBe(7);
     expect(snapAfterPow.game.phase).toBe('power_playing');
     const winnerAfter = snapAfterPow.players.find((p: any) => p.id === winner.id);
-    // Esecuzione ISTANTANEA: costo -7 + ricarica potere immediata (+7 Giovanni / +5 Elvira)
-    const expectedMana = winner.character_id === 'giovanni' ? 7 : 5;
+    // Esecuzione ISTANTANEA con scaling anti-loop: soglia 7 -> Giovanni +5 / Elvira +4 (mai loop infinito!)
+    const expectedMana = winner.character_id === 'giovanni' ? 5 : 4;
     expect(winnerAfter.mana).toBe(expectedMana);
     await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: powRes.event_id });
     expect(((await t.query(fn.getSnapshot, { game_id, token: master_token })) as any).game.phase).toBe('round_results');
+
+    // Cooldown 1 potere per pausa: anche ricaricando MANA, un 2° lancio nella stessa pausa è bloccato!
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: winner.id, p_d_premio: 0, p_d_mana: 10 });
+    await expect(
+      t.mutation(fn.usePower, { p_token: winnerToken, p_targets: [loser.id], p_copied_power: null }),
+    ).rejects.toThrow(/già usato il tuo MANAPOWER/i);
 
     const next1 = (await t.mutation(fn.masterNext, { p_master_token: master_token })) as any;
     expect(next1.stage).toBe(1);

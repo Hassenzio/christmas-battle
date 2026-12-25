@@ -361,13 +361,15 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               <div className="stepper-row">
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>Soglia attuale</div>
-                  <div className="muted" style={{ fontSize: '0.7rem' }}>Da 5 a 20 punti</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>
+                    Da 6 a 20 · ricarica max +{Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2))} MANA · 1/manche
+                  </div>
                 </div>
                 <div className="stepper-ctrl">
                   <button
                     type="button"
                     className="stepper-btn"
-                    disabled={busy || manaThreshold <= 5}
+                    disabled={busy || manaThreshold <= 6}
                     onClick={() => run((tok) => api.masterSetManaThreshold(tok, manaThreshold - 1))}
                     aria-label="Riduci soglia MANA"
                   >

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { Confetti } from './Confetti';
 import { avatarUrl, MANGA_SPECS, portraitUrl, splashUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
 import { sfx } from '../lib/sfx';
@@ -12,14 +13,26 @@ interface MangaSequenceProps {
   onFinish?: () => void;
 }
 
+/**
+ * Sequenza animata Shonen Manga a 4 atti (~8.5 s):
+ * 1) 0.0–1.8s: Cut-in diagonale + caricamento aura energetica del caster
+ * 2) 1.8–4.2s: Flash + slam 3D della carta manga 2D + speed-lines rotanti + banner nome potere
+ * 3) 4.2–6.0s: Onomatopea gigante + onda d'urto + coriandoli + shake impatto
+ * 4) 6.0–8.5s: Scheda riepilogo + ingresso scaglionato dei delta punti di ogni giocatore
+ */
 export function MangaSequence({ event, players, characters, onFinish }: MangaSequenceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const cutinRef = useRef<HTMLDivElement | null>(null);
+  const chargePortraitRef = useRef<HTMLDivElement | null>(null);
   const splashRef = useRef<HTMLDivElement | null>(null);
+  const speedRef = useRef<SVGSVGElement | null>(null);
+  const shockRef = useRef<HTMLDivElement | null>(null);
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const onomRef = useRef<HTMLDivElement | null>(null);
   const deltasRef = useRef<HTMLDivElement | null>(null);
   const flashRef = useRef<HTMLDivElement | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
+  const [burstOn, setBurstOn] = useState(false);
 
   const caster = players.find((p) => p.id === event.caster_id);
   const casterChar = characters.find((c) => c.id === event.power_id);
@@ -36,6 +49,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
 
   useEffect(() => {
     setImgFailed(!hasSplashAsset);
+    setBurstOn(false);
     doneRef.current = false;
   }, [event.id, effId, hasSplashAsset]);
 
@@ -47,71 +61,145 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
       onFinishRef.current?.();
     };
     sfx.powerCharge();
-    haptics.impact();
+    haptics.medium();
 
     if (reduce) {
-      const t = window.setTimeout(finishOnce, 2600);
+      setBurstOn(true);
+      const t = window.setTimeout(finishOnce, 3000);
       return () => window.clearTimeout(t);
     }
 
     const tl = gsap.timeline({ onComplete: finishOnce });
 
-    // Safe single brief impact frame (never strobing >3 flashes/sec!)
+    // === ACT 1 (0.0–1.8s): Cut-in & Energy Charge ===
+    if (cutinRef.current) {
+      tl.fromTo(
+        cutinRef.current,
+        { xPercent: -120, opacity: 0, skewX: -12 },
+        { xPercent: 0, opacity: 1, skewX: -12, duration: 0.4, ease: 'expo.out' },
+        0,
+      ).to(cutinRef.current, { opacity: 0, yPercent: -35, duration: 0.35, ease: 'power2.in' }, 1.5);
+    }
+    if (chargePortraitRef.current) {
+      tl.fromTo(
+        chargePortraitRef.current,
+        { scale: 0.35, rotation: -30, opacity: 0 },
+        { scale: 1.05, rotation: 0, opacity: 1, duration: 0.55, ease: 'back.out(2)' },
+        0.1,
+      )
+        .to(chargePortraitRef.current, { scale: 1.22, duration: 0.75, ease: 'power1.inOut' }, 0.65)
+        .to(chargePortraitRef.current, { scale: 2.1, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.5);
+    }
+
+    // === ACT 2 (1.8–4.2s): Full 2D Manga Card Slam ===
     if (flashRef.current) {
       tl.fromTo(
         flashRef.current,
-        { opacity: 0.92 },
-        { opacity: 0, duration: 0.28, ease: 'power2.out' },
-        0,
+        { opacity: 0.96 },
+        { opacity: 0, duration: 0.36, ease: 'power2.out' },
+        1.78,
       );
     }
     if (splashRef.current) {
       tl.fromTo(
         splashRef.current,
-        { scale: 1.35, opacity: 0, rotateY: -22 },
-        { scale: 1, opacity: 1, rotateY: 0, duration: 0.48, ease: 'expo.out' },
-        0.04,
+        { scale: 1.48, opacity: 0, rotateY: -35 },
+        {
+          scale: 1,
+          opacity: 1,
+          rotateY: 0,
+          duration: 0.62,
+          ease: 'expo.out',
+          onStart: () => sfx.whoosh(),
+        },
+        1.8,
+      );
+    }
+    if (speedRef.current) {
+      tl.fromTo(
+        speedRef.current,
+        { opacity: 0, scale: 0.7, rotation: 0 },
+        { opacity: 0.58, scale: 1.12, rotation: 36, duration: 2.4, ease: 'none' },
+        1.85,
       );
     }
     if (bannerRef.current) {
       tl.fromTo(
         bannerRef.current,
-        { xPercent: -120, opacity: 0 },
-        { xPercent: 0, opacity: 1, duration: 0.35, ease: 'back.out(1.4)' },
-        0.22,
+        { xPercent: -125, opacity: 0 },
+        { xPercent: 0, opacity: 1, duration: 0.45, ease: 'back.out(1.6)' },
+        2.15,
+      );
+    }
+    if (rootRef.current) {
+      tl.to(rootRef.current, { x: -10, y: 5, duration: 0.06 }, 1.95)
+        .to(rootRef.current, { x: 10, y: -5, duration: 0.06 })
+        .to(rootRef.current, { x: -6, y: 3, duration: 0.06 })
+        .to(rootRef.current, { x: 6, y: -3, duration: 0.06 })
+        .to(rootRef.current, { x: 0, y: 0, duration: 0.08 });
+    }
+
+    // === ACT 3 (4.2–6.0s): Special Attack Onomatopoeia & Shockwave ===
+    if (shockRef.current) {
+      tl.fromTo(
+        shockRef.current,
+        { scale: 0.1, opacity: 0.95 },
+        {
+          scale: 2.8,
+          opacity: 0,
+          duration: 0.75,
+          ease: 'power2.out',
+          onStart: () => {
+            setBurstOn(true);
+            sfx.impact();
+            haptics.impact();
+          },
+        },
+        4.1,
       );
     }
     if (onomRef.current) {
       tl.fromTo(
         onomRef.current,
-        { scale: 0.2, rotation: -18, opacity: 0 },
-        {
-          scale: 1,
-          rotation: -8,
-          opacity: 1,
-          duration: 0.38,
-          ease: 'back.out(2)',
-          onStart: () => sfx.impact(),
-        },
-        0.65,
-      );
+        { scale: 0.18, rotation: -24, opacity: 0 },
+        { scale: 1.08, rotation: -7, opacity: 1, duration: 0.45, ease: 'back.out(2.4)' },
+        4.12,
+      ).to(onomRef.current, { scale: 1, duration: 0.25, ease: 'power1.out' }, 4.58);
     }
-    // Gentle impact shake on root container (2 subtle beats)
     if (rootRef.current) {
-      tl.to(rootRef.current, { x: -8, y: 4, duration: 0.06 }, 0.68)
-        .to(rootRef.current, { x: 8, y: -4, duration: 0.06 })
-        .to(rootRef.current, { x: -4, y: 2, duration: 0.06 })
+      tl.to(rootRef.current, { x: -9, y: 4, duration: 0.06 }, 4.22)
+        .to(rootRef.current, { x: 9, y: -4, duration: 0.06 })
+        .to(rootRef.current, { x: -5, y: 2, duration: 0.06 })
         .to(rootRef.current, { x: 0, y: 0, duration: 0.08 });
     }
+
+    // === ACT 4 (6.0–8.5s): Outcome Summary & Staggered Deltas ===
     if (deltasRef.current) {
       tl.fromTo(
         deltasRef.current,
-        { y: 60, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.42, ease: 'back.out(1.4)' },
-        1.45,
+        { y: 72, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.48,
+          ease: 'back.out(1.5)',
+          onStart: () => sfx.reveal(),
+        },
+        5.55,
       );
+      const pills = deltasRef.current.querySelectorAll('.manga-delta-pill');
+      if (pills.length > 0) {
+        tl.fromTo(
+          pills,
+          { scale: 0.4, opacity: 0, y: 18 },
+          { scale: 1, opacity: 1, y: 0, duration: 0.34, stagger: 0.12, ease: 'back.out(2)' },
+          5.85,
+        );
+      }
     }
-    tl.to({}, { duration: 2.3 });
+
+    // Hold final card so everyone reads deltas clearly before closing (~8.5s total)
+    tl.to({}, { duration: 2.55 });
 
     return () => {
       tl.kill();
@@ -131,14 +219,69 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
       className="manga-overlay"
       style={{
         background: spec.bgDark,
-        boxShadow: `inset 0 0 0 4px ${spec.accentB}, 0 0 40px ${spec.accentA}`,
-        perspective: 900,
+        boxShadow: `inset 0 0 0 5px ${spec.accentB}, 0 0 42px ${spec.accentA}`,
+        perspective: 960,
       }}
       role="dialog"
       aria-modal="true"
       aria-label={`Potere attivato da ${casterChar?.name ?? ''}`}
     >
-      {/* Full-bleed manga splash or stylish fallback (Humberto until quota reset) */}
+      <Confetti active={burstOn} />
+
+      {/* ACT 1: Cut-in bar + Charging Caster Portrait */}
+      <div
+        ref={cutinRef}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: '18%',
+          left: -12,
+          right: -12,
+          zIndex: 7,
+          padding: '10px 16px',
+          background: `linear-gradient(90deg, ${spec.accentA}, ${spec.accentB}, ${spec.accentA})`,
+          borderTop: '4px solid #fff',
+          borderBottom: '4px solid #0A1428',
+          textAlign: 'center',
+          boxShadow: `0 0 32px ${spec.accentA}`,
+          pointerEvents: 'none',
+        }}
+      >
+        <div className="txt-outline-lg" style={{ fontSize: '1.15rem', color: '#0A1428', letterSpacing: '0.08em' }}>
+          ⚡ ATTIVAZIONE MANAPOWER! ⚡
+        </div>
+      </div>
+
+      <div
+        ref={chargePortraitRef}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          marginLeft: -86,
+          marginTop: -86,
+          inlineSize: 172,
+          blockSize: 172,
+          borderRadius: '50%',
+          border: `6px solid ${spec.accentB}`,
+          background: `radial-gradient(circle, ${spec.accentB} 0%, ${spec.accentA} 65%, #0A1428 100%)`,
+          boxShadow: `0 0 44px ${spec.accentB}, 0 0 80px ${spec.accentA}`,
+          zIndex: 6,
+          overflow: 'clip',
+          display: 'grid',
+          placeItems: 'center',
+          pointerEvents: 'none',
+        }}
+      >
+        <img
+          src={avatarUrl(caster?.character_id ?? event.power_id)}
+          alt=""
+          style={{ inlineSize: '90%', blockSize: '90%', objectFit: 'contain' }}
+        />
+      </div>
+
+      {/* ACT 2: Full-bleed manga card splash */}
       <div
         ref={splashRef}
         style={{
@@ -146,6 +289,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
           inset: 0,
           zIndex: 1,
           overflow: 'clip',
+          opacity: 0,
         }}
       >
         {hasSplashAsset && !imgFailed ? (
@@ -175,38 +319,46 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
               src={avatarUrl(effId)}
               alt={effChar?.name ?? effId}
               style={{
-                inlineSize: '78%',
-                maxInlineSize: 340,
+                inlineSize: '82%',
+                maxInlineSize: 350,
                 objectFit: 'contain',
-                filter: 'drop-shadow(0 16px 28px rgba(0,0,0,0.65)) contrast(1.08)',
+                filter: 'drop-shadow(0 16px 28px rgba(0,0,0,0.65)) contrast(1.1)',
               }}
             />
           </div>
         )}
-        {/* Dark vignette for ultra-crisp text legibility */}
         <div
           style={{
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.08) 38%, rgba(0,0,0,0.22) 66%, rgba(0,0,0,0.88) 100%)',
+              'linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.06) 36%, rgba(0,0,0,0.2) 64%, rgba(0,0,0,0.9) 100%)',
           }}
         />
       </div>
 
-      {/* Radial SVG manga speed-lines */}
+      {/* Rotating radial manga speed-lines */}
       <svg
+        ref={speedRef}
         viewBox="0 0 380 680"
         preserveAspectRatio="none"
-        style={{ position: 'absolute', inset: 0, inlineSize: '100%', blockSize: '100%', zIndex: 2, pointerEvents: 'none', opacity: 0.45 }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          inlineSize: '100%',
+          blockSize: '100%',
+          zIndex: 2,
+          pointerEvents: 'none',
+          opacity: 0,
+        }}
         aria-hidden="true"
       >
-        {Array.from({ length: 28 }, (_, i) => {
-          const ang = (i / 28) * Math.PI * 2;
-          const x1 = 190 + Math.cos(ang) * 120;
-          const y1 = 340 + Math.sin(ang) * 190;
-          const x2 = 190 + Math.cos(ang) * 460;
-          const y2 = 340 + Math.sin(ang) * 580;
+        {Array.from({ length: 32 }, (_, i) => {
+          const ang = (i / 32) * Math.PI * 2;
+          const x1 = 190 + Math.cos(ang) * 110;
+          const y1 = 340 + Math.sin(ang) * 180;
+          const x2 = 190 + Math.cos(ang) * 500;
+          const y2 = 340 + Math.sin(ang) * 620;
           return (
             <line
               key={i}
@@ -215,7 +367,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
               x2={x2}
               y2={y2}
               stroke={i % 2 === 0 ? '#FFFFFF' : spec.accentB}
-              strokeWidth={i % 3 === 0 ? 4 : 2}
+              strokeWidth={i % 3 === 0 ? 4.5 : 2}
             />
           );
         })}
@@ -223,26 +375,47 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
 
       <div className="manga-halftone" style={{ zIndex: 2 }} aria-hidden="true" />
 
+      {/* Shockwave ring */}
+      <div
+        ref={shockRef}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          marginLeft: -90,
+          marginTop: -90,
+          inlineSize: 180,
+          blockSize: 180,
+          borderRadius: '50%',
+          border: `10px solid ${spec.accentB}`,
+          boxShadow: `0 0 28px ${spec.accentA}, inset 0 0 28px ${spec.accentB}`,
+          zIndex: 4,
+          opacity: 0,
+          pointerEvents: 'none',
+        }}
+      />
+
       {/* Decorative Japanese kanji watermark */}
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
-          top: '12%',
+          top: '13%',
           right: 10,
           zIndex: 3,
           writingMode: 'vertical-rl',
-          fontSize: '3.6rem',
+          fontSize: '3.8rem',
           fontWeight: 900,
-          color: 'rgba(255,255,255,0.22)',
-          textShadow: `0 0 18px ${spec.accentA}`,
+          color: 'rgba(255,255,255,0.26)',
+          textShadow: `0 0 22px ${spec.accentA}`,
           pointerEvents: 'none',
         }}
       >
         {spec.kanji}
       </div>
 
-      {/* Single safe impact flash */}
+      {/* Single impact flash */}
       <div
         ref={flashRef}
         aria-hidden="true"
@@ -250,14 +423,14 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
           position: 'absolute',
           inset: 0,
           background: '#fff',
-          zIndex: 8,
+          zIndex: 9,
           opacity: 0,
           pointerEvents: 'none',
         }}
       />
 
       {/* Top banner with power name */}
-      <div ref={bannerRef} className="manga-banner">
+      <div ref={bannerRef} className="manga-banner" style={{ opacity: 0 }}>
         <div className="manga-banner-text">
           <div style={{ fontSize: '0.78rem', fontWeight: 800, color: spec.accentB, letterSpacing: '0.1em' }}>
             ⚡ {casterChar?.name ?? caster?.character_id}
@@ -266,7 +439,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
           <div
             className="txt-outline"
             style={{
-              fontSize: '1.08rem',
+              fontSize: '1.12rem',
               lineHeight: 1.15,
               color: '#FFFFFF',
               marginTop: 2,
@@ -277,7 +450,7 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
         </div>
       </div>
 
-      {/* Impact onomatopoeia positioned over lower chest so face & spirit stay unobstructed */}
+      {/* ACT 3: Giant impact onomatopoeia */}
       <div
         ref={onomRef}
         className="txt-outline-lg"
@@ -286,27 +459,29 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
           zIndex: 5,
           marginTop: 'auto',
           marginBottom: 14,
-          fontSize: '2.8rem',
+          fontSize: '3.1rem',
           color: spec.accentB,
-          textShadow: `4px 4px 0 #000, 0 0 22px ${spec.accentA}`,
-          letterSpacing: '0.06em',
+          textShadow: `4px 4px 0 #000, 0 0 28px ${spec.accentA}`,
+          letterSpacing: '0.07em',
+          opacity: 0,
         }}
       >
         {spec.onomatopoeia}
       </div>
 
-      {/* Bottom result card & floating deltas */}
-      <div ref={deltasRef} className="col" style={{ position: 'relative', zIndex: 6, inlineSize: '100%', gap: 8 }}>
+      {/* ACT 4: Bottom result card & staggered deltas */}
+      <div ref={deltasRef} className="col" style={{ position: 'relative', zIndex: 6, inlineSize: '100%', gap: 8, opacity: 0 }}>
         {event.result?.summary && (
           <div
             style={{
-              background: 'rgba(10, 14, 28, 0.92)',
+              background: 'rgba(10, 14, 28, 0.94)',
               border: `3px solid ${spec.accentB}`,
               borderRadius: 16,
               padding: '10px 12px',
               textAlign: 'center',
               fontWeight: 700,
-              fontSize: '0.95rem',
+              fontSize: '0.96rem',
+              boxShadow: `0 0 20px ${spec.accentA}88`,
             }}
           >
             {event.result.summary}
@@ -318,17 +493,17 @@ export function MangaSequence({ event, players, characters, onFinish }: MangaSeq
             {deltaEntries.map(({ pid, ch, d }) => (
               <div
                 key={pid}
-                className="pill"
+                className="pill manga-delta-pill"
                 style={{
                   background: '#0A1428',
-                  border: `2px solid ${d.premio > 0 || d.mana > 0 ? '#42c97d' : '#ff5a69'}`,
-                  padding: '4px 8px',
+                  border: `2.5px solid ${d.premio > 0 || d.mana > 0 ? '#42c97d' : '#ff5a69'}`,
+                  padding: '5px 9px',
                 }}
               >
                 <img
                   src={portraitUrl(ch?.id ?? 'giovanni')}
                   alt=""
-                  style={{ inlineSize: 22, blockSize: 22, borderRadius: '50%' }}
+                  style={{ inlineSize: 24, blockSize: 24, borderRadius: '50%' }}
                 />
                 <span>{ch?.short_name}</span>
                 {d.premio !== 0 && (
