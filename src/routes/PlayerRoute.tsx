@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Board } from '../components/Board';
+import { Board, MiniTrack } from '../components/Board';
 import { BottomHUD } from '../components/BottomHUD';
 import { Feed } from '../components/Feed';
-import { Leaderboard } from '../components/Leaderboard';
 import { LevelPicker } from '../components/LevelPicker';
 import { MangaSequence } from '../components/MangaSequence';
 import { PowerCard } from '../components/PowerCard';
@@ -12,7 +11,7 @@ import { TopHUD } from '../components/TopHUD';
 import { api, sessionStore } from '../lib/api';
 import { avatarUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
-import { sfx } from '../lib/sfx';
+import { sfx, unlockAudio } from '../lib/sfx';
 import { useGameSnapshot } from '../lib/store';
 import type { CharacterId, QuizLevel, Snapshot } from '../lib/types';
 
@@ -20,7 +19,7 @@ interface PlayerRouteProps {
   code: string;
   onNavigate: (hash: string) => void;
   demoSnapshot?: Snapshot | null;
-  demoTab?: 'board' | 'rank' | 'power' | 'feed';
+  demoTab?: 'board' | 'power' | 'feed' | 'rank';
   demoShowManga?: boolean;
 }
 
@@ -32,12 +31,18 @@ export function PlayerRoute({
   demoShowManga = false,
 }: PlayerRouteProps) {
   const session = useMemo(() => (demoSnapshot ? null : sessionStore.getPlayer(code)), [demoSnapshot, code]);
-  const [tab, setTab] = useState<'board' | 'rank' | 'power' | 'feed'>(demoTab);
+  const [tab, setTab] = useState<'board' | 'power' | 'feed'>(
+    demoTab === 'power' || demoTab === 'feed' ? demoTab : 'board',
+  );
+  const [boardSheetOpen, setBoardSheetOpen] = useState(false);
+  const [pulseMeKey, setPulseMeKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const inFlightRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
   const lastSoundQkeyRef = useRef<string | null>(null);
+  const lastPhaseRef = useRef<string | null>(null);
+  const boardSectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!demoSnapshot && !session) {
@@ -64,13 +69,31 @@ export function PlayerRoute({
     };
   }, []);
 
-  // FIX A1: riproduce effetto audio esatto/sbagliato SOLO alla chiusura della domanda quando il server svela l'esito
+  // Audio feedback on phase transitions + quiz answer outcome
   useEffect(() => {
-    if (!snapshot || !snapshot.me?.answer) return;
+    if (!snapshot) return;
     const { game, me } = snapshot;
+    const pKey = `${game.phase}:${game.qkey ?? ''}`;
+    if (lastPhaseRef.current && lastPhaseRef.current !== pKey) {
+      if (game.phase === 'round_intro') sfx.roundStart();
+      else if (game.phase === 'question_prep') {
+        sfx.questionOpen();
+        setBoardSheetOpen(false);
+        setTab('board');
+      } else if (game.phase === 'question_live') {
+        sfx.whoosh();
+        setBoardSheetOpen(false);
+        setTab('board');
+      } else if (game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') {
+        setBoardSheetOpen(false);
+        setTab('board');
+      }
+    }
+    lastPhaseRef.current = pKey;
+
     if (
+      me?.answer &&
       game.phase === 'question_closed' &&
-      me.answer &&
       me.answer.correct !== null &&
       lastSoundQkeyRef.current !== me.answer.qkey
     ) {
@@ -121,6 +144,9 @@ export function PlayerRoute({
   const { game, characters, players, live_question, round_stats, power_events, events, me } = snapshot;
   const myChar = characters.find((c) => c.id === me.character_id);
   const myRoundStat = round_stats.find((s) => s.player_id === me.id);
+  const totalRounds = game.total_rounds ?? 26;
+  const quizzesPerRound = game.quizzes_per_round ?? 5;
+  const boardInlineInPhase = game.phase === 'lobby' || game.phase === 'round_intro';
   const isShot = game.q_kind === 'shot' && live_question?.kind === 'shot';
   const currentShotEvent = isShot && game.current_power_event_id
     ? power_events.find((e) => e.id === game.current_power_event_id) ?? null
@@ -138,6 +164,27 @@ export function PlayerRoute({
 
   // FIX B4: boost attivo solo nella manche corretta
   const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
+
+  const handleOpenBoard = () => {
+    unlockAudio();
+    sfx.tap();
+    haptics.light();
+    setTab('board');
+    if (boardInlineInPhase) {
+      setBoardSheetOpen(false);
+      boardSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setPulseMeKey((k) => k + 1);
+    } else {
+      setBoardSheetOpen((v) => !v);
+    }
+  };
+
+  const handleTabChange = (next: 'board' | 'power' | 'feed') => {
+    unlockAudio();
+    sfx.tap();
+    setBoardSheetOpen(false);
+    setTab(next);
+  };
 
   const handleChooseLevel = async (level: QuizLevel) => {
     if (demoSnapshot || !session || inFlightRef.current) return;
@@ -177,33 +224,46 @@ export function PlayerRoute({
       return;
     }
     await api.usePower(session.token, targets, copiedPower);
+    sfx.powerCharge();
     showToast('⚡ Potere in coda! Attendi il via del Master!');
     await refresh();
   };
 
-  // Bottom HUD contextual center button
+  // Bottom HUD contextual center button (always responsive!)
   const manaReady = me.mana >= 11 && game.phase === 'mana_window';
   let centerLabel = 'LA PISTA';
   let centerVariant: 'red' | 'green' | 'gold' | 'blue' | 'purple' | 'dark' = 'green';
   let centerPulse = false;
-  let onCenter = () => setTab('board');
+  let onCenter = handleOpenBoard;
 
   if (game.phase === 'question_prep') {
-    centerLabel = 'SCEGLI LIVELLO';
-    centerVariant = 'gold';
+    centerLabel = me.chosen_level ? 'LIVELLO PRONTO ✓' : 'SCEGLI LIVELLO';
+    centerVariant = me.chosen_level ? 'blue' : 'gold';
     centerPulse = !me.chosen_level;
+    onCenter = () => {
+      setBoardSheetOpen(false);
+      setTab('board');
+    };
   } else if (game.phase === 'question_live') {
     centerLabel = me.answer ? 'RISPOSTA DATA ✓' : 'RISPONDI ORA!';
     centerVariant = me.answer ? 'dark' : 'red';
     centerPulse = !me.answer && !amShotCaster;
+    onCenter = () => {
+      setBoardSheetOpen(false);
+      setTab('board');
+    };
   } else if (manaReady) {
     centerLabel = '⚡ USA POTERE!';
     centerVariant = 'purple';
     centerPulse = true;
-    onCenter = () => setTab('power');
+    onCenter = () => handleTabChange('power');
   } else if (game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') {
     centerLabel = 'SVELAMENTO 🎭';
     centerVariant = 'gold';
+    onCenter = () => {
+      setBoardSheetOpen(false);
+      setTab('board');
+    };
   }
 
   return (
@@ -216,7 +276,7 @@ export function PlayerRoute({
         connState={connState}
       />
 
-      <main className="cb-content with-hud" style={{ gap: 10 }}>
+      <main className="cb-content with-hud" style={{ gap: 8 }}>
         {game.paused && (
           <div
             className="toy-card center"
@@ -229,7 +289,7 @@ export function PlayerRoute({
         {toast && (
           <div
             role="status"
-            className="pill"
+            className="pill cb-phase-enter"
             style={{
               alignSelf: 'center',
               background: '#D62839',
@@ -241,60 +301,93 @@ export function PlayerRoute({
           </div>
         )}
 
+        {/* Compact Board-first LOBBY */}
         {game.phase === 'lobby' && (
-          <div className="toy-card center col" style={{ gap: 10, paddingBlock: 18 }}>
-            <img
-              src={avatarUrl(me.character_id)}
-              alt={myChar?.name ?? ''}
-              className="float-slow"
-              style={{ inlineSize: 138, blockSize: 138, marginInline: 'auto', objectFit: 'contain' }}
-            />
-            <h1 className="txt-outline-lg" style={{ fontSize: '1.65rem', color: '#FFE98A' }}>
-              Pronto, {myChar?.short_name}!
-            </h1>
-            <p className="muted" style={{ fontSize: '0.9rem' }}>
-              Giocatori connessi: <strong>{players.length} / 7</strong>. Attendi il via del Master!
-            </p>
-            <Board
-              players={players}
-              characters={characters}
-              completedRounds={0}
-              myPlayerId={me.id}
-              currentStage={1}
-            />
+          <div className="col cb-phase-enter" style={{ gap: 8 }}>
+            <div className="toy-card row" style={{ gap: 10, padding: '8px 12px', alignItems: 'center' }}>
+              <img
+                src={avatarUrl(me.character_id)}
+                alt={myChar?.name ?? ''}
+                className="float-slow"
+                style={{ inlineSize: 58, blockSize: 58, objectFit: 'contain', flexShrink: 0 }}
+              />
+              <div className="grow">
+                <div className="txt-outline-lg" style={{ fontSize: '1.2rem', color: '#FFE98A', lineHeight: 1.1 }}>
+                  Pronto, {myChar?.short_name}!
+                </div>
+                <div className="muted" style={{ fontSize: '0.8rem' }}>
+                  Giocatori connessi: <strong>{players.length} / 7</strong> · Attendi il via!
+                </div>
+              </div>
+            </div>
+            <div ref={boardSectionRef}>
+              <Board
+                players={players}
+                characters={characters}
+                completedRounds={0}
+                totalRounds={totalRounds}
+                myPlayerId={me.id}
+                currentStage={1}
+                pulseMeKey={pulseMeKey}
+              />
+            </div>
           </div>
         )}
 
+        {/* Compact Board-first ROUND INTRO */}
         {game.phase === 'round_intro' && (
-          <div className="col" style={{ gap: 10 }}>
-            <div className="toy-card center col" style={{ gap: 4, paddingBlock: 12 }}>
-              <span className="pill" style={{ alignSelf: 'center', background: game.stage === 6 ? '#C99700' : '#D62839' }}>
-                {game.stage === 6 ? '⭐ TAPPA FINALE' : `TAPPA ${game.stage} · MANCHE ${game.round}`}
-              </span>
-              <h2 className="txt-outline-lg" style={{ fontSize: '1.45rem', color: '#FFE98A' }}>
+          <div className="col cb-phase-enter" style={{ gap: 8 }}>
+            <div className="toy-card center col" style={{ gap: 4, paddingBlock: 9, paddingInline: 10 }}>
+              <div className="row" style={{ justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <span className="pill" style={{ background: game.stage === 6 ? '#C99700' : '#D62839' }}>
+                  {game.stage === 6 ? '⭐ TAPPA FINALE' : `TAPPA ${game.stage} · MANCHE ${game.round}`}
+                </span>
+                <span className="pill" style={{ fontSize: '0.72rem', color: '#FFE98A' }}>
+                  {quizzesPerRound} quiz consecutivi
+                </span>
+              </div>
+              <h2 className="txt-outline-lg" style={{ fontSize: '1.28rem', color: '#FFE98A' }}>
                 {game.stage === 6 ? 'PREMIO RADDOPPIATI (×2)!' : 'In posizione ai blocchi!'}
               </h2>
-              {game.boost_round_key === `${game.stage}-${game.round}` && game.boost_player_id && (
-                <p style={{ fontSize: '0.84rem', color: '#FFE98A', fontWeight: 700 }}>
-                  🐺 Boost attivo: {characters.find((c) => c.id === players.find((p) => p.id === game.boost_player_id)?.character_id)?.short_name} ha 15 s, gli altri 5 s!
+              {activeBoostId && (
+                <p style={{ fontSize: '0.78rem', color: '#FFE98A', fontWeight: 700 }}>
+                  🐺 Boost attivo: {characters.find((c) => c.id === players.find((p) => p.id === activeBoostId)?.character_id)?.short_name} ha 15 s, gli altri 5 s!
                 </p>
               )}
             </div>
-            <Board
-              players={players}
-              characters={characters}
-              completedRounds={game.completed_rounds}
-              myPlayerId={me.id}
-              boostPlayerId={game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null}
-              currentStage={game.stage}
-            />
+            <div ref={boardSectionRef}>
+              <Board
+                players={players}
+                characters={characters}
+                completedRounds={game.completed_rounds}
+                totalRounds={totalRounds}
+                myPlayerId={me.id}
+                boostPlayerId={activeBoostId}
+                currentStage={game.stage}
+                pulseMeKey={pulseMeKey}
+              />
+            </div>
           </div>
+        )}
+
+        {/* Mini live track always visible during quiz flow */}
+        {(game.phase === 'question_prep' || game.phase === 'question_live' || game.phase === 'question_closed') && (
+          <MiniTrack
+            players={players}
+            characters={characters}
+            completedRounds={game.completed_rounds}
+            totalRounds={totalRounds}
+            myPlayerId={me.id}
+            onOpenBoard={handleOpenBoard}
+          />
         )}
 
         {game.phase === 'question_prep' && live_question && (
           <LevelPicker
+            key={game.qkey ?? 'prep'}
             theme={live_question.theme}
             qIndex={game.q_index}
+            totalQuizzes={quizzesPerRound}
             isFinal={game.stage === 6}
             prepDeadline={game.q_prep_deadline}
             chosenLevel={me.chosen_level}
@@ -305,6 +398,7 @@ export function PlayerRoute({
 
         {(game.phase === 'question_live' || game.phase === 'question_closed') && live_question && (
           <QuizCard
+            key={game.qkey ?? 'live'}
             question={live_question}
             level={isShot ? 'extreme' : me.chosen_level ?? 'basic'}
             openedAt={game.q_opened_at}
@@ -317,18 +411,21 @@ export function PlayerRoute({
           />
         )}
 
+        {/* Rankings are strictly Master-triggered phases */}
         {(game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') && (
-          <RevealCeremony
-            kind={game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round')}
-            revealStep={game.reveal_step}
-            players={players}
-            characters={characters}
-            roundStats={round_stats}
-          />
+          <div className="cb-phase-enter">
+            <RevealCeremony
+              kind={game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round')}
+              revealStep={game.reveal_step}
+              players={players}
+              characters={characters}
+              roundStats={round_stats}
+            />
+          </div>
         )}
 
         {game.phase === 'mana_window' && (
-          <div className="col" style={{ gap: 10 }}>
+          <div className="col cb-phase-enter" style={{ gap: 10 }}>
             <PowerCard
               game={game}
               me={me}
@@ -345,7 +442,7 @@ export function PlayerRoute({
         )}
 
         {game.phase === 'finished' && (
-          <div className="col" style={{ gap: 10 }}>
+          <div className="col cb-phase-enter" style={{ gap: 10 }}>
             <RevealCeremony
               kind="final"
               revealStep={players.length}
@@ -360,8 +457,43 @@ export function PlayerRoute({
         )}
       </main>
 
-      {/* Bottom Sheet Modals for Rank / Power / Feed */}
-      {tab !== 'board' && game.phase !== 'mana_window' && (
+      {/* Live Track Overlay Sheet when tapping "🏁 Pista" during quiz/results/mana */}
+      {boardSheetOpen && tab === 'board' && !boardInlineInPhase && (
+        <div
+          className="cb-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pista di gioco"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setBoardSheetOpen(false);
+          }}
+        >
+          <div className="cb-modal-sheet col" style={{ gap: 10 }}>
+            <Board
+              players={players}
+              characters={characters}
+              completedRounds={game.completed_rounds}
+              totalRounds={totalRounds}
+              myPlayerId={me.id}
+              boostPlayerId={activeBoostId}
+              currentStage={game.stage}
+              pulseMeKey={pulseMeKey}
+              onClose={() => setBoardSheetOpen(false)}
+            />
+            <button
+              type="button"
+              className="toy-btn toy-btn-gold"
+              style={{ inlineSize: '100%' }}
+              onClick={() => setBoardSheetOpen(false)}
+            >
+              ← TORNA AL GIOCO
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom Sheet Modals for Power / Feed (NO Leaderboard here — Master only!) */}
+      {tab !== 'board' && (
         <div
           className="cb-modal-overlay"
           role="dialog"
@@ -371,17 +503,6 @@ export function PlayerRoute({
           }}
         >
           <div className="cb-modal-sheet">
-            {tab === 'rank' && (
-              <Leaderboard
-                mode={game.phase === 'question_closed' ? 'round' : 'overall'}
-                players={players}
-                characters={characters}
-                roundStats={round_stats}
-                boostPlayerId={activeBoostId}
-                myPlayerId={me.id}
-                onClose={() => setTab('board')}
-              />
-            )}
             {tab === 'power' && (
               <PowerCard
                 game={game}
@@ -410,7 +531,9 @@ export function PlayerRoute({
         centerPulse={centerPulse}
         onCenter={onCenter}
         activeTab={tab}
-        onTab={setTab}
+        onTab={handleTabChange}
+        boardSheetOpen={boardSheetOpen}
+        onOpenBoard={handleOpenBoard}
         powerBadge={me.mana >= 11 && game.phase === 'mana_window'}
         feedCount={0}
       />

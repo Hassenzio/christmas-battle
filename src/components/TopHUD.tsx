@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getStageMeta, portraitUrl } from '../lib/constants';
 import { isMuted, toggleMute } from '../lib/sfx';
 import type { Character, Game, MeInfo, RoundStat } from '../lib/types';
@@ -27,11 +27,26 @@ const PHASE_LABEL: Record<Game['phase'], string> = {
 
 export function TopHUD({ game, me, character, myRoundStat, connState }: TopHUDProps) {
   const [muted, setMuted] = useState(isMuted());
+  const [popKey, setPopKey] = useState<{ premio: number; mini: number; mana: number }>({ premio: 0, mini: 0, mana: 0 });
+  const prevRef = useRef({ premio: me.premio, mini: myRoundStat?.minidoni ?? 0, mana: me.mana });
   const stage = getStageMeta(game.stage);
   const manaPct = Math.min(100, (me.mana / 10) * 100);
   const manaCharged = me.mana >= 10;
   const manaReady = me.mana >= 11;
   const overflow = Math.max(0, me.mana - 10);
+
+  useEffect(() => {
+    const mini = myRoundStat?.minidoni ?? 0;
+    const prev = prevRef.current;
+    if (me.premio !== prev.premio || mini !== prev.mini || me.mana !== prev.mana) {
+      setPopKey((k) => ({
+        premio: me.premio !== prev.premio ? k.premio + 1 : k.premio,
+        mini: mini !== prev.mini ? k.mini + 1 : k.mini,
+        mana: me.mana !== prev.mana ? k.mana + 1 : k.mana,
+      }));
+      prevRef.current = { premio: me.premio, mini, mana: me.mana };
+    }
+  }, [me.premio, me.mana, myRoundStat?.minidoni]);
 
   return (
     <header className="top-hud" aria-label="Stato giocatore">
@@ -81,16 +96,17 @@ export function TopHUD({ game, me, character, myRoundStat, connState }: TopHUDPr
         </div>
 
         <div className="hud-row">
-          <span className="hud-counter" title="Punti PREMIO">
+          <span key={`pr-${popKey.premio}`} className={`hud-counter ${popKey.premio > 0 ? 'hud-pop' : ''}`} title="Punti PREMIO">
             <span aria-hidden="true">🎁</span>
             <strong>{me.premio}</strong>
           </span>
-          <span className="hud-counter" title="Minidoni manche corrente">
+          <span key={`mi-${popKey.mini}`} className={`hud-counter ${popKey.mini > 0 ? 'hud-pop' : ''}`} title="Minidoni manche corrente">
             <span aria-hidden="true">🍬</span>
             <strong>{myRoundStat ? Number(myRoundStat.minidoni).toLocaleString('it-IT') : '0'}</strong>
           </span>
           <span
-            className="hud-counter"
+            key={`ma-${popKey.mana}`}
+            className={`hud-counter ${popKey.mana > 0 ? 'hud-pop' : ''}`}
             style={{ color: manaReady ? '#FFE98A' : manaCharged ? '#7BDFF2' : undefined }}
             title="Punti MANA POWER"
           >

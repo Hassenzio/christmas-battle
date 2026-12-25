@@ -8,6 +8,7 @@ import { RevealCeremony } from '../components/RevealCeremony';
 import { api, sessionStore } from '../lib/api';
 import { getThemeMeta, portraitUrl } from '../lib/constants';
 import { remainingMs } from '../lib/clock';
+import { sfx, unlockAudio } from '../lib/sfx';
 import { useGameSnapshot } from '../lib/store';
 import type { CharacterId, Snapshot } from '../lib/types';
 
@@ -22,12 +23,14 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [panel, setPanel] = useState<'main' | 'qr' | 'board' | 'feed' | 'tools'>('main');
+  const [autoPilot, setAutoPilot] = useState(true);
   const [adjPlayer, setAdjPlayer] = useState<string>('');
   const [adjPremio, setAdjPremio] = useState<string>('0');
   const [adjMana, setAdjMana] = useState<string>('0');
   const [adjReason, setAdjReason] = useState<string>('');
   const [rem, setRem] = useState(0);
   const inFlightRef = useRef(false);
+  const autoKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!demoSnapshot && !session) {
@@ -88,9 +91,71 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     snapshot?.game.mana_window_until,
   ]);
 
-  // FIX A4: buffer auto-close +1800ms (> grace server +1500ms)
+  // AUTO-PILOT CONSECUTIVO: una volta avviata la manche, avanza automaticamente Quiz 1 → N → Classifica!
   useEffect(() => {
-    if (!snapshot || demoSnapshot || !session || snapshot.game.paused) return;
+    if (!autoPilot || !snapshot || demoSnapshot || !session || snapshot.game.paused) return;
+    const { game, players, answered_count, chosen_count = 0 } = snapshot;
+    const quizzesPerRound = game.quizzes_per_round ?? 5;
+    const totalPlayers = players.length;
+    const expectedAnswers = game.q_kind === 'shot' ? Math.max(1, totalPlayers - 1) : totalPlayers;
+    const stepKey = `${game.phase}:${game.qkey ?? ''}:${game.q_index}`;
+
+    const fireOnce = (fn: (tok: string) => Promise<unknown>) => {
+      if (autoKeyRef.current === stepKey || inFlightRef.current) return;
+      autoKeyRef.current = stepKey;
+      void run(fn);
+    };
+
+    // Reset guard when leaving a phase/question
+    if (autoKeyRef.current && autoKeyRef.current !== stepKey) {
+      autoKeyRef.current = null;
+    }
+
+    if (game.phase === 'question_prep') {
+      const allChosen = totalPlayers > 0 && chosen_count >= totalPlayers;
+      const delay = allChosen ? 550 : Math.max(200, remainingMs(game.q_prep_deadline) + 150);
+      const id = window.setTimeout(() => fireOnce(api.masterGo), delay);
+      return () => window.clearTimeout(id);
+    }
+
+    if (game.phase === 'question_live') {
+      const allAnswered = expectedAnswers > 0 && answered_count >= expectedAnswers;
+      const delay = allAnswered ? 420 : Math.max(200, remainingMs(game.q_deadline) + 1800);
+      const id = window.setTimeout(
+        () => fireOnce(game.q_kind === 'shot' ? api.masterCloseShot : api.masterClose),
+        delay,
+      );
+      return () => window.clearTimeout(id);
+    }
+
+    if (game.phase === 'question_closed' && game.q_kind === 'normal') {
+      const id = window.setTimeout(() => {
+        if (game.q_index < quizzesPerRound) fireOnce(api.masterPrepare);
+        else fireOnce(api.masterFinishRound);
+      }, 2400);
+      return () => window.clearTimeout(id);
+    }
+  }, [
+    autoPilot,
+    snapshot?.game.phase,
+    snapshot?.game.qkey,
+    snapshot?.game.q_index,
+    snapshot?.game.q_kind,
+    snapshot?.game.q_prep_deadline,
+    snapshot?.game.q_deadline,
+    snapshot?.game.paused,
+    snapshot?.game.quizzes_per_round,
+    snapshot?.players.length,
+    snapshot?.answered_count,
+    snapshot?.chosen_count,
+    demoSnapshot,
+    session,
+    run,
+  ]);
+
+  // Safety auto-close buffer even when Auto-Pilot is OFF (FIX A4)
+  useEffect(() => {
+    if (autoPilot || !snapshot || demoSnapshot || !session || snapshot.game.paused) return;
     if (snapshot.game.phase !== 'question_live' || !snapshot.game.q_deadline) return;
     const msLeft = remainingMs(snapshot.game.q_deadline);
     const id = window.setTimeout(() => {
@@ -99,6 +164,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     }, msLeft + 1800);
     return () => window.clearTimeout(id);
   }, [
+    autoPilot,
     snapshot?.game.phase,
     snapshot?.game.q_deadline,
     snapshot?.game.q_kind,
@@ -116,7 +182,9 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     );
   }
 
-  const { game, characters, players, round_stats, power_events, events, master_preview, answered_count } = snapshot;
+  const { game, characters, players, round_stats, power_events, events, master_preview, answered_count, chosen_count = 0 } = snapshot;
+  const quizzesPerRound = game.quizzes_per_round ?? 5;
+  const totalRounds = game.total_rounds ?? 26;
   const queuedPowers = power_events.filter((e) => e.status === 'queued');
   const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
   const playingPower =
@@ -163,7 +231,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               👑 REGIA · {code.toUpperCase()}
             </div>
             <div style={{ fontSize: '0.72rem', color: '#BDD2EE' }}>
-              {game.stage === 6 ? 'FINALE' : `Tappa ${game.stage} · Manche ${game.round}`} · Quiz {game.q_index}/5 ·{' '}
+              {game.stage === 6 ? 'FINALE' : `Tappa ${game.stage} · Manche ${game.round}`} · Quiz {game.q_index}/{quizzesPerRound} ·{' '}
               <span style={{ color: connState === 'live' ? '#42c97d' : '#ffd166' }}>● {connState}</span>
             </div>
           </div>
@@ -171,10 +239,28 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             <button
               type="button"
               className="pill"
-              style={{ background: game.paused ? '#FFB300' : '#1e3a68', color: game.paused ? '#0A1428' : '#fff', minBlockSize: 44 }}
+              style={{
+                background: autoPilot ? '#2A9D5C' : '#334155',
+                color: '#fff',
+                minBlockSize: 40,
+                fontSize: '0.68rem',
+              }}
+              onClick={() => {
+                unlockAudio();
+                sfx.tap();
+                setAutoPilot((v) => !v);
+              }}
+              aria-pressed={autoPilot}
+            >
+              🤖 {autoPilot ? 'Auto ON' : 'Manuale'}
+            </button>
+            <button
+              type="button"
+              className="pill"
+              style={{ background: game.paused ? '#FFB300' : '#1e3a68', color: game.paused ? '#0A1428' : '#fff', minBlockSize: 40, fontSize: '0.68rem' }}
               onClick={() => run(api.masterTogglePause)}
             >
-              {game.paused ? '▶ Riprendi' : '⏸ Pausa'}
+              {game.paused ? '▶' : '⏸'}
             </button>
           </div>
         </div>
@@ -193,7 +279,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               onClick={() => setPanel(id)}
               className="pill"
               style={{
-                minBlockSize: 44,
+                minBlockSize: 42,
                 paddingInline: 10,
                 background: panel === id ? '#F4C430' : 'rgba(255,255,255,0.1)',
                 color: panel === id ? '#0A1428' : '#fff',
@@ -219,6 +305,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             players={players}
             characters={characters}
             completedRounds={game.completed_rounds}
+            totalRounds={totalRounds}
             boostPlayerId={activeBoostId}
             currentStage={game.stage}
           />
@@ -258,6 +345,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             </div>
 
             <div className="toy-card col" style={{ gap: 8 }}>
+              <div className="muted" style={{ fontSize: '0.78rem', textAlign: 'center' }}>
+                Configurazione: {game.stages_count ?? 5} tappe · {game.rounds_per_stage ?? 5} manche/tappa · {quizzesPerRound} quiz/manche
+                {game.include_final !== false ? ' + Finale ×2' : ''}
+              </div>
               <button type="button" className="toy-btn toy-btn-green" onClick={exportCsv}>
                 📥 ESPORTA CLASSIFICA CSV
               </button>
@@ -279,6 +370,9 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     <h2 className="txt-outline" style={{ fontSize: '1.1rem', color: '#FFE98A' }}>
                       Giocatori pronti ({players.length}/7)
                     </h2>
+                    <span className="pill" style={{ fontSize: '0.68rem' }}>
+                      {totalRounds} manche · {quizzesPerRound} quiz
+                    </span>
                   </div>
                   <div className="col" style={{ gap: 6 }}>
                     {characters.map((c) => {
@@ -296,7 +390,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                                 type="button"
                                 className="pill"
                                 onClick={() => run((tok) => api.masterResetSlot(tok, c.id as CharacterId))}
-                                style={{ fontSize: '0.68rem', minBlockSize: 44 }}
+                                style={{ fontSize: '0.68rem', minBlockSize: 40 }}
                               >
                                 Libera
                               </button>
@@ -312,7 +406,11 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     type="button"
                     className="toy-btn toy-btn-green pulse-ready"
                     disabled={players.length < 2 || busy}
-                    onClick={() => run(api.masterStart)}
+                    onClick={() => {
+                      unlockAudio();
+                      sfx.roundStart();
+                      void run(api.masterStart);
+                    }}
                     style={{ inlineSize: '100%' }}
                   >
                     🚦 AVVIA PARTITA ({players.length} giocatori)
@@ -321,20 +419,29 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               </>
             )}
 
-            {/* ROUND INTRO */}
+            {/* ROUND INTRO — ONE TAP starts all consecutive quizzes! */}
             {game.phase === 'round_intro' && (
-              <div className="toy-card col center" style={{ gap: 10 }}>
+              <div className="toy-card col center cb-phase-enter" style={{ gap: 10 }}>
                 <h2 className="txt-outline-lg" style={{ fontSize: '1.45rem', color: '#FFE98A' }}>
                   {game.stage === 6 ? '⭐ TAPPA FINALE (×2)' : `Tappa ${game.stage} · Manche ${game.round}`}
                 </h2>
+                <p className="muted" style={{ fontSize: '0.84rem' }}>
+                  {autoPilot
+                    ? `Modalità Auto ON: partiranno tutti i ${quizzesPerRound} quiz in sequenza fino alla classifica!`
+                    : 'Modalità manuale: controlla ogni domanda passo dopo passo.'}
+                </p>
                 <button
                   type="button"
-                  className="toy-btn toy-btn-gold"
+                  className="toy-btn toy-btn-gold pulse-ready"
                   disabled={busy}
-                  onClick={() => run(api.masterPrepare)}
+                  onClick={() => {
+                    unlockAudio();
+                    sfx.roundStart();
+                    void run(api.masterPrepare);
+                  }}
                   style={{ inlineSize: '100%' }}
                 >
-                  📋 PREPARA QUIZ 1
+                  🚦 AVVIA MANCHE ({quizzesPerRound} quiz consecutivi)
                 </button>
                 <button
                   type="button"
@@ -350,15 +457,31 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
             {/* PREP / LIVE / CLOSED */}
             {(game.phase === 'question_prep' || game.phase === 'question_live' || game.phase === 'question_closed') && (
-              <div className="toy-card col" style={{ gap: 10 }}>
+              <div className="toy-card col cb-phase-enter" style={{ gap: 10 }}>
                 <div className="row-between">
                   <span className="pill" style={{ background: game.q_kind === 'shot' ? '#0096C7' : '#D62839' }}>
-                    {game.q_kind === 'shot' ? '⚡ SINGLE-SHOT' : `QUIZ ${game.q_index}/5`} · {game.phase.replace('question_', '').toUpperCase()}
+                    {game.q_kind === 'shot' ? '⚡ SINGLE-SHOT' : `QUIZ ${game.q_index}/${quizzesPerRound}`} · {game.phase.replace('question_', '').toUpperCase()}
                   </span>
                   <span className="pill" style={{ color: '#FFE98A' }}>
-                    {rem > 0 ? `⏱️ ${Math.ceil(rem / 1000)} s` : `Risposte: ${answered_count}/${game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length}`}
+                    {rem > 0
+                      ? `⏱️ ${Math.ceil(rem / 1000)} s`
+                      : game.phase === 'question_prep'
+                        ? `Scelte: ${chosen_count}/${players.length}`
+                        : `Risposte: ${answered_count}/${game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length}`}
                   </span>
                 </div>
+
+                {autoPilot && game.q_kind === 'normal' && (
+                  <div className="center" style={{ fontSize: '0.78rem', color: '#7BDFF2', fontWeight: 700 }}>
+                    🤖 Auto-Pilot attivo: {game.phase === 'question_prep'
+                      ? `scelte ${chosen_count}/${players.length} → VIA automatico!`
+                      : game.phase === 'question_live'
+                        ? `risposte ${answered_count}/${players.length} → chiusura automatica!`
+                        : game.q_index < quizzesPerRound
+                          ? `avvio automatico Quiz ${game.q_index + 1}/${quizzesPerRound}...`
+                          : 'calcolo classifica di manche...'}
+                  </div>
+                )}
 
                 {/* Master-only question & answer preview */}
                 {master_preview && (
@@ -386,8 +509,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 )}
 
                 {game.phase === 'question_prep' && (
-                  <button type="button" className="toy-btn toy-btn-green pulse-ready" disabled={busy} onClick={() => run(api.masterGo)}>
-                    🚀 VIA! (APRI TIMER)
+                  <button type="button" className="toy-btn toy-btn-green" disabled={busy} onClick={() => run(api.masterGo)}>
+                    🚀 {autoPilot ? 'VIA ORA (SALTA ATTESA)' : 'VIA! (APRI TIMER)'}
                   </button>
                 )}
 
@@ -402,7 +525,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                       disabled={busy}
                       onClick={() => run(game.q_kind === 'shot' ? api.masterCloseShot : api.masterClose)}
                     >
-                      ⏹️ CHIUDI {game.q_kind === 'shot' ? 'SINGLE-SHOT' : 'DOMANDA'}
+                      ⏹️ CHIUDI {game.q_kind === 'shot' ? 'SINGLE-SHOT' : 'ORA'}
                     </button>
                   </>
                 )}
@@ -414,9 +537,9 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 )}
 
                 {game.phase === 'question_closed' && game.q_kind === 'normal' && (
-                  game.q_index < 5 ? (
+                  game.q_index < quizzesPerRound ? (
                     <button type="button" className="toy-btn toy-btn-gold" disabled={busy} onClick={() => run(api.masterPrepare)}>
-                      ➡️ PREPARA QUIZ {game.q_index + 1}
+                      ➡️ {autoPilot ? `PASSA SUBITO AL QUIZ ${game.q_index + 1}` : `PREPARA QUIZ ${game.q_index + 1}`}
                     </button>
                   ) : (
                     <button type="button" className="toy-btn toy-btn-green pulse-ready" disabled={busy} onClick={() => run(api.masterFinishRound)}>
@@ -426,7 +549,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 )}
 
                 {game.q_kind === 'normal' && (
-                  <button type="button" className="toy-btn toy-btn-dark" disabled={busy} onClick={() => run(api.masterRedoQuestion)}>
+                  <button type="button" className="toy-btn toy-btn-dark" style={{ minBlockSize: 44 }} disabled={busy} onClick={() => run(api.masterRedoQuestion)}>
                     ↩️ RIPETI QUESTO QUIZ
                   </button>
                 )}
@@ -435,7 +558,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
             {/* PATHOS REVEAL */}
             {(game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') && (
-              <div className="col" style={{ gap: 10 }}>
+              <div className="col cb-phase-enter" style={{ gap: 10 }}>
                 <div className="toy-card col" style={{ gap: 8 }}>
                   <button
                     type="button"
@@ -491,7 +614,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     >
                       {game.phase === 'final_ceremony'
                         ? '🎉 CHIUDI PARTITA'
-                        : game.stage === 6
+                        : game.stage === 6 || (game.stage === (game.stages_count ?? 5) && game.round === (game.rounds_per_stage ?? 5) && game.include_final === false)
                           ? '👑 CERIMONIA FINALE'
                           : '➡️ PROSSIMA MANCHE'}
                     </button>
@@ -510,7 +633,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
             {/* MANA WINDOW & POWER QUEUE */}
             {game.phase === 'mana_window' && (
-              <div className="toy-card col" style={{ gap: 10 }}>
+              <div className="toy-card col cb-phase-enter" style={{ gap: 10 }}>
                 <div className="row-between">
                   <h2 className="txt-outline" style={{ fontSize: '1.2rem', color: '#FFE98A' }}>
                     ⚡ Finestra MANA
@@ -557,7 +680,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
             {/* FINISHED */}
             {game.phase === 'finished' && (
-              <div className="col" style={{ gap: 10 }}>
+              <div className="col cb-phase-enter" style={{ gap: 10 }}>
                 <RevealCeremony
                   kind="final"
                   revealStep={players.length}
@@ -571,7 +694,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               </div>
             )}
 
-            {/* Live compact overall standings inside main regia */}
+            {/* Live compact overall standings inside main regia (Master ONLY) */}
             {game.phase !== 'lobby' && game.phase !== 'round_results' && game.phase !== 'overall_reveal' && game.phase !== 'final_ceremony' && game.phase !== 'finished' && (
               <Leaderboard
                 mode="overall"

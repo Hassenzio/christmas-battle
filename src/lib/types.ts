@@ -59,6 +59,11 @@ export interface Game {
   paused: boolean;
   paused_at: string | null;
   completed_rounds: number;
+  stages_count?: number;
+  rounds_per_stage?: number;
+  quizzes_per_round?: number;
+  include_final?: boolean;
+  total_rounds?: number;
   created_at: string;
   updated_at: string;
 }
@@ -175,6 +180,7 @@ export interface Snapshot {
   power_events: PowerEvent[];
   events: EventLogItem[];
   answered_count: number;
+  chosen_count?: number;
   me: MeInfo | null;
   master_preview: MasterPreview | null;
 }

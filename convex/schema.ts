@@ -40,6 +40,10 @@ export default defineSchema({
     paused: v.boolean(),
     paused_at: v.union(v.number(), v.null()),
     completed_rounds: v.number(),
+    stages_count: v.optional(v.number()),
+    rounds_per_stage: v.optional(v.number()),
+    quizzes_per_round: v.optional(v.number()),
+    include_final: v.optional(v.boolean()),
     created_at: v.number(),
     updated_at: v.number(),
     // Campi server-only: MAI restituiti dalle query pubbliche

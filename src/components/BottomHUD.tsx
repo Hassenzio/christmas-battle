@@ -4,8 +4,10 @@ interface BottomHUDProps {
   centerDisabled?: boolean;
   centerPulse?: boolean;
   onCenter: () => void;
-  activeTab: 'board' | 'rank' | 'power' | 'feed';
-  onTab: (tab: 'board' | 'rank' | 'power' | 'feed') => void;
+  activeTab: 'board' | 'power' | 'feed';
+  onTab: (tab: 'board' | 'power' | 'feed') => void;
+  boardSheetOpen?: boolean;
+  onOpenBoard: () => void;
   powerBadge?: boolean;
   feedCount?: number;
 }
@@ -18,6 +20,8 @@ export function BottomHUD({
   onCenter,
   activeTab,
   onTab,
+  boardSheetOpen = false,
+  onOpenBoard,
   powerBadge = false,
   feedCount = 0,
 }: BottomHUDProps) {
@@ -25,12 +29,12 @@ export function BottomHUD({
     <nav className="bottom-hud" aria-label="Azioni principali">
       <button
         type="button"
-        className={`hud-icon-btn ${activeTab === 'rank' ? 'active' : ''}`}
-        onClick={() => onTab(activeTab === 'rank' ? 'board' : 'rank')}
-        aria-label="Classifica"
+        className={`hud-icon-btn ${activeTab === 'board' && boardSheetOpen ? 'active' : ''}`}
+        onClick={onOpenBoard}
+        aria-label="Pista di gioco"
       >
-        <span style={{ fontSize: '1.15rem' }} aria-hidden="true">🏆</span>
-        <span>Classifica</span>
+        <span style={{ fontSize: '1.15rem' }} aria-hidden="true">🏁</span>
+        <span>Pista</span>
       </button>
 
       <button
@@ -38,7 +42,7 @@ export function BottomHUD({
         className={`toy-btn toy-btn-${centerVariant} ${centerPulse ? 'pulse-ready' : ''}`}
         disabled={centerDisabled}
         onClick={onCenter}
-        style={{ fontSize: '0.98rem', minBlockSize: 54, paddingInline: 10 }}
+        style={{ fontSize: '0.95rem', minBlockSize: 54, paddingInline: 10 }}
       >
         {centerLabel}
       </button>

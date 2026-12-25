@@ -74,11 +74,26 @@ function roundKey(stage: number, round: number): string {
   return `${stage}-${round}`;
 }
 
-function nextRoundKey(stage: number, round: number): string | null {
-  if (stage >= 6) return null;
-  if (round < 5) return `${stage}-${round + 1}`;
-  if (stage < 5) return `${stage + 1}-1`;
-  return '6-1';
+function getGameConfig(g: Doc<'games'>) {
+  const stagesCount = Math.max(1, Math.min(5, Math.floor(g.stages_count ?? 5)));
+  const roundsPerStage = Math.max(1, Math.min(5, Math.floor(g.rounds_per_stage ?? 5)));
+  const quizzesPerRound = Math.max(1, Math.min(5, Math.floor(g.quizzes_per_round ?? 5)));
+  const includeFinal = g.include_final ?? true;
+  return {
+    stagesCount,
+    roundsPerStage,
+    quizzesPerRound,
+    includeFinal,
+    totalRounds: stagesCount * roundsPerStage + (includeFinal ? 1 : 0),
+  };
+}
+
+function nextRoundKey(g: Doc<'games'>): string | null {
+  const cfg = getGameConfig(g);
+  if (g.stage >= 6) return null;
+  if (g.round < cfg.roundsPerStage) return `${g.stage}-${g.round + 1}`;
+  if (g.stage < cfg.stagesCount) return `${g.stage + 1}-1`;
+  return cfg.includeFinal ? '6-1' : null;
 }
 
 function allowedMsFor(game: Doc<'games'>, playerId: Id<'players'>): number {
@@ -101,6 +116,7 @@ function levelPoints(level: string): number {
 }
 
 function sanitizeGame(g: Doc<'games'>) {
+  const cfg = getGameConfig(g);
   return {
     id: g._id,
     code: g.code,
@@ -126,6 +142,11 @@ function sanitizeGame(g: Doc<'games'>) {
     paused: g.paused,
     paused_at: g.paused_at ? new Date(g.paused_at).toISOString() : null,
     completed_rounds: g.completed_rounds,
+    stages_count: cfg.stagesCount,
+    rounds_per_stage: cfg.roundsPerStage,
+    quizzes_per_round: cfg.quizzesPerRound,
+    include_final: cfg.includeFinal,
+    total_rounds: cfg.totalRounds,
     created_at: new Date(g.created_at).toISOString(),
     updated_at: new Date(g.updated_at).toISOString(),
   };
@@ -186,15 +207,18 @@ function pickQuestion(theme: string, level: 'basic' | 'medium' | 'advanced', use
   return picked;
 }
 
-async function generateRoundPlan(ctx: MCtx, gameId: Id<'games'>) {
+async function generateRoundPlan(
+  ctx: MCtx,
+  gameId: Id<'games'>,
+  cfg: { stagesCount: number; roundsPerStage: number; quizzesPerRound: number; includeFinal: boolean },
+) {
   const used = new Set<string>();
   let roundSeq = 0;
-  for (let stage = 1; stage <= 6; stage++) {
-    const rounds = stage === 6 ? 1 : 5;
-    for (let round = 1; round <= rounds; round++) {
-      const offset = (roundSeq * 5) % 10;
+  for (let stage = 1; stage <= cfg.stagesCount; stage++) {
+    for (let round = 1; round <= cfg.roundsPerStage; round++) {
+      const offset = (roundSeq * cfg.quizzesPerRound) % 10;
       roundSeq += 1;
-      for (let qIndex = 1; qIndex <= 5; qIndex++) {
+      for (let qIndex = 1; qIndex <= cfg.quizzesPerRound; qIndex++) {
         const theme = THEMES[(offset + qIndex - 1) % 10];
         const qb = pickQuestion(theme, 'basic', used);
         const qm = pickQuestion(theme, 'medium', used);
@@ -213,6 +237,28 @@ async function generateRoundPlan(ctx: MCtx, gameId: Id<'games'>) {
           opt_order_advanced: shuffle4(),
         });
       }
+    }
+  }
+  if (cfg.includeFinal) {
+    const offset = (roundSeq * cfg.quizzesPerRound) % 10;
+    for (let qIndex = 1; qIndex <= cfg.quizzesPerRound; qIndex++) {
+      const theme = THEMES[(offset + qIndex - 1) % 10];
+      const qb = pickQuestion(theme, 'basic', used);
+      const qm = pickQuestion(theme, 'medium', used);
+      const qa = pickQuestion(theme, 'advanced', used);
+      await ctx.db.insert('round_plan', {
+        game_id: gameId,
+        stage: 6,
+        round: 1,
+        q_index: qIndex,
+        theme,
+        q_basic: qb.id,
+        q_medium: qm.id,
+        q_advanced: qa.id,
+        opt_order_basic: shuffle4(),
+        opt_order_medium: shuffle4(),
+        opt_order_advanced: shuffle4(),
+      });
     }
   }
 }
@@ -362,12 +408,18 @@ export const getSnapshot = queryGeneric({
     const liveQ = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', game_id)).unique();
 
     let answeredCount = 0;
+    let chosenCount = 0;
     if (game.qkey) {
       const qAnswers = await ctx.db
         .query('answers')
         .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game_id).eq('qkey', game.qkey!))
         .collect();
       answeredCount = qAnswers.length;
+      const qChoices = await ctx.db
+        .query('question_choices')
+        .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game_id).eq('qkey', game.qkey!))
+        .collect();
+      chosenCount = qChoices.length;
     }
 
     let myLevel: string | null = null;
@@ -488,6 +540,7 @@ export const getSnapshot = queryGeneric({
         created_at: new Date(el.created_at).toISOString(),
       })),
       answered_count: answeredCount,
+      chosen_count: chosenCount,
       me: me
         ? {
             id: me._id,
@@ -516,10 +569,21 @@ export const getSnapshot = queryGeneric({
 // ===================== AUTH & LOBBY MUTATIONS =====================
 
 export const createGame = mutationGeneric({
-  args: { p_pin: v.string() },
-  handler: async (ctx, { p_pin }) => {
+  args: {
+    p_pin: v.string(),
+    p_stages_count: v.optional(v.number()),
+    p_rounds_per_stage: v.optional(v.number()),
+    p_quizzes_per_round: v.optional(v.number()),
+    p_include_final: v.optional(v.boolean()),
+  },
+  handler: async (ctx, { p_pin, p_stages_count, p_rounds_per_stage, p_quizzes_per_round, p_include_final }) => {
     const cleanPin = p_pin.trim();
     if (cleanPin.length < 4) throw new Error('Il PIN Master deve avere almeno 4 caratteri');
+
+    const stagesCount = Math.max(1, Math.min(5, Math.floor(p_stages_count ?? 5)));
+    const roundsPerStage = Math.max(1, Math.min(5, Math.floor(p_rounds_per_stage ?? 5)));
+    const quizzesPerRound = Math.max(1, Math.min(5, Math.floor(p_quizzes_per_round ?? 5)));
+    const includeFinal = p_include_final ?? true;
 
     let code = '';
     for (let i = 0; i < 30; i++) {
@@ -563,6 +627,10 @@ export const createGame = mutationGeneric({
       paused: false,
       paused_at: null,
       completed_rounds: 0,
+      stages_count: stagesCount,
+      rounds_per_stage: roundsPerStage,
+      quizzes_per_round: quizzesPerRound,
+      include_final: includeFinal,
       created_at: now,
       updated_at: now,
       master_token: masterToken,
@@ -572,7 +640,7 @@ export const createGame = mutationGeneric({
       locked_until: null,
     });
 
-    await generateRoundPlan(ctx, gameId);
+    await generateRoundPlan(ctx, gameId, { stagesCount, roundsPerStage, quizzesPerRound, includeFinal });
     await logEvent(ctx, gameId, 'game_created', { code });
 
     return { game_id: gameId, code, master_token: masterToken };
@@ -756,8 +824,11 @@ export const masterPrepare = mutationGeneric({
     if (!(game.phase === 'round_intro' || (game.phase === 'question_closed' && game.q_kind === 'normal'))) {
       throw new Error('Stato non valido per preparare il prossimo quiz');
     }
+    const cfg = getGameConfig(game);
     const nextQ = game.q_index + 1;
-    if (nextQ > 5) throw new Error('Tutti i 5 quiz della manche sono completati: calcola la classifica');
+    if (nextQ > cfg.quizzesPerRound) {
+      throw new Error(`Tutti i ${cfg.quizzesPerRound} quiz della manche sono completati: calcola la classifica`);
+    }
 
     const qkey = `${game.stage}-${game.round}-${nextQ}`;
     const plan = await ctx.db
@@ -1060,8 +1131,9 @@ export const masterFinishRound = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.phase !== 'question_closed' || game.q_kind !== 'normal' || game.q_index !== 5) {
-      throw new Error('La manche non è pronta per il calcolo finale (servono 5 quiz chiusi)');
+    const cfg = getGameConfig(game);
+    if (game.phase !== 'question_closed' || game.q_kind !== 'normal' || game.q_index !== cfg.quizzesPerRound) {
+      throw new Error(`La manche non è pronta per il calcolo finale (servono ${cfg.quizzesPerRound} quiz chiusi)`);
     }
 
     await recomputeRoundStats(ctx, game._id, game.stage, game.round);
@@ -1401,7 +1473,7 @@ export const masterPlayNextPower = mutationGeneric({
       addDelta(deltas, caster._id, totalStolen, 0);
       summary = `Ruba ${totalStolen} PREMIO totali con il Nastro di Chiffon!`;
     } else if (effPower === 'marco') {
-      const nextRk = nextRoundKey(game.stage, game.round);
+      const nextRk = nextRoundKey(game);
       await ctx.db.patch(caster._id, { mana: caster.mana + 5 });
       addDelta(deltas, caster._id, 0, 5);
       await ctx.db.patch(game._id, { boost_player_id: caster._id, boost_round_key: nextRk });
@@ -1612,15 +1684,28 @@ export const masterNext = mutationGeneric({
       return { ok: true, phase: 'final_ceremony' };
     }
 
+    const cfg = getGameConfig(game);
     let nextStage = game.stage;
     let nextRound = game.round;
-    if (nextRound < 5) nextRound += 1;
-    else if (nextStage < 5) {
+    if (nextRound < cfg.roundsPerStage) nextRound += 1;
+    else if (nextStage < cfg.stagesCount) {
       nextStage += 1;
       nextRound = 1;
-    } else {
+    } else if (cfg.includeFinal) {
       nextStage = 6;
       nextRound = 1;
+    } else {
+      await ctx.db.patch(game._id, {
+        phase: 'final_ceremony',
+        reveal_kind: 'final',
+        reveal_step: 0,
+        prev_phase: null,
+        prev_reveal_kind: null,
+        prev_reveal_step: null,
+        updated_at: Date.now(),
+      });
+      await logEvent(ctx, game._id, 'final_ceremony_started', {});
+      return { ok: true, phase: 'final_ceremony' };
     }
 
     const liveQ = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).unique();

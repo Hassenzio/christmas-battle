@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Snow } from './components/Snow';
-import { unlockAudio } from './lib/sfx';
+import { isAudioRunning, isMuted, startBgMusic, stopBgMusic, unlockAudio } from './lib/sfx';
 import { HomeRoute } from './routes/HomeRoute';
 import { JoinRoute } from './routes/JoinRoute';
 import { MasterLoginRoute } from './routes/MasterLoginRoute';
@@ -31,9 +31,30 @@ export function App() {
   const [demoSnap, setDemoSnap] = useState<Snapshot | null>(null);
 
   useEffect(() => {
-    const onFirstTap = () => unlockAudio();
-    window.addEventListener('pointerdown', onFirstTap, { once: true });
-    return () => window.removeEventListener('pointerdown', onFirstTap);
+    const onGesture = () => {
+      unlockAudio();
+      if (!isMuted()) startBgMusic();
+      if (isAudioRunning()) {
+        window.removeEventListener('pointerdown', onGesture);
+        window.removeEventListener('touchstart', onGesture);
+        window.removeEventListener('click', onGesture);
+      }
+    };
+    window.addEventListener('pointerdown', onGesture, { passive: true });
+    window.addEventListener('touchstart', onGesture, { passive: true });
+    window.addEventListener('click', onGesture, { passive: true });
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') stopBgMusic();
+      else if (!isMuted() && isAudioRunning()) startBgMusic();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('touchstart', onGesture);
+      window.removeEventListener('click', onGesture);
+      document.removeEventListener('visibilitychange', onVis);
+      stopBgMusic();
+    };
   }, []);
 
   // Dev-only demo mode completely excluded by bundler from production builds

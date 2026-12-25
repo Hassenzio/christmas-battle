@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Confetti } from './Confetti';
 import { getThemeMeta, LEVEL_META } from '../lib/constants';
 import { remainingMs, serverNowMs } from '../lib/clock';
 import { haptics } from '../lib/haptics';
@@ -86,7 +87,8 @@ export function QuizCard({
   const showOutcome = closed && myAnswer !== null && myAnswer.correct !== null;
 
   return (
-    <div className="toy-card col" style={{ gap: 12 }}>
+    <div className="toy-card col cb-phase-enter" style={{ gap: 12 }}>
+      <Confetti active={Boolean(showOutcome && myAnswer?.correct)} />
       <div className="row-between">
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
           <span
@@ -111,7 +113,10 @@ export function QuizCard({
         </div>
 
         {/* SVG ring timer */}
-        <div style={{ position: 'relative', inlineSize: 52, blockSize: 52, flexShrink: 0 }}>
+        <div
+          className={!closed && secsDisplay <= 3 ? 'quiz-urgent' : undefined}
+          style={{ position: 'relative', inlineSize: 52, blockSize: 52, flexShrink: 0, borderRadius: '50%' }}
+        >
           <svg viewBox="0 0 52 52" style={{ inlineSize: '100%', blockSize: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
             <circle cx="26" cy="26" r={ringR} fill="#071226" stroke="rgba(255,255,255,0.2)" strokeWidth="5" />
             <circle
@@ -174,7 +179,8 @@ export function QuizCard({
             <button
               key={idx}
               type="button"
-              className={cls}
+              className={`${cls} quiz-opt-pop`}
+              style={{ animationDelay: `${idx * 55}ms` }}
               disabled={disabled}
               onClick={() => {
                 haptics.light();

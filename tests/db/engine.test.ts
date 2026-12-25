@@ -409,4 +409,53 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     })) as any;
     expect(useRes.ok).toBe(true);
   });
+
+  it('Configurazione sessione personalizzata (2T x 2M x 3Q + Finale) e chosen_count', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 2,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 3,
+      p_include_final: true,
+    })) as any;
+
+    const plans = await t.run(async (ctx: any) =>
+      ctx.db.query('round_plan').withIndex('by_game', (q: any) => q.eq('game_id', game_id)).collect(),
+    );
+    // (2*2 + 1 finale) * 3 quiz = 15 slot
+    expect(plans.length).toBe(15);
+
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+
+    const snap0 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(snap0.game.stages_count).toBe(2);
+    expect(snap0.game.rounds_per_stage).toBe(2);
+    expect(snap0.game.quizzes_per_round).toBe(3);
+    expect(snap0.game.include_final).toBe(true);
+    expect(snap0.game.total_rounds).toBe(5);
+
+    for (let q = 1; q <= 3; q++) {
+      await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+      await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'medium' });
+      let s = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+      expect(s.chosen_count).toBe(1);
+      await t.mutation(fn.chooseLevel, { p_token: p2.token, p_level: 'basic' });
+      s = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+      expect(s.chosen_count).toBe(2);
+      await t.mutation(fn.masterGo, { p_master_token: master_token });
+      await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: 0 });
+      await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: 0 });
+      await t.mutation(fn.masterClose, { p_master_token: master_token });
+    }
+
+    // 4th quiz rejected because quizzes_per_round = 3
+    await expect(t.mutation(fn.masterPrepare, { p_master_token: master_token })).rejects.toThrow(/3 quiz/);
+    const fin = (await t.mutation(fn.masterFinishRound, { p_master_token: master_token })) as any;
+    expect(fin.ok).toBe(true);
+    const next1 = (await t.mutation(fn.masterNext, { p_master_token: master_token })) as any;
+    expect(next1.stage).toBe(1);
+    expect(next1.round).toBe(2);
+  });
 });

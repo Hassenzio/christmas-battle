@@ -1,7 +1,12 @@
-// Sintesi Web Audio API leggera: zero file esterni, zero licenze.
+// Motore Web Audio API per smartphone (iOS Safari + Android Chrome):
+// zero file esterni, volume compresso e nitido, sblocco affidabile al primo gesto,
+// SFX arcade anni '90 + loop natalizio chiptune opzionale.
 
 let ctx: AudioContext | null = null;
+let masterGain: GainNode | null = null;
 let muted = false;
+let bgTimer: number | null = null;
+let bgStep = 0;
 
 try {
   muted = localStorage.getItem('cb_muted') === '1';
@@ -9,37 +14,125 @@ try {
   muted = false;
 }
 
-function getCtx(): AudioContext | null {
-  if (muted || typeof window === 'undefined') return null;
+function ensureContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   if (!ctx) {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
     ctx = new AudioCtx();
-  }
-  if (ctx.state === 'suspended') {
-    void ctx.resume();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 18;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.005;
+    comp.release.value = 0.14;
+    masterGain = ctx.createGain();
+    masterGain.gain.value = muted ? 0 : 0.72;
+    masterGain.connect(comp);
+    comp.connect(ctx.destination);
   }
   return ctx;
 }
 
-export function unlockAudio(): void {
-  const c = getCtx();
-  if (!c) return;
+function getActiveCtx(): AudioContext | null {
+  if (muted) return null;
+  const c = ensureContext();
+  if (!c) return null;
+  if (c.state === 'suspended') {
+    void c.resume().catch(() => undefined);
+  }
+  return c;
+}
+
+export function isAudioRunning(): boolean {
+  return Boolean(ctx && ctx.state === 'running');
+}
+
+export function unlockAudio(): boolean {
+  const c = ensureContext();
+  if (!c) return false;
+  if (c.state !== 'running') {
+    void c.resume().catch(() => undefined);
+  }
   try {
+    // Silent 1-sample buffer unlock required by iOS Safari
+    const buf = c.createBuffer(1, 1, 22050);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    src.connect(c.destination);
+    src.start(0);
+  } catch {
+    /* ignore */
+  }
+  return c.state === 'running';
+}
+
+export function isMuted(): boolean {
+  return muted;
+}
+
+function tone(
+  freq: number,
+  dur: number,
+  type: OscillatorType = 'triangle',
+  gain = 0.24,
+  delay = 0,
+  slideTo?: number,
+) {
+  const c = getActiveCtx();
+  if (!c || !masterGain) return;
+  try {
+    const now = c.currentTime + delay;
     const o = c.createOscillator();
     const g = c.createGain();
-    g.gain.value = 0.0001;
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gain, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     o.connect(g);
-    g.connect(c.destination);
-    o.start();
-    o.stop(c.currentTime + 0.01);
+    g.connect(masterGain);
+    o.start(now);
+    o.stop(now + dur + 0.03);
   } catch {
     /* ignore */
   }
 }
 
-export function isMuted(): boolean {
-  return muted;
+// Subtle festive Jingle-style chiptune ambience (very gentle, pauses when hidden/muted)
+const BG_NOTES = [
+  659.25, 659.25, 659.25, 0,
+  659.25, 659.25, 659.25, 0,
+  659.25, 783.99, 523.25, 587.33,
+  659.25, 0, 0, 0,
+  698.46, 698.46, 698.46, 698.46,
+  698.46, 659.25, 659.25, 659.25,
+  659.25, 587.33, 587.33, 659.25,
+  587.33, 0, 783.99, 0,
+];
+
+export function startBgMusic(): void {
+  if (muted || typeof window === 'undefined' || bgTimer !== null) return;
+  bgTimer = window.setInterval(() => {
+    if (muted || document.visibilityState === 'hidden') return;
+    const c = ensureContext();
+    if (!c || c.state !== 'running') return;
+    const f = BG_NOTES[bgStep % BG_NOTES.length];
+    bgStep += 1;
+    if (f > 0) {
+      tone(f, 0.16, 'sine', 0.045, 0);
+    }
+  }, 280);
+}
+
+export function stopBgMusic(): void {
+  if (bgTimer !== null) {
+    window.clearInterval(bgTimer);
+    bgTimer = null;
+  }
 }
 
 export function toggleMute(): boolean {
@@ -49,63 +142,84 @@ export function toggleMute(): boolean {
   } catch {
     /* ignore */
   }
+  const c = ensureContext();
+  if (masterGain && c) {
+    masterGain.gain.setTargetAtTime(muted ? 0 : 0.72, c.currentTime, 0.02);
+  }
+  if (muted) {
+    stopBgMusic();
+  } else {
+    unlockAudio();
+    sfx.audioOn();
+    startBgMusic();
+  }
   return muted;
 }
 
-function tone(freq: number, dur: number, type: OscillatorType = 'sine', gain = 0.14, delay = 0, slideTo?: number) {
-  const c = getCtx();
-  if (!c) return;
-  const now = c.currentTime + delay;
-  const o = c.createOscillator();
-  const g = c.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, now);
-  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.exponentialRampToValueAtTime(gain, now + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  o.connect(g);
-  g.connect(c.destination);
-  o.start(now);
-  o.stop(now + dur + 0.02);
-}
-
 export const sfx = {
-  tap: () => tone(520, 0.06, 'triangle', 0.09, 0, 660),
-  hop: () => tone(260, 0.11, 'sine', 0.11, 0, 520),
-  tick: (urgent = false) => tone(urgent ? 980 : 680, 0.065, urgent ? 'square' : 'triangle', urgent ? 0.08 : 0.05),
+  audioOn: () => {
+    tone(523.25, 0.1, 'triangle', 0.28, 0);
+    tone(659.25, 0.1, 'triangle', 0.28, 0.07);
+    tone(1046.5, 0.22, 'sine', 0.3, 0.14);
+  },
+  tap: () => tone(560, 0.065, 'triangle', 0.22, 0, 760),
+  selectHover: () => {
+    tone(480, 0.055, 'square', 0.16, 0, 720);
+    tone(880, 0.06, 'triangle', 0.18, 0.04);
+  },
+  fighterLock: () => {
+    tone(392, 0.1, 'square', 0.18, 0);
+    tone(523.25, 0.12, 'triangle', 0.26, 0.07);
+    tone(659.25, 0.14, 'triangle', 0.28, 0.14);
+    tone(783.99, 0.34, 'triangle', 0.32, 0.21);
+    tone(1046.5, 0.4, 'sine', 0.2, 0.21);
+  },
+  roundStart: () => {
+    tone(392, 0.1, 'square', 0.18, 0);
+    tone(523.25, 0.1, 'square', 0.18, 0.11);
+    tone(659.25, 0.12, 'triangle', 0.28, 0.22);
+    tone(783.99, 0.36, 'triangle', 0.32, 0.34);
+  },
+  questionOpen: () => {
+    tone(659.25, 0.11, 'triangle', 0.26, 0);
+    tone(987.77, 0.2, 'sine', 0.28, 0.08);
+  },
+  hop: () => tone(280, 0.12, 'sine', 0.24, 0, 580),
+  tick: (urgent = false) =>
+    tone(urgent ? 1040 : 720, 0.07, urgent ? 'square' : 'triangle', urgent ? 0.2 : 0.14),
   correct: () => {
-    tone(523.25, 0.14, 'triangle', 0.14, 0);
-    tone(659.25, 0.14, 'triangle', 0.14, 0.08);
-    tone(783.99, 0.25, 'triangle', 0.15, 0.16);
+    tone(523.25, 0.13, 'triangle', 0.28, 0);
+    tone(659.25, 0.13, 'triangle', 0.28, 0.08);
+    tone(783.99, 0.18, 'triangle', 0.3, 0.16);
+    tone(1046.5, 0.28, 'sine', 0.26, 0.24);
   },
   wrong: () => {
-    tone(220, 0.18, 'sawtooth', 0.1, 0, 150);
-    tone(160, 0.26, 'sawtooth', 0.1, 0.12, 110);
+    tone(220, 0.18, 'sawtooth', 0.2, 0, 145);
+    tone(155, 0.28, 'sawtooth', 0.2, 0.12, 95);
   },
   drumroll: () => {
     for (let i = 0; i < 10; i++) {
-      tone(110 + (i % 2) * 18, 0.045, 'square', 0.035, i * 0.065);
+      tone(120 + (i % 2) * 22, 0.048, 'square', 0.09, i * 0.065);
     }
   },
   reveal: () => {
-    tone(392, 0.12, 'triangle', 0.13, 0);
-    tone(523.25, 0.22, 'triangle', 0.15, 0.09);
+    tone(392, 0.12, 'triangle', 0.26, 0);
+    tone(523.25, 0.24, 'triangle', 0.3, 0.09);
   },
   fanfare: () => {
-    tone(523.25, 0.16, 'triangle', 0.15, 0);
-    tone(659.25, 0.16, 'triangle', 0.15, 0.12);
-    tone(783.99, 0.18, 'triangle', 0.16, 0.24);
-    tone(1046.5, 0.55, 'triangle', 0.18, 0.36);
-    tone(783.99, 0.55, 'sine', 0.1, 0.36);
+    tone(523.25, 0.16, 'triangle', 0.28, 0);
+    tone(659.25, 0.16, 'triangle', 0.28, 0.12);
+    tone(783.99, 0.18, 'triangle', 0.3, 0.24);
+    tone(1046.5, 0.58, 'triangle', 0.34, 0.36);
+    tone(783.99, 0.58, 'sine', 0.22, 0.36);
   },
   powerCharge: () => {
-    tone(180, 0.55, 'sawtooth', 0.08, 0, 720);
-    tone(270, 0.55, 'triangle', 0.09, 0.06, 1080);
+    tone(180, 0.55, 'sawtooth', 0.18, 0, 740);
+    tone(270, 0.55, 'triangle', 0.2, 0.06, 1100);
   },
   impact: () => {
-    tone(150, 0.32, 'sawtooth', 0.22, 0, 38);
-    tone(95, 0.4, 'sine', 0.2, 0.02, 28);
+    tone(150, 0.34, 'sawtooth', 0.34, 0, 38);
+    tone(95, 0.42, 'sine', 0.32, 0.02, 28);
   },
-  whoosh: () => tone(240, 0.24, 'triangle', 0.09, 0, 920),
+  whoosh: () => tone(240, 0.24, 'triangle', 0.2, 0, 960),
 };

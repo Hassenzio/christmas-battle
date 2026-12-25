@@ -8,13 +8,18 @@ export const TOTAL_ROUNDS = 26; // 5x5 + 1 finale
  * - Posizione leader = progresso partita (manche completate / 26 * 59)
  * - Altri giocatori = posizione leader * (premio / premioLeader), arrotondata
  */
-export function computeBoardPositions(players: Player[], completedRounds: number): Record<string, number> {
+export function computeBoardPositions(
+  players: Player[],
+  completedRounds: number,
+  totalRounds = TOTAL_ROUNDS,
+): Record<string, number> {
   const result: Record<string, number> = {};
   if (players.length === 0) return result;
   const maxPremio = Math.max(0, ...players.map((p) => p.premio));
+  const safeTotal = Math.max(1, totalRounds);
   const leaderTile = Math.min(
     TOTAL_TILES - 1,
-    Math.max(completedRounds > 0 ? 2 : 0, Math.round((completedRounds / TOTAL_ROUNDS) * (TOTAL_TILES - 1))),
+    Math.max(completedRounds > 0 ? 4 : 0, Math.round((completedRounds / safeTotal) * (TOTAL_TILES - 1))),
   );
   for (const p of players) {
     if (maxPremio <= 0) {

@@ -24,8 +24,22 @@ export const api = {
     callQuery<string | null>(fnRef.lookupGameByCode, { code: code.trim().toUpperCase() }),
   getSnapshot: (gameId: string, token?: string | null) =>
     callQuery<Snapshot>(fnRef.getSnapshot, { game_id: gameId, token: token ?? null }),
-  createGame: (pin: string) =>
-    callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, { p_pin: pin }),
+  createGame: (
+    pin: string,
+    config?: {
+      stagesCount?: number;
+      roundsPerStage?: number;
+      quizzesPerRound?: number;
+      includeFinal?: boolean;
+    },
+  ) =>
+    callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, {
+      p_pin: pin,
+      p_stages_count: config?.stagesCount,
+      p_rounds_per_stage: config?.roundsPerStage,
+      p_quizzes_per_round: config?.quizzesPerRound,
+      p_include_final: config?.includeFinal,
+    }),
   masterLogin: async (code: string, pin: string) => {
     const res = await callMutation<
       | { ok: true; game_id: string; code: string; master_token: string }

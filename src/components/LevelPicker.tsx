@@ -8,6 +8,7 @@ import type { QuizLevel } from '../lib/types';
 interface LevelPickerProps {
   theme: string;
   qIndex: number;
+  totalQuizzes?: number;
   isFinal: boolean;
   prepDeadline: string | null;
   chosenLevel: QuizLevel | null;
@@ -18,6 +19,7 @@ interface LevelPickerProps {
 export function LevelPicker({
   theme,
   qIndex,
+  totalQuizzes = 5,
   isFinal,
   prepDeadline,
   chosenLevel,
@@ -35,18 +37,18 @@ export function LevelPicker({
   const secs = Math.ceil(rem / 1000);
 
   return (
-    <div className="toy-card col" style={{ gap: 12 }}>
+    <div className="toy-card col cb-phase-enter" style={{ gap: 12 }}>
       <div className="row-between">
         <span className="pill" style={{ background: isFinal ? '#C99700' : '#D62839', color: '#fff' }}>
-          {isFinal ? '⭐ FINALE' : `QUIZ ${qIndex} / 5`}
+          {isFinal ? `⭐ FINALE · ${qIndex}/${totalQuizzes}` : `QUIZ ${qIndex} / ${totalQuizzes}`}
         </span>
-        <span className="pill" style={{ color: '#FFE98A' }}>
+        <span className={`pill ${secs <= 2 ? 'quiz-urgent' : ''}`} style={{ color: '#FFE98A' }}>
           ⏱️ {secs} s
         </span>
       </div>
 
-      <div className="center" style={{ paddingBlock: 6 }}>
-        <div style={{ fontSize: '2.5rem' }} aria-hidden="true">{tMeta.emoji}</div>
+      <div className="center" style={{ paddingBlock: 4 }}>
+        <div className="float-slow" style={{ fontSize: '2.5rem' }} aria-hidden="true">{tMeta.emoji}</div>
         <h2 className="txt-outline-lg" style={{ fontSize: '1.55rem', color: '#FFE98A' }}>
           {tMeta.label}
         </h2>
