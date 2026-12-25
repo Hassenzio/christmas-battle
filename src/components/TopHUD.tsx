@@ -32,7 +32,7 @@ export function TopHUD({ game, me, character, myRoundStat, connState }: TopHUDPr
   const stage = getStageMeta(game.stage);
   const manaPct = Math.min(100, (me.mana / 10) * 100);
   const manaCharged = me.mana >= 10;
-  const manaReady = me.mana >= 11;
+  const manaReady = me.mana >= 10;
   const overflow = Math.max(0, me.mana - 10);
 
   useEffect(() => {

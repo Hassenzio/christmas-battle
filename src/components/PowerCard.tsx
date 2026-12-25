@@ -45,7 +45,7 @@ export function PowerCard({
   const needTargets = effPower === 'roberto' ? Math.min(3, others.length) : rawNeedTargets;
 
   const canWindow = game.phase === 'mana_window' && rem > 0;
-  const hasMana = me.mana >= 11;
+  const hasMana = me.mana >= 10;
   const targetsReady = targets.length === needTargets && (!isHumberto || copiedPower !== null);
   const canFire = canWindow && hasMana && !usedThisWindow && targetsReady && !busy;
 
@@ -114,13 +114,13 @@ export function PowerCard({
       {/* Charge indicator */}
       <div className="col" style={{ gap: 4 }}>
         <div className="row-between" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-          <span>Ricarica energia (attivo da 11, costa 10)</span>
+          <span>Ricarica energia (attivo da 10, costa 10)</span>
           <span style={{ color: hasMana ? '#FFE98A' : '#BDD2EE' }}>
-            {hasMana ? 'PRONTO!' : me.mana === 10 ? 'Manca 1 pt!' : `${me.mana}/11`}
+            {hasMana ? 'PRONTO!' : `${me.mana}/10`}
           </span>
         </div>
         <div className={`mana-bar ${hasMana ? 'ready' : ''}`}>
-          <div className={`mana-bar-fill ${me.mana >= 10 ? 'charged' : ''}`} style={{ inlineSize: `${Math.min(100, (me.mana / 10) * 100)}%` }} />
+          <div className={`mana-bar-fill ${hasMana ? 'charged' : ''}`} style={{ inlineSize: `${Math.min(100, (me.mana / 10) * 100)}%` }} />
         </div>
       </div>
 
@@ -242,7 +242,7 @@ export function PowerCard({
           : !canWindow
             ? 'DISPONIBILE NELLA FINESTRA MANA'
             : !hasMana
-              ? `SERVONO 11 MANA (HAI ${me.mana})`
+              ? `SERVONO 10 MANA (HAI ${me.mana})`
               : busy
                 ? 'INVIO...'
                 : '⚡ ATTIVA POTERE! (-10 MANA)'}

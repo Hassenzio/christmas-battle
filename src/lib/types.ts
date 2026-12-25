@@ -49,6 +49,8 @@ export interface Game {
   q_deadline: string | null;
   reveal_kind: 'round' | 'overall' | 'final' | null;
   reveal_step: number;
+  reveal_order?: 'bottom_up' | 'top_down';
+  revealed_player_ids?: string[];
   mana_window_seq: number;
   mana_window_until: string | null;
   last_mana_round_key: string | null;

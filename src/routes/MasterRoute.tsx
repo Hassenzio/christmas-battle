@@ -8,7 +8,7 @@ import { RevealCeremony } from '../components/RevealCeremony';
 import { api, sessionStore } from '../lib/api';
 import { getThemeMeta, portraitUrl } from '../lib/constants';
 import { remainingMs } from '../lib/clock';
-import { sfx, unlockAudio } from '../lib/sfx';
+import { isMuted, sfx, toggleMute, unlockAudio } from '../lib/sfx';
 import { useGameSnapshot } from '../lib/store';
 import type { CharacterId, Snapshot } from '../lib/types';
 
@@ -24,6 +24,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const [err, setErr] = useState<string | null>(null);
   const [panel, setPanel] = useState<'main' | 'qr' | 'board' | 'feed' | 'tools'>('main');
   const [autoPilot, setAutoPilot] = useState(true);
+  const [muted, setMuted] = useState(isMuted());
   const [adjPlayer, setAdjPlayer] = useState<string>('');
   const [adjPremio, setAdjPremio] = useState<string>('0');
   const [adjMana, setAdjMana] = useState<string>('0');
@@ -235,7 +236,25 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               <span style={{ color: connState === 'live' ? '#42c97d' : '#ffd166' }}>● {connState}</span>
             </div>
           </div>
-          <div className="row" style={{ gap: 5 }}>
+          <div className="row" style={{ gap: 4 }}>
+            <button
+              type="button"
+              className="pill"
+              style={{
+                background: muted ? '#7f1d1d' : '#1e3a68',
+                color: '#fff',
+                minBlockSize: 40,
+                minInlineSize: 40,
+                justifyContent: 'center',
+                fontSize: '0.9rem',
+                paddingInline: 8,
+              }}
+              onClick={() => setMuted(toggleMute())}
+              aria-label={muted ? 'Attiva audio Master' : 'Disattiva audio Master'}
+              title={muted ? 'Audio disattivato' : 'Audio attivo'}
+            >
+              {muted ? '🔇' : '🔊'}
+            </button>
             <button
               type="button"
               className="pill"
@@ -252,13 +271,14 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               }}
               aria-pressed={autoPilot}
             >
-              🤖 {autoPilot ? 'Auto ON' : 'Manuale'}
+              🤖 {autoPilot ? 'Auto' : 'Man'}
             </button>
             <button
               type="button"
               className="pill"
-              style={{ background: game.paused ? '#FFB300' : '#1e3a68', color: game.paused ? '#0A1428' : '#fff', minBlockSize: 40, fontSize: '0.68rem' }}
+              style={{ background: game.paused ? '#FFB300' : '#1e3a68', color: game.paused ? '#0A1428' : '#fff', minBlockSize: 40, fontSize: '0.72rem' }}
               onClick={() => run(api.masterTogglePause)}
+              aria-label={game.paused ? 'Riprendi partita' : 'Metti in pausa'}
             >
               {game.paused ? '▶' : '⏸'}
             </button>
@@ -557,79 +577,181 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             )}
 
             {/* PATHOS REVEAL */}
-            {(game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') && (
-              <div className="col cb-phase-enter" style={{ gap: 10 }}>
-                <div className="toy-card col" style={{ gap: 8 }}>
-                  <button
-                    type="button"
-                    className="toy-btn toy-btn-gold pulse-ready"
-                    disabled={busy || game.reveal_step >= players.length}
-                    onClick={() => run(api.masterRevealNext)}
-                    style={{ inlineSize: '100%' }}
-                  >
-                    {game.reveal_step >= players.length
-                      ? '✓ SVELAMENTO COMPLETATO'
-                      : `🥁 SVELA ${players.length - game.reveal_step}° POSTO (${game.reveal_step + 1}/${players.length})`}
-                  </button>
+            {(game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') && (() => {
+              const revealKind = game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round');
+              const revealOrder = game.reveal_order ?? 'bottom_up';
+              const revealedIds = game.revealed_player_ids ?? [];
+              const revealedSet = new Set(revealedIds);
+              const orderedList = revealKind === 'round'
+                ? [...players]
+                    .map((p) => ({ p, st: round_stats.find((s) => s.player_id === p.id) }))
+                    .sort((a, b) => (a.st?.rank ?? 99) - (b.st?.rank ?? 99))
+                    .map(({ p, st }, idx) => ({ p, pos: st?.rank ?? idx + 1, ch: characters.find((c) => c.id === p.character_id) }))
+                : [...players]
+                    .sort((a, b) => b.premio - a.premio || b.mana - a.mana)
+                    .map((p, idx) => ({ p, pos: idx + 1, ch: characters.find((c) => c.id === p.character_id) }));
+              const seq = revealOrder === 'top_down' ? orderedList : [...orderedList].reverse();
+              const nextCandidate = seq.find((x) => !revealedSet.has(x.p.id)) ?? null;
+              const unrevealed = orderedList.filter((x) => !revealedSet.has(x.p.id));
+              const readyMana = players.filter((p) => p.mana >= 10);
+              const manaCanOpen = game.phase !== 'final_ceremony' && game.stage < 6 && game.last_mana_round_key !== `${game.stage}-${game.round}`;
 
-                  {game.phase === 'overall_reveal' ? (
+              return (
+                <div className="col cb-phase-enter" style={{ gap: 10 }}>
+                  <div className="toy-card col" style={{ gap: 8 }}>
+                    {/* Order selector */}
+                    <div className="grid-2" style={{ gap: 6 }}>
+                      <button
+                        type="button"
+                        className="pill"
+                        disabled={busy}
+                        style={{
+                          minBlockSize: 40,
+                          justifyContent: 'center',
+                          background: revealOrder === 'bottom_up' ? '#F4C430' : 'rgba(255,255,255,0.1)',
+                          color: revealOrder === 'bottom_up' ? '#0A1428' : '#fff',
+                          fontSize: '0.72rem',
+                        }}
+                        onClick={() => run((tok) => api.masterSetRevealOrder(tok, 'bottom_up'))}
+                      >
+                        ⬇️ Ultimo → 1°
+                      </button>
+                      <button
+                        type="button"
+                        className="pill"
+                        disabled={busy}
+                        style={{
+                          minBlockSize: 40,
+                          justifyContent: 'center',
+                          background: revealOrder === 'top_down' ? '#F4C430' : 'rgba(255,255,255,0.1)',
+                          color: revealOrder === 'top_down' ? '#0A1428' : '#fff',
+                          fontSize: '0.72rem',
+                        }}
+                        onClick={() => run((tok) => api.masterSetRevealOrder(tok, 'top_down'))}
+                      >
+                        ⬆️ 1° → Ultimo
+                      </button>
+                    </div>
+
                     <button
                       type="button"
-                      className="toy-btn toy-btn-blue"
-                      disabled={busy}
-                      onClick={() => run(api.masterCloseOverall)}
+                      className="toy-btn toy-btn-gold pulse-ready"
+                      disabled={busy || !nextCandidate}
+                      onClick={() => run((tok) => api.masterRevealNext(tok))}
                       style={{ inlineSize: '100%' }}
                     >
-                      ← CHIUDI CLASSIFICA
+                      {!nextCandidate
+                        ? '✓ SVELAMENTO COMPLETATO'
+                        : `🥁 SVELA ${nextCandidate.pos}° POSTO (${revealedIds.length + 1}/${players.length})`}
                     </button>
-                  ) : game.phase !== 'final_ceremony' && (
-                    <div className="grid-2">
-                      {game.stage < 6 && game.last_mana_round_key !== `${game.stage}-${game.round}` && (
-                        <button
-                          type="button"
-                          className="toy-btn toy-btn-purple"
-                          disabled={busy}
-                          onClick={() => run((tok) => api.masterOpenMana(tok, 30))}
-                        >
-                          ⚡ APRI MANA (30s)
-                        </button>
-                      )}
+
+                    {/* Free-pick direct reveal (Master ONLY) */}
+                    {unrevealed.length > 1 && (
+                      <div className="col" style={{ gap: 5 }}>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#FFE98A' }}>
+                          Oppure svela direttamente chi vuoi (solo Master):
+                        </div>
+                        <div className="row" style={{ flexWrap: 'wrap', gap: 5 }}>
+                          {unrevealed.map((item) => (
+                            <button
+                              key={item.p.id}
+                              type="button"
+                              disabled={busy}
+                              className="pill"
+                              style={{
+                                minBlockSize: 38,
+                                background: 'rgba(12, 29, 58, 0.9)',
+                                borderColor: item.pos === 1 ? '#FFE98A' : 'rgba(255,255,255,0.28)',
+                                fontSize: '0.72rem',
+                              }}
+                              onClick={() => run((tok) => api.masterRevealNext(tok, item.p.id))}
+                            >
+                              {item.pos}° {item.ch?.short_name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Ready MANA alert banner */}
+                    {manaCanOpen && readyMana.length > 0 && (
+                      <div
+                        className="center"
+                        style={{
+                          background: 'linear-gradient(90deg, rgba(168,85,247,0.38), rgba(214,40,57,0.38))',
+                          border: '2px solid #FFE98A',
+                          borderRadius: 12,
+                          padding: '7px 10px',
+                          fontSize: '0.78rem',
+                          fontWeight: 700,
+                        }}
+                      >
+                        ⚡ {readyMana.length} {readyMana.length === 1 ? 'pronto' : 'pronti'} al potere:{' '}
+                        {readyMana.map((p) => characters.find((c) => c.id === p.character_id)?.short_name).join(', ')}
+                      </div>
+                    )}
+
+                    {game.phase === 'overall_reveal' ? (
                       <button
                         type="button"
                         className="toy-btn toy-btn-blue"
                         disabled={busy}
-                        onClick={() => run(api.masterShowOverall)}
+                        onClick={() => run(api.masterCloseOverall)}
+                        style={{ inlineSize: '100%' }}
                       >
-                        📊 GENERALE
+                        ← CHIUDI CLASSIFICA
                       </button>
-                    </div>
-                  )}
+                    ) : game.phase !== 'final_ceremony' && (
+                      <div className="grid-2">
+                        {manaCanOpen && (
+                          <button
+                            type="button"
+                            className={`toy-btn toy-btn-purple ${readyMana.length > 0 ? 'pulse-ready' : ''}`}
+                            disabled={busy}
+                            onClick={() => run((tok) => api.masterOpenMana(tok, 60))}
+                          >
+                            ⚡ APRI MANA (60s)
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="toy-btn toy-btn-blue"
+                          disabled={busy}
+                          onClick={() => run(api.masterShowOverall)}
+                        >
+                          📊 GENERALE
+                        </button>
+                      </div>
+                    )}
 
-                  {!(game.phase === 'overall_reveal' && game.prev_phase === 'round_intro') && (
-                    <button
-                      type="button"
-                      className="toy-btn toy-btn-green"
-                      disabled={busy}
-                      onClick={() => run(api.masterNext)}
-                    >
-                      {game.phase === 'final_ceremony'
-                        ? '🎉 CHIUDI PARTITA'
-                        : game.stage === 6 || (game.stage === (game.stages_count ?? 5) && game.round === (game.rounds_per_stage ?? 5) && game.include_final === false)
-                          ? '👑 CERIMONIA FINALE'
-                          : '➡️ PROSSIMA MANCHE'}
-                    </button>
-                  )}
+                    {!(game.phase === 'overall_reveal' && game.prev_phase === 'round_intro') && (
+                      <button
+                        type="button"
+                        className="toy-btn toy-btn-green"
+                        disabled={busy}
+                        onClick={() => run(api.masterNext)}
+                      >
+                        {game.phase === 'final_ceremony'
+                          ? '🎉 CHIUDI PARTITA'
+                          : game.stage === 6 || (game.stage === (game.stages_count ?? 5) && game.round === (game.rounds_per_stage ?? 5) && game.include_final === false)
+                            ? '👑 CERIMONIA FINALE'
+                            : '➡️ PROSSIMA MANCHE'}
+                      </button>
+                    )}
+                  </div>
+
+                  <RevealCeremony
+                    kind={revealKind}
+                    revealStep={game.reveal_step}
+                    revealOrder={revealOrder}
+                    revealedPlayerIds={revealedIds}
+                    players={players}
+                    characters={characters}
+                    roundStats={round_stats}
+                  />
                 </div>
-
-                <RevealCeremony
-                  kind={game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round')}
-                  revealStep={game.reveal_step}
-                  players={players}
-                  characters={characters}
-                  roundStats={round_stats}
-                />
-              </div>
-            )}
+              );
+            })()}
 
             {/* MANA WINDOW & POWER QUEUE */}
             {game.phase === 'mana_window' && (

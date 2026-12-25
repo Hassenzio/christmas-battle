@@ -107,15 +107,21 @@ export const api = {
     callMutation<{ ok: boolean; qkey: string }>(fnRef.masterRedoQuestion, { p_master_token: masterToken }),
   masterFinishRound: (masterToken: string) =>
     callMutation<{ ok: boolean; multiplier: number }>(fnRef.masterFinishRound, { p_master_token: masterToken }),
-  masterRevealNext: (masterToken: string) =>
-    callMutation<{ ok: boolean; reveal_step: number; total: number }>(fnRef.masterRevealNext, {
+  masterSetRevealOrder: (masterToken: string, order: 'bottom_up' | 'top_down') =>
+    callMutation<{ ok: boolean; reveal_order: 'bottom_up' | 'top_down' }>(fnRef.masterSetRevealOrder, {
       p_master_token: masterToken,
+      p_order: order,
     }),
+  masterRevealNext: (masterToken: string, playerId?: string | null) =>
+    callMutation<{ ok: boolean; reveal_step: number; total: number; revealed_id?: string | null }>(
+      fnRef.masterRevealNext,
+      { p_master_token: masterToken, p_player_id: playerId ?? null },
+    ),
   masterShowOverall: (masterToken: string) =>
     callMutation<{ ok: boolean }>(fnRef.masterShowOverall, { p_master_token: masterToken }),
   masterCloseOverall: (masterToken: string) =>
     callMutation<{ ok: boolean; phase: string }>(fnRef.masterCloseOverall, { p_master_token: masterToken }),
-  masterOpenMana: (masterToken: string, seconds = 30) =>
+  masterOpenMana: (masterToken: string, seconds = 60) =>
     callMutation<{ ok: boolean; seconds: number }>(fnRef.masterOpenMana, {
       p_master_token: masterToken,
       p_seconds: seconds,

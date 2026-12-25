@@ -132,6 +132,8 @@ function sanitizeGame(g: Doc<'games'>) {
     q_deadline: g.q_deadline ? new Date(g.q_deadline).toISOString() : null,
     reveal_kind: g.reveal_kind,
     reveal_step: g.reveal_step,
+    reveal_order: g.reveal_order ?? 'bottom_up',
+    revealed_player_ids: g.revealed_player_ids ?? [],
     mana_window_seq: g.mana_window_seq,
     mana_window_until: g.mana_window_until ? new Date(g.mana_window_until).toISOString() : null,
     last_mana_round_key: g.last_mana_round_key,
@@ -1157,8 +1159,12 @@ export const masterFinishRound = mutationGeneric({
     // Ranking per minidoni DESC, spareggio total_ms ASC, tiebreak stabile
     withTie.sort((a, b) => b.s.minidoni - a.s.minidoni || a.s.total_ms - b.s.total_ms || a.tie.localeCompare(b.tie));
 
-    // Merito MANA: esclusi ultimi 2 della classifica minidoni
-    const eligibleCount = Math.max(0, withTie.length - 2);
+    // Merito MANA adattivo al numero di giocatori:
+    // - 5–7 giocatori: esclusi ultimi 2 (regola classica)
+    // - 3–4 giocatori: escluso solo l'ultimo
+    // - 2 giocatori: il 1° per velocità prende +7 MANA
+    const excludedBottom = withTie.length >= 5 ? 2 : withTie.length >= 3 ? 1 : 0;
+    const eligibleCount = withTie.length === 2 ? 1 : Math.max(0, withTie.length - excludedBottom);
     const eligible = withTie.slice(0, eligibleCount);
     const bySpeed = [...eligible].sort(
       (a, b) => a.s.total_ms - b.s.total_ms || b.s.minidoni - a.s.minidoni || a.spdTie.localeCompare(b.spdTie),
@@ -1193,6 +1199,7 @@ export const masterFinishRound = mutationGeneric({
       phase: 'round_results',
       reveal_kind: 'round',
       reveal_step: 0,
+      revealed_player_ids: [],
       completed_rounds: game.completed_rounds + 1,
       updated_at: Date.now(),
     });
@@ -1205,21 +1212,71 @@ export const masterFinishRound = mutationGeneric({
   },
 });
 
+export const masterSetRevealOrder = mutationGeneric({
+  args: {
+    p_master_token: v.string(),
+    p_order: v.union(v.literal('bottom_up'), v.literal('top_down')),
+  },
+  handler: async (ctx, { p_master_token, p_order }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    await ctx.db.patch(game._id, { reveal_order: p_order, updated_at: Date.now() });
+    return { ok: true, reveal_order: p_order };
+  },
+});
+
 export const masterRevealNext = mutationGeneric({
-  args: { p_master_token: v.string() },
-  handler: async (ctx, { p_master_token }) => {
+  args: {
+    p_master_token: v.string(),
+    p_player_id: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, { p_master_token, p_player_id }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (!['round_results', 'overall_reveal', 'final_ceremony'].includes(game.phase)) {
       throw new Error('Nessuna classifica da svelare');
     }
     const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
-    const total = players.length;
-    const next = Math.min(total, game.reveal_step + 1);
-    await ctx.db.patch(game._id, { reveal_step: next, updated_at: Date.now() });
-    if (next === total) {
-      await logEvent(ctx, game._id, 'reveal_winner', { kind: game.reveal_kind });
+    const kind = game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round');
+
+    let orderedIds: string[];
+    if (kind === 'round') {
+      const stats = await ctx.db
+        .query('round_stats')
+        .withIndex('by_game_round', (q: any) => q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round))
+        .collect();
+      const rankMap = new Map<string, number>();
+      for (const s of stats) rankMap.set(s.player_id as string, s.rank ?? 99);
+      orderedIds = [...players]
+        .sort((a, b) => (rankMap.get(a._id as string) ?? 99) - (rankMap.get(b._id as string) ?? 99))
+        .map((p) => p._id as string);
+    } else {
+      orderedIds = [...players]
+        .sort((a, b) => b.premio - a.premio || b.mana - a.mana)
+        .map((p) => p._id as string);
     }
-    return { ok: true, reveal_step: next, total };
+
+    const validSet = new Set(orderedIds);
+    const already = ((game.revealed_player_ids ?? []) as string[]).filter((id: string) => validSet.has(id));
+    const alreadySet = new Set(already);
+
+    let chosen: string | null = null;
+    if (p_player_id && validSet.has(p_player_id) && !alreadySet.has(p_player_id)) {
+      chosen = p_player_id;
+    } else {
+      const order = game.reveal_order ?? 'bottom_up';
+      const seq = order === 'top_down' ? orderedIds : [...orderedIds].reverse();
+      chosen = seq.find((id) => !alreadySet.has(id)) ?? null;
+    }
+
+    const nextList = chosen ? [...already, chosen] : already;
+    await ctx.db.patch(game._id, {
+      revealed_player_ids: nextList,
+      reveal_step: nextList.length,
+      updated_at: Date.now(),
+    });
+    if (chosen && chosen === orderedIds[0]) {
+      await logEvent(ctx, game._id, 'reveal_winner', { kind });
+    }
+    return { ok: true, reveal_step: nextList.length, total: orderedIds.length, revealed_id: chosen };
   },
 });
 
@@ -1236,13 +1293,15 @@ export const masterShowOverall = mutationGeneric({
         prev_phase: game.phase,
         prev_reveal_kind: game.reveal_kind,
         prev_reveal_step: game.reveal_step,
+        prev_revealed_player_ids: game.revealed_player_ids ?? [],
         phase: 'overall_reveal',
         reveal_kind: 'overall',
         reveal_step: 0,
+        revealed_player_ids: [],
         updated_at: Date.now(),
       });
     } else {
-      await ctx.db.patch(game._id, { reveal_step: 0, updated_at: Date.now() });
+      await ctx.db.patch(game._id, { reveal_step: 0, revealed_player_ids: [], updated_at: Date.now() });
     }
     await logEvent(ctx, game._id, 'overall_opened', { stage: game.stage, round: game.round });
     return { ok: true };
@@ -1259,9 +1318,11 @@ export const masterCloseOverall = mutationGeneric({
       phase: restorePhase,
       reveal_kind: game.prev_reveal_kind,
       reveal_step: game.prev_reveal_step ?? 0,
+      revealed_player_ids: game.prev_revealed_player_ids ?? [],
       prev_phase: null,
       prev_reveal_kind: null,
       prev_reveal_step: null,
+      prev_revealed_player_ids: [],
       updated_at: Date.now(),
     });
     return { ok: true, phase: restorePhase };
@@ -1291,7 +1352,7 @@ export const masterOpenMana = mutationGeneric({
       throw new Error('Finestra MANA già aperta per questa manche');
     }
 
-    const secs = Math.max(10, Math.min(120, p_seconds ?? 30));
+    const secs = Math.max(15, Math.min(300, p_seconds ?? 60));
     const now = Date.now();
     await ctx.db.patch(game._id, {
       phase: 'mana_window',
@@ -1320,10 +1381,10 @@ export const usePower = mutationGeneric({
     if (!game) throw new Error('Partita non trovata');
     if (game.paused) throw new Error('La partita è in pausa');
     if (game.phase !== 'mana_window') throw new Error('La finestra MANA non è aperta');
-    if (!game.mana_window_until || Date.now() > game.mana_window_until + 2000) {
+    if (!game.mana_window_until || Date.now() > game.mana_window_until + 5000) {
       throw new Error('Finestra MANA scaduta');
     }
-    if (player.mana < 11) throw new Error('Servono almeno 11 punti MANA per attivare il potere');
+    if (player.mana < 10) throw new Error('Servono almeno 10 punti MANA per attivare il potere');
     if (player.power_used_window === game.mana_window_seq) {
       throw new Error('Hai già usato un potere in questa finestra');
     }
@@ -1675,9 +1736,11 @@ export const masterNext = mutationGeneric({
         phase: 'final_ceremony',
         reveal_kind: 'final',
         reveal_step: 0,
+        revealed_player_ids: [],
         prev_phase: null,
         prev_reveal_kind: null,
         prev_reveal_step: null,
+        prev_revealed_player_ids: [],
         updated_at: Date.now(),
       });
       await logEvent(ctx, game._id, 'final_ceremony_started', {});
@@ -1699,9 +1762,11 @@ export const masterNext = mutationGeneric({
         phase: 'final_ceremony',
         reveal_kind: 'final',
         reveal_step: 0,
+        revealed_player_ids: [],
         prev_phase: null,
         prev_reveal_kind: null,
         prev_reveal_step: null,
+        prev_revealed_player_ids: [],
         updated_at: Date.now(),
       });
       await logEvent(ctx, game._id, 'final_ceremony_started', {});

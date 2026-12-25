@@ -87,6 +87,12 @@ export function PlayerRoute({
       } else if (game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') {
         setBoardSheetOpen(false);
         setTab('board');
+      } else if (game.phase === 'mana_window' && me && me.mana >= 10) {
+        setBoardSheetOpen(false);
+        setTab('board');
+        sfx.powerCharge();
+        haptics.impact();
+        showToast('⚡ FINESTRA MANA APERTA! Attiva il tuo potere!');
       }
     }
     lastPhaseRef.current = pKey;
@@ -114,10 +120,15 @@ export function PlayerRoute({
     if (!snapshot || !snapshot.me) return null;
     const { game: g, players: ps, round_stats: rs, me: curMe } = snapshot;
     if (g.phase !== 'round_results' || g.reveal_step >= ps.length) return curMe;
+    const revealedIds = g.revealed_player_ids ?? [];
+    if (revealedIds.length > 0 && revealedIds.includes(curMe.id)) return curMe;
     const myStat = rs.find((s) => s.player_id === curMe.id);
     if (!myStat || myStat.rank === null) return curMe;
-    const revealedThreshold = ps.length - g.reveal_step + 1;
-    if (myStat.rank >= revealedThreshold) return curMe;
+    if (revealedIds.length === 0) {
+      const revealedThreshold = ps.length - g.reveal_step + 1;
+      if (g.reveal_order !== 'top_down' && myStat.rank >= revealedThreshold) return curMe;
+      if (g.reveal_order === 'top_down' && myStat.rank <= g.reveal_step) return curMe;
+    }
     return {
       ...curMe,
       premio: Math.max(0, curMe.premio - myStat.premio_gain),
@@ -230,7 +241,7 @@ export function PlayerRoute({
   };
 
   // Bottom HUD contextual center button (always responsive!)
-  const manaReady = me.mana >= 11 && game.phase === 'mana_window';
+  const manaReady = me.mana >= 10 && game.phase === 'mana_window';
   let centerLabel = 'LA PISTA';
   let centerVariant: 'red' | 'green' | 'gold' | 'blue' | 'purple' | 'dark' = 'green';
   let centerPulse = false;
@@ -417,6 +428,8 @@ export function PlayerRoute({
             <RevealCeremony
               kind={game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round')}
               revealStep={game.reveal_step}
+              revealOrder={game.reveal_order}
+              revealedPlayerIds={game.revealed_player_ids}
               players={players}
               characters={characters}
               roundStats={round_stats}
@@ -534,7 +547,7 @@ export function PlayerRoute({
         onTab={handleTabChange}
         boardSheetOpen={boardSheetOpen}
         onOpenBoard={handleOpenBoard}
-        powerBadge={me.mana >= 11 && game.phase === 'mana_window'}
+        powerBadge={me.mana >= 10 && game.phase === 'mana_window'}
         feedCount={0}
       />
     </>

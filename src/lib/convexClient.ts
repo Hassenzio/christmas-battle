@@ -33,6 +33,7 @@ export const fnRef = {
   masterClose: makeFunctionReference<'mutation'>('game:masterClose'),
   masterRedoQuestion: makeFunctionReference<'mutation'>('game:masterRedoQuestion'),
   masterFinishRound: makeFunctionReference<'mutation'>('game:masterFinishRound'),
+  masterSetRevealOrder: makeFunctionReference<'mutation'>('game:masterSetRevealOrder'),
   masterRevealNext: makeFunctionReference<'mutation'>('game:masterRevealNext'),
   masterShowOverall: makeFunctionReference<'mutation'>('game:masterShowOverall'),
   masterCloseOverall: makeFunctionReference<'mutation'>('game:masterCloseOverall'),

@@ -24,6 +24,7 @@ const fn = {
   masterClose: makeFunctionReference<'mutation'>('game:masterClose'),
   masterRedoQuestion: makeFunctionReference<'mutation'>('game:masterRedoQuestion'),
   masterFinishRound: makeFunctionReference<'mutation'>('game:masterFinishRound'),
+  masterSetRevealOrder: makeFunctionReference<'mutation'>('game:masterSetRevealOrder'),
   masterRevealNext: makeFunctionReference<'mutation'>('game:masterRevealNext'),
   masterShowOverall: makeFunctionReference<'mutation'>('game:masterShowOverall'),
   masterCloseOverall: makeFunctionReference<'mutation'>('game:masterCloseOverall'),
@@ -262,24 +263,24 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
         p_master_token: master_token,
         p_player_id: players[c].player_id,
         p_d_premio: c === 'marco' ? 2 : 10 - idx,
-        p_d_mana: c === 'giovanni' ? 10 : 12,
+        p_d_mana: c === 'giovanni' ? 9 : 12,
         p_reason: 'setup',
       });
     }
 
     await t.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 60 });
 
-    // Giovanni ha 10 -> rifiutato!
+    // Opzione B1: Giovanni ha 9 -> rifiutato! A 10 -> attivo!
     await expect(
       t.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.elvira.player_id], p_copied_power: null }),
-    ).rejects.toThrow(/11 punti MANA/);
+    ).rejects.toThrow(/10 punti MANA/);
 
     await t.mutation(fn.masterAdjust, {
       p_master_token: master_token,
       p_player_id: players.giovanni.player_id,
       p_d_premio: 0,
       p_d_mana: 1,
-      p_reason: '+1',
+      p_reason: '+1 (arriva a 10)',
     });
 
     await t.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.humberto.player_id], p_copied_power: null });
@@ -454,6 +455,25 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     await expect(t.mutation(fn.masterPrepare, { p_master_token: master_token })).rejects.toThrow(/3 quiz/);
     const fin = (await t.mutation(fn.masterFinishRound, { p_master_token: master_token })) as any;
     expect(fin.ok).toBe(true);
+
+    // 2 giocatori adattivo: il 1° prende +7 MANA (non 0!)
+    const snapAfter = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    const totalMana = snapAfter.players.reduce((acc: number, p: any) => acc + p.mana, 0);
+    expect(totalMana).toBe(7);
+
+    // Ordine di svelamento top_down e svelamento diretto per player_id
+    await t.mutation(fn.masterSetRevealOrder, { p_master_token: master_token, p_order: 'top_down' });
+    const rev1 = (await t.mutation(fn.masterRevealNext, {
+      p_master_token: master_token,
+      p_player_id: p2.player_id,
+    })) as any;
+    expect(rev1.revealed_id).toBe(p2.player_id);
+    expect(rev1.reveal_step).toBe(1);
+
+    const rev2 = (await t.mutation(fn.masterRevealNext, { p_master_token: master_token })) as any;
+    expect(rev2.revealed_id).toBe(p1.player_id);
+    expect(rev2.reveal_step).toBe(2);
+
     const next1 = (await t.mutation(fn.masterNext, { p_master_token: master_token })) as any;
     expect(next1.stage).toBe(1);
     expect(next1.round).toBe(2);

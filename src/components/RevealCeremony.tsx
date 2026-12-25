@@ -9,6 +9,8 @@ import type { Character, Player, RoundStat } from '../lib/types';
 interface RevealCeremonyProps {
   kind: 'round' | 'overall' | 'final';
   revealStep: number;
+  revealOrder?: 'bottom_up' | 'top_down';
+  revealedPlayerIds?: string[];
   players: Player[];
   characters: Character[];
   roundStats: RoundStat[];
@@ -17,6 +19,8 @@ interface RevealCeremonyProps {
 export function RevealCeremony({
   kind,
   revealStep,
+  revealOrder = 'bottom_up',
+  revealedPlayerIds,
   players,
   characters,
   roundStats,
@@ -50,13 +54,35 @@ export function RevealCeremony({
   }, [kind, players, characters, roundStats]);
 
   const n = ordered.length;
-  // Revealed positions are from N down to (N - revealStep + 1)
-  const visible = useMemo(() => ordered.slice(Math.max(0, n - revealStep)), [ordered, n, revealStep]);
-  const latest = revealStep > 0 ? visible[0] : null;
+  const hasExplicitIds = Array.isArray(revealedPlayerIds) && revealedPlayerIds.length > 0;
+  const visible = useMemo(() => {
+    if (hasExplicitIds) {
+      const set = new Set(revealedPlayerIds);
+      return ordered.filter((item) => set.has(item.p.id));
+    }
+    if (revealStep <= 0) return [];
+    return revealOrder === 'top_down'
+      ? ordered.slice(0, Math.min(n, revealStep))
+      : ordered.slice(Math.max(0, n - revealStep));
+  }, [ordered, n, revealStep, revealOrder, hasExplicitIds, revealedPlayerIds]);
+
+  const latest = useMemo(() => {
+    if (hasExplicitIds) {
+      const lastId = revealedPlayerIds![revealedPlayerIds!.length - 1];
+      return ordered.find((item) => item.p.id === lastId) ?? null;
+    }
+    if (revealStep <= 0) return null;
+    if (revealOrder === 'top_down') {
+      return ordered[Math.min(n - 1, revealStep - 1)] ?? null;
+    }
+    return ordered[Math.max(0, n - revealStep)] ?? null;
+  }, [ordered, n, revealStep, revealOrder, hasExplicitIds, revealedPlayerIds]);
+
   const isWinner = Boolean(latest && latest.pos === 1);
+  const latestKey = latest?.p.id ?? null;
 
   useEffect(() => {
-    if (revealStep === 0) return;
+    if (!latestKey) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let timerId: number | null = null;
     if (isWinner) {
@@ -77,7 +103,7 @@ export function RevealCeremony({
     return () => {
       if (timerId !== null) window.clearTimeout(timerId);
     };
-  }, [revealStep, isWinner]);
+  }, [latestKey, isWinner]);
 
   const title =
     kind === 'final'
@@ -108,7 +134,11 @@ export function RevealCeremony({
           <h2 className="txt-outline-lg" style={{ fontSize: '1.65rem', color: '#FFE98A' }}>
             Rullo di tamburi...
           </h2>
-          <p className="muted">Il Master sta per svelare la classifica dal {n}° al 1° posto!</p>
+          <p className="muted">
+            {revealOrder === 'top_down'
+              ? `Il Master sta per svelare la classifica dal 1° al ${n}° posto!`
+              : `Il Master sta per svelare la classifica dal ${n}° al 1° posto!`}
+          </p>
         </div>
       ) : (
         <div
