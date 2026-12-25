@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { computeBoardPositions, lanePathD, TOTAL_ROUNDS, TOTAL_TILES, trackPoint } from '../lib/board';
 import { portraitUrl, STAGES } from '../lib/constants';
+import { locStage, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
 import type { Character, Player } from '../lib/types';
 
@@ -34,6 +35,7 @@ export function MiniTrack({
   myPlayerId?: string | null;
   onOpenBoard: () => void;
 }) {
+  const { t } = useLang();
   const positions = useMemo(
     () => computeBoardPositions(players, completedRounds, totalRounds),
     [players, completedRounds, totalRounds],
@@ -44,14 +46,14 @@ export function MiniTrack({
       className="mini-track"
       onClick={onOpenBoard}
       style={{ inlineSize: '100%', textAlign: 'left' }}
-      aria-label="Apri pista completa"
+      aria-label={t('Apri pista completa', 'Open full track')}
     >
       <div className="row-between" style={{ inlineSize: '100%' }}>
         <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#FFE98A' }}>
-          🏁 LA PISTA · {completedRounds}/{totalRounds} manche
+          {t(`🏁 LA PISTA · ${completedRounds}/${totalRounds} manche`, `🏁 THE TRACK · ${completedRounds}/${totalRounds} rounds`)}
         </span>
         <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#7BDFF2' }}>
-          Tocca per espandere ↗
+          {t('Tocca per espandere ↗', 'Tap to expand ↗')}
         </span>
       </div>
       <div className="mini-track-rail">
@@ -103,6 +105,7 @@ export function Board({
     () => computeBoardPositions(players, completedRounds, totalRounds),
     [players, completedRounds, totalRounds],
   );
+  const { lang, t } = useLang();
   const prevPosRef = useRef<Record<string, number>>({});
   const pawnElsRef = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -224,17 +227,17 @@ export function Board({
     [players, characters],
   );
 
-  const stageMeta = STAGES[Math.max(0, Math.min(5, currentStage - 1))];
+  const stageMeta = locStage(currentStage, lang);
 
   return (
-    <div className="board-wrap" aria-label="Tabellone pista natalizia a 7 corsie">
+    <div className="board-wrap" aria-label={t('Tabellone pista natalizia a 7 corsie', '7-lane holiday game track')}>
       <div className="row-between" style={{ paddingInline: 4, paddingBottom: 6 }}>
         <span className="pill" style={{ background: stageMeta.color, fontSize: '0.72rem' }}>
           {stageMeta.emoji} {stageMeta.name}
         </span>
         <div className="row" style={{ gap: 6 }}>
           <span className="pill" style={{ fontSize: '0.72rem', color: '#FFE98A' }}>
-            {completedRounds}/{totalRounds} manche
+            {completedRounds}/{totalRounds} {t('manche', 'rounds')}
           </span>
           {onClose && (
             <button
@@ -243,7 +246,7 @@ export function Board({
               style={{ background: '#D62839', color: '#fff', minBlockSize: 36, paddingInline: 10, fontSize: '0.72rem' }}
               onClick={onClose}
             >
-              ✕ Chiudi
+              {t('✕ Chiudi', '✕ Close')}
             </button>
           )}
         </div>
@@ -382,7 +385,7 @@ export function Board({
                 pointerEvents: 'none',
                 transformOrigin: 'center bottom',
               }}
-              title={`${ch?.short_name ?? p.character_id}: ${p.premio} PREMIO`}
+              title={`${ch?.short_name ?? p.character_id}: ${p.premio} ${t('PREMIO', 'PRIZE')}`}
             >
               <div
                 className={`hop-idle ${isMe ? 'pawn-me-ring' : ''}`}
@@ -422,7 +425,7 @@ export function Board({
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  TU
+                  {t('TU', 'YOU')}
                 </span>
               )}
               <span

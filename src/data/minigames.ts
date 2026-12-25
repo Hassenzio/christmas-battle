@@ -635,3 +635,5 @@ export const ALL_MINIGAMES: Record<string, AnyMinigameDef> = Object.fromEntries(
 export function getMinigamesByType(type: MinigameType): AnyMinigameDef[] {
   return Object.values(ALL_MINIGAMES).filter((g) => g.type === type);
 }
+
+export { localizeMinigame } from './minigamesEn';

@@ -6,6 +6,7 @@ import { RulesGuide } from '../components/RulesGuide';
 import { api, sessionStore } from '../lib/api';
 import { avatarUrl, portraitUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
+import { LanguageToggle, locCharacter, useLang } from '../lib/i18n';
 import { isMuted, sfx, toggleMute, unlockAudio } from '../lib/sfx';
 import { useGameSnapshot } from '../lib/store';
 import type { CharacterId, Snapshot } from '../lib/types';
@@ -34,6 +35,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
   const [err, setErr] = useState<string | null>(null);
   const [muted, setMuted] = useState(isMuted());
   const [rulesOpen, setRulesOpen] = useState(false);
+  const { lang, t } = useLang();
 
   const existing = useMemo(() => sessionStore.getPlayer(code), [code]);
   const inFlightRef = useRef(false);
@@ -173,17 +175,18 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
       <main className="cb-content" style={{ justifyContent: 'center' }}>
         <LogoBadge compact />
         <div className="toy-card center col">
-          <h2 className="txt-outline" style={{ color: '#ff9aa2' }}>Ops!</h2>
+          <h2 className="txt-outline" style={{ color: '#ff9aa2' }}>{t('Ops!', 'Oops!')}</h2>
           <p>{lookupErr}</p>
           <button type="button" className="toy-btn toy-btn-gold" onClick={() => onNavigate('#/')}>
-            TORNA ALLA HOME
+            {t('TORNA ALLA HOME', 'BACK HOME')}
           </button>
         </div>
       </main>
     );
   }
 
-  const activeChar = snapshot?.characters.find((c) => c.id === selectedId) ?? snapshot?.characters[0];
+  const rawActiveChar = snapshot?.characters.find((c) => c.id === selectedId) ?? snapshot?.characters[0];
+  const activeChar = rawActiveChar ? locCharacter(rawActiveChar, lang) : undefined;
   const activeStats = activeChar ? FIGHTER_STATS[activeChar.id] : { power: 90, style: 90, chaos: 90 };
   const activeTaken = activeChar
     ? snapshot?.players.some((p) => p.character_id === activeChar.id) && existing?.characterId !== activeChar.id
@@ -227,6 +230,9 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
         </div>
       </div>
 
+      {/* Session-start language selector for every player */}
+      <LanguageToggle fullWidth />
+
       {existing && (
         <button
           type="button"
@@ -234,7 +240,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
           onClick={() => onNavigate(`#/play/${code.toUpperCase()}`)}
           style={{ inlineSize: '100%', minBlockSize: 46, fontSize: '0.92rem' }}
         >
-          ↩️ RIENTRA COME {existing.characterId.toUpperCase()}
+          ↩️ {t('RIENTRA COME', 'REJOIN AS')} {existing.characterId.toUpperCase()}
         </button>
       )}
 
@@ -251,7 +257,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
       {loading || !snapshot || !activeChar ? (
         <div className="toy-card center" style={{ paddingBlock: 32 }}>
           <div style={{ fontSize: '2.2rem', marginBottom: 8 }}>🕹️</div>
-          Caricamento lottatori natalizi...
+          {t('Caricamento lottatori natalizi...', 'Loading holiday contenders...')}
         </div>
       ) : (
         <>
@@ -269,7 +275,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
                 {locking ? '✨ READY! ✨' : 'P1 SELECT'}
               </span>
               <span className="pill" style={{ fontSize: '0.68rem', background: 'rgba(10,20,40,0.75)' }}>
-                {snapshot.players.length}/7 IN PISTA
+                {snapshot.players.length}/7 {t('IN PISTA', 'ON TRACK')}
               </span>
             </div>
 
@@ -327,8 +333,8 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
               <div className="col" style={{ gap: 3, marginTop: 5 }}>
                 {([
                   ['⚡ POT', activeStats.power, '#a855f7'],
-                  ['🎄 STILE', activeStats.style, '#42c97d'],
-                  ['🔥 CAOS', activeStats.chaos, '#ff5a69'],
+                  [t('🎄 STILE', '🎄 STYLE'), activeStats.style, '#42c97d'],
+                  [t('🔥 CAOS', '🔥 CHAOS'), activeStats.chaos, '#ff5a69'],
                 ] as const).map(([lbl, val, clr]) => (
                   <div key={lbl} className="row" style={{ gap: 6, fontSize: '0.62rem', fontWeight: 800 }}>
                     <span style={{ inlineSize: 48, textAlign: 'left', color: '#FFE98A' }}>{lbl}</span>
@@ -370,7 +376,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
                   }}
                 >
                   {isSel && <span className="arcade-p1-tag">P1</span>}
-                  {locked && <span className="arcade-taken-tag">PRESO</span>}
+                  {locked && <span className="arcade-taken-tag">{t('PRESO', 'TAKEN')}</span>}
                   <img
                     src={portraitUrl(c.id)}
                     alt={c.short_name}
@@ -397,12 +403,12 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
             style={{ inlineSize: '100%', minBlockSize: 54, fontSize: '1.1rem' }}
           >
             {locking
-              ? `🎉 ${activeChar.short_name.toUpperCase()} IN PISTA!`
+              ? `🎉 ${activeChar.short_name.toUpperCase()} ${t('IN PISTA!', 'ON TRACK!')}`
               : activeTaken
-                ? 'PEDINA GIÀ SCELTA'
+                ? t('PEDINA GIÀ SCELTA', 'ALREADY TAKEN')
                 : isMyExisting
-                  ? `↩️ RIENTRA CON ${activeChar.short_name.toUpperCase()}`
-                  : `🎮 CONFERMA ${activeChar.short_name.toUpperCase()}!`}
+                  ? `↩️ ${t('RIENTRA CON', 'REJOIN AS')} ${activeChar.short_name.toUpperCase()}`
+                  : `🎮 ${t('CONFERMA', 'CONFIRM')} ${activeChar.short_name.toUpperCase()}!`}
           </button>
 
           {rulesOpen && (

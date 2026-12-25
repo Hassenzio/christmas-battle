@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { MANGA_SPECS, portraitUrl } from '../lib/constants';
+import { portraitUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
+import { locCharacter, locMangaSpec, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
 import type { Character } from '../lib/types';
 
@@ -15,7 +16,7 @@ interface RulesGuideProps {
 
 type GuideTab = 'gioco' | 'punti' | 'poteri' | 'minigame';
 
-const MINIGAME_LIST = [
+const MINIGAME_LIST_IT = [
   ['🔎', 'Trova la differenza', 'Individua le differenze nascoste tra due scene natalizie.'],
   ['🔢', 'Sudoku', 'Completa la griglia senza ripetizioni in righe, colonne e blocchi.'],
   ['🧩', 'Ricostruisci sequenza', 'Riordina correttamente gli elementi nella giusta cronologia.'],
@@ -26,6 +27,17 @@ const MINIGAME_LIST = [
   ['🔤', 'Crucipuzzle', 'Trova e seleziona tutte le parole nascoste nella griglia.'],
 ] as const;
 
+const MINIGAME_LIST_EN = [
+  ['🔎', 'Spot the Difference', 'Find hidden differences between two holiday scenes.'],
+  ['🔢', 'Sudoku', 'Complete the grid with no repeats in any row, column, or box.'],
+  ['🧩', 'Rebuild the Sequence', 'Sort the items into their exact chronological order.'],
+  ['🕵️', 'Guess Who', 'Read the clues to identify the mystery Funko character.'],
+  ['🃏', 'Holiday UNO', 'Play cards matching color, number, or special symbol.'],
+  ['🖼️', 'Tile Puzzle', 'Swap tiles until the stage backdrop image is complete.'],
+  ['🪢', 'Hangman', 'Guess the holiday or pop word before running out of tries.'],
+  ['🔤', 'Word Search', 'Find and select every hidden word inside the grid.'],
+] as const;
+
 export function RulesGuide({
   characters,
   manaThreshold = 10,
@@ -34,8 +46,10 @@ export function RulesGuide({
   includeMinigame = true,
   onClose,
 }: RulesGuideProps) {
+  const { lang, t } = useLang();
   const [tab, setTab] = useState<GuideTab>('gioco');
   const maxRefund = Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2));
+  const minigameList = lang === 'en' ? MINIGAME_LIST_EN : MINIGAME_LIST_IT;
 
   const switchTab = (next: GuideTab) => {
     haptics.light();
@@ -48,7 +62,7 @@ export function RulesGuide({
       className="cb-modal-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Regolamento e guida di gioco"
+      aria-label={t('Regolamento e guida di gioco', 'Rules and game guide')}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -57,18 +71,18 @@ export function RulesGuide({
         <div className="toy-card col cb-phase-enter" style={{ gap: 10 }}>
           <div className="row-between">
             <h2 className="txt-outline" style={{ fontSize: '1.22rem', color: '#FFE98A' }}>
-              📖 Guida &amp; Regolamento
+              📖 {t('Guida & Regolamento', 'Rules & Guide')}
             </h2>
-            <button type="button" className="pill" onClick={onClose} aria-label="Chiudi guida">
-              Chiudi ✕
+            <button type="button" className="pill" onClick={onClose} aria-label={t('Chiudi guida', 'Close guide')}>
+              {t('Chiudi ✕', 'Close ✕')}
             </button>
           </div>
 
           <div className="row" style={{ gap: 5, overflowX: 'auto' }}>
             {([
-              ['gioco', '🎯 Gioco'],
-              ['punti', '🏆 Punti'],
-              ['poteri', '⚡ 7 Poteri'],
+              ['gioco', t('🎯 Gioco', '🎯 Game')],
+              ['punti', t('🏆 Punti', '🏆 Scoring')],
+              ['poteri', t('⚡ 7 Poteri', '⚡ 7 Powers')],
               ['minigame', '🎮 Mini-Game'],
             ] as const).map(([id, label]) => (
               <button
@@ -93,23 +107,39 @@ export function RulesGuide({
           {tab === 'gioco' && (
             <div className="col" style={{ gap: 8, fontSize: '0.84rem', lineHeight: 1.4 }}>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#FFE98A' }}>🏁 Obiettivo</strong>
-                <p>Arriva al traguardo con più punti <strong>🎁 PREMIO</strong> possibili! Le pedine Funko avanzano sulla pista natalizia dopo ogni manche.</p>
-              </div>
-              <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#FFE98A' }}>🔁 Come funziona una manche</strong>
+                <strong style={{ color: '#FFE98A' }}>{t('🏁 Obiettivo', '🏁 Goal')}</strong>
                 <p>
-                  Ogni manche prevede <strong>{quizzesPerRound} quiz consecutivi</strong> (timer base attuale: <strong>{roundTimeSec} s</strong>, modificabile dal Master per ogni manche)
-                  {includeMinigame ? ' più 1 Mini-Game logico finale (da 30 s in su).' : '.'}
+                  {t(
+                    'Arriva al traguardo con più punti PREMIO possibili! Le pedine Funko avanzano sulla pista natalizia dopo ogni manche.',
+                    'Reach the finish line with the most PRIZE points! Funko pawns advance along the holiday track after every round.',
+                  )}
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#FFE98A' }}>⭐ Tappa Finale (×2)</strong>
-                <p>Nell&apos;ultima tappa tutti giocano obbligatoriamente a livello <strong>ADVANCED</strong>, i punti <strong>PREMIO valgono il doppio (×2)</strong> e i MANAPOWER sono disattivati.</p>
+                <strong style={{ color: '#FFE98A' }}>{t('🔁 Come funziona una manche', '🔁 How a round works')}</strong>
+                <p>
+                  {lang === 'en'
+                    ? `Each round has ${quizzesPerRound} consecutive quizzes (base timer: ${roundTimeSec}s, adjustable by the host)${includeMinigame ? ' plus 1 logic mini-game (30s+ with quick auto-demo!).' : '.'}`
+                    : `Ogni manche prevede ${quizzesPerRound} quiz consecutivi (timer base attuale: ${roundTimeSec} s, modificabile dal Master)${includeMinigame ? ' più 1 Mini-Game logico finale (da 30 s in su con mini-demo!).' : '.'}`}
+                </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#7BDFF2' }}>🥁 Svelamento e Pista</strong>
-                <p>La classifica è gestita solo dal Master: allo svelamento completo di ogni manche tornate automaticamente sulla pista per vedere i salti delle pedine!</p>
+                <strong style={{ color: '#FFE98A' }}>{t('⭐ Tappa Finale (×2)', '⭐ Final Stage (×2)')}</strong>
+                <p>
+                  {t(
+                    "Nell'ultima tappa tutti giocano obbligatoriamente a livello ADVANCED, i punti PREMIO valgono il doppio (×2) e i MANAPOWER sono disattivati.",
+                    'In the Final Stage everyone plays ADVANCED, PRIZE points count double (×2), and MANAPOWER is disabled.',
+                  )}
+                </p>
+              </div>
+              <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
+                <strong style={{ color: '#7BDFF2' }}>{t('🥁 Svelamento e Pista', '🥁 Reveal & Track')}</strong>
+                <p>
+                  {t(
+                    'La classifica è gestita solo dal Master: allo svelamento completo di ogni manche tornate automaticamente sulla pista per vedere i salti delle pedine!',
+                    'Standings are controlled only by the host: once a round reveal finishes, everyone returns automatically to the track!',
+                  )}
+                </p>
               </div>
             </div>
           )}
@@ -117,21 +147,33 @@ export function RulesGuide({
           {tab === 'punti' && (
             <div className="col" style={{ gap: 8, fontSize: '0.84rem', lineHeight: 1.4 }}>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#42c97d' }}>🍬 Minidoni (valgono per la manche)</strong>
+                <strong style={{ color: '#42c97d' }}>{t('🍬 Minidoni (valgono per la manche)', '🍬 Mini-Gifts (round score)')}</strong>
                 <ul style={{ margin: '6px 0 0 18px', display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <li><strong>BASIC:</strong> +0,5 minidono</li>
-                  <li><strong>MEDIUM:</strong> +1 minidono</li>
-                  <li><strong>ADVANCED:</strong> +3 minidoni</li>
+                  <li><strong>BASIC:</strong> {t('+0,5 minidono', '+0.5 mini-gift')}</li>
+                  <li><strong>MEDIUM:</strong> {t('+1 minidono', '+1 mini-gift')}</li>
+                  <li><strong>ADVANCED:</strong> {t('+3 minidoni', '+3 mini-gifts')}</li>
                 </ul>
-                <p className="muted" style={{ fontSize: '0.76rem', marginTop: 4 }}>Se non scegli difficoltà in tempo, giochi automaticamente BASIC.</p>
+                <p className="muted" style={{ fontSize: '0.76rem', marginTop: 4 }}>
+                  {t('Se non scegli difficoltà in tempo, giochi automaticamente BASIC.', 'If you do not pick in time, you play BASIC.')}
+                </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#FFE98A' }}>🎁 Punti PREMIO (classifica generale)</strong>
-                <p>A fine manche i minidoni determinano l&apos;ordine di arrivo (parità: tempo totale più veloce). Si assegnano <strong>7 pt al 1°</strong> a scalare fino a <strong>1 pt all&apos;ultimo</strong>.</p>
+                <strong style={{ color: '#FFE98A' }}>{t('🎁 Punti PREMIO (classifica generale)', '🎁 PRIZE Points (overall score)')}</strong>
+                <p>
+                  {t(
+                    "A fine manche i minidoni determinano l'ordine di arrivo (parità: tempo totale più veloce). Si assegnano 7 pt al 1° a scalare fino a 1 pt all'ultimo.",
+                    'Mini-gifts rank each round (tiebreaker: faster total time). 1st place earns 7 PRIZE down to 1 PRIZE for last.',
+                  )}
+                </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#c084fc' }}>⚡ Punti MANA POWER (merito velocità)</strong>
-                <p>Chi completa la manche più rapidamente guadagna da <strong>7 a 3 MANA</strong>. Gli <strong>ultimi 2</strong> per minidoni non ricevono MANA.</p>
+                <strong style={{ color: '#c084fc' }}>{t('⚡ Punti MANA POWER (merito velocità)', '⚡ MANA POWER (speed bonus)')}</strong>
+                <p>
+                  {t(
+                    'Chi completa la manche più rapidamente guadagna da 7 a 3 MANA. Gli ultimi 2 per minidoni non ricevono MANA.',
+                    'Fastest finishers earn 7 down to 3 MANA. The bottom 2 by mini-gifts earn no MANA.',
+                  )}
+                </p>
               </div>
             </div>
           )}
@@ -139,11 +181,14 @@ export function RulesGuide({
           {tab === 'poteri' && (
             <div className="col" style={{ gap: 8, fontSize: '0.82rem' }}>
               <div style={{ background: 'rgba(168,85,247,0.22)', border: '2px solid #c084fc', borderRadius: 12, padding: 8 }}>
-                <strong>Soglia attiva: {manaThreshold} MANA</strong> · Usabile <strong>liberamente</strong> tra una manche e l&apos;altra (non durante quiz/mini-game né nella Finale). Max <strong>1 potere per pausa</strong>; ricarica scalata anti-loop (max +{maxRefund} MANA).
+                {lang === 'en'
+                  ? `Active threshold: ${manaThreshold} MANA · Cast freely between rounds (not during quizzes/mini-games or Finale). Max 1 power per break; anti-loop refund capped at +${maxRefund} MANA.`
+                  : `Soglia attiva: ${manaThreshold} MANA · Usabile liberamente tra una manche e l'altra (non durante quiz/mini-game né nella Finale). Max 1 potere per pausa; ricarica scalata anti-loop (max +${maxRefund} MANA).`}
               </div>
               <div className="col" style={{ gap: 6 }}>
-                {characters.map((c) => {
-                  const sp = MANGA_SPECS[c.id];
+                {characters.map((raw) => {
+                  const c = locCharacter(raw, lang);
+                  const sp = locMangaSpec(c.id, lang);
                   return (
                     <div
                       key={c.id}
@@ -177,10 +222,13 @@ export function RulesGuide({
           {tab === 'minigame' && (
             <div className="col" style={{ gap: 7, fontSize: '0.82rem' }}>
               <div style={{ background: 'rgba(157,78,221,0.22)', border: '2px solid #c77dff', borderRadius: 12, padding: 8 }}>
-                Ogni manche include un <strong>Mini-Game logico/manuale</strong> con scelta difficoltà (Basic / Medium / Advanced) e timer da <strong>30 s a 65 s</strong> in base alla complessità. Risolverlo assegna gli stessi minidoni del livello scelto!
+                {t(
+                  'Ogni manche include un Mini-Game con mini-demo iniziale saltabile, difficoltà (Basic/Medium/Advanced) e timer da 30 a 65 s!',
+                  'Each round includes a mini-game with a skippable auto-demo, difficulty choice (Basic/Medium/Advanced), and 30–65s timers!',
+                )}
               </div>
               <div className="col" style={{ gap: 5 }}>
-                {MINIGAME_LIST.map(([emoji, name, desc]) => (
+                {minigameList.map(([emoji, name, desc]) => (
                   <div key={name} className="row" style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 11, padding: '6px 9px', alignItems: 'center' }}>
                     <span style={{ fontSize: '1.35rem', flexShrink: 0 }} aria-hidden="true">{emoji}</span>
                     <div className="grow" style={{ lineHeight: 1.25 }}>
@@ -194,7 +242,7 @@ export function RulesGuide({
           )}
 
           <button type="button" className="toy-btn toy-btn-gold" style={{ inlineSize: '100%' }} onClick={onClose}>
-            HO CAPITO, SI GIOCA!
+            {t('HO CAPITO, SI GIOCA!', "GOT IT, LET'S PLAY!")}
           </button>
         </div>
       </div>

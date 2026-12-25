@@ -1,0 +1,282 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { getStageMeta, getThemeMeta, LEVEL_META, MANGA_SPECS, type MangaPowerSpec } from './constants';
+import type { Character, CharacterId, QuizLevel } from './types';
+
+export type Lang = 'it' | 'en';
+
+const STORAGE_KEY = 'cb_lang';
+
+function readInitialLang(): Lang {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY);
+    if (v === 'en' || v === 'it') return v;
+  } catch {
+    /* ignore */
+  }
+  return 'it';
+}
+
+interface LangCtxValue {
+  lang: Lang;
+  setLang: (next: Lang) => void;
+  t: (it: string, en: string) => string;
+}
+
+const LangContext = createContext<LangCtxValue>({
+  lang: 'it',
+  setLang: () => undefined,
+  t: (it) => it,
+});
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(readInitialLang);
+
+  const setLang = (next: Lang) => {
+    setLangState(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en-US' : 'it';
+  }, [lang]);
+
+  const t = (it: string, en: string) => (lang === 'en' ? en : it);
+
+  return (
+    <LangContext.Provider value={{ lang, setLang, t }}>
+      {children}
+    </LangContext.Provider>
+  );
+}
+
+export function useLang() {
+  return useContext(LangContext);
+}
+
+export function LanguageToggle({
+  compact = false,
+  fullWidth = false,
+}: {
+  compact?: boolean;
+  fullWidth?: boolean;
+}) {
+  const { lang, setLang } = useLang();
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        className="hud-icon-btn"
+        style={{ minInlineSize: 40, minBlockSize: 40, fontSize: '0.72rem', fontWeight: 800 }}
+        onClick={() => setLang(lang === 'it' ? 'en' : 'it')}
+        aria-label={lang === 'it' ? 'Switch to English (US)' : 'Passa ad Italiano'}
+        title={lang === 'it' ? 'English (US)' : 'Italiano'}
+      >
+        <span style={{ fontSize: '1.05rem' }} aria-hidden="true">
+          {lang === 'it' ? '🇮🇹' : '🇺🇸'}
+        </span>
+      </button>
+    );
+  }
+
+  return (
+    <div
+      role="group"
+      aria-label="Language / Lingua"
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: 6,
+        inlineSize: fullWidth ? '100%' : undefined,
+        background: 'rgba(6, 15, 34, 0.72)',
+        border: '2.5px solid #0A1428',
+        borderRadius: 14,
+        padding: 4,
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setLang('it')}
+        className="pill"
+        aria-pressed={lang === 'it'}
+        style={{
+          justifyContent: 'center',
+          minBlockSize: 40,
+          background: lang === 'it' ? '#F4C430' : 'transparent',
+          color: lang === 'it' ? '#0A1428' : '#E6F0FF',
+          borderColor: lang === 'it' ? '#0A1428' : 'transparent',
+          fontSize: '0.82rem',
+          fontWeight: 800,
+        }}
+      >
+        🇮🇹 Italiano
+      </button>
+      <button
+        type="button"
+        onClick={() => setLang('en')}
+        className="pill"
+        aria-pressed={lang === 'en'}
+        style={{
+          justifyContent: 'center',
+          minBlockSize: 40,
+          background: lang === 'en' ? '#F4C430' : 'transparent',
+          color: lang === 'en' ? '#0A1428' : '#E6F0FF',
+          borderColor: lang === 'en' ? '#0A1428' : 'transparent',
+          fontSize: '0.82rem',
+          fontWeight: 800,
+        }}
+      >
+        🇺🇸 English (US)
+      </button>
+    </div>
+  );
+}
+
+// ===================== LOCALIZED CONTENT MAPS =====================
+
+const THEME_EN: Record<string, string> = {
+  cartoni_80_90: '80s–90s Cartoons',
+  sigle_tv: 'TV Theme Songs',
+  cantanti_usa: 'US Female Singers',
+  cuccarini_parisi_carra: 'Cuccarini · Parisi · Carrà',
+  friends: 'Friends',
+  glee: 'Glee',
+  modern_family: 'Modern Family',
+  star_trek: 'Star Trek',
+  big_bang_theory: 'The Big Bang Theory',
+  classici_napoletani: 'Neapolitan Classics',
+  cocktail_alcolici: 'Cocktails & Spirits',
+  cucina_italiana: 'Italian Cuisine',
+  cucina_cubana: 'Cuban Cuisine',
+  musical: 'Musicals',
+  citta_usa: 'US Cities',
+  storia_arte: 'Art History',
+};
+
+export function locTheme(theme: string, lang: Lang) {
+  const base = getThemeMeta(theme);
+  if (lang === 'en') {
+    return { ...base, label: THEME_EN[theme] ?? base.label };
+  }
+  return base;
+}
+
+const STAGE_EN: Record<number, { name: string; corner: string }> = {
+  1: { name: "Santa's Village", corner: 'Start & North Pole Box' },
+  2: { name: 'Snowy Forest', corner: "Elves' Lodge" },
+  3: { name: 'Frozen Lake', corner: 'Ice Skating Rink' },
+  4: { name: 'Toy Factory', corner: 'Conveyor Belt' },
+  5: { name: 'Northern Lights', corner: "Rudolph's Sleigh" },
+  6: { name: 'FINALE — Guiding Star', corner: 'Finish Podium' },
+};
+
+export function locStage(stage: number, lang: Lang) {
+  const base = getStageMeta(stage);
+  if (lang === 'en') {
+    const ov = STAGE_EN[base.stage];
+    if (ov) return { ...base, ...ov };
+  }
+  return base;
+}
+
+const LEVEL_EN: Record<QuizLevel, { points: string; desc: string }> = {
+  basic: { points: '0.5', desc: '0.5 mini-gifts' },
+  medium: { points: '1', desc: '1 mini-gift' },
+  advanced: { points: '3', desc: '3 mini-gifts' },
+};
+
+export function locLevel(lvl: QuizLevel, lang: Lang) {
+  const base = LEVEL_META[lvl];
+  if (lang === 'en') {
+    return { ...base, ...LEVEL_EN[lvl] };
+  }
+  return base;
+}
+
+const CHAR_EN: Record<CharacterId, { power_name: string; power_desc: string }> = {
+  giovanni: {
+    power_name: 'Spirit of Celestial Fire: Vortex of Total Sangiovanniarchism',
+    power_desc: 'Gifts 10 PRIZE points to 1 chosen player and restores 5 PRIZE + 7 MANA to himself.',
+  },
+  elvira: {
+    power_name: 'Extreme Hug Koala Violence: Astral Soul Extraction',
+    power_desc: 'Steals up to 10 PRIZE points from 1 chosen player and restores 5 MANA to herself.',
+  },
+  roberto: {
+    power_name: 'Arrow of Cosmic Void: Total Destruction of Dreams',
+    power_desc: 'Erases up to 10 PRIZE points from 3 chosen players (or all opponents) and gains 5 PRIZE + 5 MANA.',
+  },
+  angelo: {
+    power_name: 'Mighty Strangle of the Sacred Chiffon Ribbon of Kathmandu',
+    power_desc: 'Steals up to 2 PRIZE points from every other player.',
+  },
+  salvatore: {
+    power_name: 'Devastating MacGyver Energy of a Thousand Digital Displays',
+    power_desc: 'Launches an extreme single-shot quiz: wrong answers give up to 3 PRIZE to Salvatore; right answers gift him 1 MANA.',
+  },
+  marco: {
+    power_name: 'Mega Global Exasperation of the Howling Lone Wolf Sun Salutation',
+    power_desc: 'Next round others get 5s per question while Marco gets 15s (scaled by timer). Also restores 5 MANA.',
+  },
+  humberto: {
+    power_name: 'Caribbean Conversion of the Swaying Hip of the Bearded Cuban',
+    power_desc: 'Duplicates any of the other 6 powers and applies all of its bonuses to himself.',
+  },
+};
+
+export function locCharacter(ch: Character, lang: Lang): Character {
+  if (lang === 'en' && CHAR_EN[ch.id]) {
+    return { ...ch, ...CHAR_EN[ch.id] };
+  }
+  return ch;
+}
+
+const MANGA_EN: Record<CharacterId, { cry: string; subCry: string; tagline: string }> = {
+  giovanni: {
+    cry: '🔥 LET THE CELESTIAL FIRE BURN!! 🔥',
+    subCry: 'VORTEX FOOOOM!!',
+    tagline: 'CELESTIAL FIRE',
+  },
+  elvira: {
+    cry: '🐨 ASTRAL HUG… NO ESCAPE!! 💜',
+    subCry: 'CRUSH GYUUU!!',
+    tagline: 'ASTRAL HUG',
+  },
+  roberto: {
+    cry: '🏹 ARROW OF THE VOID… DREAMS SHATTERED!! 🌌',
+    subCry: 'PIERCE ZDOOOOM!!',
+    tagline: 'COSMIC VOID',
+  },
+  angelo: {
+    cry: '🎀 SACRED RIBBON OF KATHMANDU… BIND THEM ALL!! ✨',
+    subCry: 'SWISH SHUUT!!',
+    tagline: 'CHIFFON RIBBON',
+  },
+  salvatore: {
+    cry: '💻 THOUSAND-DISPLAY OVERLOAD… EXTREME QUIZ!! ⚡',
+    subCry: 'GLITCH BZZZZT!!',
+    tagline: 'SINGLE-SHOT EXTREME',
+  },
+  marco: {
+    cry: '🐺 SUN SALUTATION… STEALING YOUR TIME!! ☀️',
+    subCry: 'HOWL AWOOOOO!!',
+    tagline: 'TIME STEAL',
+  },
+  humberto: {
+    cry: '🌴 CARIBBEAN RHYTHM… COPYING YOUR POWER!! 💃',
+    subCry: 'SALSA CHA-CHA!!',
+    tagline: 'CARIBBEAN COPY',
+  },
+};
+
+export function locMangaSpec(id: CharacterId, lang: Lang): MangaPowerSpec {
+  const base = MANGA_SPECS[id];
+  if (lang === 'en' && MANGA_EN[id]) {
+    return { ...base, ...MANGA_EN[id] };
+  }
+  return base;
+}

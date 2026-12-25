@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { getThemeMeta, LEVEL_META } from '../lib/constants';
 import { remainingMs } from '../lib/clock';
 import { haptics } from '../lib/haptics';
+import { locLevel, locTheme, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
 import type { QuizLevel } from '../lib/types';
 
@@ -34,8 +34,9 @@ export function LevelPicker({
   minigameEmoji,
   minigameDurations,
 }: LevelPickerProps) {
+  const { lang, t } = useLang();
   const [rem, setRem] = useState(() => remainingMs(prepDeadline));
-  const tMeta = getThemeMeta(theme);
+  const tMeta = locTheme(theme, lang);
 
   useEffect(() => {
     const id = window.setInterval(() => setRem(remainingMs(prepDeadline)), 100);
@@ -61,7 +62,7 @@ export function LevelPicker({
           className={`cb-countdown-fill ${secs <= 2 ? 'urgent' : secs <= 3 ? 'warn' : ''}`}
           style={{ inlineSize: `${prepPct}%` }}
         />
-        <span className="cb-countdown-label">Scegli in {secs} s</span>
+        <span className="cb-countdown-label">{t(`Scegli in ${secs} s`, `Pick in ${secs}s`)}</span>
       </div>
 
       <div className="center" style={{ paddingBlock: 4 }}>
@@ -69,14 +70,14 @@ export function LevelPicker({
           {isMinigame ? minigameEmoji ?? '🎮' : tMeta.emoji}
         </div>
         <h2 className="txt-outline-lg" style={{ fontSize: '1.45rem', color: '#FFE98A' }}>
-          {isMinigame ? minigameTitle ?? 'Sfida Logica' : tMeta.label}
+          {isMinigame ? minigameTitle ?? t('Sfida Logica', 'Logic Challenge') : tMeta.label}
         </h2>
         <p className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>
           {isFinal
-            ? 'Tappa Finale: livello ADVANCED obbligatorio (PREMIO ×2!)'
+            ? t('Tappa Finale: livello ADVANCED obbligatorio (PREMIO ×2!)', 'Final Stage: ADVANCED level required (PRIZE ×2!)')
             : isMinigame
-              ? 'Scegli difficoltà e tempo disponibile!'
-              : 'Scegli la difficoltà! Chi non sceglie gioca BASIC.'}
+              ? t('Scegli difficoltà e tempo disponibile!', 'Pick difficulty and time available!')
+              : t('Scegli la difficoltà! Chi non sceglie gioca BASIC.', 'Pick difficulty! Default is BASIC.')}
         </p>
       </div>
 
@@ -86,16 +87,16 @@ export function LevelPicker({
           style={{ inlineSize: '100%', cursor: 'default', flexDirection: 'column', gap: 2, paddingBlock: 16 }}
         >
           <span style={{ fontSize: '1.2rem' }}>
-            🔥 ADVANCED · 3 MINIDONI{isMinigame && minigameDurations ? ` · ${minigameDurations.advanced}s` : ''}
+            🔥 ADVANCED · 3 {t('MINIDONI', 'MINI-GIFTS')}{isMinigame && minigameDurations ? ` · ${minigameDurations.advanced}s` : ''}
           </span>
           <span style={{ fontSize: '0.82rem', fontFamily: 'var(--cb-font-body)' }}>
-            Attendi il VIA del Master!
+            {t('Attendi il VIA del Master!', 'Wait for the host to start!')}
           </span>
         </div>
       ) : (
         <div className="col" style={{ gap: 10 }}>
           {(['basic', 'medium', 'advanced'] as QuizLevel[]).map((lvl) => {
-            const m = LEVEL_META[lvl];
+            const m = locLevel(lvl, lang);
             const selected = (chosenLevel ?? 'basic') === lvl && chosenLevel !== null;
             const dur = isMinigame && minigameDurations ? ` · ${minigameDurations[lvl]}s` : '';
             return (

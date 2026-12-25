@@ -6,8 +6,9 @@ import { MangaSequence } from '../components/MangaSequence';
 import { QrPanel } from '../components/QrPanel';
 import { RevealCeremony } from '../components/RevealCeremony';
 import { api, sessionStore } from '../lib/api';
-import { getThemeMeta, portraitUrl } from '../lib/constants';
+import { portraitUrl } from '../lib/constants';
 import { remainingMs } from '../lib/clock';
+import { LanguageToggle, locTheme, useLang } from '../lib/i18n';
 import { isMuted, sfx, toggleMute, unlockAudio } from '../lib/sfx';
 import { useGameSnapshot } from '../lib/store';
 import type { CharacterId, Snapshot } from '../lib/types';
@@ -19,6 +20,7 @@ interface MasterRouteProps {
 }
 
 export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps) {
+  const { lang, t } = useLang();
   const session = useMemo(() => (demoSnapshot ? null : sessionStore.getMaster(code)), [demoSnapshot, code]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -57,7 +59,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
         await fn(session.masterToken);
         await refresh();
       } catch (e) {
-        setErr(e instanceof Error ? e.message : 'Errore operazione Master');
+        setErr(e instanceof Error ? e.message : t('Errore operazione Master', 'Host action error'));
       } finally {
         inFlightRef.current = false;
         setBusy(false);
@@ -286,7 +288,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   if (loading || !snapshot) {
     return (
       <main className="cb-content" style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <div className="toy-card center">Caricamento Regia Master...</div>
+        <div className="toy-card center">{t('Caricamento Regia Master...', 'Loading Host Console...')}</div>
       </main>
     );
   }
@@ -321,7 +323,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
       a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Errore export CSV');
+      setErr(e instanceof Error ? e.message : t('Errore export CSV', 'CSV export error'));
     }
   };
 
@@ -341,14 +343,15 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
         <div className="row-between">
           <div>
             <div className="txt-outline" style={{ fontSize: '1.05rem', color: '#FFE98A' }}>
-              👑 REGIA · {code.toUpperCase()}
+              {t('👑 REGIA', '👑 HOST')} · {code.toUpperCase()}
             </div>
             <div style={{ fontSize: '0.72rem', color: '#BDD2EE' }}>
-              {game.stage === 6 ? 'FINALE' : `Tappa ${game.stage} · Manche ${game.round}`} · Quiz {game.q_index}/{quizzesPerRound} ·{' '}
+              {game.stage === 6 ? t('FINALE', 'FINAL') : t(`Tappa ${game.stage} · Manche ${game.round}`, `Stage ${game.stage} · Round ${game.round}`)} · {t('Quiz', 'Quiz')} {game.q_index}/{quizzesPerRound} ·{' '}
               <span style={{ color: connState === 'live' ? '#42c97d' : '#ffd166' }}>● {connState}</span>
             </div>
           </div>
-          <div className="row" style={{ gap: 4 }}>
+          <div className="row" style={{ gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <LanguageToggle compact />
             <button
               type="button"
               className="pill"
@@ -362,8 +365,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 paddingInline: 8,
               }}
               onClick={() => setMuted(toggleMute())}
-              aria-label={muted ? 'Attiva audio Master' : 'Disattiva audio Master'}
-              title={muted ? 'Audio disattivato' : 'Audio attivo'}
+              aria-label={muted ? t('Attiva audio Master', 'Unmute host audio') : t('Disattiva audio Master', 'Mute host audio')}
+              title={muted ? t('Audio disattivato', 'Audio muted') : t('Audio attivo', 'Audio on')}
             >
               {muted ? '🔇' : '🔊'}
             </button>
@@ -390,7 +393,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               className="pill"
               style={{ background: game.paused ? '#FFB300' : '#1e3a68', color: game.paused ? '#0A1428' : '#fff', minBlockSize: 40, fontSize: '0.72rem' }}
               onClick={() => run(api.masterTogglePause)}
-              aria-label={game.paused ? 'Riprendi partita' : 'Metti in pausa'}
+              aria-label={game.paused ? t('Riprendi partita', 'Resume game') : t('Metti in pausa', 'Pause game')}
             >
               {game.paused ? '▶' : '⏸'}
             </button>
@@ -399,11 +402,11 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
         <div className="row" style={{ marginTop: 6, gap: 4, overflowX: 'auto' }}>
           {([
-            ['main', '🎛️ Regia'],
+            ['main', t('🎛️ Regia', '🎛️ Host')],
             ['qr', '📱 QR'],
-            ['board', '🏁 Pista'],
+            ['board', t('🏁 Pista', '🏁 Track')],
             ['feed', '📜 Feed'],
-            ['tools', '🛠️ Tool'],
+            ['tools', t('🛠️ Tool', '🛠️ Tools')],
           ] as const).map(([id, label]) => (
             <button
               key={id}
@@ -439,7 +442,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             }}
           >
             <strong style={{ fontSize: '0.84rem', color: '#FFE98A' }}>
-              ⚡ MANAPOWER IN CORSO
+              {t('⚡ MANAPOWER IN CORSO', '⚡ MANAPOWER IN PROGRESS')}
             </strong>
             <button
               type="button"
@@ -447,7 +450,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               style={{ inlineSize: '100%', minBlockSize: 46, fontSize: '0.9rem' }}
               onClick={forceClosePower}
             >
-              ← TORNA ALLA CONSOLE MASTER (CHIUDI POTERE)
+              {t('← TORNA ALLA CONSOLE MASTER (CHIUDI POTERE)', '← BACK TO HOST CONSOLE (CLOSE POWER)')}
             </button>
           </div>
         )}
@@ -474,16 +477,22 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
           <div className="col" style={{ gap: 10 }}>
             <div className="toy-card col" style={{ gap: 8 }}>
               <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#7BDFF2' }}>
-                ⚡ Soglia attivazione MANA
+                {t('⚡ Soglia attivazione MANA', '⚡ MANA Activation Threshold')}
               </h2>
               <div className="muted" style={{ fontSize: '0.76rem' }}>
-                Modifica in tempo reale quanti punti MANA servono ai giocatori per attivare (e pagare) il proprio potere.
+                {t(
+                  'Modifica in tempo reale quanti punti MANA servono ai giocatori per attivare (e pagare) il proprio potere.',
+                  'Adjust in real time how many MANA points players need to trigger (and spend on) their power.',
+                )}
               </div>
               <div className="stepper-row">
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>Soglia attuale</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{t('Soglia attuale', 'Current threshold')}</div>
                   <div className="muted" style={{ fontSize: '0.7rem' }}>
-                    Da 6 a 20 · ricarica max +{Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2))} MANA · 1/manche
+                    {t(
+                      `Da 6 a 20 · ricarica max +${Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2))} MANA · 1/manche`,
+                      `6 to 20 · max recharge +${Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2))} MANA · 1/round`,
+                    )}
                   </div>
                 </div>
                 <div className="stepper-ctrl">
@@ -492,7 +501,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     className="stepper-btn"
                     disabled={busy || manaThreshold <= 6}
                     onClick={() => run((tok) => api.masterSetManaThreshold(tok, manaThreshold - 1))}
-                    aria-label="Riduci soglia MANA"
+                    aria-label={t('Riduci soglia MANA', 'Decrease MANA threshold')}
                   >
                     −
                   </button>
@@ -504,7 +513,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     className="stepper-btn"
                     disabled={busy || manaThreshold >= 20}
                     onClick={() => run((tok) => api.masterSetManaThreshold(tok, manaThreshold + 1))}
-                    aria-label="Aumenta soglia MANA"
+                    aria-label={t('Aumenta soglia MANA', 'Increase MANA threshold')}
                   >
                     +
                   </button>
@@ -534,10 +543,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
             <div className="toy-card col" style={{ gap: 8 }}>
               <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#FFE98A' }}>
-                🛠️ Correzione manuale punti
+                {t('🛠️ Correzione manuale punti', '🛠️ Manual Score Adjustment')}
               </h2>
               <select className="cb-input" value={adjPlayer} onChange={(e) => setAdjPlayer(e.target.value)}>
-                <option value="">Seleziona giocatore...</option>
+                <option value="">{t('Seleziona giocatore...', 'Select player...')}</option>
                 {players.map((p) => (
                   <option key={p.id} value={p.id}>
                     {characters.find((c) => c.id === p.character_id)?.short_name} (🎁 {p.premio} / ⚡ {p.mana})
@@ -545,34 +554,34 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 ))}
               </select>
               <div className="grid-2">
-                <input className="cb-input" type="number" placeholder="Δ PREMIO" value={adjPremio} onChange={(e) => setAdjPremio(e.target.value)} />
+                <input className="cb-input" type="number" placeholder={t('Δ PREMIO', 'Δ PRIZE')} value={adjPremio} onChange={(e) => setAdjPremio(e.target.value)} />
                 <input className="cb-input" type="number" placeholder="Δ MANA" value={adjMana} onChange={(e) => setAdjMana(e.target.value)} />
               </div>
-              <input className="cb-input" placeholder="Motivo (es. bonus tecnico)" value={adjReason} onChange={(e) => setAdjReason(e.target.value)} />
+              <input className="cb-input" placeholder={t('Motivo (es. bonus tecnico)', 'Reason (e.g. bonus)')} value={adjReason} onChange={(e) => setAdjReason(e.target.value)} />
               <button
                 type="button"
                 className="toy-btn toy-btn-blue"
                 disabled={!adjPlayer || busy}
                 onClick={() =>
                   run((tok) =>
-                    api.masterAdjust(tok, adjPlayer, Number(adjPremio) || 0, Number(adjMana) || 0, adjReason || 'Correzione Master'),
+                    api.masterAdjust(tok, adjPlayer, Number(adjPremio) || 0, Number(adjMana) || 0, adjReason || t('Correzione Master', 'Host adjustment')),
                   )
                 }
               >
-                APPLICA CORREZIONE
+                {t('APPLICA CORREZIONE', 'APPLY ADJUSTMENT')}
               </button>
             </div>
 
             <div className="toy-card col" style={{ gap: 8 }}>
               <div className="muted" style={{ fontSize: '0.78rem', textAlign: 'center' }}>
-                Configurazione: {game.stages_count ?? 5} tappe · {game.rounds_per_stage ?? 5} manche/tappa · {quizzesPerRound} quiz{includeMinigame ? ' + 🎮 Mini-Game' : ''} · ⏱️ {roundTimeSec}s · MANA ≥ {manaThreshold}
-                {game.include_final !== false ? ' + Finale ×2' : ''}
+                {t('Configurazione:', 'Setup:')} {game.stages_count ?? 5} {t('tappe', 'stages')} · {game.rounds_per_stage ?? 5} {t('manche/tappa', 'rounds/stage')} · {quizzesPerRound} {t('quiz', 'quizzes')}{includeMinigame ? ' + 🎮 Mini-Game' : ''} · ⏱️ {roundTimeSec}s · MANA ≥ {manaThreshold}
+                {game.include_final !== false ? t(' + Finale ×2', ' + Final ×2') : ''}
               </div>
               <button type="button" className="toy-btn toy-btn-green" onClick={exportCsv}>
-                📥 ESPORTA CLASSIFICA CSV
+                {t('📥 ESPORTA CLASSIFICA CSV', '📥 EXPORT STANDINGS CSV')}
               </button>
               <button type="button" className="toy-btn toy-btn-dark" onClick={() => onNavigate('#/')}>
-                TORNA ALLA HOME
+                {t('TORNA ALLA HOME', 'BACK TO HOME')}
               </button>
             </div>
           </div>
@@ -587,10 +596,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 <div className="toy-card col" style={{ gap: 8 }}>
                   <div className="row-between">
                     <h2 className="txt-outline" style={{ fontSize: '1.1rem', color: '#FFE98A' }}>
-                      Giocatori pronti ({players.length}/7)
+                      {t(`Giocatori pronti (${players.length}/7)`, `Players ready (${players.length}/7)`)}
                     </h2>
                     <span className="pill" style={{ fontSize: '0.68rem' }}>
-                      {totalRounds} manche · {quizzesPerRound} quiz
+                      {totalRounds} {t('manche', 'rounds')} · {quizzesPerRound} {t('quiz', 'quizzes')}
                     </span>
                   </div>
                   <div className="col" style={{ gap: 6 }}>
@@ -611,11 +620,11 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                                 onClick={() => run((tok) => api.masterResetSlot(tok, c.id as CharacterId))}
                                 style={{ fontSize: '0.68rem', minBlockSize: 40 }}
                               >
-                                Libera
+                                {t('Libera', 'Free')}
                               </button>
                             </>
                           ) : (
-                            <span className="muted" style={{ fontSize: '0.78rem' }}>Libera</span>
+                            <span className="muted" style={{ fontSize: '0.78rem' }}>{t('Libera', 'Open')}</span>
                           )}
                         </div>
                       );
@@ -632,7 +641,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     }}
                     style={{ inlineSize: '100%' }}
                   >
-                    🚦 AVVIA PARTITA ({players.length} giocatori)
+                    {t(`🚦 AVVIA PARTITA (${players.length} giocatori)`, `🚦 START GAME (${players.length} players)`)}
                   </button>
                 </div>
               </>
@@ -642,13 +651,13 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             {game.phase === 'round_intro' && (
               <div className="toy-card col center cb-phase-enter" style={{ gap: 10 }}>
                 <h2 className="txt-outline-lg" style={{ fontSize: '1.45rem', color: '#FFE98A' }}>
-                  {game.stage === 6 ? '⭐ TAPPA FINALE (×2)' : `Tappa ${game.stage} · Manche ${game.round}`}
+                  {game.stage === 6 ? t('⭐ TAPPA FINALE (×2)', '⭐ FINAL STAGE (×2)') : t(`Tappa ${game.stage} · Manche ${game.round}`, `Stage ${game.stage} · Round ${game.round}`)}
                 </h2>
 
                 {/* Per-manche quiz timer selector */}
                 <div className="col" style={{ gap: 6, inlineSize: '100%', background: 'rgba(6,15,34,0.72)', borderRadius: 12, padding: 8, border: '2px solid rgba(255,255,255,0.14)' }}>
                   <div className="row-between" style={{ fontSize: '0.76rem', fontWeight: 700 }}>
-                    <span>⏱️ Tempo risposta max quiz (questa manche)</span>
+                    <span>{t('⏱️ Tempo risposta max quiz (questa manche)', '⏱️ Max quiz timer (this round)')}</span>
                     <strong style={{ color: '#FFE98A' }}>{roundTimeSec} s</strong>
                   </div>
                   <div className="row" style={{ gap: 5, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -675,8 +684,11 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
                 <p className="muted" style={{ fontSize: '0.82rem' }}>
                   {autoPilot
-                    ? `Auto ON: ${quizzesPerRound} quiz (${roundTimeSec}s)${includeMinigame ? ' + 🎮 1 mini-game (30s+)' : ''} in sequenza!`
-                    : 'Modalità manuale: controlla ogni turno passo dopo passo.'}
+                    ? t(
+                        `Auto ON: ${quizzesPerRound} quiz (${roundTimeSec}s)${includeMinigame ? ' + 🎮 1 mini-game (30s+)' : ''} in sequenza!`,
+                        `Auto ON: ${quizzesPerRound} quizzes (${roundTimeSec}s)${includeMinigame ? ' + 🎮 1 mini-game (30s+)' : ''} back-to-back!`,
+                      )
+                    : t('Modalità manuale: controlla ogni turno passo dopo passo.', 'Manual mode: control every turn step by step.')}
                 </p>
                 <button
                   type="button"
@@ -689,7 +701,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   }}
                   style={{ inlineSize: '100%' }}
                 >
-                  🚦 AVVIA MANCHE ({quizzesPerRound} quiz{includeMinigame ? ' + Mini-Game' : ''})
+                  {t(`🚦 AVVIA MANCHE (${quizzesPerRound} quiz${includeMinigame ? ' + Mini-Game' : ''})`, `🚦 START ROUND (${quizzesPerRound} quizzes${includeMinigame ? ' + Mini-Game' : ''})`)}
                 </button>
                 <button
                   type="button"
@@ -698,7 +710,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   onClick={() => run(api.masterShowOverall)}
                   style={{ inlineSize: '100%' }}
                 >
-                  📊 MOSTRA CLASSIFICA GENERALE
+                  {t('📊 MOSTRA CLASSIFICA GENERALE', '📊 SHOW OVERALL STANDINGS')}
                 </button>
               </div>
             )}
@@ -718,8 +730,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     {rem > 0
                       ? `⏱️ ${Math.ceil(rem / 1000)} s`
                       : game.phase === 'question_prep'
-                        ? `Scelte: ${chosen_count}/${players.length}`
-                        : `Fatti: ${answered_count}/${game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length}`}
+                        ? `${t('Scelte:', 'Picked:')} ${chosen_count}/${players.length}`
+                        : `${t('Fatti:', 'Done:')} ${answered_count}/${game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length}`}
                   </span>
                 </div>
 
@@ -741,12 +753,12 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     <div className={`cb-master-countdown ${isUrgent ? 'urgent cb-countdown-urgent' : ''}`}>
                       <div className="row-between">
                         <span className="cb-master-timer-num">
-                          {game.phase === 'question_closed' ? '✓ CHIUSA' : `⏱️ ${secsLeft} s`}
+                          {game.phase === 'question_closed' ? t('✓ CHIUSA', '✓ CLOSED') : `⏱️ ${secsLeft} s`}
                         </span>
                         <span className="pill" style={{ background: 'rgba(255,255,255,0.14)', color: '#FFE98A', fontSize: '0.8rem' }}>
                           {game.phase === 'question_prep'
-                            ? `Scelte: ${chosen_count}/${players.length}`
-                            : `Risposte: ${answered_count}/${expected}`}
+                            ? `${t('Scelte:', 'Picked:')} ${chosen_count}/${players.length}`
+                            : `${t('Risposte:', 'Answers:')} ${answered_count}/${expected}`}
                         </span>
                       </div>
                       {game.phase !== 'question_closed' && (
@@ -756,7 +768,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                             style={{ inlineSize: `${pctLeft}%` }}
                           />
                           <span className="cb-countdown-label">
-                            {game.phase === 'question_prep' ? `Scelta difficoltà: ${secsLeft} s` : `${secsLeft} s rimasti`}
+                            {game.phase === 'question_prep' ? t(`Scelta difficoltà: ${secsLeft} s`, `Pick difficulty: ${secsLeft} s`) : t(`${secsLeft} s rimasti`, `${secsLeft} s left`)}
                           </span>
                         </div>
                       )}
@@ -776,15 +788,15 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
                 {autoPilot && game.q_kind !== 'shot' && (
                   <div className="center" style={{ fontSize: '0.78rem', color: '#7BDFF2', fontWeight: 700 }}>
-                    🤖 Auto-Pilot attivo: {game.phase === 'question_prep'
-                      ? `scelte ${chosen_count}/${players.length} → VIA automatico!`
+                    {t('🤖 Auto-Pilot attivo:', '🤖 Auto-Pilot on:')} {game.phase === 'question_prep'
+                      ? t(`scelte ${chosen_count}/${players.length} → VIA automatico!`, `picks ${chosen_count}/${players.length} → auto GO!`)
                       : game.phase === 'question_live'
-                        ? `completati ${answered_count}/${players.length} → chiusura automatica!`
+                        ? t(`completati ${answered_count}/${players.length} → chiusura automatica!`, `done ${answered_count}/${players.length} → auto close!`)
                         : game.q_index < slotsPerRound
                           ? game.q_index === quizzesPerRound && includeMinigame
-                            ? 'avvio automatico 🎮 Mini-Game...'
-                            : `avvio automatico Quiz ${game.q_index + 1}/${quizzesPerRound}...`
-                          : 'calcolo classifica di manche...'}
+                            ? t('avvio automatico 🎮 Mini-Game...', 'auto-starting 🎮 Mini-Game...')
+                            : t(`avvio automatico Quiz ${game.q_index + 1}/${quizzesPerRound}...`, `auto-starting Quiz ${game.q_index + 1}/${quizzesPerRound}...`)
+                          : t('calcolo classifica di manche...', 'calculating round standings...')}
                   </div>
                 )}
 
@@ -792,20 +804,22 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 {master_preview && (
                   <div className="col" style={{ gap: 6, background: 'rgba(5,13,30,0.8)', borderRadius: 14, padding: 10 }}>
                     <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#FFE98A' }}>
-                      {getThemeMeta(master_preview.theme).emoji} {getThemeMeta(master_preview.theme).label} (SOLO MASTER)
+                      {locTheme(master_preview.theme, lang).emoji} {locTheme(master_preview.theme, lang).label} ({t('SOLO MASTER', 'HOST ONLY')})
                     </div>
                     {(['basic', 'medium', 'advanced', 'extreme'] as const).map((lvl) => {
                       const v = master_preview.variants[lvl];
                       const cIdx = master_preview.correct[lvl];
                       if (!v) return null;
+                      const qText = lang === 'en' ? (v.text_en ?? v.text) : v.text;
+                      const qOpts = lang === 'en' ? (v.options_en ?? v.options) : v.options;
                       return (
                         <div key={lvl} style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 5, fontSize: '0.8rem' }}>
                           <strong style={{ color: lvl === 'extreme' ? '#7BDFF2' : lvl === 'advanced' ? '#ff6b6b' : lvl === 'medium' ? '#ffd166' : '#42c97d' }}>
                             {lvl.toUpperCase()}:
                           </strong>{' '}
-                          {v.text}
+                          {qText}
                           {cIdx !== undefined && (
-                            <div style={{ color: '#42c97d', fontWeight: 700 }}>✓ {v.options[cIdx]}</div>
+                            <div style={{ color: '#42c97d', fontWeight: 700 }}>✓ {qOpts[cIdx]}</div>
                           )}
                         </div>
                       );
@@ -815,14 +829,14 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
                 {game.phase === 'question_prep' && (
                   <button type="button" className="toy-btn toy-btn-green" disabled={busy} onClick={() => run(api.masterGo)}>
-                    🚀 {autoPilot ? 'VIA ORA (SALTA ATTESA)' : 'VIA! (APRI TIMER)'}
+                    🚀 {autoPilot ? t('VIA ORA (SALTA ATTESA)', 'GO NOW (SKIP WAIT)') : t('VIA! (APRI TIMER)', 'GO! (START TIMER)')}
                   </button>
                 )}
 
                 {game.phase === 'question_live' && (
                   <>
                     <div className="center" style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                      Hanno risposto: <strong>{answered_count}</strong> / {game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length}
+                      {t('Hanno risposto:', 'Answered:')} <strong>{answered_count}</strong> / {game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length}
                     </div>
                     <button
                       type="button"
@@ -830,32 +844,32 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                       disabled={busy}
                       onClick={() => run(game.q_kind === 'shot' ? api.masterCloseShot : api.masterClose)}
                     >
-                      ⏹️ CHIUDI {game.q_kind === 'shot' ? 'SINGLE-SHOT' : 'ORA'}
+                      ⏹️ {t(`CHIUDI ${game.q_kind === 'shot' ? 'SINGLE-SHOT' : 'ORA'}`, `CLOSE ${game.q_kind === 'shot' ? 'SINGLE-SHOT' : 'NOW'}`)}
                     </button>
                   </>
                 )}
 
                 {game.phase === 'question_closed' && game.q_kind === 'shot' && (
                   <button type="button" className="toy-btn toy-btn-purple" disabled={busy} onClick={() => run(api.masterPowerDone)}>
-                    CONTINUA (FINE EFFETTO)
+                    {t('CONTINUA (FINE EFFETTO)', 'CONTINUE (END EFFECT)')}
                   </button>
                 )}
 
                 {game.phase === 'question_closed' && game.q_kind !== 'shot' && (
                   game.q_index < slotsPerRound ? (
                     <button type="button" className="toy-btn toy-btn-gold" disabled={busy} onClick={() => run(api.masterPrepare)}>
-                      ➡️ {game.q_index === quizzesPerRound && includeMinigame ? 'AVVIA SUBITO MINI-GAME' : `PASSA AL QUIZ ${game.q_index + 1}`}
+                      ➡️ {game.q_index === quizzesPerRound && includeMinigame ? t('AVVIA SUBITO MINI-GAME', 'START MINI-GAME NOW') : t(`PASSA AL QUIZ ${game.q_index + 1}`, `NEXT: QUIZ ${game.q_index + 1}`)}
                     </button>
                   ) : (
                     <button type="button" className="toy-btn toy-btn-green pulse-ready" disabled={busy} onClick={() => run(api.masterFinishRound)}>
-                      🏆 CALCOLA CLASSIFICA MANCHE
+                      {t('🏆 CALCOLA CLASSIFICA MANCHE', '🏆 CALCULATE ROUND STANDINGS')}
                     </button>
                   )
                 )}
 
                 {game.q_kind !== 'shot' && (
                   <button type="button" className="toy-btn toy-btn-dark" style={{ minBlockSize: 44 }} disabled={busy} onClick={() => run(api.masterRedoQuestion)}>
-                    ↩️ RIPETI QUESTO {game.q_kind === 'minigame' ? 'MINI-GAME' : 'QUIZ'}
+                    {t(`↩️ RIPETI QUESTO ${game.q_kind === 'minigame' ? 'MINI-GAME' : 'QUIZ'}`, `↩️ REPEAT THIS ${game.q_kind === 'minigame' ? 'MINI-GAME' : 'QUIZ'}`)}
                   </button>
                 )}
               </div>
@@ -899,7 +913,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                         }}
                         onClick={() => run((tok) => api.masterSetRevealOrder(tok, 'bottom_up'))}
                       >
-                        ⬇️ Ultimo → 1°
+                        {t('⬇️ Ultimo → 1°', '⬇️ Last → 1st')}
                       </button>
                       <button
                         type="button"
@@ -914,7 +928,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                         }}
                         onClick={() => run((tok) => api.masterSetRevealOrder(tok, 'top_down'))}
                       >
-                        ⬆️ 1° → Ultimo
+                        {t('⬆️ 1° → Ultimo', '⬆️ 1st → Last')}
                       </button>
                     </div>
 
@@ -926,15 +940,18 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                       style={{ inlineSize: '100%' }}
                     >
                       {!nextCandidate
-                        ? '✓ SVELAMENTO COMPLETATO'
-                        : `🥁 SVELA ${nextCandidate.pos}° POSTO (${revealedIds.length + 1}/${players.length})`}
+                        ? t('✓ SVELAMENTO COMPLETATO', '✓ REVEAL COMPLETE')
+                        : t(
+                            `🥁 SVELA ${nextCandidate.pos}° POSTO (${revealedIds.length + 1}/${players.length})`,
+                            `🥁 REVEAL #${nextCandidate.pos} (${revealedIds.length + 1}/${players.length})`,
+                          )}
                     </button>
 
                     {/* Free-pick direct reveal (Master ONLY) */}
                     {unrevealed.length > 1 && (
                       <div className="col" style={{ gap: 5 }}>
                         <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#FFE98A' }}>
-                          Oppure svela direttamente chi vuoi (solo Master):
+                          {t('Oppure svela direttamente chi vuoi (solo Master):', 'Or reveal anyone directly (Host only):')}
                         </div>
                         <div className="row" style={{ flexWrap: 'wrap', gap: 5 }}>
                           {unrevealed.map((item) => (
@@ -971,9 +988,9 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                           fontWeight: 700,
                         }}
                       >
-                        ⚡ Potere carico:{' '}
+                        {t('⚡ Potere carico:', '⚡ Power ready:')}{' '}
                         {readyMana.map((p) => characters.find((c) => c.id === p.character_id)?.short_name).join(', ')}{' '}
-                        — attivabile liberamente ora!
+                        {t('— attivabile liberamente ora!', '— can be triggered freely now!')}
                       </div>
                     )}
 
@@ -985,7 +1002,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                         onClick={() => run(api.masterCloseOverall)}
                         style={{ inlineSize: '100%' }}
                       >
-                        ← CHIUDI CLASSIFICA
+                        {t('← CHIUDI CLASSIFICA', '← CLOSE STANDINGS')}
                       </button>
                     ) : game.phase !== 'final_ceremony' && (
                       <button
@@ -995,7 +1012,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                         onClick={() => run(api.masterShowOverall)}
                         style={{ inlineSize: '100%' }}
                       >
-                        📊 CLASSIFICA GENERALE
+                        {t('📊 CLASSIFICA GENERALE', '📊 OVERALL STANDINGS')}
                       </button>
                     )}
 
@@ -1007,10 +1024,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                         onClick={() => run(api.masterNext)}
                       >
                         {game.phase === 'final_ceremony'
-                          ? '🎉 CHIUDI PARTITA'
+                          ? t('🎉 CHIUDI PARTITA', '🎉 END GAME')
                           : game.stage === 6 || (game.stage === (game.stages_count ?? 5) && game.round === (game.rounds_per_stage ?? 5) && game.include_final === false)
-                            ? '👑 CERIMONIA FINALE'
-                            : '➡️ PROSSIMA MANCHE'}
+                            ? t('👑 CERIMONIA FINALE', '👑 FINAL CEREMONY')
+                            : t('➡️ PROSSIMA MANCHE', '➡️ NEXT ROUND')}
                       </button>
                     )}
                   </div>
@@ -1031,11 +1048,14 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             {/* POWER PLAYING (fallback regia card if Master closes overlay) */}
             {game.phase === 'power_playing' && (
               <div className="toy-card col center cb-phase-enter" style={{ gap: 10, borderColor: '#c084fc' }}>
-                <div className="pill" style={{ background: '#9D4EDD' }}>⚡ ANIMAZIONE MANAPOWER IN CORSO</div>
+                <div className="pill" style={{ background: '#9D4EDD' }}>{t('⚡ ANIMAZIONE MANAPOWER IN CORSO', '⚡ MANAPOWER ANIMATION PLAYING')}</div>
                 <p className="muted" style={{ fontSize: '0.84rem' }}>
                   {playingPower
-                    ? `Potere di ${characters.find((c) => c.id === playingPower.power_id)?.short_name ?? playingPower.power_id} in riproduzione su tutti gli schermi...`
-                    : 'Ripristino stato partita...'}
+                    ? t(
+                        `Potere di ${characters.find((c) => c.id === playingPower.power_id)?.short_name ?? playingPower.power_id} in riproduzione su tutti gli schermi...`,
+                        `${characters.find((c) => c.id === playingPower.power_id)?.short_name ?? playingPower.power_id}'s power playing on all screens...`,
+                      )
+                    : t('Ripristino stato partita...', 'Restoring game state...')}
                 </p>
                 <button
                   type="button"
@@ -1044,7 +1064,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   onClick={() => run(api.masterPowerDone)}
                   style={{ inlineSize: '100%' }}
                 >
-                  ⏭️ TERMINA ANIMAZIONE POTERE
+                  {t('⏭️ TERMINA ANIMAZIONE POTERE', '⏭️ END POWER ANIMATION')}
                 </button>
               </div>
             )}
@@ -1054,10 +1074,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               <div className="toy-card col cb-phase-enter" style={{ gap: 10 }}>
                 <div className="row-between">
                   <h2 className="txt-outline" style={{ fontSize: '1.2rem', color: '#FFE98A' }}>
-                    ⚡ Finestra MANA
+                    {t('⚡ Finestra MANA', '⚡ MANA Window')}
                   </h2>
                   <span className={`pill ${rem > 0 && Math.ceil(rem / 1000) <= 10 ? 'cb-countdown-urgent' : ''}`} style={{ background: rem > 0 ? '#D62839' : '#334155', fontSize: '0.9rem' }}>
-                    {rem > 0 ? `⏱️ ${Math.ceil(rem / 1000)} s` : 'Chiusa'}
+                    {rem > 0 ? `⏱️ ${Math.ceil(rem / 1000)} s` : t('Chiusa', 'Closed')}
                   </span>
                 </div>
                 {rem > 0 && (
@@ -1066,28 +1086,28 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                       className={`cb-countdown-fill ${Math.ceil(rem / 1000) <= 10 ? 'urgent' : Math.ceil(rem / 1000) <= 20 ? 'warn' : ''}`}
                       style={{ inlineSize: `${Math.max(0, Math.min(100, Math.round((rem / 60000) * 100)))}%` }}
                     />
-                    <span className="cb-countdown-label">{Math.ceil(rem / 1000)} s rimasti</span>
+                    <span className="cb-countdown-label">{t(`${Math.ceil(rem / 1000)} s rimasti`, `${Math.ceil(rem / 1000)} s left`)}</span>
                   </div>
                 )}
 
                 {rem > 0 && (
                   <button type="button" className="toy-btn toy-btn-dark" disabled={busy} onClick={() => run(api.masterCloseMana)}>
-                    CHIUDI RACCOLTA POTERI
+                    {t('CHIUDI RACCOLTA POTERI', 'CLOSE POWER WINDOW')}
                   </button>
                 )}
 
                 <div className="col" style={{ gap: 6 }}>
-                  <strong>Coda poteri ({queuedPowers.length}):</strong>
-                  {queuedPowers.length === 0 && <p className="muted" style={{ fontSize: '0.86rem' }}>Nessun potere in coda.</p>}
+                  <strong>{t('Coda poteri', 'Power queue')} ({queuedPowers.length}):</strong>
+                  {queuedPowers.length === 0 && <p className="muted" style={{ fontSize: '0.86rem' }}>{t('Nessun potere in coda.', 'No powers queued.')}</p>}
                   {queuedPowers.map((ev) => {
                     const c = characters.find((x) => x.id === ev.power_id);
                     return (
                       <div key={ev.id} className="row" style={{ background: 'rgba(6,15,34,0.8)', borderRadius: 12, padding: '6px 10px' }}>
                         <img src={portraitUrl(ev.power_id)} alt="" style={{ inlineSize: 30, blockSize: 30, borderRadius: '50%' }} />
                         <span className="grow" style={{ fontWeight: 700, fontSize: '0.88rem' }}>
-                          {c?.short_name}{ev.copied_power ? ` (copia ${ev.copied_power})` : ''}
+                          {c?.short_name}{ev.copied_power ? ` (${t('copia', 'copy')} ${ev.copied_power})` : ''}
                         </span>
-                        <span className="pill" style={{ fontSize: '0.68rem' }}>IN CODA</span>
+                        <span className="pill" style={{ fontSize: '0.68rem' }}>{t('IN CODA', 'QUEUED')}</span>
                       </div>
                     );
                   })}
@@ -1095,11 +1115,11 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
                 {queuedPowers.length > 0 ? (
                   <button type="button" className="toy-btn toy-btn-purple pulse-ready" disabled={busy} onClick={() => run(api.masterPlayNextPower)}>
-                    🎬 RIPRODUCI PROSSIMO POTERE
+                    {t('🎬 RIPRODUCI PROSSIMO POTERE', '🎬 PLAY NEXT POWER')}
                   </button>
                 ) : (
                   <button type="button" className="toy-btn toy-btn-green" disabled={busy} onClick={() => run(api.masterNext)}>
-                    ➡️ PROSSIMA MANCHE
+                    {t('➡️ PROSSIMA MANCHE', '➡️ NEXT ROUND')}
                   </button>
                 )}
               </div>
@@ -1116,7 +1136,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   roundStats={round_stats}
                 />
                 <button type="button" className="toy-btn toy-btn-green" onClick={exportCsv}>
-                  📥 ESPORTA RISULTATI CSV
+                  {t('📥 ESPORTA RISULTATI CSV', '📥 EXPORT RESULTS CSV')}
                 </button>
               </div>
             )}

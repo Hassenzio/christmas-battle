@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import type { CrucipuzzleDef } from '../../data/minigames';
 import { haptics } from '../../lib/haptics';
+import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { QuizLevel } from '../../lib/types';
 
-const FILL = 'ABCDEFGHILMNOPRSTUVZ';
+const FILL_IT = 'ABCDEFGHILMNOPRSTUVZ';
+const FILL_EN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-function buildGrid(size: number, words: string[], seed: number) {
+function buildGrid(size: number, words: string[], seed: number, filler: string) {
   const grid: string[][] = Array.from({ length: size }, () => Array(size).fill(''));
   const wordCoords: Record<string, string[]> = {};
 
@@ -57,7 +59,7 @@ function buildGrid(size: number, words: string[], seed: number) {
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
       if (grid[r][c] === '') {
-        grid[r][c] = FILL[(seed * 7 + r * 11 + c * 5) % FILL.length];
+        grid[r][c] = filler[(seed * 7 + r * 11 + c * 5) % filler.length];
       }
     }
   }
@@ -75,10 +77,12 @@ export function CrucipuzzleGame({
   disabled: boolean;
   onSolve: () => void;
 }) {
+  const { lang, t } = useLang();
   const cfg = def.words[level];
+  const filler = lang === 'en' ? FILL_EN : FILL_IT;
   const { grid, wordCoords } = useMemo(
-    () => buildGrid(cfg.size, cfg.list, def.seed + level.length * 13),
-    [cfg.size, cfg.list, def.seed, level],
+    () => buildGrid(cfg.size, cfg.list, def.seed + level.length * 13, filler),
+    [cfg.size, cfg.list, def.seed, level, filler],
   );
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -118,7 +122,7 @@ export function CrucipuzzleGame({
   return (
     <div className="col center" style={{ gap: 8 }}>
       <div style={{ fontSize: '0.76rem', textAlign: 'center', fontWeight: 700 }}>
-        Tocca tutte le lettere di ogni parola nascosta!
+        {t('Tocca tutte le lettere di ogni parola nascosta!', 'Tap every letter of each hidden word!')}
       </div>
 
       <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>

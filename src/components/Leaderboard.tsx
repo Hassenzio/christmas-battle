@@ -1,4 +1,5 @@
 import { portraitUrl } from '../lib/constants';
+import { useLang } from '../lib/i18n';
 import type { Character, Player, RoundStat } from '../lib/types';
 
 interface LeaderboardProps {
@@ -20,6 +21,7 @@ export function Leaderboard({
   myPlayerId,
   onClose,
 }: LeaderboardProps) {
+  const { t } = useLang();
   const rows =
     mode === 'overall'
       ? [...players]
@@ -61,11 +63,11 @@ export function Leaderboard({
     <div className="toy-card col" style={{ gap: 10 }}>
       <div className="row-between">
         <h2 className="txt-outline" style={{ fontSize: '1.25rem', color: '#FFE98A' }}>
-          {mode === 'overall' ? '🏆 Classifica Generale' : '🍬 Classifica Manche'}
+          {mode === 'overall' ? t('🏆 Classifica Generale', '🏆 Overall Standings') : t('🍬 Classifica Manche', '🍬 Round Standings')}
         </h2>
         {onClose && (
-          <button type="button" className="pill" onClick={onClose} aria-label="Chiudi classifica">
-            Chiudi ✕
+          <button type="button" className="pill" onClick={onClose} aria-label={t('Chiudi classifica', 'Close standings')}>
+            {t('Chiudi ✕', 'Close ✕')}
           </button>
         )}
       </div>

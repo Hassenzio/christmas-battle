@@ -10,9 +10,11 @@ import { QuizCard } from '../components/QuizCard';
 import { RevealCeremony } from '../components/RevealCeremony';
 import { RulesGuide } from '../components/RulesGuide';
 import { TopHUD } from '../components/TopHUD';
+import { ALL_MINIGAMES, localizeMinigame } from '../data/minigames';
 import { api, sessionStore } from '../lib/api';
 import { avatarUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
+import { useLang } from '../lib/i18n';
 import { sfx, unlockAudio } from '../lib/sfx';
 import { useGameSnapshot } from '../lib/store';
 import type { CharacterId, QuizLevel, Snapshot } from '../lib/types';
@@ -32,6 +34,7 @@ export function PlayerRoute({
   demoTab = 'board',
   demoShowManga = false,
 }: PlayerRouteProps) {
+  const { lang, t } = useLang();
   const session = useMemo(() => (demoSnapshot ? null : sessionStore.getPlayer(code)), [demoSnapshot, code]);
   const [tab, setTab] = useState<'board' | 'power' | 'feed'>(
     demoTab === 'power' || demoTab === 'feed' ? demoTab : 'board',
@@ -167,10 +170,10 @@ export function PlayerRoute({
       <main className="cb-content" style={{ justifyContent: 'center', alignItems: 'center' }}>
         <div className="toy-card center col">
           <div style={{ fontSize: '2.5rem' }}>🎄</div>
-          <p>{error || 'Connessione alla pista natalizia...'}</p>
+          <p>{error || t('Connessione alla pista natalizia...', 'Connecting to the holiday track...')}</p>
           {error && (
             <button type="button" className="toy-btn toy-btn-gold" onClick={() => onNavigate(`#/join/${code}`)}>
-              CAMBIA PEDINA
+              {t('CAMBIA PEDINA', 'CHANGE PAWN')}
             </button>
           )}
         </div>
@@ -232,7 +235,7 @@ export function PlayerRoute({
       await api.chooseLevel(session.token, level);
       await refresh();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Errore scelta livello');
+      showToast(e instanceof Error ? e.message : t('Errore scelta livello', 'Level selection error'));
     } finally {
       inFlightRef.current = false;
       setBusy(false);
@@ -246,10 +249,10 @@ export function PlayerRoute({
     try {
       await api.submitAnswer(session.token, choice);
       sfx.tap();
-      showToast('✓ Risposta inviata!');
+      showToast(t('✓ Risposta inviata!', '✓ Answer sent!'));
       await refresh();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Errore invio risposta');
+      showToast(e instanceof Error ? e.message : t('Errore invio risposta', 'Answer submit error'));
     } finally {
       inFlightRef.current = false;
       setBusy(false);
@@ -262,10 +265,10 @@ export function PlayerRoute({
     setBusy(true);
     try {
       await api.submitMinigame(session.token, solved);
-      showToast(solved ? '🏆 Mini-Game risolto!' : '⏰ Mini-Game concluso');
+      showToast(solved ? t('🏆 Mini-Game risolto!', '🏆 Mini-Game solved!') : t('⏰ Mini-Game concluso', '⏰ Mini-Game ended'));
       await refresh();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Errore invio mini-game');
+      showToast(e instanceof Error ? e.message : t('Errore invio mini-game', 'Mini-game submit error'));
     } finally {
       inFlightRef.current = false;
       setBusy(false);
@@ -274,7 +277,7 @@ export function PlayerRoute({
 
   const handleUsePower = async (targets: string[], copiedPower?: CharacterId | null) => {
     if (demoSnapshot || !session) {
-      showToast('Potere inviato in demo!');
+      showToast(t('Potere inviato in demo!', 'Power sent in demo!'));
       return;
     }
     await api.usePower(session.token, targets, copiedPower);
@@ -294,13 +297,13 @@ export function PlayerRoute({
   const curRoundKey = `${game.stage}-${game.round}-${game.completed_rounds}`;
   const usedPowerThisBreak = myPlayerObj?.power_used_round_key === curRoundKey;
   const canUseManaNow = isFreeManaPhase && !usedPowerThisBreak && me.mana >= manaThreshold;
-  let centerLabel = 'LA PISTA';
+  let centerLabel = t('LA PISTA', 'TRACK');
   let centerVariant: 'red' | 'green' | 'gold' | 'blue' | 'purple' | 'dark' = 'green';
   let centerPulse = false;
   let onCenter = handleOpenBoard;
 
   if (game.phase === 'question_prep') {
-    centerLabel = me.chosen_level ? 'LIVELLO PRONTO ✓' : 'SCEGLI LIVELLO';
+    centerLabel = me.chosen_level ? t('LIVELLO PRONTO ✓', 'LEVEL READY ✓') : t('SCEGLI LIVELLO', 'PICK LEVEL');
     centerVariant = me.chosen_level ? 'blue' : 'gold';
     centerPulse = !me.chosen_level;
     onCenter = () => {
@@ -308,7 +311,7 @@ export function PlayerRoute({
       setTab('board');
     };
   } else if (game.phase === 'question_live') {
-    centerLabel = me.answer ? 'RISPOSTA DATA ✓' : 'RISPONDI ORA!';
+    centerLabel = me.answer ? t('RISPOSTA DATA ✓', 'ANSWERED ✓') : t('RISPONDI ORA!', 'ANSWER NOW!');
     centerVariant = me.answer ? 'dark' : 'red';
     centerPulse = !me.answer && !amShotCaster;
     onCenter = () => {
@@ -316,18 +319,25 @@ export function PlayerRoute({
       setTab('board');
     };
   } else if (canUseManaNow) {
-    centerLabel = '⚡ USA POTERE!';
+    centerLabel = t('⚡ USA POTERE!', '⚡ USE POWER!');
     centerVariant = 'purple';
     centerPulse = true;
     onCenter = () => handleTabChange('power');
   } else if (game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') {
-    centerLabel = 'SVELAMENTO 🎭';
+    centerLabel = t('SVELAMENTO 🎭', 'REVEAL 🎭');
     centerVariant = 'gold';
     onCenter = () => {
       setBoardSheetOpen(false);
       setTab('board');
     };
   }
+
+  const mgPrepDef = live_question?.kind === 'minigame'
+    ? ALL_MINIGAMES[String(live_question.variants?.minigame_id ?? '')]
+    : undefined;
+  const localizedPrepTitle = mgPrepDef
+    ? localizeMinigame(mgPrepDef, lang).title
+    : live_question?.variants?.title;
 
   return (
     <>
@@ -350,7 +360,7 @@ export function PlayerRoute({
             className="toy-card center"
             style={{ background: 'linear-gradient(180deg, #b38300, #5e4300)', borderColor: '#FFE98A', padding: 10 }}
           >
-            <strong>⏸️ PARTITA IN PAUSA</strong> — Attendi il Master
+            <strong>{t('⏸️ PARTITA IN PAUSA', '⏸️ GAME PAUSED')}</strong> — {t('Attendi il Master', 'Wait for the Host')}
           </div>
         )}
 
@@ -381,10 +391,10 @@ export function PlayerRoute({
               />
               <div className="grow">
                 <div className="txt-outline-lg" style={{ fontSize: '1.2rem', color: '#FFE98A', lineHeight: 1.1 }}>
-                  Pronto, {myChar?.short_name}!
+                  {t('Pronto', 'Ready')}, {myChar?.short_name}!
                 </div>
                 <div className="muted" style={{ fontSize: '0.8rem' }}>
-                  Giocatori connessi: <strong>{players.length} / 7</strong> · Attendi il via!
+                  {t('Giocatori connessi:', 'Players joined:')} <strong>{players.length} / 7</strong> · {t('Attendi il via!', 'Wait for start!')}
                 </div>
               </div>
             </div>
@@ -408,18 +418,23 @@ export function PlayerRoute({
             <div className="toy-card center col" style={{ gap: 4, paddingBlock: 9, paddingInline: 10 }}>
               <div className="row" style={{ justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
                 <span className="pill" style={{ background: game.stage === 6 ? '#C99700' : '#D62839' }}>
-                  {game.stage === 6 ? '⭐ TAPPA FINALE' : `TAPPA ${game.stage} · MANCHE ${game.round}`}
+                  {game.stage === 6
+                    ? t('⭐ TAPPA FINALE', '⭐ FINAL STAGE')
+                    : t(`TAPPA ${game.stage} · MANCHE ${game.round}`, `STAGE ${game.stage} · ROUND ${game.round}`)}
                 </span>
                 <span className="pill" style={{ fontSize: '0.72rem', color: '#FFE98A' }}>
-                  {quizzesPerRound} quiz consecutivi
+                  {quizzesPerRound} {t('quiz consecutivi', 'back-to-back quizzes')}
                 </span>
               </div>
               <h2 className="txt-outline-lg" style={{ fontSize: '1.28rem', color: '#FFE98A' }}>
-                {game.stage === 6 ? 'PREMIO RADDOPPIATI (×2)!' : 'In posizione ai blocchi!'}
+                {game.stage === 6 ? t('PREMIO RADDOPPIATI (×2)!', 'DOUBLE PRIZE POINTS (×2)!') : t('In posizione ai blocchi!', 'Take your marks!')}
               </h2>
               {activeBoostId && (
                 <p style={{ fontSize: '0.78rem', color: '#FFE98A', fontWeight: 700 }}>
-                  🐺 Boost attivo: {characters.find((c) => c.id === players.find((p) => p.id === activeBoostId)?.character_id)?.short_name} ha 15 s, gli altri 5 s!
+                  {t(
+                    `🐺 Boost attivo: ${characters.find((c) => c.id === players.find((p) => p.id === activeBoostId)?.character_id)?.short_name} ha 15 s, gli altri 5 s!`,
+                    `🐺 Boost active: ${characters.find((c) => c.id === players.find((p) => p.id === activeBoostId)?.character_id)?.short_name} gets 15s, others 5s!`,
+                  )}
                 </p>
               )}
             </div>
@@ -462,7 +477,7 @@ export function PlayerRoute({
             onChoose={handleChooseLevel}
             busy={busy}
             isMinigame={live_question.kind === 'minigame'}
-            minigameTitle={live_question.variants?.title}
+            minigameTitle={localizedPrepTitle}
             minigameEmoji={live_question.variants?.emoji}
             minigameDurations={live_question.variants?.durations}
           />
@@ -505,13 +520,13 @@ export function PlayerRoute({
           <div className="col cb-phase-enter" style={{ gap: 8 }}>
             <div className="toy-card center col" style={{ gap: 4, paddingBlock: 9, paddingInline: 10 }}>
               <span className="pill" style={{ background: '#2A9D5C', alignSelf: 'center', fontSize: '0.72rem' }}>
-                🏁 AVANZAMENTO IN PISTA!
+                {t('🏁 AVANZAMENTO IN PISTA!', '🏁 MOVING ON THE TRACK!')}
               </span>
               <div className="muted" style={{ fontSize: '0.8rem' }}>
-                Guarda le pedine avanzare!{' '}
+                {t('Guarda le pedine avanzare!', 'Watch the pawns advance!')}{' '}
                 {canUseManaNow
-                  ? '⚡ Il tuo MANAPOWER è pronto!'
-                  : 'Attendi la prossima manche del Master.'}
+                  ? t('⚡ Il tuo MANAPOWER è pronto!', '⚡ Your MANAPOWER is ready!')
+                  : t('Attendi la prossima manche del Master.', 'Wait for the Host to start the next round.')}
               </div>
             </div>
             <div ref={boardSectionRef}>
@@ -561,7 +576,7 @@ export function PlayerRoute({
             />
             {power_events.some((e) => e.status === 'queued') && (
               <div className="toy-card center" style={{ padding: 10, fontSize: '0.86rem' }}>
-                ⚡ <strong>{power_events.filter((e) => e.status === 'queued').length}</strong> poteri in coda pronti a esplodere!
+                ⚡ <strong>{power_events.filter((e) => e.status === 'queued').length}</strong> {t('poteri in coda pronti a esplodere!', 'queued powers ready to unleash!')}
               </div>
             )}
           </div>
@@ -577,7 +592,7 @@ export function PlayerRoute({
               roundStats={round_stats}
             />
             <button type="button" className="toy-btn toy-btn-gold" onClick={() => onNavigate('#/')}>
-              TORNA ALLA HOME
+              {t('TORNA ALLA HOME', 'BACK TO HOME')}
             </button>
           </div>
         )}
@@ -589,7 +604,7 @@ export function PlayerRoute({
           className="cb-modal-overlay"
           role="dialog"
           aria-modal="true"
-          aria-label="Pista di gioco"
+          aria-label={t('Pista di gioco', 'Game track')}
           onClick={(e) => {
             if (e.target === e.currentTarget) setBoardSheetOpen(false);
           }}
@@ -612,7 +627,7 @@ export function PlayerRoute({
               style={{ inlineSize: '100%' }}
               onClick={() => setBoardSheetOpen(false)}
             >
-              ← TORNA AL GIOCO
+              {t('← TORNA AL GIOCO', '← BACK TO GAME')}
             </button>
           </div>
         </div>

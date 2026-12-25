@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { MANGA_SPECS, portraitUrl } from '../lib/constants';
+import { portraitUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
+import { locCharacter, locMangaSpec, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
 import type { Character, CharacterId, Game, MeInfo, Player } from '../lib/types';
 
@@ -23,7 +24,9 @@ export function PowerCard({
   onUsePower,
   onClose,
 }: PowerCardProps) {
-  const myChar = characters.find((c) => c.id === me.character_id);
+  const { lang, t } = useLang();
+  const rawMyChar = characters.find((c) => c.id === me.character_id);
+  const myChar = rawMyChar ? locCharacter(rawMyChar, lang) : undefined;
   const [copiedPower, setCopiedPower] = useState<CharacterId | null>(null);
   const [targets, setTargets] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -32,7 +35,7 @@ export function PowerCard({
   const others = players.filter((p) => p.id !== me.id);
   const isHumberto = me.character_id === 'humberto';
   const effPower: CharacterId | null = isHumberto ? copiedPower : me.character_id;
-  const effSpec = effPower ? MANGA_SPECS[effPower] : null;
+  const effSpec = effPower ? locMangaSpec(effPower, lang) : null;
   const rawNeedTargets = effSpec?.targetCount ?? 0;
   // FIX A6: per Roberto adatta il numero bersagli agli avversari reali in partite da 2-3 giocatori
   const needTargets = effPower === 'roberto' ? Math.min(3, others.length) : rawNeedTargets;
@@ -73,7 +76,7 @@ export function PowerCard({
     }
   };
 
-  const manaSpec = MANGA_SPECS[me.character_id];
+  const manaSpec = locMangaSpec(me.character_id, lang);
 
   return (
     <div
@@ -95,8 +98,8 @@ export function PowerCard({
           ⚡ MANA POWER · {me.mana} pt
         </span>
         {onClose && (
-          <button type="button" className="pill" onClick={onClose} aria-label="Chiudi carta potere">
-            Chiudi ✕
+          <button type="button" className="pill" onClick={onClose} aria-label={t('Chiudi carta potere', 'Close power card')}>
+            {t('Chiudi ✕', 'Close ✕')}
           </button>
         )}
       </div>
@@ -111,9 +114,9 @@ export function PowerCard({
       {/* Charge indicator */}
       <div className="col" style={{ gap: 4 }}>
         <div className="row-between" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-          <span>Ricarica energia (attivo a {threshold}, costa {threshold})</span>
+          <span>{t(`Ricarica energia (attivo a ${threshold}, costa ${threshold})`, `Energy charge (unlocks at ${threshold}, costs ${threshold})`)}</span>
           <span style={{ color: hasMana ? '#FFE98A' : '#BDD2EE' }}>
-            {hasMana ? 'PRONTO!' : `${me.mana}/${threshold}`}
+            {hasMana ? t('PRONTO!', 'READY!') : `${me.mana}/${threshold}`}
           </span>
         </div>
         <div className={`mana-bar ${hasMana ? 'ready' : ''}`}>
@@ -124,26 +127,28 @@ export function PowerCard({
       {/* Free-activation availability pill */}
       {game.stage >= 6 ? (
         <div className="pill" style={{ alignSelf: 'center', background: '#334155' }}>
-          🔒 Disattivato nella Tappa Finale
+          🔒 {t('Disattivato nella Tappa Finale', 'Disabled in the Final Stage')}
         </div>
       ) : usedThisBreak ? (
         <div className="pill" style={{ alignSelf: 'center', background: '#334155' }}>
-          ✓ Già usato in questa pausa (riusabile dopo la prossima manche)
+          ✓ {t('Già usato in questa pausa (riusabile dopo la prossima manche)', 'Already used this break (ready after next round)')}
         </div>
       ) : canUsePhase && hasMana ? (
         <div className="pill" style={{ alignSelf: 'center', background: '#2A9D5C', color: '#fff' }}>
-          ⚡ POTERE PRONTO — PUOI ATTIVARLO ORA!
+          ⚡ {t('POTERE PRONTO — PUOI ATTIVARLO ORA!', 'POWER READY — ACTIVATE NOW!')}
         </div>
       ) : !canUsePhase ? (
         <div className="pill" style={{ alignSelf: 'center', background: '#334155' }}>
-          🔒 Attivabile solo tra una manche e l&apos;altra
+          🔒 {t("Attivabile solo tra una manche e l'altra", 'Usable only between rounds')}
         </div>
       ) : null}
 
       {/* Humberto copies one of the other 6 powers */}
       {isHumberto && canUsePhase && hasMana && !usedThisBreak && (
         <div className="col" style={{ gap: 6 }}>
-          <strong style={{ fontSize: '0.85rem', color: '#FFE98A' }}>1. Scegli quale potere duplicare:</strong>
+          <strong style={{ fontSize: '0.85rem', color: '#FFE98A' }}>
+            {t('1. Scegli quale potere duplicare:', '1. Pick a power to duplicate:')}
+          </strong>
           <div className="grid-3">
             {characters
               .filter((c) => c.id !== 'humberto')
@@ -189,7 +194,10 @@ export function PowerCard({
       {needTargets > 0 && canUsePhase && hasMana && !usedThisBreak && (
         <div className="col" style={{ gap: 6 }}>
           <strong style={{ fontSize: '0.85rem', color: '#FFE98A' }}>
-            {isHumberto ? '2. ' : ''}Scegli {needTargets === 1 ? '1 bersaglio' : `${needTargets} bersagli`} ({targets.length}/{needTargets}):
+            {isHumberto ? '2. ' : ''}{t(
+              `Scegli ${needTargets === 1 ? '1 bersaglio' : `${needTargets} bersagli`} (${targets.length}/${needTargets}):`,
+              `Pick ${needTargets === 1 ? '1 target' : `${needTargets} targets`} (${targets.length}/${needTargets}):`,
+            )}
           </strong>
           <div className="grid-3">
             {others.map((p) => {
@@ -248,14 +256,14 @@ export function PowerCard({
         style={{ inlineSize: '100%' }}
       >
         {usedThisBreak
-          ? '✓ GIÀ USATO IN QUESTA PAUSA'
+          ? t('✓ GIÀ USATO IN QUESTA PAUSA', '✓ ALREADY USED THIS BREAK')
           : !canUsePhase
-            ? 'ATTIVABILE A MANCHE FERMA'
+            ? t('ATTIVABILE A MANCHE FERMA', 'USABLE BETWEEN ROUNDS')
             : !hasMana
-              ? `SERVONO ${threshold} MANA (HAI ${me.mana})`
+              ? t(`SERVONO ${threshold} MANA (HAI ${me.mana})`, `NEED ${threshold} MANA (YOU HAVE ${me.mana})`)
               : busy
-                ? 'LANCIO...'
-                : `⚡ LANCIA POTERE ORA! (-${threshold} MANA)`}
+                ? t('LANCIO...', 'FIRING...')
+                : t(`⚡ LANCIA POTERE ORA! (-${threshold} MANA)`, `⚡ UNLEASH POWER! (-${threshold} MANA)`)}
       </button>
     </div>
   );

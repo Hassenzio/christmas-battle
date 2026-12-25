@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Confetti } from './Confetti';
-import { avatarUrl, MANGA_SPECS, portraitUrl, splashUrl } from '../lib/constants';
+import { avatarUrl, portraitUrl, splashUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
+import { locCharacter, locMangaSpec, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
 import type { Character, CharacterId, Player, PowerEvent } from '../lib/types';
 
@@ -45,11 +46,14 @@ export function MangaSequence({
   const [imgFailed, setImgFailed] = useState(false);
   const [burstOn, setBurstOn] = useState(false);
 
+  const { lang, t } = useLang();
   const caster = players.find((p) => p.id === event.caster_id);
-  const casterChar = characters.find((c) => c.id === event.power_id);
+  const rawCasterChar = characters.find((c) => c.id === event.power_id);
+  const casterChar = rawCasterChar ? locCharacter(rawCasterChar, lang) : undefined;
   const effId: CharacterId = event.copied_power ?? event.power_id;
-  const effChar = characters.find((c) => c.id === effId);
-  const spec = MANGA_SPECS[effId];
+  const rawEffChar = characters.find((c) => c.id === effId);
+  const effChar = rawEffChar ? locCharacter(rawEffChar, lang) : undefined;
+  const spec = locMangaSpec(effId, lang);
   const hasSplashAsset = effId !== 'humberto';
 
   const onFinishRef = useRef(onFinish);
@@ -383,7 +387,7 @@ export function MangaSequence({
             cursor: 'pointer',
           }}
         >
-          ⏭️ CHIUDI
+          ⏭️ {t('CHIUDI', 'CLOSE')}
         </button>
       )}
 
@@ -845,7 +849,7 @@ export function MangaSequence({
           <div className="manga-banner-text">
             <div style={{ fontSize: '0.78rem', fontWeight: 800, color: spec.accentB, letterSpacing: '0.09em' }}>
               ⚡ {casterChar?.name ?? caster?.character_id}
-              {event.copied_power ? ` COPIA ${effChar?.name}!` : ''}
+              {event.copied_power ? ` ${t('COPIA', 'COPIES')} ${effChar?.name}!` : ''}
             </div>
             <div
               className="txt-outline"
@@ -968,7 +972,7 @@ export function MangaSequence({
             flexShrink: 0,
           }}
         >
-          ← TORNA ALLA CONSOLE MASTER
+          ← {t('TORNA ALLA CONSOLE MASTER', 'BACK TO HOST CONSOLE')}
         </button>
       )}
     </div>

@@ -91,6 +91,8 @@ export interface Player {
 export interface QuestionVariant {
   text: string;
   options: [string, string, string, string];
+  text_en?: string;
+  options_en?: [string, string, string, string];
 }
 
 export interface LiveQuestion {

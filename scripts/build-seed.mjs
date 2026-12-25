@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Validates the quiz bank under content/quiz/*.json and generates:
- * - convex/quizBank.ts (all 465 validated questions embedded directly for Convex)
+ * Validates the bilingual quiz bank (IT + EN-US) under content/quiz/*.json
+ * (merging content/quiz/en/*.json when text_en/options_en are not inline) and generates:
+ * - convex/quizBank.ts (all validated bilingual questions embedded for Convex)
  * - docs/BANCA_QUIZ.md
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -11,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const quizDir = resolve(root, 'content/quiz');
+const enDir = resolve(quizDir, 'en');
 
 const THEMES = [
   'cartoni_80_90',
@@ -23,6 +25,12 @@ const THEMES = [
   'star_trek',
   'big_bang_theory',
   'classici_napoletani',
+  'cocktail_alcolici',
+  'cucina_italiana',
+  'cucina_cubana',
+  'musical',
+  'citta_usa',
+  'storia_arte',
 ];
 
 const THEME_LABELS = {
@@ -36,6 +44,12 @@ const THEME_LABELS = {
   star_trek: 'Star Trek',
   big_bang_theory: 'The Big Bang Theory',
   classici_napoletani: 'Classici Napoletani',
+  cocktail_alcolici: 'Cocktail e Alcolici',
+  cucina_italiana: 'Cucina Italiana',
+  cucina_cubana: 'Cucina Cubana',
+  musical: 'Musical',
+  citta_usa: 'Città USA',
+  storia_arte: "Storia dell'arte",
 };
 
 const VALID_LEVELS = new Set(['basic', 'medium', 'advanced', 'extreme']);
@@ -60,6 +74,17 @@ function validateFile(filename, expectedTheme, isExtreme = false) {
   if (!Array.isArray(data)) {
     errors.push(`${filename} deve essere un array JSON`);
     return;
+  }
+
+  let enMap = {};
+  const enPath = resolve(enDir, filename);
+  if (existsSync(enPath)) {
+    try {
+      enMap = JSON.parse(readFileSync(enPath, 'utf8'));
+    } catch (e) {
+      errors.push(`JSON EN invalido in en/${filename}: ${e.message}`);
+      return;
+    }
   }
 
   const counts = { basic: 0, medium: 0, advanced: 0, extreme: 0 };
@@ -93,26 +118,52 @@ function validateFile(filename, expectedTheme, isExtreme = false) {
     }
 
     if (typeof q.text !== 'string' || q.text.trim().length < 10) {
-      errors.push(`${loc}: testo troppo corto o mancante`);
+      errors.push(`${loc}: testo IT troppo corto o mancante`);
     } else {
-      if (q.text.length > 140) errors.push(`${loc}: testo > 140 caratteri (${q.text.length})`);
+      if (q.text.length > 140) errors.push(`${loc}: testo IT > 140 caratteri (${q.text.length})`);
       const norm = q.text.trim().toLowerCase();
-      if (seenTexts.has(norm)) errors.push(`${loc}: domanda duplicata`);
+      if (seenTexts.has(norm)) errors.push(`${loc}: domanda IT duplicata`);
       seenTexts.add(norm);
     }
 
     if (!Array.isArray(q.options) || q.options.length !== 4) {
-      errors.push(`${loc}: options deve avere esattamente 4 voci`);
+      errors.push(`${loc}: options IT deve avere esattamente 4 voci`);
     } else {
       const optSet = new Set();
       for (const opt of q.options) {
         if (typeof opt !== 'string' || opt.trim().length === 0) {
-          errors.push(`${loc}: opzione vuota`);
+          errors.push(`${loc}: opzione IT vuota`);
         } else {
-          if (opt.length > 40) errors.push(`${loc}: opzione > 40 caratteri ("${opt}")`);
+          if (opt.length > 68) errors.push(`${loc}: opzione IT > 68 caratteri ("${opt}")`);
           const lo = opt.trim().toLowerCase();
-          if (optSet.has(lo)) errors.push(`${loc}: opzione duplicata ("${opt}")`);
+          if (optSet.has(lo)) errors.push(`${loc}: opzione IT duplicata ("${opt}")`);
           optSet.add(lo);
+        }
+      }
+    }
+
+    const overlay = enMap[q.id] ?? {};
+    const textEn = String(q.text_en ?? overlay.text_en ?? '').trim();
+    const optsEn = q.options_en ?? overlay.options_en;
+
+    if (textEn.length < 10) {
+      errors.push(`${loc}: text_en mancante o troppo corto`);
+    } else if (textEn.length > 150) {
+      errors.push(`${loc}: text_en > 150 caratteri (${textEn.length})`);
+    }
+
+    if (!Array.isArray(optsEn) || optsEn.length !== 4) {
+      errors.push(`${loc}: options_en deve avere esattamente 4 voci`);
+    } else {
+      const enSet = new Set();
+      for (const opt of optsEn) {
+        if (typeof opt !== 'string' || opt.trim().length === 0) {
+          errors.push(`${loc}: opzione EN vuota`);
+        } else {
+          if (opt.length > 52) errors.push(`${loc}: opzione EN > 52 caratteri ("${opt}")`);
+          const lo = opt.trim().toLowerCase();
+          if (enSet.has(lo)) errors.push(`${loc}: opzione EN duplicata ("${opt}")`);
+          enSet.add(lo);
         }
       }
     }
@@ -127,6 +178,8 @@ function validateFile(filename, expectedTheme, isExtreme = false) {
       level: q.level,
       text: q.text.trim(),
       options: q.options.map((o) => o.trim()),
+      text_en: textEn,
+      options_en: Array.isArray(optsEn) ? optsEn.map((o) => String(o).trim()) : ['', '', '', ''],
       correct: q.correct,
       note: String(q.note ?? '').trim(),
     });
@@ -144,7 +197,7 @@ function validateFile(filename, expectedTheme, isExtreme = false) {
   console.log(`  ${filename}: basic=${counts.basic} medium=${counts.medium} advanced=${counts.advanced} extreme=${counts.extreme}`);
 }
 
-console.log('Validazione banca quiz Christmas Battle...');
+console.log('Validazione banca quiz bilingue (IT + EN-US) Christmas Battle...');
 for (const theme of THEMES) validateFile(`${theme}.json`, theme, false);
 validateFile('extreme.json', null, true);
 
@@ -154,7 +207,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`\nTOTALE VALIDATE: ${allQuestions.length} domande!`);
+console.log(`\nTOTALE VALIDATE (IT + EN-US): ${allQuestions.length} domande su ${THEMES.length} temi!`);
 
 const dist = [0, 0, 0, 0];
 for (const q of allQuestions) dist[q.correct] += 1;
@@ -164,7 +217,7 @@ console.log(`Distribuzione correct (0..3): ${dist.join(' / ')}`);
 mkdirSync(resolve(root, 'convex'), { recursive: true });
 const tsLines = [
   '// GENERATO AUTOMATICAMENTE da scripts/build-seed.mjs — NON modificare manualmente.',
-  `// Totale domande validate: ${allQuestions.length}`,
+  `// Totale domande bilingue validate (IT + EN-US): ${allQuestions.length} (${THEMES.length} temi)`,
   '',
   'export interface QuizQuestion {',
   '  id: string;',
@@ -172,6 +225,8 @@ const tsLines = [
   "  level: 'basic' | 'medium' | 'advanced' | 'extreme';",
   '  text: string;',
   '  options: [string, string, string, string];',
+  '  text_en: string;',
+  '  options_en: [string, string, string, string];',
   '  correct: number;',
   '  note: string;',
   '}',
@@ -187,9 +242,9 @@ writeFileSync(resolve(root, 'convex/quizBank.ts'), tsLines.join('\n'), 'utf8');
 
 // Generate readable docs/BANCA_QUIZ.md
 const md = [
-  '# CHRISTMAS BATTLE — Banca Quiz',
+  '# CHRISTMAS BATTLE — Banca Quiz Bilingue (IT + EN-US)',
   '',
-  `Totale domande validate: **${allQuestions.length}**`,
+  `Totale domande validate: **${allQuestions.length}** (${THEMES.length} categorie + Extreme)`,
   `Distribuzione posizioni corrette (A/B/C/D): \`${dist.join(' / ')}\``,
   '',
 ];
@@ -204,7 +259,7 @@ for (const theme of THEMES) {
     for (const q of lqs) {
       const letters = ['A', 'B', 'C', 'D'];
       md.push(
-        `- **\`${q.id}\`** ${q.text} — *Risposta:* **${letters[q.correct]}) ${q.options[q.correct]}** (alt: ${q.options.filter((_, i) => i !== q.correct).join(' | ')}) — _${q.note}_`,
+        `- **\`${q.id}\`** ${q.text} — *Risposta:* **${letters[q.correct]}) ${q.options[q.correct]}** | EN: _${q.text_en}_`,
       );
     }
     md.push('');
@@ -216,7 +271,7 @@ md.push('');
 for (const q of ex) {
   const letters = ['A', 'B', 'C', 'D'];
   md.push(
-    `- **\`${q.id}\`** [${THEME_LABELS[q.theme]}] ${q.text} — **${letters[q.correct]}) ${q.options[q.correct]}** — _${q.note}_`,
+    `- **\`${q.id}\`** [${THEME_LABELS[q.theme]}] ${q.text} — **${letters[q.correct]}) ${q.options[q.correct]}** | EN: _${q.text_en}_`,
   );
 }
 md.push('');

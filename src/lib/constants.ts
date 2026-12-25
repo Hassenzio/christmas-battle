@@ -85,6 +85,12 @@ export const THEME_META: Record<string, { label: string; emoji: string; color: s
   star_trek: { label: 'Star Trek', emoji: '🖖', color: '#3A56D4' },
   big_bang_theory: { label: 'The Big Bang Theory', emoji: '⚛️', color: '#E63946' },
   classici_napoletani: { label: 'Classici Napoletani', emoji: '🎸', color: '#F4A261' },
+  cocktail_alcolici: { label: 'Cocktail e Alcolici', emoji: '🍸', color: '#00BFA5' },
+  cucina_italiana: { label: 'Cucina Italiana', emoji: '🍝', color: '#2A9D5C' },
+  cucina_cubana: { label: 'Cucina Cubana', emoji: '🇨🇺', color: '#F77F00' },
+  musical: { label: 'Musical', emoji: '🎭', color: '#9D4EDD' },
+  citta_usa: { label: 'Città USA', emoji: '🗽', color: '#1D6FD6' },
+  storia_arte: { label: "Storia dell'arte", emoji: '🎨', color: '#FF4D8D' },
 };
 
 export const getThemeMeta = (theme: string) =>

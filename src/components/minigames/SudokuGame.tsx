@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { SudokuDef } from '../../data/minigames';
 import { haptics } from '../../lib/haptics';
+import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { QuizLevel } from '../../lib/types';
 
@@ -15,6 +16,7 @@ export function SudokuGame({
   disabled: boolean;
   onSolve: () => void;
 }) {
+  const { t } = useLang();
   const blankSet = useMemo(() => new Set(def.blanks[level].map(([r, c]) => `${r}-${c}`)), [def, level]);
   const [grid, setGrid] = useState<Array<Array<number | null>>>(() =>
     def.solution.map((row, r) => row.map((v, c) => (blankSet.has(`${r}-${c}`) ? null : v))),
@@ -48,7 +50,7 @@ export function SudokuGame({
   return (
     <div className="col" style={{ gap: 8, alignItems: 'center' }}>
       <div className="muted" style={{ fontSize: '0.76rem', textAlign: 'center' }}>
-        Ogni simbolo deve comparire <strong>1 sola volta</strong> per riga, colonna e blocco 2×2!
+        {t('Ogni simbolo deve comparire', 'Each symbol must appear')} <strong>{t('1 sola volta', 'once')}</strong> {t('per riga, colonna e blocco 2×2!', 'per row, column, and 2×2 box!')}
       </div>
 
       <div

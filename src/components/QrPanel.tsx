@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { buildJoinUrl } from '../lib/constants';
+import { useLang } from '../lib/i18n';
 
 export function QrPanel({ code }: { code: string }) {
+  const { t } = useLang();
   const joinUrl = buildJoinUrl(code);
   const [dataUrl, setDataUrl] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -39,7 +41,7 @@ export function QrPanel({ code }: { code: string }) {
   return (
     <div className="toy-card-light center col" style={{ alignItems: 'center', gap: 10 }}>
       <div className="pill" style={{ background: '#D62839', color: '#fff', fontSize: '0.88rem' }}>
-        SCANSIONA PER GIOCARE
+        {t('SCANSIONA PER GIOCARE', 'SCAN TO PLAY')}
       </div>
       {dataUrl ? (
         <img
@@ -55,17 +57,19 @@ export function QrPanel({ code }: { code: string }) {
         />
       ) : (
         <div style={{ inlineSize: 210, blockSize: 210, display: 'grid', placeItems: 'center' }}>
-          Generazione QR...
+          {t('Generazione QR...', 'Generating QR...')}
         </div>
       )}
       <div>
-        <div style={{ fontSize: '0.78rem', fontWeight: 700, opacity: 0.7 }}>CODICE PARTITA</div>
+        <div style={{ fontSize: '0.78rem', fontWeight: 700, opacity: 0.7 }}>
+          {t('CODICE PARTITA', 'GAME CODE')}
+        </div>
         <div className="txt-outline" style={{ fontSize: '2rem', color: '#D62839', letterSpacing: '0.16em' }}>
           {code}
         </div>
       </div>
       <button type="button" className="toy-btn toy-btn-blue" onClick={copy} style={{ inlineSize: '100%' }}>
-        {copied ? 'LINK COPIATO!' : 'COPIA LINK INVITO'}
+        {copied ? t('LINK COPIATO!', 'LINK COPIED!') : t('COPIA LINK INVITO', 'COPY INVITE LINK')}
       </button>
     </div>
   );

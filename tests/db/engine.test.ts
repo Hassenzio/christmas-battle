@@ -4,6 +4,7 @@ import { makeFunctionReference } from 'convex/server';
 import schema from '../../convex/schema';
 import * as gameMod from '../../convex/game';
 import { MINIGAME_CATALOG, MINIGAME_TYPES } from '../../convex/minigameCatalog';
+import { QUIZ_BANK } from '../../convex/quizBank';
 
 const modules = {
   '../../convex/game.ts': () => Promise.resolve(gameMod),
@@ -630,5 +631,55 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(masterSnap.game.phase).toBe('round_results');
     expect(masterSnap.game.qkey).toBeNull();
     expect(masterSnap.master_preview).toBeNull();
+  });
+
+  it('v3.0 bilingue: 16 temi, 729 domande con text_en e 4 options_en distinte + shuffle allineato', async () => {
+    const themes = new Set(QUIZ_BANK.map((q) => q.theme));
+    expect(themes.size).toBe(16);
+    for (const reqTheme of [
+      'cocktail_alcolici',
+      'cucina_italiana',
+      'cucina_cubana',
+      'musical',
+      'citta_usa',
+      'storia_arte',
+    ]) {
+      expect(themes.has(reqTheme)).toBe(true);
+    }
+    expect(QUIZ_BANK.length).toBe(729);
+    for (const q of QUIZ_BANK) {
+      expect(typeof q.text_en).toBe('string');
+      expect((q.text_en ?? '').trim().length).toBeGreaterThan(5);
+      expect(Array.isArray(q.options_en)).toBe(true);
+      expect(q.options_en?.length).toBe(4);
+      expect(new Set(q.options_en).size).toBe(4);
+    }
+
+    // Verifica che getSnapshot restituisca text_en e options_en coerenti con correct_index
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 1,
+      p_rounds_per_stage: 1,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: false,
+    })) as any;
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'basic' });
+    await t.mutation(fn.chooseLevel, { p_token: p2.token, p_level: 'basic' });
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+
+    const mSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    const v = mSnap.master_preview.variants.basic;
+    const cIdx = mSnap.master_preview.correct.basic;
+    expect(typeof v.text_en).toBe('string');
+    expect(v.text_en.length).toBeGreaterThan(5);
+    expect(v.options_en.length).toBe(4);
+    const orig = QUIZ_BANK.find((q) => q.text === v.text);
+    expect(orig).toBeDefined();
+    expect(v.options_en[cIdx]).toBe(orig!.options_en[orig!.correct]);
   });
 });

@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Confetti } from '../Confetti';
-import { ALL_MINIGAMES, type AnyMinigameDef, type UnoCard, type UnoColor } from '../../data/minigames';
-import { assetUrl, LEVEL_META, portraitUrl } from '../../lib/constants';
+import { ALL_MINIGAMES, localizeMinigame, type AnyMinigameDef, type UnoCard, type UnoColor } from '../../data/minigames';
+import { assetUrl, portraitUrl } from '../../lib/constants';
 import { remainingMs } from '../../lib/clock';
 import { haptics } from '../../lib/haptics';
+import { locLevel, useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { Character, MyAnswer, QuizLevel } from '../../lib/types';
 import { CrucipuzzleGame } from './CrucipuzzleGame';
 import { ImpiccatoGame } from './ImpiccatoGame';
 import { IndovinaChiGame } from './IndovinaChiGame';
+import { MinigameDemo } from './MinigameDemo';
 import { PuzzleGame } from './PuzzleGame';
 import { SequenzaGame } from './SequenzaGame';
 import { SudokuGame } from './SudokuGame';
@@ -206,13 +208,22 @@ export function MinigameHost({
   onSubmit,
   busy = false,
 }: MinigameHostProps) {
-  const def = ALL_MINIGAMES[minigameId];
+  const { lang, t } = useLang();
+  const rawDef = ALL_MINIGAMES[minigameId];
+  const def = rawDef ? localizeMinigame(rawDef, lang) : undefined;
   const effectiveDeadlineIso = openedAt
     ? new Date(new Date(openedAt).getTime() + allowedMs).toISOString()
     : null;
   const [rem, setRem] = useState(() => remainingMs(effectiveDeadlineIso));
+  const [demoDone, setDemoDone] = useState(false);
   const submittedRef = useRef(false);
   const lastSecRef = useRef(99);
+
+  useEffect(() => {
+    setDemoDone(false);
+  }, [minigameId]);
+
+  const finishDemo = useCallback(() => setDemoDone(true), []);
 
   useEffect(() => {
     submittedRef.current = Boolean(myAnswer);
@@ -254,7 +265,7 @@ export function MinigameHost({
   }, [effectiveDeadlineIso, closed, myAnswer, finishOnce]);
 
   if (!def) {
-    return <div className="toy-card center">Mini-game non trovato ({minigameId})</div>;
+    return <div className="toy-card center">{t('Mini-game non trovato', 'Mini-game not found')} ({minigameId})</div>;
   }
 
   const pct = Math.max(0, Math.min(1, rem / Math.max(1, allowedMs)));
@@ -274,12 +285,12 @@ export function MinigameHost({
           <span
             className="pill"
             style={{
-              background: LEVEL_META[level].color,
+              background: locLevel(level, lang).color,
               color: level === 'medium' ? '#0A1428' : '#fff',
               fontSize: '0.7rem',
             }}
           >
-            {LEVEL_META[level].label} · {LEVEL_META[level].points}
+            {locLevel(level, lang).label} · {locLevel(level, lang).points}
           </span>
         </div>
 
@@ -355,12 +366,12 @@ export function MinigameHost({
           <div style={{ fontSize: '2rem' }}>{solved ? '🏆' : '⏰'}</div>
           <strong>
             {solved
-              ? `RISOLTO in ${((myAnswer?.elapsed_ms ?? 0) / 1000).toFixed(2)} s!`
-              : 'Tempo scaduto o non risolto!'}
+              ? `${t('RISOLTO in', 'SOLVED in')} ${((myAnswer?.elapsed_ms ?? 0) / 1000).toFixed(2)} s!`
+              : t('Tempo scaduto o non risolto!', "Time's up or unsolved!")}
           </strong>
           {solved && myAnswer?.minidoni !== null && (
             <span className="pill" style={{ background: '#0A1428', color: '#FFE98A' }}>
-              +{Number(myAnswer?.minidoni ?? 0).toLocaleString('it-IT')} minidoni
+              +{Number(myAnswer?.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} {t('minidoni', 'mini-gifts')}
             </span>
           )}
           {closed ? (
@@ -375,16 +386,18 @@ export function MinigameHost({
               }}
             >
               <strong style={{ fontSize: '0.8rem', color: '#FFE98A', letterSpacing: '0.04em' }}>
-                ✓ SOLUZIONE CORRETTA
+                ✓ {t('SOLUZIONE CORRETTA', 'CORRECT SOLUTION')}
               </strong>
               <MinigameSolution def={def} level={level} characters={characters} />
             </div>
           ) : (
             <span style={{ fontSize: '0.76rem', opacity: 0.92, marginTop: 4 }}>
-              Attendi la chiusura per vedere la soluzione...
+              {t('Attendi la chiusura per vedere la soluzione...', 'Wait for closing to view the solution...')}
             </span>
           )}
         </div>
+      ) : !demoDone ? (
+        <MinigameDemo type={def.type} title={def.title} onDone={finishDemo} />
       ) : (
         <>
           {def.type === 'trova_differenza' && (

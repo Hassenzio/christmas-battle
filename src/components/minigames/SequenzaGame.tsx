@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { SequenzaDef } from '../../data/minigames';
 import { haptics } from '../../lib/haptics';
+import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { QuizLevel } from '../../lib/types';
 
@@ -27,6 +28,7 @@ export function SequenzaGame({
   disabled: boolean;
   onSolve: () => void;
 }) {
+  const { t } = useLang();
   const correct = def.items[level];
   const pool = useMemo(() => deterministicShuffle(correct), [correct]);
   const [picked, setPicked] = useState<string[]>([]);
@@ -68,7 +70,7 @@ export function SequenzaGame({
         }}
       >
         <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#7BDFF2' }}>
-          Sequenza ({picked.length}/{correct.length}):
+          {t('Sequenza', 'Sequence')} ({picked.length}/{correct.length}):
         </div>
         <div className="row" style={{ flexWrap: 'wrap', gap: 5 }}>
           {picked.map((p, i) => (
@@ -76,7 +78,7 @@ export function SequenzaGame({
               {i + 1}. {p}
             </span>
           ))}
-          {picked.length === 0 && <span className="muted" style={{ fontSize: '0.74rem' }}>Tocca il 1° elemento qui sotto!</span>}
+          {picked.length === 0 && <span className="muted" style={{ fontSize: '0.74rem' }}>{t('Tocca il 1° elemento qui sotto!', 'Tap the 1st item below!')}</span>}
         </div>
       </div>
 

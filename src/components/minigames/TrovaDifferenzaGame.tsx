@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { TrovaDiffDef } from '../../data/minigames';
 import { haptics } from '../../lib/haptics';
+import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { QuizLevel } from '../../lib/types';
 
@@ -15,6 +16,7 @@ export function TrovaDifferenzaGame({
   disabled: boolean;
   onSolve: () => void;
 }) {
+  const { t } = useLang();
   const diffCount = level === 'basic' ? 2 : level === 'medium' ? 3 : 4;
   const targetItems = def.items.slice(0, diffCount);
   const [found, setFound] = useState<string[]>([]);
@@ -33,7 +35,7 @@ export function TrovaDifferenzaGame({
   return (
     <div className="col" style={{ gap: 8 }}>
       <div className="row-between" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-        <span>Trova <strong>{diffCount}</strong> differenze nella scena sotto!</span>
+        <span>{t('Trova', 'Find')} <strong>{diffCount}</strong> {t('differenze nella scena sotto!', 'differences in the scene below!')}</span>
         <span className="pill" style={{ background: '#2A9D5C', fontSize: '0.7rem' }}>
           {found.length} / {diffCount}
         </span>
@@ -49,10 +51,10 @@ export function TrovaDifferenzaGame({
           background: def.bg,
           overflow: 'clip',
         }}
-        aria-label="Immagine originale"
+        aria-label={t('Immagine originale', 'Original scene')}
       >
         <span className="pill" style={{ position: 'absolute', top: 4, left: 4, fontSize: '0.62rem', padding: '1px 6px' }}>
-          ORIGINALE
+          {t('ORIGINALE', 'ORIGINAL')}
         </span>
         {def.decoy.map((d, i) => (
           <span
@@ -98,10 +100,10 @@ export function TrovaDifferenzaGame({
           background: def.bg,
           overflow: 'clip',
         }}
-        aria-label="Tocca le differenze qui"
+        aria-label={t('Tocca le differenze qui', 'Tap differences here')}
       >
         <span className="pill" style={{ position: 'absolute', top: 4, left: 4, background: '#D62839', fontSize: '0.62rem', padding: '1px 6px', zIndex: 2 }}>
-          TOCCA LE DIFFERENZE
+          {t('TOCCA LE DIFFERENZE', 'TAP THE DIFFERENCES')}
         </span>
         {def.decoy.map((d, i) => (
           <span

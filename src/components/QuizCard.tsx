@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Confetti } from './Confetti';
-import { getThemeMeta, LEVEL_META } from '../lib/constants';
 import { remainingMs, serverNowMs } from '../lib/clock';
 import { haptics } from '../lib/haptics';
+import { locLevel, locTheme, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
 import type { AnyLevel, LiveQuestion, MyAnswer, QuizLevel } from '../lib/types';
 
@@ -58,9 +58,13 @@ export function QuizCard({
     return () => window.clearInterval(id);
   }, [effectiveDeadlineIso, closed, myAnswer]);
 
+  const { lang, t } = useLang();
   const variant = question.variants?.[level];
-  const tMeta = getThemeMeta(question.theme);
+  const tMeta = locTheme(question.theme, lang);
   const revealedCorrect = question.correct_reveal?.[level];
+  const displayText = lang === 'en' && variant?.text_en ? variant.text_en : variant?.text;
+  const displayOptions: string[] =
+    lang === 'en' && Array.isArray(variant?.options_en) ? variant.options_en : variant?.options ?? [];
   const pct = Math.max(0, Math.min(1, rem / Math.max(1, allowedMs)));
   const secsDisplay = Math.ceil(rem / 1000);
   const showBoost = question.kind === 'normal' && Boolean(boostActive) && allowedMs !== baseDurationMs;
@@ -71,11 +75,13 @@ export function QuizCard({
       <div className="toy-card col center" style={{ gap: 12, paddingBlock: 22 }}>
         <div style={{ fontSize: '3rem' }} aria-hidden="true">⚡</div>
         <h2 className="txt-outline-lg" style={{ fontSize: '1.5rem', color: '#7BDFF2' }}>
-          SINGLE-SHOT IN CORSO!
+          {t('SINGLE-SHOT IN CORSO!', 'SINGLE-SHOT LIVE!')}
         </h2>
         <p className="muted">
-          Gli altri stanno rispondendo alla tua domanda <strong>EXTREME</strong> ({secsDisplay} s).
-          Chi sbaglia ti regala fino a 3 PREMIO, chi indovina ti regala 1 MANA!
+          {t(
+            `Gli altri stanno rispondendo alla tua domanda EXTREME (${secsDisplay} s). Chi sbaglia ti regala fino a 3 PREMIO, chi indovina ti regala 1 MANA!`,
+            `Others are answering your EXTREME question (${secsDisplay}s). Wrong answers grant up to 3 PRIZE, right answers grant 1 MANA!`,
+          )}
         </p>
       </div>
     );
@@ -84,7 +90,7 @@ export function QuizCard({
   const levelColor =
     question.kind === 'shot'
       ? '#0096C7'
-      : LEVEL_META[level as QuizLevel]?.color ?? '#D62839';
+      : locLevel(level as QuizLevel, lang)?.color ?? '#D62839';
   const levelTextColor = level === 'medium' || question.kind === 'shot' ? '#0A1428' : '#FFFFFF';
   const showOutcome = closed && myAnswer !== null && myAnswer.correct !== null;
 
@@ -102,7 +108,7 @@ export function QuizCard({
           >
             {question.kind === 'shot'
               ? '⚡ EXTREME'
-              : `${LEVEL_META[level as QuizLevel]?.label ?? level} · ${LEVEL_META[level as QuizLevel]?.points ?? ''}`}
+              : `${locLevel(level as QuizLevel, lang)?.label ?? level} · ${locLevel(level as QuizLevel, lang)?.points ?? ''}`}
           </span>
           <span className="pill" style={{ fontSize: '0.7rem' }}>
             {tMeta.emoji} {tMeta.label}
@@ -180,12 +186,12 @@ export function QuizCard({
         }}
       >
         <p style={{ fontSize: '1.12rem', fontWeight: 700, lineHeight: 1.3 }}>
-          {variant?.text ?? 'Caricamento domanda...'}
+          {displayText ?? t('Caricamento domanda...', 'Loading question...')}
         </p>
       </div>
 
       <div className="col" style={{ gap: 9 }}>
-        {(variant?.options ?? []).map((opt: string, idx: number) => {
+        {displayOptions.map((opt: string, idx: number) => {
           const isMine = myAnswer?.choice === idx;
           const isCorrectOpt = revealedCorrect === idx;
           let cls = 'quiz-opt';
@@ -234,19 +240,19 @@ export function QuizCard({
         >
           {!showOutcome ? (
             <span>
-              ✓ Risposta registrata! ({(myAnswer.elapsed_ms / 1000).toFixed(2)} s) — Attendi la chiusura...
+              ✓ {t('Risposta registrata!', 'Answer locked in!')} ({(myAnswer.elapsed_ms / 1000).toFixed(2)} s) — {t('Attendi la chiusura...', 'Waiting to close...')}
             </span>
           ) : myAnswer.correct ? (
             <span>
-              🎉 ESATTO! {(myAnswer.elapsed_ms / 1000).toFixed(2)} s
+              🎉 {t('ESATTO!', 'CORRECT!')} {(myAnswer.elapsed_ms / 1000).toFixed(2)} s
               {question.kind === 'normal'
-                ? ` · +${Number(myAnswer.minidoni ?? 0).toLocaleString('it-IT')} minidoni`
-                : ' · +1 MANA donato al caster'}
+                ? ` · +${Number(myAnswer.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} ${t('minidoni', 'mini-gifts')}`
+                : t(' · +1 MANA donato al caster', ' · +1 MANA gifted to caster')}
             </span>
           ) : (
             <span>
-              😅 {myAnswer.choice === null ? 'Tempo scaduto!' : 'Risposta errata!'}{' '}
-              {question.kind === 'normal' ? '0 minidoni' : 'Perdi fino a 3 PREMIO'}
+              😅 {myAnswer.choice === null ? t('Tempo scaduto!', "Time's up!") : t('Risposta errata!', 'Wrong answer!')}{' '}
+              {question.kind === 'normal' ? t('0 minidoni', '0 mini-gifts') : t('Perdi fino a 3 PREMIO', 'Lose up to 3 PRIZE')}
             </span>
           )}
         </div>

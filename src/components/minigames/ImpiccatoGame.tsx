@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { ImpiccatoDef } from '../../data/minigames';
 import { haptics } from '../../lib/haptics';
+import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { QuizLevel } from '../../lib/types';
 
-const ALPHA = 'ABCDEFGHILMNOPQRSTUVZ'.split('');
+const ALPHA_IT = 'ABCDEFGHILMNOPQRSTUVZ'.split('');
+const ALPHA_EN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 export function ImpiccatoGame({
   def,
@@ -19,6 +21,8 @@ export function ImpiccatoGame({
   onSolve: () => void;
   onFail: () => void;
 }) {
+  const { lang } = useLang();
+  const ALPHA = lang === 'en' ? ALPHA_EN : ALPHA_IT;
   const cfg = def.words[level];
   const target = cfg.word.toUpperCase();
   const [guessed, setGuessed] = useState<string[]>([]);

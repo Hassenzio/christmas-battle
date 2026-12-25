@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { PuzzleDef } from '../../data/minigames';
 import { assetUrl } from '../../lib/constants';
 import { haptics } from '../../lib/haptics';
+import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { QuizLevel } from '../../lib/types';
 
@@ -28,6 +29,7 @@ export function PuzzleGame({
   disabled: boolean;
   onSolve: () => void;
 }) {
+  const { t } = useLang();
   const cols = level === 'basic' ? 2 : 3;
   const rows = level === 'advanced' ? 3 : 2;
   const total = cols * rows;
@@ -60,7 +62,7 @@ export function PuzzleGame({
   return (
     <div className="col center" style={{ gap: 8 }}>
       <div className="muted" style={{ fontSize: '0.76rem', textAlign: 'center' }}>
-        Tocca 2 tessere per scambiarle e ricomporre <strong>{def.label}</strong>!
+        {t('Tocca 2 tessere per scambiarle e ricomporre', 'Tap 2 tiles to swap and rebuild')} <strong>{def.label}</strong>!
       </div>
 
       <div
@@ -89,7 +91,7 @@ export function PuzzleGame({
               type="button"
               disabled={disabled}
               onClick={() => tapTile(pos)}
-              aria-label={`Tessera ${pos + 1}`}
+              aria-label={`${t('Tessera', 'Tile')} ${pos + 1}`}
               style={{
                 aspectRatio: '4 / 3',
                 borderRadius: 6,

@@ -22,6 +22,12 @@ const THEMES = [
   'star_trek',
   'big_bang_theory',
   'classici_napoletani',
+  'cocktail_alcolici',
+  'cucina_italiana',
+  'cucina_cubana',
+  'musical',
+  'citta_usa',
+  'storia_arte',
 ];
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -295,10 +301,10 @@ async function generateRoundPlan(
   let roundSeq = 0;
   for (let stage = 1; stage <= cfg.stagesCount; stage++) {
     for (let round = 1; round <= cfg.roundsPerStage; round++) {
-      const offset = (roundSeq * cfg.quizzesPerRound) % 10;
+      const offset = (roundSeq * cfg.quizzesPerRound) % THEMES.length;
       roundSeq += 1;
       for (let qIndex = 1; qIndex <= cfg.quizzesPerRound; qIndex++) {
-        const theme = THEMES[(offset + qIndex - 1) % 10];
+        const theme = THEMES[(offset + qIndex - 1) % THEMES.length];
         const qb = pickQuestion(theme, 'basic', used);
         const qm = pickQuestion(theme, 'medium', used);
         const qa = pickQuestion(theme, 'advanced', used);
@@ -319,9 +325,9 @@ async function generateRoundPlan(
     }
   }
   if (cfg.includeFinal) {
-    const offset = (roundSeq * cfg.quizzesPerRound) % 10;
+    const offset = (roundSeq * cfg.quizzesPerRound) % THEMES.length;
     for (let qIndex = 1; qIndex <= cfg.quizzesPerRound; qIndex++) {
-      const theme = THEMES[(offset + qIndex - 1) % 10];
+      const theme = THEMES[(offset + qIndex - 1) % THEMES.length];
       const qb = pickQuestion(theme, 'basic', used);
       const qm = pickQuestion(theme, 'medium', used);
       const qa = pickQuestion(theme, 'advanced', used);
@@ -357,7 +363,12 @@ async function buildNormalVariants(ctx: QCtx | MCtx, gameId: Id<'games'>, stage:
     return {
       theme: plan.theme,
       variants: {
-        advanced: { text: qa.text, options: applyOrder(qa.options, plan.opt_order_advanced) },
+        advanced: {
+          text: qa.text,
+          options: applyOrder(qa.options, plan.opt_order_advanced),
+          text_en: qa.text_en,
+          options_en: applyOrder(qa.options_en, plan.opt_order_advanced),
+        },
       },
       correct: {
         advanced: mappedCorrect(qa.correct, plan.opt_order_advanced),
@@ -367,9 +378,24 @@ async function buildNormalVariants(ctx: QCtx | MCtx, gameId: Id<'games'>, stage:
   return {
     theme: plan.theme,
     variants: {
-      basic: { text: qb.text, options: applyOrder(qb.options, plan.opt_order_basic) },
-      medium: { text: qm.text, options: applyOrder(qm.options, plan.opt_order_medium) },
-      advanced: { text: qa.text, options: applyOrder(qa.options, plan.opt_order_advanced) },
+      basic: {
+        text: qb.text,
+        options: applyOrder(qb.options, plan.opt_order_basic),
+        text_en: qb.text_en,
+        options_en: applyOrder(qb.options_en, plan.opt_order_basic),
+      },
+      medium: {
+        text: qm.text,
+        options: applyOrder(qm.options, plan.opt_order_medium),
+        text_en: qm.text_en,
+        options_en: applyOrder(qm.options_en, plan.opt_order_medium),
+      },
+      advanced: {
+        text: qa.text,
+        options: applyOrder(qa.options, plan.opt_order_advanced),
+        text_en: qa.text_en,
+        options_en: applyOrder(qa.options_en, plan.opt_order_advanced),
+      },
     },
     correct: {
       basic: mappedCorrect(qb.correct, plan.opt_order_basic),
@@ -549,7 +575,12 @@ export const getSnapshot = queryGeneric({
               kind: 'shot',
               theme: sq.theme,
               variants: {
-                extreme: { text: sq.text, options: applyOrder(sq.options, shot.opt_order) },
+                extreme: {
+                  text: sq.text,
+                  options: applyOrder(sq.options, shot.opt_order),
+                  text_en: sq.text_en,
+                  options_en: applyOrder(sq.options_en, shot.opt_order),
+                },
               },
               correct: {
                 extreme: mappedCorrect(sq.correct, shot.opt_order),
@@ -1720,7 +1751,14 @@ async function executePowerEvent(
       qkey,
       kind: 'shot',
       theme: picked.theme,
-      variants: { extreme: { text: picked.text, options: applyOrder(picked.options, order) } },
+      variants: {
+        extreme: {
+          text: picked.text,
+          options: applyOrder(picked.options, order),
+          text_en: picked.text_en,
+          options_en: applyOrder(picked.options_en, order),
+        },
+      },
       correct_reveal: null,
     });
     await ctx.db.patch(game._id, {
@@ -2016,7 +2054,14 @@ export const masterCloseShot = mutationGeneric({
       qkey: game.qkey,
       kind: 'shot',
       theme: qobj.theme,
-      variants: { extreme: { text: qobj.text, options: applyOrder(qobj.options, shot.opt_order) } },
+      variants: {
+        extreme: {
+          text: qobj.text,
+          options: applyOrder(qobj.options, shot.opt_order),
+          text_en: qobj.text_en,
+          options_en: applyOrder(qobj.options_en, shot.opt_order),
+        },
+      },
       correct_reveal: { extreme: corrIdx },
     });
     await ctx.db.patch(ev._id, {

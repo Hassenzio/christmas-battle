@@ -4,6 +4,7 @@ import { avatarUrl, portraitUrl } from '../lib/constants';
 import { haptics } from '../lib/haptics';
 import { sfx } from '../lib/sfx';
 import { Confetti } from './Confetti';
+import { useLang } from '../lib/i18n';
 import type { Character, Player, RoundStat } from '../lib/types';
 
 interface RevealCeremonyProps {
@@ -25,6 +26,7 @@ export function RevealCeremony({
   characters,
   roundStats,
 }: RevealCeremonyProps) {
+  const { lang, t } = useLang();
   const cardRef = useRef<HTMLDivElement | null>(null);
 
   const ordered = useMemo(() => {
@@ -36,7 +38,7 @@ export function RevealCeremony({
           p,
           ch: characters.find((c) => c.id === p.character_id),
           pos: st?.rank ?? idx + 1,
-          scoreLabel: `${Number(st?.minidoni ?? 0).toLocaleString('it-IT')} minidoni`,
+          scoreLabel: `${Number(st?.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} ${lang === 'en' ? 'mini-gifts' : 'minidoni'}`,
           timeLabel: `${((st?.total_ms ?? 0) / 1000).toFixed(2)} s`,
           gainLabel: st ? `+${st.premio_gain} 🎁 ${st.mana_gain > 0 ? `· +${st.mana_gain} ⚡` : '· 0 ⚡'}` : '',
         }));
@@ -47,11 +49,11 @@ export function RevealCeremony({
         p,
         ch: characters.find((c) => c.id === p.character_id),
         pos: idx + 1,
-        scoreLabel: `${p.premio} punti PREMIO`,
+        scoreLabel: `${p.premio} ${lang === 'en' ? 'PRIZE points' : 'punti PREMIO'}`,
         timeLabel: `⚡ ${p.mana} MANA`,
-        gainLabel: idx < 3 ? ['CAMPIONE!', '2° POSTO!', '3° POSTO!'][idx] : '',
+        gainLabel: idx < 3 ? (lang === 'en' ? ['CHAMPION!', '2ND PLACE!', '3RD PLACE!'][idx] : ['CAMPIONE!', '2° POSTO!', '3° POSTO!'][idx]) : '',
       }));
-  }, [kind, players, characters, roundStats]);
+  }, [kind, players, characters, roundStats, lang]);
 
   const n = ordered.length;
   const hasExplicitIds = Array.isArray(revealedPlayerIds) && revealedPlayerIds.length > 0;
@@ -107,10 +109,10 @@ export function RevealCeremony({
 
   const title =
     kind === 'final'
-      ? '🏆 PODIO FINALE'
+      ? t('🏆 PODIO FINALE', '🏆 FINAL PODIUM')
       : kind === 'overall'
-        ? '📊 CLASSIFICA GENERALE'
-        : '🎭 SVELAMENTO MANCHE';
+        ? t('📊 CLASSIFICA GENERALE', '📊 OVERALL STANDINGS')
+        : t('🎭 SVELAMENTO MANCHE', '🎭 ROUND REVEAL');
 
   return (
     <div className="col" style={{ gap: 12 }}>
@@ -132,12 +134,12 @@ export function RevealCeremony({
         >
           <div style={{ fontSize: '3.2rem' }} className="float-slow" aria-hidden="true">🥁</div>
           <h2 className="txt-outline-lg" style={{ fontSize: '1.65rem', color: '#FFE98A' }}>
-            Rullo di tamburi...
+            {t('Rullo di tamburi...', 'Drumroll please...')}
           </h2>
           <p className="muted">
             {revealOrder === 'top_down'
-              ? `Il Master sta per svelare la classifica dal 1° al ${n}° posto!`
-              : `Il Master sta per svelare la classifica dal ${n}° al 1° posto!`}
+              ? t(`Il Master sta per svelare la classifica dal 1° al ${n}° posto!`, `Host is revealing standings from 1st to #${n}!`)
+              : t(`Il Master sta per svelare la classifica dal ${n}° al 1° posto!`, `Host is revealing standings from #${n} to 1st!`)}
           </p>
         </div>
       ) : (
@@ -170,7 +172,7 @@ export function RevealCeremony({
               fontSize: isWinner ? '1rem' : '0.88rem',
             }}
           >
-            {latest.pos}° POSTO
+            {lang === 'en' ? `#${latest.pos} PLACE` : `${latest.pos}° POSTO`}
           </div>
 
           <img

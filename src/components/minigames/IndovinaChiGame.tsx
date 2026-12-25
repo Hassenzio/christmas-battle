@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { IndovinaChiDef } from '../../data/minigames';
 import { portraitUrl } from '../../lib/constants';
 import { haptics } from '../../lib/haptics';
+import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { Character, CharacterId, QuizLevel } from '../../lib/types';
 
@@ -20,6 +21,7 @@ export function IndovinaChiGame({
   onSolve: () => void;
   onFail: () => void;
 }) {
+  const { t } = useLang();
   const [tries, setTries] = useState(0);
   const [eliminated, setEliminated] = useState<CharacterId[]>([]);
   const maxTries = level === 'basic' ? 3 : level === 'medium' ? 2 : 1;
@@ -42,9 +44,9 @@ export function IndovinaChiGame({
   return (
     <div className="col" style={{ gap: 8 }}>
       <div className="row-between" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-        <span>Chi è il personaggio segreto?</span>
+        <span>{t('Chi è il personaggio segreto?', 'Who is the mystery character?')}</span>
         <span className="pill" style={{ background: '#D62839', fontSize: '0.7rem' }}>
-          Tentativi: {maxTries - tries}/{maxTries}
+          {t('Tentativi:', 'Tries:')} {maxTries - tries}/{maxTries}
         </span>
       </div>
 

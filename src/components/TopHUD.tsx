@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { getStageMeta, portraitUrl } from '../lib/constants';
+import { portraitUrl } from '../lib/constants';
+import { LanguageToggle, locStage, useLang } from '../lib/i18n';
 import { isMuted, toggleMute } from '../lib/sfx';
 import type { Character, Game, MeInfo, RoundStat } from '../lib/types';
 
@@ -12,7 +13,7 @@ interface TopHUDProps {
   onOpenRules?: () => void;
 }
 
-const PHASE_LABEL: Record<Game['phase'], string> = {
+const PHASE_LABEL_IT: Record<Game['phase'], string> = {
   lobby: 'IN ATTESA',
   round_intro: 'PRONTI',
   question_prep: 'SCEGLI!',
@@ -26,11 +27,27 @@ const PHASE_LABEL: Record<Game['phase'], string> = {
   finished: 'FINALE',
 };
 
+const PHASE_LABEL_EN: Record<Game['phase'], string> = {
+  lobby: 'WAITING',
+  round_intro: 'READY',
+  question_prep: 'PICK!',
+  question_live: 'LIVE',
+  question_closed: 'CLOSED',
+  round_results: 'RESULTS',
+  mana_window: 'MANA!',
+  power_playing: 'POWER!',
+  overall_reveal: 'OVERALL',
+  final_ceremony: 'PODIUM!',
+  finished: 'FINAL',
+};
+
 export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRules }: TopHUDProps) {
+  const { lang, t } = useLang();
   const [muted, setMuted] = useState(isMuted());
   const [popKey, setPopKey] = useState<{ premio: number; mini: number; mana: number }>({ premio: 0, mini: 0, mana: 0 });
   const prevRef = useRef({ premio: me.premio, mini: myRoundStat?.minidoni ?? 0, mana: me.mana });
-  const stage = getStageMeta(game.stage);
+  const stage = locStage(game.stage, lang);
+  const PHASE_LABEL = lang === 'en' ? PHASE_LABEL_EN : PHASE_LABEL_IT;
   const threshold = Math.max(6, game.mana_threshold ?? 10);
   const manaPct = Math.min(100, (me.mana / threshold) * 100);
   const manaCharged = me.mana >= threshold;
@@ -93,7 +110,7 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
               background: game.phase === 'question_live' ? '#D62839' : stage.color,
             }}
           >
-            {game.stage === 6 ? 'FIN' : `T${game.stage}·M${game.round}`} · {PHASE_LABEL[game.phase]}
+            {game.stage === 6 ? 'FIN' : `${lang === 'en' ? 'S' : 'T'}${game.stage}·${lang === 'en' ? 'R' : 'M'}${game.round}`} · {PHASE_LABEL[game.phase]}
           </span>
         </div>
 
@@ -125,15 +142,16 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
         </div>
       </div>
 
-      <div className="row" style={{ gap: 4 }}>
+      <div className="row" style={{ gap: 3 }}>
+        <LanguageToggle compact />
         {onOpenRules && (
           <button
             type="button"
             className="hud-icon-btn"
             style={{ minInlineSize: 40, minBlockSize: 40 }}
             onClick={onOpenRules}
-            aria-label="Regolamento e guida di gioco"
-            title="Regolamento"
+            aria-label={t('Regolamento e guida di gioco', 'Rules and game guide')}
+            title={t('Regolamento', 'Rules')}
           >
             <span style={{ fontSize: '1.1rem' }} aria-hidden="true">
               📖
@@ -145,7 +163,7 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
           className="hud-icon-btn"
           style={{ minInlineSize: 40, minBlockSize: 40 }}
           onClick={() => setMuted(toggleMute())}
-          aria-label={muted ? 'Attiva audio' : 'Disattiva audio'}
+          aria-label={muted ? t('Attiva audio', 'Unmute audio') : t('Disattiva audio', 'Mute audio')}
         >
           <span style={{ fontSize: '1.1rem' }} aria-hidden="true">
             {muted ? '🔇' : '🔊'}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { UnoCard, UnoColor, UnoDef } from '../../data/minigames';
 import { haptics } from '../../lib/haptics';
+import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { QuizLevel } from '../../lib/types';
 
@@ -26,6 +27,7 @@ export function UnoGame({
   disabled: boolean;
   onSolve: () => void;
 }) {
+  const { t } = useLang();
   const need = def.needPlays[level];
   const [top, setTop] = useState<UnoCard>(def.topCard);
   const [hand, setHand] = useState<UnoCard[]>(def.hand);
@@ -53,7 +55,7 @@ export function UnoGame({
   return (
     <div className="col center" style={{ gap: 10 }}>
       <div className="row-between" style={{ inlineSize: '100%', fontSize: '0.78rem', fontWeight: 700 }}>
-        <span>Gioca <strong>{need}</strong> carte valide (stesso colore o simbolo)!</span>
+        <span>{t('Gioca', 'Play')} <strong>{need}</strong> {t('carte valide (stesso colore o simbolo)!', 'matching cards (same color or symbol)!')}</span>
         <span className="pill" style={{ background: '#2A9D5C', fontSize: '0.7rem' }}>
           {played} / {need}
         </span>
@@ -74,7 +76,7 @@ export function UnoGame({
           fontFamily: 'var(--cb-font-display)',
           fontSize: '2.1rem',
         }}
-        aria-label={`Carta sul tavolo: ${top.color} ${top.value}`}
+        aria-label={`${t('Carta sul tavolo:', 'Top card:')} ${top.color} ${top.value}`}
       >
         {top.value}
       </div>
