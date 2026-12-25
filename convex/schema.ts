@@ -1,0 +1,168 @@
+import { defineSchema, defineTable } from 'convex/server';
+import { v } from 'convex/values';
+
+export default defineSchema({
+  games: defineTable({
+    code: v.string(),
+    phase: v.union(
+      v.literal('lobby'),
+      v.literal('round_intro'),
+      v.literal('question_prep'),
+      v.literal('question_live'),
+      v.literal('question_closed'),
+      v.literal('round_results'),
+      v.literal('mana_window'),
+      v.literal('power_playing'),
+      v.literal('overall_reveal'),
+      v.literal('final_ceremony'),
+      v.literal('finished'),
+    ),
+    stage: v.number(),
+    round: v.number(),
+    q_index: v.number(),
+    q_kind: v.union(v.literal('normal'), v.literal('shot')),
+    qkey: v.union(v.string(), v.null()),
+    shot_seq: v.number(),
+    q_prep_deadline: v.union(v.number(), v.null()),
+    q_opened_at: v.union(v.number(), v.null()),
+    q_deadline: v.union(v.number(), v.null()),
+    reveal_kind: v.union(v.literal('round'), v.literal('overall'), v.literal('final'), v.null()),
+    reveal_step: v.number(),
+    mana_window_seq: v.number(),
+    mana_window_until: v.union(v.number(), v.null()),
+    last_mana_round_key: v.union(v.string(), v.null()),
+    boost_player_id: v.union(v.string(), v.null()),
+    boost_round_key: v.union(v.string(), v.null()),
+    current_power_event_id: v.union(v.string(), v.null()),
+    prev_phase: v.union(v.string(), v.null()),
+    prev_reveal_kind: v.union(v.literal('round'), v.literal('overall'), v.literal('final'), v.null()),
+    prev_reveal_step: v.union(v.number(), v.null()),
+    paused: v.boolean(),
+    paused_at: v.union(v.number(), v.null()),
+    completed_rounds: v.number(),
+    created_at: v.number(),
+    updated_at: v.number(),
+    // Campi server-only: MAI restituiti dalle query pubbliche
+    master_token: v.string(),
+    pin_salt: v.string(),
+    pin_hash: v.string(),
+    failed_attempts: v.number(),
+    locked_until: v.union(v.number(), v.null()),
+  })
+    .index('by_code', ['code'])
+    .index('by_master_token', ['master_token']),
+
+  players: defineTable({
+    game_id: v.id('games'),
+    character_id: v.string(),
+    premio: v.number(),
+    mana: v.number(),
+    connected: v.boolean(),
+    last_seen: v.number(),
+    power_used_window: v.union(v.number(), v.null()),
+    answered_qkey: v.union(v.string(), v.null()),
+    chosen_level_qkey: v.union(v.string(), v.null()),
+    // Token privato server-only: MAI restituito nello snapshot pubblico
+    token: v.string(),
+  })
+    .index('by_game', ['game_id'])
+    .index('by_game_char', ['game_id', 'character_id'])
+    .index('by_token', ['token']),
+
+  round_plan: defineTable({
+    game_id: v.id('games'),
+    stage: v.number(),
+    round: v.number(),
+    q_index: v.number(),
+    theme: v.string(),
+    q_basic: v.string(),
+    q_medium: v.string(),
+    q_advanced: v.string(),
+    opt_order_basic: v.array(v.number()),
+    opt_order_medium: v.array(v.number()),
+    opt_order_advanced: v.array(v.number()),
+  })
+    .index('by_game', ['game_id'])
+    .index('by_game_slot', ['game_id', 'stage', 'round', 'q_index']),
+
+  used_shots: defineTable({
+    game_id: v.id('games'),
+    qkey: v.string(),
+    question_id: v.string(),
+    opt_order: v.array(v.number()),
+    caster_id: v.id('players'),
+  })
+    .index('by_game', ['game_id'])
+    .index('by_game_qkey', ['game_id', 'qkey']),
+
+  live_question: defineTable({
+    game_id: v.id('games'),
+    qkey: v.string(),
+    kind: v.union(v.literal('normal'), v.literal('shot')),
+    theme: v.string(),
+    variants: v.any(),
+    correct_reveal: v.any(),
+    updated_at: v.number(),
+  }).index('by_game', ['game_id']),
+
+  question_choices: defineTable({
+    game_id: v.id('games'),
+    player_id: v.id('players'),
+    qkey: v.string(),
+    level: v.union(v.literal('basic'), v.literal('medium'), v.literal('advanced')),
+    chosen_at: v.number(),
+  })
+    .index('by_game_qkey', ['game_id', 'qkey'])
+    .index('by_player_qkey', ['game_id', 'player_id', 'qkey']),
+
+  answers: defineTable({
+    game_id: v.id('games'),
+    player_id: v.id('players'),
+    stage: v.number(),
+    round: v.number(),
+    qkey: v.string(),
+    level: v.union(v.literal('basic'), v.literal('medium'), v.literal('advanced'), v.literal('extreme')),
+    choice: v.union(v.number(), v.null()),
+    correct: v.boolean(),
+    elapsed_ms: v.number(),
+    minidoni: v.number(),
+    answered_at: v.number(),
+  })
+    .index('by_game_qkey', ['game_id', 'qkey'])
+    .index('by_player_qkey', ['game_id', 'player_id', 'qkey'])
+    .index('by_game_round', ['game_id', 'stage', 'round']),
+
+  round_stats: defineTable({
+    game_id: v.id('games'),
+    player_id: v.id('players'),
+    stage: v.number(),
+    round: v.number(),
+    minidoni: v.number(),
+    total_ms: v.number(),
+    answered: v.number(),
+    rank: v.union(v.number(), v.null()),
+    speed_rank: v.union(v.number(), v.null()),
+    premio_gain: v.number(),
+    mana_gain: v.number(),
+  })
+    .index('by_game_round', ['game_id', 'stage', 'round'])
+    .index('by_game_player_round', ['game_id', 'player_id', 'stage', 'round']),
+
+  power_events: defineTable({
+    game_id: v.id('games'),
+    caster_id: v.id('players'),
+    power_id: v.string(),
+    copied_power: v.union(v.string(), v.null()),
+    targets: v.array(v.string()),
+    status: v.union(v.literal('queued'), v.literal('playing'), v.literal('done')),
+    result: v.any(),
+    created_at: v.number(),
+  }).index('by_game', ['game_id']),
+
+  event_log: defineTable({
+    game_id: v.id('games'),
+    type: v.string(),
+    payload: v.any(),
+    created_at: v.number(),
+  }).index('by_game', ['game_id']),
+});

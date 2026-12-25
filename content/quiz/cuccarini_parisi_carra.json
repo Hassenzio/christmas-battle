@@ -1,0 +1,398 @@
+[
+  {
+    "id": "cuccarini_parisi_carra-b-01",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale showgirl è legata allo storico slogan pubblicitario 'La più amata dagli italiani'?",
+    "options": ["Lorella Cuccarini", "Heather Parisi", "Raffaella Carrà", "Milly Carlucci"],
+    "correct": 0,
+    "note": "Slogan delle cucine Scavolini associato a Lorella Cuccarini dal 1987."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-02",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Come si chiama lo show di Rai 1 del 1995 di Raffaella Carrà sulle riunioni a sorpresa?",
+    "options": ["Pronto, Raffaella?", "Carràmba! Che sorpresa", "Milleluci", "Furore"],
+    "correct": 1,
+    "note": "Debuttò il 21 dicembre 1995 dando origine al neologismo 'carrambata'."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-03",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "In quale città si svolge la storia della celebre hit 'Pedro' (1980) di Raffaella Carrà?",
+    "options": ["L'Avana", "Barcellona", "Santa Fe", "Buenos Aires"],
+    "correct": 2,
+    "note": "Scritta da Gianni Boncompagni, racconta una vacanza ironica a Santa Fe."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-04",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Con quale conduttore Lorella Cuccarini formò una celebre coppia in 'Paperissima'?",
+    "options": ["Paolo Bonolis", "Gerry Scotti", "Ezio Greggio", "Marco Columbro"],
+    "correct": 3,
+    "note": "Guidarono insieme la prima edizione di Paperissima nel 1991."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-05",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale show-evento Rai 1 del 2016 riunì Lorella Cuccarini e Heather Parisi?",
+    "options": ["Nemicamatissima", "Fantastico Story", "Milleluci", "Amiche in TV"],
+    "correct": 0,
+    "note": "Andò in onda in due serate il 2 e 3 dicembre 2016 su Rai 1."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-06",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale celebre oggetto riempito di fagioli rese iconico 'Pronto, Raffaella?'?",
+    "options": ["Una scatola di latta", "Un barattolo di vetro", "Una cesta di vimini", "Una campana di plastica"],
+    "correct": 1,
+    "note": "Il gioco telefonico 'Quanti sono?' chiedeva il numero di fagioli nel barattolo."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-07",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "In quale Paese europeo Raffaella Carrà divenne una star assoluta oltre all'Italia?",
+    "options": ["Francia", "Germania", "Spagna", "Portogallo"],
+    "correct": 2,
+    "note": "Soprattutto grazie a TVE e al successo di 'Hola Raffaella!'."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-08",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale iconico ruolo interpretò Lorella Cuccarini nel musical 'Grease' del 1997?",
+    "options": ["Rizzo", "Marty", "Frenchy", "Sandy"],
+    "correct": 3,
+    "note": "Al fianco di Giampiero Ingrassia (Danny Zuko) al Teatro Nuovo di Milano."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-09",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale grande conduttore scoprì in TV sia Heather Parisi sia Lorella Cuccarini?",
+    "options": ["Pippo Baudo", "Corrado", "Mike Bongiorno", "Raimondo Vianello"],
+    "correct": 0,
+    "note": "Baudo lanciò Parisi a Luna Park e Cuccarini a Fantastico 6."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-10",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale famosa canzone di Raffaella Carrà include 'da Trieste in giù'?",
+    "options": ["Fiesta", "Tanti auguri", "Ballo ballo", "A far l'amore comincia tu"],
+    "correct": 1,
+    "note": "'Tanti auguri' (1978), celebre sigla del varietà 'Ma che sera'."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-11",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "In quale nazione è nata la ballerina e showgirl Heather Parisi?",
+    "options": ["Canada", "Regno Unito", "Stati Uniti", "Australia"],
+    "correct": 2,
+    "note": "È nata a Hollywood, in California, il 27 gennaio 1960."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-12",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale grande attore italiano sdoganò il 'Tuca Tuca' ballandolo con la Carrà?",
+    "options": ["Totò", "Marcello Mastroianni", "Nino Manfredi", "Alberto Sordi"],
+    "correct": 3,
+    "note": "Lo ballò a Canzonissima il 27 novembre 1971 trasformandolo in sketch comico."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-13",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale dettaglio del look di Raffaella Carrà fece scandalo a Canzonissima 1970?",
+    "options": ["L'ombelico scoperto", "La minigonna di pelle", "Il caschetto nero", "I guanti rossi"],
+    "correct": 0,
+    "note": "La prima apparizione con l'ombelico scoperto sconvolse la Rai del 1970."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-14",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "In quale anno Raffaella Carrà condusse la 51ª edizione del Festival di Sanremo?",
+    "options": ["1998", "2001", "2004", "1995"],
+    "correct": 1,
+    "note": "Sul palco con Megan Gale, Massimo Ceccherini ed Enrico Papi."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-01",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Qual è il vero cognome all'anagrafe di Raffaella Carrà?",
+    "options": ["Ferri", "Belloni", "Pelloni", "Gatti"],
+    "correct": 2,
+    "note": "Nome completo: Raffaella Maria Roberta Pelloni, nata a Bologna nel 1943."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-02",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Con quale star di Hollywood recitò Raffaella Carrà nel film 'Il colonnello Von Ryan'?",
+    "options": ["Dean Martin", "Cary Grant", "Gregory Peck", "Frank Sinatra"],
+    "correct": 3,
+    "note": "Film di guerra del 1965 diretto da Mark Robson."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-03",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Quale celebre hit del 1984 fu la sigla di Heather Parisi a 'Fantastico 5'?",
+    "options": ["Crilù", "Radiostelle", "L'amore è", "Cicale"],
+    "correct": 0,
+    "note": "Parisi ha spesso indicato 'Crilù' come la sua canzone preferita."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-04",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Con quale brano Lorella Cuccarini gareggiò al Festival di Sanremo 1995?",
+    "options": ["Io ballerò", "Un altro amore no", "La notte vola", "Vola"],
+    "correct": 1,
+    "note": "Scritto e arrangiato dal marito Silvio Testi, si classificò al 10º posto."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-05",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "In quale film comico del 1986 esordì al cinema Heather Parisi?",
+    "options": ["Scuola di ladri", "I pompieri", "Grandi magazzini", "Yuppies"],
+    "correct": 2,
+    "note": "Commedia corale diretta da Castellano e Pipolo."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-06",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Quale talent musicale su Rai 2 vide Raffaella Carrà come coach nel 2013?",
+    "options": ["X Factor", "Ti lascio una canzone", "Ora o mai più", "The Voice of Italy"],
+    "correct": 3,
+    "note": "Prima edizione del talent, accanto a Noemi, Piero Pelù e Riccardo Cocciante."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-07",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "In quale programma del 1979 debuttò ufficialmente in TV Heather Parisi?",
+    "options": ["Luna Park", "Al Paradise", "Fantastico 2", "Canzonissima"],
+    "correct": 0,
+    "note": "Show condotto da Pippo Baudo prima del boom di 'Fantastico'."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-08",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Quale termine comune nacque durante il gioco dei fagioli di 'Pronto, Raffaella?'?",
+    "options": ["Telequiz", "Aiutino", "Carrambata", "Stacchetto"],
+    "correct": 1,
+    "note": "I concorrenti chiedevano alla Carrà un piccolo 'aiutino' per indovinare la cifra."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-09",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "In quale edizione di Sanremo Lorella Cuccarini fu co-conduttrice con Pippo Baudo?",
+    "options": ["Sanremo 1991", "Sanremo 1996", "Sanremo 1993", "Sanremo 1999"],
+    "correct": 2,
+    "note": "Nel 1993 affiancò stabilmente Baudo sul palco del Teatro Ariston."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-10",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Chi fu il ballerino partner di Raffaella Carrà nella prima esibizione del 'Tuca Tuca'?",
+    "options": ["Don Lurio", "Franco Miseria", "Garrison Rochelle", "Enzo Paolo Turchi"],
+    "correct": 3,
+    "note": "La prima messa in onda fu il 13 novembre 1971 a Canzonissima."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-11",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Per quale trasmissione TV fu incisa 'Io ballerò' (1987) di Lorella Cuccarini?",
+    "options": ["Festival (Canale 5)", "Odiens", "Paperissima", "Buona Domenica"],
+    "correct": 0,
+    "note": "'Io ballerò' era la sigla del varietà 'Festival' su Canale 5."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-12",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Come si chiamava il fortunatissimo show spagnolo di Raffaella Carrà su TVE dal 1992?",
+    "options": ["Buena Noche", "Hola Raffaella!", "Viva la Carrà!", "Noche de Fiesta"],
+    "correct": 1,
+    "note": "In onda dal 1992 al 1994 su TVE, vinse prestigiosi premi TP de Oro."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-13",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Chi ideò la celebre coreografia del 'Tuca Tuca' ballata da Raffaella Carrà?",
+    "options": ["Franco Miseria", "Gino Landi", "Don Lurio", "Enzo Paolo Turchi"],
+    "correct": 2,
+    "note": "Don Lurio firmò la coreografia dei tocchi reciproci del 1971."
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-14",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Come si intitolava la canzone 'A far l'amore comincia tu' (1976) in inglese?",
+    "options": ["Love Me Tonight", "Dance With Me", "Let's Start Love", "Do It, Do It Again"],
+    "correct": 3,
+    "note": "Con il titolo 'Do It, Do It Again' scalò anche le classifiche europee."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-01",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale pittore italiano ispirò il cognome d'arte 'Carrà' scelto per Raffaella nel 1961?",
+    "options": ["Carlo Carrà", "Giorgio de Chirico", "Gino Severini", "Renato Guttuso"],
+    "correct": 0,
+    "note": "Dante Guardamagna unì Raffaello Sanzio al cognome del pittore Carlo Carrà."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-02",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale fu la data esatta della prima puntata di 'Pronto, Raffaella?' su Rai 1?",
+    "options": ["21 dicembre 1983", "3 ottobre 1983", "15 gennaio 1984", "1º maggio 1982"],
+    "correct": 1,
+    "note": "Inaugurò stabilmente la fascia del mezzogiorno sulla televisione pubblica."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-03",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "In quale data debuttò al Teatro Nuovo di Milano il 'Grease' con Lorella Cuccarini?",
+    "options": ["14 febbraio 1998", "12 ottobre 1996", "4 marzo 1997", "1º aprile 1997"],
+    "correct": 2,
+    "note": "Prodotto dalla Compagnia della Rancia con la regia di Saverio Marconi."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-04",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale programma vinse la Rosa d'Oro europea con 'Radiostelle' di Heather Parisi?",
+    "options": ["Fantastico 3", "Luna Park", "C'era due volte", "Al Paradise"],
+    "correct": 3,
+    "note": "'Al Paradise' (1983) era diretto da Antonello Falqui."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-05",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Con quale showgirl Heather Parisi incise in duetto 'L'amore è' nel 1987?",
+    "options": ["Lorella Cuccarini", "Sabrina Salerno", "Raffaella Carrà", "Alessandra Martines"],
+    "correct": 3,
+    "note": "Inclusa poi anche nella compilation 'Heather e Lorella' del 1988."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-06",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale regista firmò la storica edizione di 'Grease' del 1997 della Compagnia della Rancia?",
+    "options": ["Pietro Garinei", "Massimo Romeo Piparo", "Saverio Marconi", "Antonello Falqui"],
+    "correct": 2,
+    "note": "Saverio Marconi firmò la regia e Franco Miseria le coreografie."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-07",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Chi scrisse il brano 'A far l'amore comincia tu' (1976) insieme a Pace e Bracardi?",
+    "options": ["Paolo Ormi", "Gianni Boncompagni", "Franco Pisano", "Silvio Testi"],
+    "correct": 1,
+    "note": "Boncompagni fu storico autore e compagno di Raffaella Carrà."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-08",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale famoso dirigente Rai assistette al celebre ballo sulla scrivania di Heather Parisi?",
+    "options": ["Giovanni Salvi", "Ettore Bernabei", "Fabrizio Del Noce", "Biagio Agnes"],
+    "correct": 0,
+    "note": "Durante il provino del 1978 Heather improvvisò un ballo sulla sua scrivania."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-09",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "In quale data esatta debuttò su Rai 1 la prima puntata di 'Carràmba! Che sorpresa'?",
+    "options": ["6 gennaio 1996", "21 dicembre 1995", "3 ottobre 1995", "15 novembre 1994"],
+    "correct": 1,
+    "note": "Ispirato al format inglese 'Surprise, Surprise', segnò il ritorno dalla Spagna."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-10",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quali musicisti composero la musica di 'La notte vola' (1988, testo di Silvio Testi)?",
+    "options": ["Pace e Bracardi", "De Angelis e Tempera", "Miseria e Ormi", "Vessicchio e Salvati"],
+    "correct": 3,
+    "note": "Peppe Vessicchio e Marco Salvati firmarono la musica; Silvio Testi il testo."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-11",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "In quale posizione si classificò Lorella Cuccarini a Sanremo 1995 con 'Un altro amore no'?",
+    "options": ["10º posto", "3º posto", "6º posto", "14º posto"],
+    "correct": 0,
+    "note": "Un guasto tecnico interruppe il segnale TV, costringendola a ricantare."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-12",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale famoso show televisivo di Rai 1 del 1978 aveva 'Tanti auguri' come sigla?",
+    "options": ["Milleluci", "Canzonissima 78", "Ma che sera", "Fantastico 1"],
+    "correct": 2,
+    "note": "Composta da Boncompagni, Daniele Pace e Paolo Ormi per 'Ma che sera'."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-13",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale compilation del 1988 raccolse insieme brani di Heather Parisi e Lorella Cuccarini?",
+    "options": ["Due stelle TV", "Rivali per sempre", "Heather e Lorella", "Fantastico Mix"],
+    "correct": 2,
+    "note": "Uscì nel 1988 celebrando il celebre dualismo televisivo anni '80."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-14",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "In quale città italiana nacque Raffaella Carrà il 18 giugno 1943?",
+    "options": ["Bologna", "Roma", "Milano", "Rimini"],
+    "correct": 0,
+    "note": "Bologna le ha poi dedicato anche iniziative e omaggi pubblici."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-15",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale conduttrice affiancò Pippo Baudo e Heather Parisi a 'Fantastico 5' (1984)?",
+    "options": ["Alessandra Martines", "Lorella Cuccarini", "Alba Parietti", "Eleonora Brigliadori"],
+    "correct": 3,
+    "note": "Quella edizione lanciò la hit 'Crilù' di Heather Parisi."
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-16",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Chi firmò la regia del film hollywoodiano 'Il colonnello Von Ryan' (1965) con la Carrà?",
+    "options": ["Billy Wilder", "Mark Robson", "John Ford", "Stanley Donen"],
+    "correct": 1,
+    "note": "Interpretato da Frank Sinatra e Trevor Howard, uscì nel 1965."
+  }
+]

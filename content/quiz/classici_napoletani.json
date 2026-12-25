@@ -1,0 +1,398 @@
+[
+  {
+    "id": "classici_napoletani-b-01",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale celebre canzone napoletana del 1880 celebra l'inaugurazione della funicolare del Vesuvio?",
+    "options": ["Funiculì funiculà", "'O sole mio", "Torna a Surriento", "Marechiare"],
+    "correct": 0,
+    "note": "Testo di Giuseppe Turco e musica di Luigi Denza."
+  },
+  {
+    "id": "classici_napoletani-b-02",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale grandissimo artista napoletano compose la celebre 'Malafemmena' nel 1951?",
+    "options": ["Eduardo De Filippo", "Totò", "Peppino De Filippo", "Renato Carosone"],
+    "correct": 1,
+    "note": "Scritta da Antonio De Curtis (Totò) nell'agosto del 1951."
+  },
+  {
+    "id": "classici_napoletani-b-03",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Chi compose e portò al successo 'Tu vuò fa' l'americano' nel 1956?",
+    "options": ["Roberto Murolo", "Sergio Bruni", "Renato Carosone", "Mario Merola"],
+    "correct": 2,
+    "note": "Musica di Carosone e testo satirico di Nicola Salerno (Nisa)."
+  },
+  {
+    "id": "classici_napoletani-b-04",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale celebre domanda ripete Luca Cupiello in 'Natale in casa Cupiello'?",
+    "options": ["Addò staje jenn'?", "C'amma fa'?", "Chi ha bussato?", "Te piace 'o presepe?"],
+    "correct": 3,
+    "note": "Capolavoro teatrale di Eduardo De Filippo rappresentato dal 1931."
+  },
+  {
+    "id": "classici_napoletani-b-05",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "In quale celebre città si svolge la scena del vigile di 'Totò, Peppino e la malafemmina'?",
+    "options": ["Milano", "Roma", "Torino", "Genova"],
+    "correct": 0,
+    "note": "Famosa la battuta in Piazza Duomo: 'Noio volevam savuar...'."
+  },
+  {
+    "id": "classici_napoletani-b-06",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Per quale film Sophia Loren vinse il Premio Oscar come miglior attrice nel 1962?",
+    "options": ["Matrimonio all'italiana", "La ciociara", "Ieri, oggi, domani", "Pane, amore e..."],
+    "correct": 1,
+    "note": "Diretto da Vittorio De Sica; prima attrice premiata in lingua non inglese."
+  },
+  {
+    "id": "classici_napoletani-b-07",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Come si chiamava il trio comico di Massimo Troisi, Lello Arena ed Enzo Decaro?",
+    "options": ["I Fratelli", "Il Sipario", "La Smorfia", "Gli Sciugnizzi"],
+    "correct": 2,
+    "note": "Nato a San Giorgio a Cremano negli anni '70 (inizialmente 'I Saraceni')."
+  },
+  {
+    "id": "classici_napoletani-b-08",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale canzone di Elvis Presley del 1960 riprende la melodia di ''O sole mio'?",
+    "options": ["Can't Help Falling in Love", "Love Me Tender", "Surrender", "It's Now or Never"],
+    "correct": 3,
+    "note": "La melodia di ''O sole mio' conquistò il pubblico mondiale anche col rock."
+  },
+  {
+    "id": "classici_napoletani-b-09",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Qual è il celebre film d'esordio da regista e attore di Massimo Troisi (1981)?",
+    "options": ["Ricomincio da tre", "Scusate il ritardo", "Il postino", "Pensavo fosse amore"],
+    "correct": 0,
+    "note": "Rivoluzionò la commedia italiana con un enorme successo al botteghino."
+  },
+  {
+    "id": "classici_napoletani-b-10",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale canzone napoletana del 1915 parla di un soldato al fronte nella Grande Guerra?",
+    "options": ["Santa Lucia luntana", "'O surdato 'nnammurato", "Voce 'e notte", "Era de maggio"],
+    "correct": 1,
+    "note": "Scritta da Aniello Califano (testo) ed Enrico Cannio (musica)."
+  },
+  {
+    "id": "classici_napoletani-b-11",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale commedia scritta da Eduardo De Filippo nel 1946 ha per protagonista sua sorella Titina?",
+    "options": ["Sabato, domenica e lunedì", "Napoli milionaria!", "Filumena Marturano", "Questi fantasmi!"],
+    "correct": 2,
+    "note": "Debuttò al Teatro Politeama di Napoli il 7 novembre 1946."
+  },
+  {
+    "id": "classici_napoletani-b-12",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale strumento musicale è legato in modo indissolubile al maestro Roberto Murolo?",
+    "options": ["Il pianoforte", "Il mandolino", "La fisarmonica", "La chitarra"],
+    "correct": 3,
+    "note": "La sua voce sussurrata con la chitarra ha curato l'intera antologia napoletana."
+  },
+  {
+    "id": "classici_napoletani-b-13",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale ultimo toccante film di Massimo Troisi uscì nel 1994?",
+    "options": ["Il postino", "Non ci resta che piangere", "Le vie del Signore", "Il viaggio di Capitan Fracassa"],
+    "correct": 0,
+    "note": "Co-diretto con Michael Radford e girato tra Salina e Procida."
+  },
+  {
+    "id": "classici_napoletani-b-14",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Chi era soprannominato ''A Voce 'e Napule' nella canzone napoletana del Novecento?",
+    "options": ["Giacomo Rondinella", "Sergio Bruni", "Mario Abbate", "Aurelio Fierro"],
+    "correct": 1,
+    "note": "Sergio Bruni fu anche autore nel 1976 dell'indimenticabile 'Carmela'."
+  },
+  {
+    "id": "classici_napoletani-m-01",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Chi scrisse il testo satirico di 'Tu vuò fa' l'americano' musicato da Carosone?",
+    "options": ["Libero Bovio", "Enzo Bonagura", "Nicola Salerno (Nisa)", "Salvatore Palomba"],
+    "correct": 2,
+    "note": "Sodalizio artistico storico con Carosone nella Napoli del boom."
+  },
+  {
+    "id": "classici_napoletani-m-02",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quali sono i due autori di 'Tammurriata nera' (1944)?",
+    "options": ["Bovio e Lama", "Di Giacomo e Costa", "Fusco e Falvo", "Nicolardi e E.A. Mario"],
+    "correct": 3,
+    "note": "Testo di Edoardo Nicolardi e musica di E.A. Mario (tra l'altro consuoceri)."
+  },
+  {
+    "id": "classici_napoletani-m-03",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Chi compose i celeberrimi versi poetici di 'Era de maggio' (1885)?",
+    "options": ["Salvatore Di Giacomo", "Ferdinando Russo", "Libero Bovio", "Giovanni Capurro"],
+    "correct": 0,
+    "note": "La musica è firmata da Mario Pasquale Costa."
+  },
+  {
+    "id": "classici_napoletani-m-04",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale celeberrima canzone fu scritta da Libero Bovio (testo) e Gaetano Lama nel 1917?",
+    "options": ["Voce 'e notte", "Reginella", "Passione", "Dicitencello vuje"],
+    "correct": 1,
+    "note": "Valzer malinconico ambientato tra i caffè-concerto di Via Toledo."
+  },
+  {
+    "id": "classici_napoletani-m-05",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Per quale donna fu realmente scritta 'Malafemmena' da Totò nel 1951?",
+    "options": ["Silvana Pampanini", "Sophia Loren", "Diana Bandini Rogliani", "Franca Faldini"],
+    "correct": 2,
+    "note": "Confermato dal deposito SIAE originale con dedica autografa 'A Diana'."
+  },
+  {
+    "id": "classici_napoletani-m-06",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale film di Vittorio De Sica con Sophia Loren vinse l'Oscar come miglior film straniero nel 1965?",
+    "options": ["La ciociara", "L'oro di Napoli", "Matrimonio all'italiana", "Ieri, oggi, domani"],
+    "correct": 3,
+    "note": "Film a episodi del 1963 con Sophia Loren e Marcello Mastroianni."
+  },
+  {
+    "id": "classici_napoletani-m-07",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale attore e comico napoletano legò la sua fama alla macchietta 'Ciccio Formaggio'?",
+    "options": ["Nino Taranto", "Peppino De Filippo", "Eduardo De Filippo", "Totò"],
+    "correct": 0,
+    "note": "Scritta da Gigi Pisano e Giuseppe Cioffi, divenne cavallo di battaglia di Taranto."
+  },
+  {
+    "id": "classici_napoletani-m-08",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Chi scrisse il testo e la musica della celebre 'Torna a Surriento' (1902)?",
+    "options": ["I fratelli De Angelis", "I fratelli De Curtis", "E.A. Mario e Bovio", "Capurro e Di Capua"],
+    "correct": 1,
+    "note": "Giambattista (testo) ed Ernesto De Curtis (musica)."
+  },
+  {
+    "id": "classici_napoletani-m-09",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale capolavoro del 1950 porta la firma di Salve D'Esposito (musica) e Tito Manlio (testo)?",
+    "options": ["Maruzzella", "Malafemmena", "Anema e core", "Carmela"],
+    "correct": 2,
+    "note": "Lanciata da Tito Schipa e reinterpretata in tutto il mondo."
+  },
+  {
+    "id": "classici_napoletani-m-10",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale celeberrimo brano del 1930 fu scritto da Enzo Fusco e musicato da Rodolfo Falvo?",
+    "options": ["Passione", "Reginella", "Santa Lucia luntana", "Dicitencello vuje"],
+    "correct": 3,
+    "note": "Una delle dichiarazioni d'amore più struggenti della musica napoletana."
+  },
+  {
+    "id": "classici_napoletani-m-11",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale ritmo latino-mediterraneo caratterizza la celebre 'Maruzzella' (1954)?",
+    "options": ["Beguine", "Tango", "Samba", "Bolero"],
+    "correct": 0,
+    "note": "Musica di Renato Carosone e testo di Enzo Bonagura."
+  },
+  {
+    "id": "classici_napoletani-m-12",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale brano del 1976 di Sergio Bruni e Salvatore Palomba è una dedica metaforica a Napoli?",
+    "options": ["Anema e core", "Carmela", "Tammurriata nera", "Era de maggio"],
+    "correct": 1,
+    "note": "Fa parte del progetto 'Levate 'a maschera Pulicenella'."
+  },
+  {
+    "id": "classici_napoletani-m-13",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale cantante presta la voce a 'Malafemmena' nel film 'Totò, Peppino e la malafemmina'?",
+    "options": ["Sergio Bruni", "Roberto Murolo", "Teddy Reno", "Claudio Villa"],
+    "correct": 2,
+    "note": "La scena del disco/esecuzione nel film del 1956 consacrò il brano al cinema."
+  },
+  {
+    "id": "classici_napoletani-m-14",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale grande poeta napoletano scrisse i versi di 'Voce 'e notte' (1904)?",
+    "options": ["Salvatore Di Giacomo", "Libero Bovio", "Ferdinando Russo", "Edoardo Nicolardi"],
+    "correct": 3,
+    "note": "Musicata da Ernesto De Curtis, nasce da una dolorosa storia autobiografica."
+  },
+  {
+    "id": "classici_napoletani-a-01",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale compositore fu riconosciuto coautore della musica di ''O sole mio' nel 2002?",
+    "options": ["Alfredo Mazzucchi", "Enrico Cannio", "Mario Pasquale Costa", "Gaetano Lama"],
+    "correct": 0,
+    "note": "Sentenza del Tribunale di Torino (ottobre 2002) per 23 brani di Di Capua."
+  },
+  {
+    "id": "classici_napoletani-a-02",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale Presidente del Consiglio ispirò la prima esecuzione di 'Torna a Surriento' (1902)?",
+    "options": ["Giovanni Giolitti", "Giuseppe Zanardelli", "Francesco Crispi", "Antonio Salandra"],
+    "correct": 1,
+    "note": "In visita ufficiale all'Imperial Hotel Tramontano di Sorrento nel settembre 1902."
+  },
+  {
+    "id": "classici_napoletani-a-03",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Qual è il vero nome anagrafico del celebre autore E.A. Mario?",
+    "options": ["Edoardo Alfredo Mario", "Enrico Antonio Mari", "Giovanni Ermete Gaeta", "Ernesto Alfonso Moretti"],
+    "correct": 2,
+    "note": "Scrisse anche 'La leggenda del Piave' (1918) e 'Santa Lucia luntana' (1919)."
+  },
+  {
+    "id": "classici_napoletani-a-04",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "In quale ospedale di Napoli nacque l'ispirazione di Edoardo Nicolardi per 'Tammurriata nera'?",
+    "options": ["Cardarelli", "Ospedale del Mare", "Pellegrini", "Loreto Mare"],
+    "correct": 3,
+    "note": "Nicolardi ne era dirigente amministrativo durante il dopoguerra del 1944."
+  },
+  {
+    "id": "classici_napoletani-a-05",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quali due musicisti firmarono insieme la musica di 'Passione' (1934, testo di Bovio)?",
+    "options": ["De Curtis e Cannio", "Carosone e D'Esposito", "Denza e Costa", "Tagliaferri e Valente"],
+    "correct": 3,
+    "note": "Ernesto Tagliaferri e Nicola Valente pubblicarono con 'La bottega dei 4'."
+  },
+  {
+    "id": "classici_napoletani-a-06",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "In quale città sul Mar Nero compose Eduardo Di Capua la melodia di ''O sole mio'?",
+    "options": ["Costanza", "Batumi", "Odessa", "Sebastopoli"],
+    "correct": 2,
+    "note": "Era in tournée a Odessa nel 1898; il brano arrivò secondo a Piedigrotta."
+  },
+  {
+    "id": "classici_napoletani-a-07",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale poeta scrisse i versi di 'Scétate!' (1887, musica di Mario Pasquale Costa)?",
+    "options": ["Libero Bovio", "Ferdinando Russo", "Salvatore Di Giacomo", "Giovanni Capurro"],
+    "correct": 1,
+    "note": "Celebre l'aneddoto della serenata ad Annie Vivanti che fece ingelosire Carducci."
+  },
+  {
+    "id": "classici_napoletani-a-08",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale somma allegata alla celebre lettera citano Totò e Peppino in 'la malafemmina'?",
+    "options": ["Settecentomila lire", "Cinquecentomila lire", "Un milione di lire", "Trecentomila lire"],
+    "correct": 0,
+    "note": "'Scusate se sono poche ma settecentomila lire...' per convincere Marisa."
+  },
+  {
+    "id": "classici_napoletani-a-09",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale celebre compositore classico citò 'Funiculì funiculà' nel poema 'Aus Italien'?",
+    "options": ["Gustav Mahler", "Richard Strauss", "Claude Debussy", "Johannes Brahms"],
+    "correct": 1,
+    "note": "Strauss la credette erroneamente una melodia popolare anonima antica."
+  },
+  {
+    "id": "classici_napoletani-a-10",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale gruppo napoletano rilanciò in chiave moderna 'Tammurriata nera' nel 1974?",
+    "options": ["I Posteggiatori", "La Smorfia", "I Nuovi Angeli", "NCCP"],
+    "correct": 3,
+    "note": "La Nuova Compagnia di Canto Popolare la rese celebre a una nuova generazione."
+  },
+  {
+    "id": "classici_napoletani-a-11",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "In quale data esatta debuttò al teatro 'Natale in casa Cupiello' di Eduardo De Filippo?",
+    "options": ["25 dicembre 1931", "7 novembre 1946", "6 gennaio 1935", "24 dicembre 1938"],
+    "correct": 0,
+    "note": "Inaugurò il Natale napoletano a teatro nel 1931."
+  },
+  {
+    "id": "classici_napoletani-a-12",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale regista girò il celebre docufilm musicale 'Passione' (2010) dedicato a Napoli?",
+    "options": ["Matteo Garrone", "Paolo Sorrentino", "John Turturro", "Nanni Moretti"],
+    "correct": 2,
+    "note": "Prende il titolo proprio dal capolavoro di Bovio, Tagliaferri e Valente del 1934."
+  },
+  {
+    "id": "classici_napoletani-a-13",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale eruzione distrusse definitivamente la storica funicolare del Vesuvio del 1880?",
+    "options": ["Eruzione del 1906", "Eruzione del 1929", "Eruzione del 1944", "Eruzione del 1918"],
+    "correct": 2,
+    "note": "Nel marzo 1944 l'impianto venne distrutto e mai più ricostruito."
+  },
+  {
+    "id": "classici_napoletani-a-14",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale poeta celebre si ingelosì della serenata 'Scétate!' dedicata ad Annie Vivanti nel 1891?",
+    "options": ["Giosuè Carducci", "Gabriele D'Annunzio", "Giovanni Pascoli", "Giovanni Verga"],
+    "correct": 0,
+    "note": "Carducci lasciò irritato il ristorante e la città dopo l'omaggio di Russo."
+  },
+  {
+    "id": "classici_napoletani-a-15",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Quale anno segnò la composizione di 'Santa Lucia luntana' di E.A. Mario?",
+    "options": ["1915", "1924", "1911", "1919"],
+    "correct": 3,
+    "note": "Simbolo della malinconia degli emigranti in partenza dal porto di Napoli."
+  },
+  {
+    "id": "classici_napoletani-a-16",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Chi diresse nel 1956 il cult 'Totò, Peppino e la malafemmina'?",
+    "options": ["Steno", "Camillo Mastrocinque", "Mario Mattoli", "Vittorio De Sica"],
+    "correct": 1,
+    "note": "Mastrocinque diresse molti dei capolavori comici di Totò negli anni '50."
+  }
+]

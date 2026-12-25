@@ -1,0 +1,38 @@
+{
+  "name": "christmas-battle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run tests/db",
+    "test:watch": "vitest tests/db",
+    "build:seed": "node scripts/build-seed.mjs",
+    "e2e:visual": "node tests/e2e/visual-qa.mjs",
+    "e2e:bots": "node scripts/e2e-bots.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.1.0",
+    "@fontsource/lilita-one": "^5.1.0",
+    "convex": "^1.24.0",
+    "gsap": "^3.12.7",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^4.0.4",
+    "@playwright/test": "^1.52.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "convex-test": "^0.0.35",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.7"
+  }
+}

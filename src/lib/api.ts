@@ -1,0 +1,201 @@
+import { convexHttpClient, fnRef } from './convexClient';
+import type { CharacterId, QuizLevel, Snapshot } from './types';
+
+function requireClient() {
+  if (!convexHttpClient) {
+    throw new Error('Configurazione Convex mancante (VITE_CONVEX_URL).');
+  }
+  return convexHttpClient;
+}
+
+async function callMutation<T>(ref: typeof fnRef.createGame, args: Record<string, unknown> = {}): Promise<T> {
+  const client = requireClient();
+  return (await client.mutation(ref, args)) as T;
+}
+
+async function callQuery<T>(ref: typeof fnRef.serverTime, args: Record<string, unknown> = {}): Promise<T> {
+  const client = requireClient();
+  return (await client.query(ref, args)) as T;
+}
+
+export const api = {
+  serverTime: () => callQuery<string>(fnRef.serverTime),
+  lookupGameByCode: (code: string) =>
+    callQuery<string | null>(fnRef.lookupGameByCode, { code: code.trim().toUpperCase() }),
+  getSnapshot: (gameId: string, token?: string | null) =>
+    callQuery<Snapshot>(fnRef.getSnapshot, { game_id: gameId, token: token ?? null }),
+  createGame: (pin: string) =>
+    callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, { p_pin: pin }),
+  masterLogin: async (code: string, pin: string) => {
+    const res = await callMutation<
+      | { ok: true; game_id: string; code: string; master_token: string }
+      | { ok: false; error: string }
+    >(fnRef.masterLogin, { p_code: code, p_pin: pin });
+    if (!res.ok) throw new Error(res.error);
+    return { game_id: res.game_id, code: res.code, master_token: res.master_token };
+  },
+  joinGame: (code: string, characterId: CharacterId, token?: string | null) =>
+    callMutation<{
+      game_id: string;
+      player_id: string;
+      character_id: CharacterId;
+      token: string;
+      rejoined: boolean;
+    }>(fnRef.joinGame, {
+      p_code: code,
+      p_character_id: characterId,
+      p_token: token ?? null,
+    }),
+  reclaimSlot: (code: string, characterId: CharacterId, reclaimToken: string) =>
+    callMutation<{
+      game_id: string;
+      player_id: string;
+      character_id: CharacterId;
+      token: string;
+      rejoined: boolean;
+    }>(fnRef.reclaimSlot, {
+      p_code: code,
+      p_character_id: characterId,
+      p_reclaim_token: reclaimToken,
+    }),
+  heartbeat: (token: string) =>
+    callMutation<{ ok: boolean; server_time: string }>(fnRef.heartbeat, { p_token: token }),
+  chooseLevel: (token: string, level: QuizLevel) =>
+    callMutation<{ ok: boolean; level: QuizLevel }>(fnRef.chooseLevel, { p_token: token, p_level: level }),
+  // FIX A1: non restituisce più correct / correct_index / minidoni finché la domanda è live
+  submitAnswer: (token: string, choice: number) =>
+    callMutation<{ ok: boolean; level: string; elapsed_ms: number }>(fnRef.submitAnswer, {
+      p_token: token,
+      p_choice: choice,
+    }),
+  usePower: (token: string, targets: string[], copiedPower?: CharacterId | null) =>
+    callMutation<{ ok: boolean; event_id: string }>(fnRef.usePower, {
+      p_token: token,
+      p_targets: targets,
+      p_copied_power: copiedPower ?? null,
+    }),
+  masterResetSlot: (masterToken: string, characterId: CharacterId) =>
+    callMutation<{ ok: boolean; mode: 'freed' | 'reset'; reclaim_token?: string }>(fnRef.masterResetSlot, {
+      p_master_token: masterToken,
+      p_character_id: characterId,
+    }),
+  masterStart: (masterToken: string) =>
+    callMutation<{ ok: boolean }>(fnRef.masterStart, { p_master_token: masterToken }),
+  masterPrepare: (masterToken: string) =>
+    callMutation<{ ok: boolean; qkey: string; theme: string }>(fnRef.masterPrepare, { p_master_token: masterToken }),
+  masterGo: (masterToken: string) =>
+    callMutation<{ ok: boolean; duration_sec: number }>(fnRef.masterGo, { p_master_token: masterToken }),
+  masterClose: (masterToken: string) =>
+    callMutation<{ ok: boolean; correct_reveal: Record<string, number> }>(fnRef.masterClose, {
+      p_master_token: masterToken,
+    }),
+  masterRedoQuestion: (masterToken: string) =>
+    callMutation<{ ok: boolean; qkey: string }>(fnRef.masterRedoQuestion, { p_master_token: masterToken }),
+  masterFinishRound: (masterToken: string) =>
+    callMutation<{ ok: boolean; multiplier: number }>(fnRef.masterFinishRound, { p_master_token: masterToken }),
+  masterRevealNext: (masterToken: string) =>
+    callMutation<{ ok: boolean; reveal_step: number; total: number }>(fnRef.masterRevealNext, {
+      p_master_token: masterToken,
+    }),
+  masterShowOverall: (masterToken: string) =>
+    callMutation<{ ok: boolean }>(fnRef.masterShowOverall, { p_master_token: masterToken }),
+  masterCloseOverall: (masterToken: string) =>
+    callMutation<{ ok: boolean; phase: string }>(fnRef.masterCloseOverall, { p_master_token: masterToken }),
+  masterOpenMana: (masterToken: string, seconds = 30) =>
+    callMutation<{ ok: boolean; seconds: number }>(fnRef.masterOpenMana, {
+      p_master_token: masterToken,
+      p_seconds: seconds,
+    }),
+  masterCloseMana: (masterToken: string) =>
+    callMutation<{ ok: boolean; queued: number }>(fnRef.masterCloseMana, { p_master_token: masterToken }),
+  masterPlayNextPower: (masterToken: string) =>
+    callMutation<{ ok: boolean; empty?: boolean; event_id?: string; shot?: boolean; qkey?: string }>(
+      fnRef.masterPlayNextPower,
+      { p_master_token: masterToken },
+    ),
+  masterCloseShot: (masterToken: string) =>
+    callMutation<{ ok: boolean; summary: string; correct_index: number }>(fnRef.masterCloseShot, {
+      p_master_token: masterToken,
+    }),
+  masterPowerDone: (masterToken: string) =>
+    callMutation<{ ok: boolean; remaining: number }>(fnRef.masterPowerDone, { p_master_token: masterToken }),
+  masterNext: (masterToken: string) =>
+    callMutation<{ ok: boolean; phase?: string; stage?: number; round?: number }>(fnRef.masterNext, {
+      p_master_token: masterToken,
+    }),
+  masterAdjust: (masterToken: string, playerId: string, dPremio: number, dMana: number, reason: string) =>
+    callMutation<{ ok: boolean }>(fnRef.masterAdjust, {
+      p_master_token: masterToken,
+      p_player_id: playerId,
+      p_d_premio: dPremio,
+      p_d_mana: dMana,
+      p_reason: reason,
+    }),
+  masterTogglePause: (masterToken: string) =>
+    callMutation<{ ok: boolean; paused: boolean }>(fnRef.masterTogglePause, { p_master_token: masterToken }),
+  masterExport: (masterToken: string) =>
+    callMutation<Record<string, unknown>>(fnRef.masterExport, { p_master_token: masterToken }),
+};
+
+export interface PlayerSession {
+  gameId: string;
+  code: string;
+  playerId: string;
+  characterId: CharacterId;
+  token: string;
+}
+
+export interface MasterSession {
+  gameId: string;
+  code: string;
+  masterToken: string;
+}
+
+export const sessionStore = {
+  getPlayer: (code: string): PlayerSession | null => {
+    try {
+      const raw = localStorage.getItem(`cb_player_${code.toUpperCase()}`);
+      return raw ? (JSON.parse(raw) as PlayerSession) : null;
+    } catch {
+      return null;
+    }
+  },
+  setPlayer: (s: PlayerSession) => {
+    try {
+      localStorage.setItem(`cb_player_${s.code.toUpperCase()}`, JSON.stringify(s));
+    } catch {
+      /* ignore */
+    }
+  },
+  clearPlayer: (code: string) => {
+    try {
+      localStorage.removeItem(`cb_player_${code.toUpperCase()}`);
+    } catch {
+      /* ignore */
+    }
+  },
+  getMaster: (code: string): MasterSession | null => {
+    try {
+      const raw = localStorage.getItem(`cb_master_${code.toUpperCase()}`);
+      return raw ? (JSON.parse(raw) as MasterSession) : null;
+    } catch {
+      return null;
+    }
+  },
+  setMaster: (s: MasterSession) => {
+    try {
+      localStorage.setItem(`cb_master_${s.code.toUpperCase()}`, JSON.stringify(s));
+      localStorage.setItem('cb_last_master_code', s.code.toUpperCase());
+    } catch {
+      /* ignore */
+    }
+  },
+  getLastMasterCode: (): string | null => {
+    try {
+      return localStorage.getItem('cb_last_master_code');
+    } catch {
+      /* ignore */
+    }
+    return null;
+  },
+};

@@ -1,0 +1,180 @@
+export type CharacterId =
+  | 'giovanni'
+  | 'elvira'
+  | 'roberto'
+  | 'angelo'
+  | 'salvatore'
+  | 'marco'
+  | 'humberto';
+
+export type GamePhase =
+  | 'lobby'
+  | 'round_intro'
+  | 'question_prep'
+  | 'question_live'
+  | 'question_closed'
+  | 'round_results'
+  | 'mana_window'
+  | 'power_playing'
+  | 'overall_reveal'
+  | 'final_ceremony'
+  | 'finished';
+
+export type QuizLevel = 'basic' | 'medium' | 'advanced';
+export type AnyLevel = QuizLevel | 'extreme';
+
+export interface Character {
+  id: CharacterId;
+  name: string;
+  short_name: string;
+  power_name: string;
+  power_desc: string;
+  color: string;
+  accent_color: string;
+  sort_order: number;
+}
+
+export interface Game {
+  id: string;
+  code: string;
+  phase: GamePhase;
+  stage: number;
+  round: number;
+  q_index: number;
+  q_kind: 'normal' | 'shot';
+  qkey: string | null;
+  shot_seq: number;
+  q_prep_deadline: string | null;
+  q_opened_at: string | null;
+  q_deadline: string | null;
+  reveal_kind: 'round' | 'overall' | 'final' | null;
+  reveal_step: number;
+  mana_window_seq: number;
+  mana_window_until: string | null;
+  last_mana_round_key: string | null;
+  boost_player_id: string | null;
+  boost_round_key: string | null;
+  current_power_event_id: string | null;
+  prev_phase?: string | null;
+  paused: boolean;
+  paused_at: string | null;
+  completed_rounds: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Player {
+  id: string;
+  game_id: string;
+  character_id: CharacterId;
+  premio: number;
+  mana: number;
+  connected: boolean;
+  last_seen: string;
+  power_used_window: number | null;
+  answered_qkey: string | null;
+  chosen_level_qkey: string | null;
+}
+
+export interface QuestionVariant {
+  text: string;
+  options: [string, string, string, string];
+}
+
+export interface LiveQuestion {
+  game_id: string;
+  qkey: string;
+  kind: 'normal' | 'shot';
+  theme: string;
+  variants: Partial<Record<AnyLevel, QuestionVariant>> | null;
+  correct_reveal: Partial<Record<AnyLevel, number>> | null;
+  updated_at: string;
+}
+
+export interface RoundStat {
+  game_id: string;
+  player_id: string;
+  stage: number;
+  round: number;
+  minidoni: number;
+  total_ms: number;
+  answered: number;
+  rank: number | null;
+  speed_rank: number | null;
+  premio_gain: number;
+  mana_gain: number;
+}
+
+export interface PowerDelta {
+  premio: number;
+  mana: number;
+}
+
+export interface PowerEventResult {
+  deltas: Record<string, PowerDelta>;
+  summary: string;
+  effective_power: CharacterId;
+  correct_index?: number;
+}
+
+export interface PowerEvent {
+  id: string;
+  game_id: string;
+  caster_id: string;
+  power_id: CharacterId;
+  copied_power: CharacterId | null;
+  targets: string[];
+  status: 'queued' | 'playing' | 'done';
+  result: PowerEventResult | null;
+  created_at: string;
+}
+
+export interface EventLogItem {
+  id: string;
+  game_id: string;
+  type: string;
+  payload: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface MyAnswer {
+  qkey: string;
+  level: AnyLevel;
+  choice: number | null;
+  correct: boolean | null;
+  elapsed_ms: number;
+  minidoni: number | null;
+}
+
+export interface MeInfo {
+  id: string;
+  character_id: CharacterId;
+  premio: number;
+  mana: number;
+  allowed_ms: number;
+  chosen_level: QuizLevel | null;
+  answer: MyAnswer | null;
+}
+
+export interface MasterPreview {
+  qkey: string;
+  kind: 'normal' | 'shot';
+  theme: string;
+  variants: Partial<Record<AnyLevel, QuestionVariant>>;
+  correct: Partial<Record<AnyLevel, number>>;
+}
+
+export interface Snapshot {
+  server_time: string;
+  role: 'master' | 'player' | 'spectator';
+  game: Game;
+  characters: Character[];
+  players: Player[];
+  live_question: LiveQuestion | null;
+  round_stats: RoundStat[];
+  power_events: PowerEvent[];
+  events: EventLogItem[];
+  answered_count: number;
+  me: MeInfo | null;
+  master_preview: MasterPreview | null;
+}

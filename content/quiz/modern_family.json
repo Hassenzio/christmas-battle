@@ -1,0 +1,398 @@
+[
+  {
+    "id": "modern_family-b-01",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Da quale Paese sudamericano proviene Gloria Delgado-Pritchett?",
+    "options": ["Colombia", "Messico", "Venezuela", "Perù"],
+    "correct": 0,
+    "note": "Gloria (Sofía Vergara) è fiera delle sue radici colombiane."
+  },
+  {
+    "id": "modern_family-b-02",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Che lavoro svolge Phil Dunphy in 'Modern Family'?",
+    "options": ["Avvocato", "Agente immobiliare", "Architetto", "Commercialista"],
+    "correct": 1,
+    "note": "Phil si definisce un 'cool dad' e vende case a Los Angeles."
+  },
+  {
+    "id": "modern_family-b-03",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Come si chiama il cane adorato da Jay Pritchett (che fa ingelosire Gloria)?",
+    "options": ["Bella", "Lola", "Stella", "Molly"],
+    "correct": 2,
+    "note": "Stella è una bulldog francese amatissima dal patriarca Jay."
+  },
+  {
+    "id": "modern_family-b-04",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "In quale città californiana sono ambientate le vicende delle tre famiglie?",
+    "options": ["San Diego", "San Francisco", "Sacramento", "Los Angeles"],
+    "correct": 3,
+    "note": "Tutta la famiglia allargata vive nell'area di Los Angeles."
+  },
+  {
+    "id": "modern_family-b-05",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Come si chiama il buffo alter ego da clown di Cameron Tucker?",
+    "options": ["Fizbo", "Bobo", "Krusty", "Pipo"],
+    "correct": 0,
+    "note": "Cameron va molto fiero della sua formazione da clown classico."
+  },
+  {
+    "id": "modern_family-b-06",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Quale prodotto vende l'azienda storica fondata da Jay Pritchett?",
+    "options": ["Materassi", "Armadi e cabine armadio", "Divani in pelle", "Cucina e forni"],
+    "correct": 1,
+    "note": "L'azienda si chiama 'Pritchett's Closets & Blinds'."
+  },
+  {
+    "id": "modern_family-b-07",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Quali sono i nomi dei tre figli di Phil e Claire Dunphy?",
+    "options": ["Sarah, Amy e Sam", "Emma, Zoe e Max", "Haley, Alex e Luke", "Lily, Maya e Leo"],
+    "correct": 2,
+    "note": "Haley (la maggiore), Alex (la secchiona) e Luke (il minore)."
+  },
+  {
+    "id": "modern_family-b-08",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Da quale Paese viene adottata la piccola Lily da Mitchell e Cameron?",
+    "options": ["Cina", "Corea del Sud", "Thailandia", "Vietnam"],
+    "correct": 3,
+    "note": "Mitchell e Cameron presentano Lily alla famiglia nell'episodio pilota."
+  },
+  {
+    "id": "modern_family-b-09",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Quante stagioni compongono complessivamente la sitcom 'Modern Family'?",
+    "options": ["11 stagioni", "9 stagioni", "10 stagioni", "12 stagioni"],
+    "correct": 0,
+    "note": "Andata in onda su ABC dal 23 settembre 2009 all'8 aprile 2020."
+  },
+  {
+    "id": "modern_family-b-10",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Come si chiama il figlio nato dal matrimonio tra Jay Pritchett e Gloria?",
+    "options": ["Leo", "Joe", "Manny", "Max"],
+    "correct": 1,
+    "note": "Manny è nato dal primo matrimonio di Gloria; Joe da quello con Jay."
+  },
+  {
+    "id": "modern_family-b-11",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Che lavoro svolge Mitchell Pritchett durante la serie?",
+    "options": ["Medico", "Insegnante", "Avvocato", "Agente immobiliare"],
+    "correct": 2,
+    "note": "Mitchell è un avvocato specializzato in diritto ambientale."
+  },
+  {
+    "id": "modern_family-b-12",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Quale stile narrativo caratterizza le riprese di 'Modern Family'?",
+    "options": ["Musical", "Sitcom dal vivo", "Anthology series", "Falso documentario"],
+    "correct": 3,
+    "note": "Lo stile 'mockumentary' alterna scene e interviste sul divano."
+  },
+  {
+    "id": "modern_family-b-13",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Quale network televisivo statunitense ha trasmesso 'Modern Family'?",
+    "options": ["ABC", "NBC", "CBS", "Fox"],
+    "correct": 0,
+    "note": "In onda su ABC per undici stagioni consecutive."
+  },
+  {
+    "id": "modern_family-b-14",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Quale razza canina è Stella, la cagnolina di casa Pritchett?",
+    "options": ["Carlino", "Bulldog francese", "Beagle", "Bassotto"],
+    "correct": 1,
+    "note": "Uno dei tormentoni è quanto Jay la vizi più di chiunque altro."
+  },
+  {
+    "id": "modern_family-m-01",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quale falso nome usa Phil Dunphy a San Valentino nei giochi di ruolo con Claire?",
+    "options": ["Ken Adams", "Jack Danger", "Clive Bixby", "Lance Sterling"],
+    "correct": 2,
+    "note": "Clive Bixby e Juliana sono i loro alter ego fissi di San Valentino."
+  },
+  {
+    "id": "modern_family-m-02",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quale nome sceglie Claire Dunphy come partner di Clive Bixby a San Valentino?",
+    "options": ["Veronica", "Simone", "Natalia", "Juliana"],
+    "correct": 3,
+    "note": "Juliana è una donna misteriosa e audace inventata da Claire."
+  },
+  {
+    "id": "modern_family-m-03",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Da quale Stato rurale americano proviene la famiglia di Cameron Tucker?",
+    "options": ["Missouri", "Texas", "Kansas", "Iowa"],
+    "correct": 0,
+    "note": "Cam racconta spesso episodi esilaranti vissuti nella fattoria in Missouri."
+  },
+  {
+    "id": "modern_family-m-04",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Come si chiama il gatto adottato da Cameron, Mitchell e Lily nella stagione 4?",
+    "options": ["Mittens", "Larry", "Oscar", "Snowball"],
+    "correct": 1,
+    "note": "Il nome 'Larry' è stato scelto direttamente dalla piccola Lily."
+  },
+  {
+    "id": "modern_family-m-05",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quale sport allena Cameron Tucker quando torna a lavorare al liceo?",
+    "options": ["Baseball", "Basket", "Football americano", "Nuoto"],
+    "correct": 2,
+    "note": "Cam diventa anche coach di football con grande successo."
+  },
+  {
+    "id": "modern_family-m-06",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Come si chiama lo stravagante organizzatore di eventi amico di Mitch e Cam?",
+    "options": ["Ronnie LaFontaine", "Ronaldo", "Javier Delgado", "Pepper Saltzman"],
+    "correct": 3,
+    "note": "Interpretato da Nathan Lane, valse all'attore tre nomination agli Emmy."
+  },
+  {
+    "id": "modern_family-m-07",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quanti Emmy Awards consecutivi vinse 'Modern Family' come miglior serie commedia?",
+    "options": ["5 consecutivi", "3 consecutivi", "4 consecutivi", "6 consecutivi"],
+    "correct": 0,
+    "note": "Vinse dal 2010 al 2014 eguagliando il record storico di 'Frasier'."
+  },
+  {
+    "id": "modern_family-m-08",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Come si chiama l'azienda di armadi fondata da Jay Pritchett?",
+    "options": ["Closets & More", "Pritchett's Closets & Blinds", "LA Wardrobe Co.", "California Closets"],
+    "correct": 1,
+    "note": "Nel corso della serie Jay passa le redini dell'azienda a Claire."
+  },
+  {
+    "id": "modern_family-m-09",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quale attrice interpreta Sal, la scatenata migliore amica di Mitchell e Cameron?",
+    "options": ["Kristen Wiig", "Tina Fey", "Elizabeth Banks", "Anna Faris"],
+    "correct": 2,
+    "note": "All'inizio Sal è gelosissima dell'arrivo della piccola Lily."
+  },
+  {
+    "id": "modern_family-m-10",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quale difetto domestico ricorrente in casa Dunphy coinvolge Phil quasi a ogni puntata?",
+    "options": ["La porta del garage", "Il rubinetto rotto", "La finestra bloccata", "Il gradino traballante"],
+    "correct": 3,
+    "note": "'Gotta fix that step!' ('Devo aggiustare quel gradino!') è un tormentone cult."
+  },
+  {
+    "id": "modern_family-m-11",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quale famoso animale della fattoria di Cam ispirò segretamente il nome di sua figlia Lily?",
+    "options": ["Una maialina", "Una cavalla", "Una gallina", "Una capretta"],
+    "correct": 0,
+    "note": "Mitchell lo scopre con orrore solo nell'ottava stagione ('Pig Moon Rising')."
+  },
+  {
+    "id": "modern_family-m-12",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Come si chiama il padre biologico di Manny Delgado, ex marito di Gloria?",
+    "options": ["Guillermo", "Javier Delgado", "Diego Ramirez", "Carlos Morales"],
+    "correct": 1,
+    "note": "Un affascinante giramondo spesso inaffidabile ma adorato da Manny."
+  },
+  {
+    "id": "modern_family-m-13",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Chi è il figlio maschio minore di Phil e Claire Dunphy, celebre per le sue idee bizzarre?",
+    "options": ["Manny", "Alex", "Luke", "Haley"],
+    "correct": 2,
+    "note": "Luke Dunphy è celebre per la sua creatività pasticciona."
+  },
+  {
+    "id": "modern_family-m-14",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quale attore famoso interpreta il patriarca Jay Pritchett?",
+    "options": ["Bryan Cranston", "Steve Carell", "John Goodman", "Ed O'Neill"],
+    "correct": 3,
+    "note": "Già leggenda delle sitcom grazie al ruolo di Al Bundy in 'Sposati con figli'."
+  },
+  {
+    "id": "modern_family-a-01",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Quanti episodi totali compongono le undici stagioni di 'Modern Family'?",
+    "options": ["250 episodi", "236 episodi", "224 episodi", "264 episodi"],
+    "correct": 0,
+    "note": "Dal 23 settembre 2009 all'8 aprile 2020 sulla rete ABC."
+  },
+  {
+    "id": "modern_family-a-02",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Qual è il vero primo nome completo di Joe Pritchett, figlio di Jay e Gloria?",
+    "options": ["Fernando Joseph", "Fulgencio Joseph", "Federico José", "Francisco Jay"],
+    "correct": 1,
+    "note": "Chiamato ufficialmente Fulgencio Joseph Pritchett per omaggiare la nonna di Gloria."
+  },
+  {
+    "id": "modern_family-a-03",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Chi sono i due creatori ufficiali della serie 'Modern Family'?",
+    "options": ["Kauffman e Crane", "Schur e Daniels", "Levitan e Lloyd", "Lorre e Prady"],
+    "correct": 2,
+    "note": "Steven Levitan e Christopher Lloyd idearono lo show nel 2009."
+  },
+  {
+    "id": "modern_family-a-04",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Quale celebre musical-creator apparve come addestratore Guillermo nella stagione 2?",
+    "options": ["Andrew Lloyd Webber", "Stephen Sondheim", "Jonathan Larson", "Lin-Manuel Miranda"],
+    "correct": 3,
+    "note": "Apparve in 'Good Cop Bad Dog' (s2e22) cercando investimenti da Jay."
+  },
+  {
+    "id": "modern_family-a-05",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Quale celebre serie TV anni '90 condivide con 'Modern Family' il record dei 5 Emmy di fila?",
+    "options": ["Friends", "Seinfeld", "Cheers", "Frasier"],
+    "correct": 3,
+    "note": "'Frasier' vinse 5 Emmy consecutivi come miglior commedia (1994–1998)."
+  },
+  {
+    "id": "modern_family-a-06",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Quale era il nome reale della prima bulldog francese che interpretò Stella (s2–s3)?",
+    "options": ["Stella", "Lola", "Brigitte", "Daisy"],
+    "correct": 2,
+    "note": "Dalla stagione 4 fino al finale il ruolo passò a un'altra cagnolina, Beatrice."
+  },
+  {
+    "id": "modern_family-a-07",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "In quale episodio (stagione e numero) debuttano Clive Bixby e Juliana?",
+    "options": ["Stagione 2, ep. 14", "Stagione 1, ep. 15", "Stagione 1, ep. 8", "Stagione 3, ep. 13"],
+    "correct": 1,
+    "note": "'My Funky Valentine' (s1e15), finito col cappotto incastrato nella scala mobile."
+  },
+  {
+    "id": "modern_family-a-08",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "In quale città reale della Colombia è nata Sofía Vergara, interprete di Gloria?",
+    "options": ["Barranquilla", "Bogotà", "Medellín", "Cartagena"],
+    "correct": 0,
+    "note": "Nella serie il villaggio di Gloria resta anonimo; Vergara è nata a Barranquilla."
+  },
+  {
+    "id": "modern_family-a-09",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Quale cagnolina sostituì Brigitte nel ruolo di Stella dalla quarta stagione?",
+    "options": ["Penelope", "Beatrice", "Chloe", "Bella"],
+    "correct": 1,
+    "note": "Beatrice interpretò Stella dalla stagione 4 sino al finale della stagione 11."
+  },
+  {
+    "id": "modern_family-a-10",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "In quale episodio di San Valentino Phil entra per sbaglio nella stanza sbagliata?",
+    "options": ["My Funky Valentine", "Heart Broken", "Phil's Sexy Sexy House", "Bixby's Back"],
+    "correct": 3,
+    "note": "Stagione 2 episodio 14 ('Bixby's Back')."
+  },
+  {
+    "id": "modern_family-a-11",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "In quale data esatta andò in onda negli Stati Uniti il finale di 'Modern Family'?",
+    "options": ["8 aprile 2020", "16 maggio 2019", "23 settembre 2019", "12 marzo 2020"],
+    "correct": 0,
+    "note": "Chiuse l'11ª stagione dopo quasi undici anni di trasmissione su ABC."
+  },
+  {
+    "id": "modern_family-a-12",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Quale episodio della stagione 8 svela la storia della maialina Lily e dei vari gatti Larry?",
+    "options": ["The Alliance", "Clean Out Your Junk", "Pig Moon Rising", "A Tale of Three Cities"],
+    "correct": 2,
+    "note": "Svela che Larry è stato sostituito di nascosto più volte nel corso del tempo."
+  },
+  {
+    "id": "modern_family-a-13",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Quante nomination agli Emmy ricevette Nathan Lane per il ruolo di Pepper Saltzman?",
+    "options": ["Una nomination", "Due nomination", "Tre nomination", "Quattro nomination"],
+    "correct": 2,
+    "note": "Uno degli amici ricorrenti più amati di Mitchell e Cameron."
+  },
+  {
+    "id": "modern_family-a-14",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Quale lavoro fittizio si inventa Clive Bixby per sedurre Juliana?",
+    "options": ["Progettista audio hi-fi", "Pilota d'aereo", "Avvocato d'affari", "Chef stellato"],
+    "correct": 0,
+    "note": "Si presenta come progettista di trasduttori elettroacustici di fascia alta."
+  },
+  {
+    "id": "modern_family-a-15",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "In quale stagione di 'Modern Family' è stato introdotto il cane Stella?",
+    "options": ["Stagione 1", "Stagione 3", "Stagione 4", "Stagione 2"],
+    "correct": 3,
+    "note": "Proprio in 'Good Cop Bad Dog' (s2e22) con Guillermo/Lin-Manuel Miranda."
+  },
+  {
+    "id": "modern_family-a-16",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "In quale arco di anni 'Modern Family' vinse i suoi 5 Emmy di fila come commedia?",
+    "options": ["2011–2015", "2010–2014", "2009–2013", "2012–2016"],
+    "correct": 1,
+    "note": "Premiata ininterrottamente per le sue prime cinque stagioni."
+  }
+]

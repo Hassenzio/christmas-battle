@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+assets-src/
+playwright-report/
+test-results/
+tests/e2e/screenshots/
+.DS_Store

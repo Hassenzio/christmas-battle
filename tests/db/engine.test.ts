@@ -1,0 +1,412 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { convexTest } from 'convex-test';
+import { makeFunctionReference } from 'convex/server';
+import schema from '../../convex/schema';
+import * as gameMod from '../../convex/game';
+
+const modules = {
+  '../../convex/game.ts': () => Promise.resolve(gameMod),
+  '../../convex/_generated/api.js': () => Promise.resolve({}),
+};
+
+const fn = {
+  serverTime: makeFunctionReference<'query'>('game:serverTime'),
+  lookupGameByCode: makeFunctionReference<'query'>('game:lookupGameByCode'),
+  getSnapshot: makeFunctionReference<'query'>('game:getSnapshot'),
+  createGame: makeFunctionReference<'mutation'>('game:createGame'),
+  masterLogin: makeFunctionReference<'mutation'>('game:masterLogin'),
+  joinGame: makeFunctionReference<'mutation'>('game:joinGame'),
+  masterStart: makeFunctionReference<'mutation'>('game:masterStart'),
+  masterPrepare: makeFunctionReference<'mutation'>('game:masterPrepare'),
+  chooseLevel: makeFunctionReference<'mutation'>('game:chooseLevel'),
+  masterGo: makeFunctionReference<'mutation'>('game:masterGo'),
+  submitAnswer: makeFunctionReference<'mutation'>('game:submitAnswer'),
+  masterClose: makeFunctionReference<'mutation'>('game:masterClose'),
+  masterRedoQuestion: makeFunctionReference<'mutation'>('game:masterRedoQuestion'),
+  masterFinishRound: makeFunctionReference<'mutation'>('game:masterFinishRound'),
+  masterRevealNext: makeFunctionReference<'mutation'>('game:masterRevealNext'),
+  masterShowOverall: makeFunctionReference<'mutation'>('game:masterShowOverall'),
+  masterCloseOverall: makeFunctionReference<'mutation'>('game:masterCloseOverall'),
+  masterOpenMana: makeFunctionReference<'mutation'>('game:masterOpenMana'),
+  usePower: makeFunctionReference<'mutation'>('game:usePower'),
+  masterPlayNextPower: makeFunctionReference<'mutation'>('game:masterPlayNextPower'),
+  masterCloseShot: makeFunctionReference<'mutation'>('game:masterCloseShot'),
+  masterPowerDone: makeFunctionReference<'mutation'>('game:masterPowerDone'),
+  masterNext: makeFunctionReference<'mutation'>('game:masterNext'),
+  masterAdjust: makeFunctionReference<'mutation'>('game:masterAdjust'),
+  masterTogglePause: makeFunctionReference<'mutation'>('game:masterTogglePause'),
+  masterExport: makeFunctionReference<'mutation'>('game:masterExport'),
+};
+
+const CHARS = ['giovanni', 'elvira', 'roberto', 'angelo', 'salvatore', 'marco', 'humberto'] as const;
+
+describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
+  let t: ReturnType<typeof convexTest>;
+
+  beforeEach(() => {
+    t = convexTest(schema, modules);
+  });
+
+  it('crea partita con 130 slot e 390/390 domande uniche, lockout PIN dopo 5 tentativi (M2)', async () => {
+    const created = (await t.mutation(fn.createGame, { p_pin: '2512' })) as any;
+    expect(created.code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+
+    // Verifica unicità delle 390 domande su 130 slot
+    const uniqueness = await t.run(async (ctx) => {
+      const plans = await ctx.db.query('round_plan').collect();
+      const ids = new Set<string>();
+      for (const p of plans) {
+        ids.add(p.q_basic);
+        ids.add(p.q_medium);
+        ids.add(p.q_advanced);
+      }
+      return { slots: plans.length, unique: ids.size };
+    });
+    expect(uniqueness.slots).toBe(130);
+    expect(uniqueness.unique).toBe(390);
+
+    // Login OK
+    const login = (await t.mutation(fn.masterLogin, { p_code: created.code.toLowerCase(), p_pin: '2512' })) as any;
+    expect(login.ok).toBe(true);
+    expect(login.master_token).toBe(created.master_token);
+
+    // 5 tentativi errati -> lockout 60s (restituisce {ok:false} così la transazione commette il contatore!)
+    for (let i = 0; i < 4; i++) {
+      const bad = (await t.mutation(fn.masterLogin, { p_code: created.code, p_pin: '9999' })) as any;
+      expect(bad.ok).toBe(false);
+      expect(bad.error).toMatch(/PIN Master errato/);
+    }
+    const fifth = (await t.mutation(fn.masterLogin, { p_code: created.code, p_pin: '9999' })) as any;
+    expect(fifth.ok).toBe(false);
+    expect(fifth.error).toMatch(/Troppi tentativi/);
+
+    const locked = (await t.mutation(fn.masterLogin, { p_code: created.code, p_pin: '2512' })) as any;
+    expect(locked.ok).toBe(false);
+    expect(locked.error).toMatch(/Troppi tentativi/);
+  });
+
+  it('join 7 giocatori, blocca slot occupato e nuovi ingressi dopo la lobby (M3), nasconde campi segreti', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, { p_pin: '2512' })) as any;
+    const players: Record<string, any> = {};
+    for (const c of CHARS.slice(0, 6)) {
+      players[c] = await t.mutation(fn.joinGame, { p_code: code, p_character_id: c, p_token: null });
+    }
+    await expect(
+      t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null }),
+    ).rejects.toThrow(/già scelta/);
+
+    // Rientro consentito
+    const rejoin = (await t.mutation(fn.joinGame, {
+      p_code: code,
+      p_character_id: 'giovanni',
+      p_token: players.giovanni.token,
+    })) as any;
+    expect(rejoin.rejoined).toBe(true);
+
+    // Snapshot pubblico non espone token né hash
+    const snap = (await t.query(fn.getSnapshot, { game_id, token: players.giovanni.token })) as any;
+    expect(snap.game.master_token).toBeUndefined();
+    expect(snap.game.pin_hash).toBeUndefined();
+    expect(snap.players[0].token).toBeUndefined();
+    expect(snap.master_preview).toBeNull();
+
+    // Avvio -> nuovo giocatore bloccato dopo lobby (M3), rientro ancora consentito!
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    await expect(
+      t.mutation(fn.joinGame, { p_code: code, p_character_id: 'humberto', p_token: null }),
+    ).rejects.toThrow(/già iniziata/);
+    const rejoinAfter = (await t.mutation(fn.joinGame, {
+      p_code: code,
+      p_character_id: 'giovanni',
+      p_token: players.giovanni.token,
+    })) as any;
+    expect(rejoinAfter.rejoined).toBe(true);
+  });
+
+  it('A1 + A2 + manche completa (PREMIO 7..1, MANA 7..3 esclusi ultimi 2, ripeti quiz, pausa)', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, { p_pin: '2512' })) as any;
+    const players: Record<string, any> = {};
+    for (const c of CHARS) {
+      players[c] = await t.mutation(fn.joinGame, { p_code: code, p_character_id: c, p_token: null });
+    }
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+
+    // A2: apri e chiudi classifica generale da round_intro senza saltare la manche!
+    await t.mutation(fn.masterShowOverall, { p_master_token: master_token });
+    await expect(t.mutation(fn.masterNext, { p_master_token: master_token })).rejects.toThrow(/Chiudi prima/);
+    const closedOverall = (await t.mutation(fn.masterCloseOverall, { p_master_token: master_token })) as any;
+    expect(closedOverall.phase).toBe('round_intro');
+
+    const levels: Record<string, string> = {
+      giovanni: 'advanced',
+      elvira: 'medium',
+      roberto: 'medium',
+      angelo: 'basic',
+      salvatore: 'basic',
+      marco: 'basic',
+      humberto: 'basic',
+    };
+    const delaysMs: Record<string, number> = {
+      giovanni: 3000,
+      elvira: 1200,
+      roberto: 4500,
+      angelo: 4000,
+      salvatore: 1000,
+      marco: 500,
+      humberto: 10000,
+    };
+
+    for (let q = 1; q <= 5; q++) {
+      await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+      for (const c of CHARS) {
+        await t.mutation(fn.chooseLevel, { p_token: players[c].token, p_level: levels[c] });
+      }
+      await t.mutation(fn.masterGo, { p_master_token: master_token });
+
+      if (q === 2) {
+        const mTmp = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+        await t.mutation(fn.submitAnswer, {
+          p_token: players.giovanni.token,
+          p_choice: mTmp.master_preview.correct.advanced,
+        });
+        await t.mutation(fn.masterRedoQuestion, { p_master_token: master_token });
+        for (const c of CHARS) {
+          await t.mutation(fn.chooseLevel, { p_token: players[c].token, p_level: levels[c] });
+        }
+        await t.mutation(fn.masterGo, { p_master_token: master_token });
+      }
+
+      const mSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+      const cMap = mSnap.master_preview.correct;
+
+      for (const c of CHARS) {
+        if (c === 'humberto') continue;
+        const lvl = levels[c];
+        const correctIdx = cMap[lvl];
+        const choice = c === 'marco' ? (correctIdx + 1) % 4 : correctIdx;
+        await t.run(async (ctx) => {
+          await ctx.db.patch(game_id, { q_opened_at: Date.now() - delaysMs[c] });
+        });
+        const ansRes = (await t.mutation(fn.submitAnswer, { p_token: players[c].token, p_choice: choice })) as any;
+        // FIX A1: mentre la domanda è live NON viene restituito correct/correct_index/minidoni!
+        expect(ansRes.correct).toBeUndefined();
+        expect(ansRes.correct_index).toBeUndefined();
+        expect(ansRes.minidoni).toBeUndefined();
+      }
+
+      // Verifica che getSnapshot nasconda correct/minidoni mentre live
+      const livePSnap = (await t.query(fn.getSnapshot, { game_id, token: players.giovanni.token })) as any;
+      expect(livePSnap.me.answer.correct).toBeNull();
+      expect(livePSnap.me.answer.minidoni).toBeNull();
+
+      await t.mutation(fn.masterClose, { p_master_token: master_token });
+
+      // Dopo chiusura, esito visibile!
+      const closedPSnap = (await t.query(fn.getSnapshot, { game_id, token: players.giovanni.token })) as any;
+      expect(closedPSnap.me.answer.correct).toBe(true);
+      expect(closedPSnap.me.answer.minidoni).toBe(3);
+    }
+
+    await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
+    const snap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    const statsByChar: Record<string, any> = {};
+    for (const st of snap.round_stats) {
+      const p = snap.players.find((x: any) => x.id === st.player_id);
+      statsByChar[p.character_id] = st;
+    }
+
+    expect(statsByChar.giovanni.premio_gain).toBe(7);
+    expect(statsByChar.elvira.premio_gain).toBe(6);
+    expect(statsByChar.roberto.premio_gain).toBe(5);
+    expect(statsByChar.salvatore.premio_gain).toBe(4);
+    expect(statsByChar.angelo.premio_gain).toBe(3);
+    expect(statsByChar.marco.premio_gain).toBe(2);
+    expect(statsByChar.humberto.premio_gain).toBe(1);
+
+    expect(statsByChar.salvatore.mana_gain).toBe(7);
+    expect(statsByChar.elvira.mana_gain).toBe(6);
+    expect(statsByChar.giovanni.mana_gain).toBe(5);
+    expect(statsByChar.angelo.mana_gain).toBe(4);
+    expect(statsByChar.roberto.mana_gain).toBe(3);
+    expect(statsByChar.marco.mana_gain).toBe(0);
+    expect(statsByChar.humberto.mana_gain).toBe(0);
+  });
+
+  it('7 poteri MANA (soglia 11, floor 0, Salvatore shot, Marco boost, Humberto copia) + Finale x2', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, { p_pin: '2512' })) as any;
+    const players: Record<string, any> = {};
+    for (const c of CHARS) {
+      players[c] = await t.mutation(fn.joinGame, { p_code: code, p_character_id: c, p_token: null });
+    }
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    await t.run(async (ctx) => {
+      await ctx.db.patch(game_id, { phase: 'round_results', stage: 1, round: 1, q_index: 5 });
+      await ctx.db.insert('round_stats', {
+        game_id,
+        player_id: players.giovanni.player_id,
+        stage: 1,
+        round: 1,
+        minidoni: 5,
+        total_ms: 5000,
+        answered: 5,
+        rank: 1,
+        speed_rank: 1,
+        premio_gain: 7,
+        mana_gain: 7,
+      });
+    });
+
+    // Tutti con 12 MANA e 2..7 PREMIO (Marco=2 per test floor 0)
+    for (const [idx, c] of CHARS.entries()) {
+      await t.mutation(fn.masterAdjust, {
+        p_master_token: master_token,
+        p_player_id: players[c].player_id,
+        p_d_premio: c === 'marco' ? 2 : 10 - idx,
+        p_d_mana: c === 'giovanni' ? 10 : 12,
+        p_reason: 'setup',
+      });
+    }
+
+    await t.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 60 });
+
+    // Giovanni ha 10 -> rifiutato!
+    await expect(
+      t.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.elvira.player_id], p_copied_power: null }),
+    ).rejects.toThrow(/11 punti MANA/);
+
+    await t.mutation(fn.masterAdjust, {
+      p_master_token: master_token,
+      p_player_id: players.giovanni.player_id,
+      p_d_premio: 0,
+      p_d_mana: 1,
+      p_reason: '+1',
+    });
+
+    await t.mutation(fn.usePower, { p_token: players.giovanni.token, p_targets: [players.humberto.player_id], p_copied_power: null });
+    await t.mutation(fn.usePower, { p_token: players.elvira.token, p_targets: [players.marco.player_id], p_copied_power: null });
+    await t.mutation(fn.usePower, {
+      p_token: players.roberto.token,
+      p_targets: [players.angelo.player_id, players.salvatore.player_id, players.humberto.player_id],
+      p_copied_power: null,
+    });
+    await t.mutation(fn.usePower, { p_token: players.angelo.token, p_targets: [], p_copied_power: null });
+    await t.mutation(fn.usePower, { p_token: players.marco.token, p_targets: [], p_copied_power: null });
+    await t.mutation(fn.usePower, { p_token: players.salvatore.token, p_targets: [], p_copied_power: null });
+    await t.mutation(fn.usePower, {
+      p_token: players.humberto.token,
+      p_targets: [players.giovanni.player_id],
+      p_copied_power: 'elvira',
+    });
+
+    const getP = async () => {
+      const s = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+      const m: Record<string, any> = {};
+      for (const p of s.players) m[p.character_id] = p;
+      return { snap: s, p: m };
+    };
+
+    // 1. Giovanni
+    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    // 2. Elvira su Marco (floor 0!)
+    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    let after = await getP();
+    expect(after.p.marco.premio).toBe(0);
+    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    // 3. Roberto
+    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    // 4. Angelo
+    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    // 5. Marco boost
+    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    after = await getP();
+    expect(after.snap.game.boost_round_key).toBe('1-2');
+    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    // 6. Salvatore shot
+    const shot = (await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token })) as any;
+    expect(shot.shot).toBe(true);
+    const shotSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    await t.mutation(fn.submitAnswer, {
+      p_token: players.giovanni.token,
+      p_choice: shotSnap.master_preview.correct.extreme,
+    });
+    await t.mutation(fn.masterCloseShot, { p_master_token: master_token });
+    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+    // 7. Humberto copia Elvira
+    const beforeH = await getP();
+    await t.mutation(fn.masterPlayNextPower, { p_master_token: master_token });
+    const afterH = await getP();
+    const expected = Math.min(beforeH.p.giovanni.premio, 10);
+    expect(afterH.p.giovanni.premio).toBe(beforeH.p.giovanni.premio - expected);
+    await t.mutation(fn.masterPowerDone, { p_master_token: master_token });
+
+    // Boost Marco attivo in 1-2
+    await t.mutation(fn.masterNext, { p_master_token: master_token });
+    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+    const gBoost = (await t.query(fn.getSnapshot, { game_id, token: players.giovanni.token })) as any;
+    const mBoost = (await t.query(fn.getSnapshot, { game_id, token: players.marco.token })) as any;
+    expect(gBoost.me.allowed_ms).toBe(5000);
+    expect(mBoost.me.allowed_ms).toBe(15000);
+    await t.mutation(fn.masterClose, { p_master_token: master_token });
+
+    // Finale x2 + nessuna finestra MANA
+    await t.run(async (ctx) => {
+      await ctx.db.patch(game_id, { stage: 6, round: 1, q_index: 0, q_kind: 'normal', phase: 'round_intro' });
+    });
+    const preFin = (await getP()).p.giovanni.premio;
+    for (let q = 1; q <= 5; q++) {
+      await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+      const lvlRes = (await t.mutation(fn.chooseLevel, { p_token: players.giovanni.token, p_level: 'basic' })) as any;
+      expect(lvlRes.level).toBe('advanced');
+      await t.mutation(fn.masterGo, { p_master_token: master_token });
+      const ms = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+      await t.mutation(fn.submitAnswer, {
+        p_token: players.giovanni.token,
+        p_choice: ms.master_preview.correct.advanced,
+      });
+      await t.mutation(fn.masterClose, { p_master_token: master_token });
+    }
+    await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
+    const postFin = (await getP()).p.giovanni.premio;
+    expect(postFin - preFin).toBe(14);
+    await expect(t.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 30 })).rejects.toThrow(/Tappa Finale/);
+  });
+
+  it('A6: Roberto funziona anche con 3 giocatori (2 bersagli invece di 3)', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, { p_pin: '2512' })) as any;
+    const rob = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'roberto', p_token: null })) as any;
+    const gio = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    const elv = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    await t.run(async (ctx) => {
+      await ctx.db.patch(game_id, { phase: 'round_results', stage: 1, round: 1, q_index: 5 });
+      await ctx.db.insert('round_stats', {
+        game_id,
+        player_id: rob.player_id,
+        stage: 1,
+        round: 1,
+        minidoni: 5,
+        total_ms: 5000,
+        answered: 5,
+        rank: 1,
+        speed_rank: 1,
+        premio_gain: 7,
+        mana_gain: 7,
+      });
+    });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: rob.player_id, p_d_premio: 0, p_d_mana: 12 });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: gio.player_id, p_d_premio: 15, p_d_mana: 0 });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: elv.player_id, p_d_premio: 15, p_d_mana: 0 });
+    await t.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 60 });
+
+    const useRes = (await t.mutation(fn.usePower, {
+      p_token: rob.token,
+      p_targets: [gio.player_id, elv.player_id],
+      p_copied_power: null,
+    })) as any;
+    expect(useRes.ok).toBe(true);
+  });
+});

@@ -1,0 +1,49 @@
+import { ConvexReactClient } from 'convex/react';
+import { ConvexHttpClient } from 'convex/browser';
+import { makeFunctionReference } from 'convex/server';
+
+const convexUrl = (import.meta.env.VITE_CONVEX_URL as string | undefined)?.trim() ?? '';
+
+export const isBackendConfigured = convexUrl.startsWith('http');
+
+export const convexReactClient: ConvexReactClient | null = isBackendConfigured
+  ? new ConvexReactClient(convexUrl)
+  : null;
+
+export const convexHttpClient: ConvexHttpClient | null = isBackendConfigured
+  ? new ConvexHttpClient(convexUrl)
+  : null;
+
+// Typed function references (no dependency on _generated/api before deploy!)
+export const fnRef = {
+  serverTime: makeFunctionReference<'query'>('game:serverTime'),
+  lookupGameByCode: makeFunctionReference<'query'>('game:lookupGameByCode'),
+  getSnapshot: makeFunctionReference<'query'>('game:getSnapshot'),
+  createGame: makeFunctionReference<'mutation'>('game:createGame'),
+  masterLogin: makeFunctionReference<'mutation'>('game:masterLogin'),
+  joinGame: makeFunctionReference<'mutation'>('game:joinGame'),
+  reclaimSlot: makeFunctionReference<'mutation'>('game:reclaimSlot'),
+  heartbeat: makeFunctionReference<'mutation'>('game:heartbeat'),
+  masterResetSlot: makeFunctionReference<'mutation'>('game:masterResetSlot'),
+  masterStart: makeFunctionReference<'mutation'>('game:masterStart'),
+  masterPrepare: makeFunctionReference<'mutation'>('game:masterPrepare'),
+  chooseLevel: makeFunctionReference<'mutation'>('game:chooseLevel'),
+  masterGo: makeFunctionReference<'mutation'>('game:masterGo'),
+  submitAnswer: makeFunctionReference<'mutation'>('game:submitAnswer'),
+  masterClose: makeFunctionReference<'mutation'>('game:masterClose'),
+  masterRedoQuestion: makeFunctionReference<'mutation'>('game:masterRedoQuestion'),
+  masterFinishRound: makeFunctionReference<'mutation'>('game:masterFinishRound'),
+  masterRevealNext: makeFunctionReference<'mutation'>('game:masterRevealNext'),
+  masterShowOverall: makeFunctionReference<'mutation'>('game:masterShowOverall'),
+  masterCloseOverall: makeFunctionReference<'mutation'>('game:masterCloseOverall'),
+  masterOpenMana: makeFunctionReference<'mutation'>('game:masterOpenMana'),
+  usePower: makeFunctionReference<'mutation'>('game:usePower'),
+  masterCloseMana: makeFunctionReference<'mutation'>('game:masterCloseMana'),
+  masterPlayNextPower: makeFunctionReference<'mutation'>('game:masterPlayNextPower'),
+  masterCloseShot: makeFunctionReference<'mutation'>('game:masterCloseShot'),
+  masterPowerDone: makeFunctionReference<'mutation'>('game:masterPowerDone'),
+  masterNext: makeFunctionReference<'mutation'>('game:masterNext'),
+  masterAdjust: makeFunctionReference<'mutation'>('game:masterAdjust'),
+  masterTogglePause: makeFunctionReference<'mutation'>('game:masterTogglePause'),
+  masterExport: makeFunctionReference<'mutation'>('game:masterExport'),
+};

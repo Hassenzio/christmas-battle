@@ -1,0 +1,398 @@
+[
+  {
+    "id": "big_bang_theory-b-01",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quale esclamazione usa Sheldon Cooper dopo aver fatto uno scherzo?",
+    "options": ["Bazinga!", "Bingo!", "Eureka!", "Boom!"],
+    "correct": 0,
+    "note": "Il celebre tormentone di Sheldon per segnalare che sta scherzando."
+  },
+  {
+    "id": "big_bang_theory-b-02",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Come si chiama la ninnananna che Sheldon pretende quando è malato?",
+    "options": ["Goodnight Moon", "Soft Kitty", "Sweet Puppy", "Lullaby Star"],
+    "correct": 1,
+    "note": "In italiano 'Soffice micino', resa celebre soprattutto dai duetti con Penny."
+  },
+  {
+    "id": "big_bang_theory-b-03",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "In quale istituto universitario lavorano Sheldon, Leonard, Howard e Raj?",
+    "options": ["MIT", "Stanford", "Caltech", "Harvard"],
+    "correct": 2,
+    "note": "Il California Institute of Technology si trova a Pasadena."
+  },
+  {
+    "id": "big_bang_theory-b-04",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quale elemento del palazzo è perennemente rotto per quasi tutta la serie?",
+    "options": ["Il citofono", "Il cancello", "Il termosifone", "L'ascensore"],
+    "correct": 3,
+    "note": "I protagonisti sono costretti a salire e scendere quattro piani a piedi."
+  },
+  {
+    "id": "big_bang_theory-b-05",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "In quale catena di ristoranti lavora Penny come cameriera nelle prime stagioni?",
+    "options": ["The Cheesecake Factory", "Hard Rock Cafe", "TGI Fridays", "Applebee's"],
+    "correct": 0,
+    "note": "I ragazzi ci cenano spesso e vivono diverse gag insieme a Penny."
+  },
+  {
+    "id": "big_bang_theory-b-06",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quante stagioni compongono complessivamente 'The Big Bang Theory'?",
+    "options": ["10 stagioni", "12 stagioni", "11 stagioni", "9 stagioni"],
+    "correct": 1,
+    "note": "Trasmessa su CBS dal 2007 al 2019 (279 episodi totali)."
+  },
+  {
+    "id": "big_bang_theory-b-07",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Qual è il gesto ricorrente di Sheldon quando bussa alla porta di qualcuno?",
+    "options": ["Un solo colpo secco", "Suona il campanello tre volte", "Tre colpi e ripete il nome", "Due colpi e un fischio"],
+    "correct": 2,
+    "note": "La celebre sequenza 'bussa-bussa-bussa, Penny!' ripetuta tre volte."
+  },
+  {
+    "id": "big_bang_theory-b-08",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quale ambito scientifico accomuna il premio Nobel vinto da Sheldon e Amy?",
+    "options": ["Medicina", "Chimica", "Astronomia", "Fisica"],
+    "correct": 3,
+    "note": "Vincono il Premio Nobel per la Fisica nel finale della dodicesima stagione."
+  },
+  {
+    "id": "big_bang_theory-b-09",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quale gruppo rock canadese canta la sigla iniziale della sitcom?",
+    "options": ["Barenaked Ladies", "Nickelback", "Simple Plan", "Sum 41"],
+    "correct": 0,
+    "note": "Il brano ripercorre in pochi secondi la storia dell'universo dal Big Bang."
+  },
+  {
+    "id": "big_bang_theory-b-10",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Come si chiama il timido proprietario del negozio di fumetti frequentato dal gruppo?",
+    "options": ["Barry", "Stuart", "Wil", "Bert"],
+    "correct": 1,
+    "note": "Stuart Bloom (Kevin Sussman) gestisce il Comic Center of Pasadena."
+  },
+  {
+    "id": "big_bang_theory-b-11",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "In quale città californiana vivono Sheldon, Leonard e Penny?",
+    "options": ["San Diego", "San Jose", "Pasadena", "Santa Barbara"],
+    "correct": 2,
+    "note": "Sede reale del Caltech, dove si svolgono le ricerche dei protagonisti."
+  },
+  {
+    "id": "big_bang_theory-b-12",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quale dei quattro ragazzi diventa astronauta andando sulla Stazione Spaziale?",
+    "options": ["Sheldon", "Leonard", "Raj", "Howard"],
+    "correct": 3,
+    "note": "Howard Wolowitz partecipa a una missione NASA a bordo della Soyuz."
+  },
+  {
+    "id": "big_bang_theory-b-13",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quale variante del celebre gioco di mani introduce Sheldon con Spock?",
+    "options": ["Sasso, carta, forbici, lizard, Spock", "Sasso, forbici, fuoco, Spock", "Carta, laser, scudo, Spock", "Sasso, carta, dado, Spock"],
+    "correct": 0,
+    "note": "Variante ideata per ridurre il numero di pareggi tra conoscenti."
+  },
+  {
+    "id": "big_bang_theory-b-14",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quale problema blocca Raj con le donne nelle prime stagioni della serie?",
+    "options": ["Balbuzie grave", "Mutismo selettivo", "Svenimenti improvvisi", "Amnesia temporanea"],
+    "correct": 1,
+    "note": "All'inizio riesce a parlare con le donne solo dopo aver bevuto alcolici."
+  },
+  {
+    "id": "big_bang_theory-m-01",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale scienza insegna e studia Amy Farrah Fowler?",
+    "options": ["Astrofisica", "Chimica organica", "Neurobiologia", "Microbiologia"],
+    "correct": 2,
+    "note": "L'attrice Mayim Bialik ha conseguito davvero un Ph.D. in neuroscienze."
+  },
+  {
+    "id": "big_bang_theory-m-02",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale specializzazione scientifica ha Bernadette Rostenkowski-Wolowitz?",
+    "options": ["Fisica nucleare", "Geologia", "Neurobiologia", "Microbiologia"],
+    "correct": 3,
+    "note": "Bernadette consegue il dottorato e lavora nel settore farmaceutico."
+  },
+  {
+    "id": "big_bang_theory-m-03",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Come si chiama la teoria scientifica che fa vincere il Nobel a Sheldon e Amy?",
+    "options": ["Superasimmetria", "Teoria delle stringhe", "Meccanica dei buchi neri", "Materia oscura"],
+    "correct": 0,
+    "note": "Oggetto della loro ricerca nell'ultima stagione della serie."
+  },
+  {
+    "id": "big_bang_theory-m-04",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Come si chiama l'amatissima cagnolina Yorkshire Terrier di Raj?",
+    "options": ["Bella", "Cinnamon", "Pepper", "Daisy"],
+    "correct": 1,
+    "note": "Raj la vizia in modo esagerato generando numerose gag con gli amici."
+  },
+  {
+    "id": "big_bang_theory-m-05",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "In quale prestigioso istituto ha conseguito il Master Howard Wolowitz?",
+    "options": ["Caltech", "Columbia", "MIT", "Princeton"],
+    "correct": 2,
+    "note": "Pur essendo laureato al MIT, è preso in giro da Sheldon perché senza Ph.D."
+  },
+  {
+    "id": "big_bang_theory-m-06",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale giorno della settimana è dedicato rigidamente al bucato da Sheldon?",
+    "options": ["Mercoledì", "Venerdì", "Domenica", "Sabato"],
+    "correct": 3,
+    "note": "'Saturday is Laundry Night!' è un pilastro intoccabile della sua routine."
+  },
+  {
+    "id": "big_bang_theory-m-07",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quali sono i numeri degli appartamenti di Sheldon/Leonard e di Penny?",
+    "options": ["4A e 4B", "2A e 2B", "5A e 5B", "3A e 3B"],
+    "correct": 0,
+    "note": "Sheldon e Leonard vivono nel 4A; Penny di fronte nel 4B."
+  },
+  {
+    "id": "big_bang_theory-m-08",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale soprannome danno ad Howard gli astronauti durante la missione spaziale?",
+    "options": ["Rocket Boy", "Froot Loops", "Space Nerd", "Tiny Tim"],
+    "correct": 1,
+    "note": "Anche il vero astronauta Mike Massimino compare come collega di equipaggio."
+  },
+  {
+    "id": "big_bang_theory-m-09",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale navicella spaziale russa porta Howard fino alla Stazione Spaziale Internazionale?",
+    "options": ["Vostok", "Progress", "Soyuz", "Mir"],
+    "correct": 2,
+    "note": "Arco narrativo memorabile a cavallo tra la quinta e la sesta stagione."
+  },
+  {
+    "id": "big_bang_theory-m-10",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale giorno della settimana è tradizionalmente 'serata pizza' nella routine di Sheldon?",
+    "options": ["Lunedì", "Martedì", "Mercoledì", "Giovedì"],
+    "correct": 3,
+    "note": "Nel calendario di Sheldon il giovedì è dedicato invariabilmente alla pizza."
+  },
+  {
+    "id": "big_bang_theory-m-11",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Come si chiama il rigido documento che regola la vita nell'appartamento 4A?",
+    "options": ["Contratto dei coinquilini", "Patto della fisica", "Codice di Pasadena", "Statuto Cooper"],
+    "correct": 0,
+    "note": "In inglese 'The Roommate Agreement', include persino clausole su apocalissi zombie."
+  },
+  {
+    "id": "big_bang_theory-m-12",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale ramo della fisica differenzia Leonard da Sheldon?",
+    "options": ["Fisica teorica", "Fisica sperimentale", "Astrofisica", "Fisica matematica"],
+    "correct": 1,
+    "note": "Sheldon è fisico teorico; Leonard è fisico sperimentale (e usa spesso i laser)."
+  },
+  {
+    "id": "big_bang_theory-m-13",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale network statunitense trasmise la serie dal 2007 al 2019?",
+    "options": ["NBC", "ABC", "CBS", "Fox"],
+    "correct": 2,
+    "note": "Uno degli show più visti di sempre sulla rete CBS."
+  },
+  {
+    "id": "big_bang_theory-m-14",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Chi interpreta il ruolo di Howard Wolowitz nella serie?",
+    "options": ["Johnny Galecki", "Kunal Nayyar", "Jim Parsons", "Simon Helberg"],
+    "correct": 3,
+    "note": "Jim Parsons (Sheldon), Johnny Galecki (Leonard), Kunal Nayyar (Raj)."
+  },
+  {
+    "id": "big_bang_theory-a-01",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quanti episodi totali compongono le dodici stagioni di 'The Big Bang Theory'?",
+    "options": ["279 episodi", "250 episodi", "264 episodi", "288 episodi"],
+    "correct": 0,
+    "note": "Conclusa nel maggio 2019 con il doppio episodio finale."
+  },
+  {
+    "id": "big_bang_theory-a-02",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Qual è il titolo originale dell'episodio finale andato in onda il 16 maggio 2019?",
+    "options": ["The Nobel Countdown", "The Stockholm Syndrome", "The Final Formula", "The Last Elevator"],
+    "correct": 1,
+    "note": "In italiano 'La sindrome di Stoccolma', dedicato alla consegna del Nobel."
+  },
+  {
+    "id": "big_bang_theory-a-03",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Qual è l'indirizzo fittizio del palazzo di Sheldon, Leonard e Penny a Pasadena?",
+    "options": ["1428 Elm Street", "742 Evergreen Terrace", "2311 N. Los Robles Ave", "1060 W. Addison Street"],
+    "correct": 2,
+    "note": "La via esiste a Pasadena, ma la numerazione civica termina prima del 2311."
+  },
+  {
+    "id": "big_bang_theory-a-04",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quale fu il titolo di lavorazione iniziale della sitcom prima di 'The Big Bang Theory'?",
+    "options": ["Nerds in Pasadena", "The Physics Club", "String Theory Love", "Lenny, Penny, and Kenny"],
+    "correct": 3,
+    "note": "Kenny era il nome inizialmente pensato per Sheldon Cooper."
+  },
+  {
+    "id": "big_bang_theory-a-05",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quale è il nome completo del negozio di fumetti gestito da Stuart Bloom?",
+    "options": ["Pasadena Comics", "Golden Age Books", "Nerd Haven", "Comic Center of Pasadena"],
+    "correct": 3,
+    "note": "Appare regolarmente in tutte le stagioni come ritrovo del gruppo."
+  },
+  {
+    "id": "big_bang_theory-a-06",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Chi sono i due creatori ufficiali di 'The Big Bang Theory'?",
+    "options": ["Levitan e Lloyd", "Kauffman e Crane", "Lorre e Prady", "Murphy e Falchuk"],
+    "correct": 2,
+    "note": "Chuck Lorre e Bill Prady idearono la serie per CBS nel 2007."
+  },
+  {
+    "id": "big_bang_theory-a-07",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "In quale Stage degli studi Warner Bros. di Burbank fu ricostruito l'appartamento 4A?",
+    "options": ["Stage 19", "Stage 25", "Stage 42", "Stage 12"],
+    "correct": 1,
+    "note": "Lo Stage 25 è stato poi intitolato ufficialmente allo show."
+  },
+  {
+    "id": "big_bang_theory-a-08",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Qual è il titolo alternativo ufficiale della canzone dei Barenaked Ladies per la sigla?",
+    "options": ["The History of Everything", "Evolution Song", "Big Bang Rap", "Since the Dawn of Time"],
+    "correct": 0,
+    "note": "Nota anche semplicemente come 'The Big Bang Theory Theme'."
+  },
+  {
+    "id": "big_bang_theory-a-09",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quale titolo di studio esatto ha conseguito nella realtà Mayim Bialik (Amy)?",
+    "options": ["Ph.D. in astrofisica", "Ph.D. in neuroscienze", "Ph.D. in biologia marina", "Ph.D. in chimica"],
+    "correct": 1,
+    "note": "Curioso parallelismo col suo personaggio nella serie, neurobiologa."
+  },
+  {
+    "id": "big_bang_theory-a-10",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quale titolo accademico esatto possiede Howard Wolowitz nel campo dell'ingegneria?",
+    "options": ["Ph.D. in robotica", "Laurea breve in fisica", "Dottorato in astronautica", "Master (M.Eng.) al MIT"],
+    "correct": 3,
+    "note": "È l'unico del quartetto maschile a non avere un Ph.D."
+  },
+  {
+    "id": "big_bang_theory-a-11",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "In quale data esatta negli Stati Uniti andò in onda il finale della dodicesima stagione?",
+    "options": ["16 maggio 2019", "6 maggio 2019", "23 maggio 2018", "8 aprile 2020"],
+    "correct": 0,
+    "note": "Chiuse dodici stagioni e 279 episodi su CBS."
+  },
+  {
+    "id": "big_bang_theory-a-12",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quale razza canina esatta è Cinnamon, la cagnolina viziata di Raj?",
+    "options": ["Chihuahua", "Barboncino nano", "Yorkshire Terrier", "Maltese"],
+    "correct": 2,
+    "note": "Raj arriva persino a organizzarle vere feste di compleanno."
+  },
+  {
+    "id": "big_bang_theory-a-13",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quale è il cognome completo di Bernadette dopo il matrimonio con Howard?",
+    "options": ["Rostenkowski", "Hofstadter-Wolowitz", "Rostenkowski-Wolowitz", "Cooper-Wolowitz"],
+    "correct": 2,
+    "note": "Mantiene il doppio cognome unendo il suo di origine polacca."
+  },
+  {
+    "id": "big_bang_theory-a-14",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Chi interpreta nella serie il vero ruolo di se stesso accanto ad Howard in orbita?",
+    "options": ["Mike Massimino", "Buzz Aldrin", "Chris Hadfield", "Scott Kelly"],
+    "correct": 0,
+    "note": "L'astronauta NASA appare anche in episodi precedenti e successivi."
+  },
+  {
+    "id": "big_bang_theory-a-15",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quale attrice interpreta Bernadette Rostenkowski-Wolowitz in 'The Big Bang Theory'?",
+    "options": ["Kaley Cuoco", "Mayim Bialik", "Sara Gilbert", "Melissa Rauch"],
+    "correct": 3,
+    "note": "Entra nella stagione 3 diventando poi moglie di Howard nel finale della s5."
+  },
+  {
+    "id": "big_bang_theory-a-16",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Qual è il secondo nome di Howard Wolowitz rivelato in 'The Big Bang Theory'?",
+    "options": ["Alan", "Joel", "Lee", "Mark"],
+    "correct": 1,
+    "note": "Nome completo: Howard Joel Wolowitz (citato anche nella stagione 4)."
+  }
+]

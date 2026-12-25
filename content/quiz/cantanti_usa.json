@@ -1,0 +1,398 @@
+[
+  {
+    "id": "cantanti_usa-b-01",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Quale celebre cantante statunitense è soprannominata 'La Regina del Soul'?",
+    "options": ["Aretha Franklin", "Tina Turner", "Whitney Houston", "Diana Ross"],
+    "correct": 0,
+    "note": "Aretha Franklin (1942–2018), voce iconica di 'Respect'."
+  },
+  {
+    "id": "cantanti_usa-b-02",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Quale popstar americana ha inciso il classico natalizio 'All I Want for Christmas Is You'?",
+    "options": ["Whitney Houston", "Mariah Carey", "Ariana Grande", "Christina Aguilera"],
+    "correct": 1,
+    "note": "Pubblicato nel novembre 1994 nell'album 'Merry Christmas'."
+  },
+  {
+    "id": "cantanti_usa-b-03",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "In quale film del 1992 Whitney Houston cantò 'I Will Always Love You'?",
+    "options": ["A Star Is Born", "Dreamgirls", "Guardia del corpo", "Sister Act"],
+    "correct": 2,
+    "note": "In originale 'The Bodyguard', con Kevin Costner."
+  },
+  {
+    "id": "cantanti_usa-b-04",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Con quale celebre trio R&B è diventata famosa Beyoncé negli anni '90?",
+    "options": ["TLC", "En Vogue", "The Supremes", "Destiny's Child"],
+    "correct": 3,
+    "note": "Beyoncé Knowles guidava le Destiny's Child prima della carriera solista."
+  },
+  {
+    "id": "cantanti_usa-b-05",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Qual è stato il singolo di debutto planetario di Britney Spears uscito nel 1998?",
+    "options": ["...Baby One More Time", "Oops!... I Did It Again", "Toxic", "Womanizer"],
+    "correct": 0,
+    "note": "Uscito nel settembre 1998 su Jive Records."
+  },
+  {
+    "id": "cantanti_usa-b-06",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Quale cantante usa il nome d'arte ispirato al brano 'Radio Ga Ga' dei Queen?",
+    "options": ["Katy Perry", "Lady Gaga", "Pink", "Cher"],
+    "correct": 1,
+    "note": "Stefani Germanotta adottò il nome Lady Gaga in riferimento ai Queen."
+  },
+  {
+    "id": "cantanti_usa-b-07",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Come si intitola la celebre canzone country di Dolly Parton su una rivale dai capelli rossi?",
+    "options": ["9 to 5", "Stand by Your Man", "Jolene", "Islands in the Stream"],
+    "correct": 2,
+    "note": "'Jolene' (1973) è uno dei brani simbolo di Dolly Parton."
+  },
+  {
+    "id": "cantanti_usa-b-08",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Chi ha lanciato nel 1984 la hit mondiale 'Like a Virgin'?",
+    "options": ["Cyndi Lauper", "Janet Jackson", "Cher", "Madonna"],
+    "correct": 3,
+    "note": "Primo singolo di Madonna a raggiungere il #1 della Billboard Hot 100."
+  },
+  {
+    "id": "cantanti_usa-b-09",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Chi è la pianista e cantautrice esplosa nel 2001 con il singolo 'Fallin''?",
+    "options": ["Alicia Keys", "Lauryn Hill", "Beyoncé", "Christina Aguilera"],
+    "correct": 0,
+    "note": "Tratto dall'album d'esordio 'Songs in A Minor' (2001)."
+  },
+  {
+    "id": "cantanti_usa-b-10",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Con quale album pop di grande successo del 2014 Taylor Swift ha lanciato 'Shake It Off'?",
+    "options": ["Red", "1989", "Fearless", "Lover"],
+    "correct": 1,
+    "note": "'1989' prende il titolo dall'anno di nascita di Taylor Swift."
+  },
+  {
+    "id": "cantanti_usa-b-11",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Con chi scrive e produce gran parte delle sue canzoni Billie Eilish?",
+    "options": ["Il padre", "Il cugino", "Il fratello Finneas", "La sorella maggiore"],
+    "correct": 2,
+    "note": "Finneas O'Connell è coautore e produttore anche di 'Bad Guy'."
+  },
+  {
+    "id": "cantanti_usa-b-12",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Quale canzone di Tina Turner dà anche il titolo al film biografico del 1993?",
+    "options": ["The Best", "Private Dancer", "Proud Mary", "What's Love Got to Do with It"],
+    "correct": 3,
+    "note": "Il film biografico uscì col titolo 'Tina - What's Love Got to Do with It'."
+  },
+  {
+    "id": "cantanti_usa-b-13",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Quale singolo dance-pop del 1998 segnò il clamoroso ritorno globale di Cher?",
+    "options": ["Believe", "Strong Enough", "If I Could Turn Back Time", "Shoop Shoop Song"],
+    "correct": 0,
+    "note": "'Believe' (1998) divenne celeberrimo anche per l'uso dell'Auto-Tune."
+  },
+  {
+    "id": "cantanti_usa-b-14",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Quale artista statunitense ha pubblicato i grandi successi 'Firework' e 'California Gurls'?",
+    "options": ["Pink", "Katy Perry", "Ariana Grande", "Taylor Swift"],
+    "correct": 1,
+    "note": "Entrambi i singoli provengono dall'album 'Teenage Dream' (2010)."
+  },
+  {
+    "id": "cantanti_usa-m-01",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Chi scrisse e incise originariamente 'I Will Always Love You' nel 1974?",
+    "options": ["Aretha Franklin", "Linda Ronstadt", "Dolly Parton", "Patsy Cline"],
+    "correct": 2,
+    "note": "Dolly Parton pubblicò la versione originale country nel 1974."
+  },
+  {
+    "id": "cantanti_usa-m-02",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Chi è l'autore originale del brano 'Respect' del 1965 reso eterno da Aretha Franklin?",
+    "options": ["Marvin Gaye", "James Brown", "Sam Cooke", "Otis Redding"],
+    "correct": 3,
+    "note": "Aretha riarrangiò 'Respect' nel 1967 invertendo il punto di vista del testo."
+  },
+  {
+    "id": "cantanti_usa-m-03",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Qual è il vero nome anagrafico di Lady Gaga?",
+    "options": ["Stefani Germanotta", "Alecia Beth Moore", "Anna Mae Bullock", "Katheryn Hudson"],
+    "correct": 0,
+    "note": "Nome completo: Stefani Joanne Angelina Germanotta."
+  },
+  {
+    "id": "cantanti_usa-m-04",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Qual è il vero nome di nascita della leggendaria Tina Turner?",
+    "options": ["Bessie Mae Smith", "Anna Mae Bullock", "Etta James Hawkins", "Loretta Webb"],
+    "correct": 1,
+    "note": "Nata Anna Mae Bullock a Nutbush, Tennessee, nel 1939."
+  },
+  {
+    "id": "cantanti_usa-m-05",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "In quale sitcom Nickelodeon recitava Ariana Grande nei panni di Cat Valentine?",
+    "options": ["iCarly", "Hannah Montana", "Victorious", "Drake & Josh"],
+    "correct": 2,
+    "note": "Recitò in 'Victorious' (2010–2013) e nello spin-off 'Sam & Cat'."
+  },
+  {
+    "id": "cantanti_usa-m-06",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Per quale film d'animazione Disney Christina Aguilera incise 'Reflection' nel 1998?",
+    "options": ["Pocahontas", "Hercules", "Il gobbo di Notre Dame", "Mulan"],
+    "correct": 3,
+    "note": "'Reflection' fu il singolo di debutto di Aguilera, portandola al contratto RCA."
+  },
+  {
+    "id": "cantanti_usa-m-07",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Come si intitola l'album della rinascita del 1984 di Tina Turner?",
+    "options": ["Private Dancer", "Foreign Affair", "Break Every Rule", "Wildest Dreams"],
+    "correct": 0,
+    "note": "'Private Dancer' (1984) vendette oltre 20 milioni di copie nel mondo."
+  },
+  {
+    "id": "cantanti_usa-m-08",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Quale album del 1986 segnò l'emancipazione artistica di Janet Jackson?",
+    "options": ["Rhythm Nation 1814", "Control", "The Velvet Rope", "Dream Street"],
+    "correct": 1,
+    "note": "Pubblicato da A&M Records il 4 febbraio 1986."
+  },
+  {
+    "id": "cantanti_usa-m-09",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Quanti Grammy Awards vinse Alicia Keys nel 2002 grazie a 'Songs in A Minor' e 'Fallin''?",
+    "options": ["Tre Grammy", "Quattro Grammy", "Cinque Grammy", "Sei Grammy"],
+    "correct": 2,
+    "note": "Tra cui Best New Artist, Song of the Year e Best R&B Album."
+  },
+  {
+    "id": "cantanti_usa-m-10",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Quale famoso artista dei Chic produsse l'album 'Like a Virgin' di Madonna (1984)?",
+    "options": ["Quincy Jones", "Giorgio Moroder", "David Foster", "Nile Rodgers"],
+    "correct": 3,
+    "note": "Nile Rodgers produsse l'album uscito il 12 novembre 1984."
+  },
+  {
+    "id": "cantanti_usa-m-11",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Qual è il vero nome di battesimo della cantautrice e performer Pink (P!nk)?",
+    "options": ["Alecia Beth Moore", "Stefani Germanotta", "Robyn Fenty", "Ashley Frangipane"],
+    "correct": 0,
+    "note": "Alecia Beth Moore nacque in Pennsylvania prima del debutto solista del 2000."
+  },
+  {
+    "id": "cantanti_usa-m-12",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Quante settimane consecutive restò al #1 della Billboard Hot 100 'I Will Always Love You'?",
+    "options": ["10 settimane", "14 settimane", "12 settimane", "8 settimane"],
+    "correct": 1,
+    "note": "Nel 1992–1993 la versione di Whitney Houston rimase al #1 per 14 settimane."
+  },
+  {
+    "id": "cantanti_usa-m-13",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Quale software di correzione vocale fu usato in modo pionieristico in 'Believe' di Cher?",
+    "options": ["Vocoder analogico", "Talk box", "Auto-Tune", "Reverb a molla"],
+    "correct": 2,
+    "note": "L'uso creativo estremo del software divenne noto come 'Cher Effect'."
+  },
+  {
+    "id": "cantanti_usa-m-14",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Come si intitola l'album di debutto omonimo di Taylor Swift uscito nel 2006?",
+    "options": ["Fearless", "Speak Now", "Debut", "Taylor Swift"],
+    "correct": 3,
+    "note": "Uscì il 24 ottobre 2006 con il singolo 'Tim McGraw'."
+  },
+  {
+    "id": "cantanti_usa-a-01",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Chi ha co-scritto e co-prodotto 'All I Want for Christmas Is You' con Mariah Carey?",
+    "options": ["Walter Afanasieff", "Babyface", "Max Martin", "David Foster"],
+    "correct": 0,
+    "note": "Carey e Afanasieff scrissero e produssero insieme il brano del 1994."
+  },
+  {
+    "id": "cantanti_usa-a-02",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Come si chiamava nel 1990 il primo gruppo adolescenziale di Beyoncé prima delle Destiny's Child?",
+    "options": ["The Dolls", "Girl's Tyme", "Borderline", "Cliché"],
+    "correct": 1,
+    "note": "Fondato a Houston nel 1990, cambiò poi vari nomi fino a Destiny's Child."
+  },
+  {
+    "id": "cantanti_usa-a-03",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quale etichetta indipendente pubblicò il primo album di Taylor Swift nel 2006?",
+    "options": ["Republic Records", "Jive Records", "Big Machine Records", "RCA Records"],
+    "correct": 2,
+    "note": "L'album uscì per Big Machine Records con 'Tim McGraw' come primo singolo."
+  },
+  {
+    "id": "cantanti_usa-a-04",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Chi scrisse '...Baby One More Time' di Britney Spears, producendolo con Rami Yacoub?",
+    "options": ["Dr. Luke", "Rodney Jerkins", "Timbaland", "Max Martin"],
+    "correct": 3,
+    "note": "Inciso ai Cheiron Studios di Stoccolma sotto la guida di Max Martin."
+  },
+  {
+    "id": "cantanti_usa-a-05",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quale coppia di produttori di Minneapolis forgiò il sound di 'Control' (1986) di Janet Jackson?",
+    "options": ["Neptunes", "Timbaland e Missy", "C&C Music Factory", "Jimmy Jam e Terry Lewis"],
+    "correct": 3,
+    "note": "Ex membri dei The Time, scrissero e produssero quasi tutto l'album."
+  },
+  {
+    "id": "cantanti_usa-a-06",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quale duo inglese produsse 'Believe' (1998) di Cher ai Dreamhouse Studios di Londra?",
+    "options": ["Stock e Aitken", "Trevor Horn e Seal", "Mark Taylor e Brian Rawling", "Nile Rodgers e Bernard"],
+    "correct": 2,
+    "note": "Taylor e Rawling impostarono il parametro retune speed al minimo."
+  },
+  {
+    "id": "cantanti_usa-a-07",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Come si chiamava il trio R&B di Pink prima della sua carriera solista?",
+    "options": ["En Vogue", "Choice", "SWV", "Total"],
+    "correct": 1,
+    "note": "Choice era sotto contratto con LaFace Records a metà degli anni '90."
+  },
+  {
+    "id": "cantanti_usa-a-08",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Nel 2011 Katy Perry eguagliò quale album con 5 singoli #1 nella Billboard Hot 100?",
+    "options": ["Bad (Michael Jackson)", "Thriller (Michael Jackson)", "Like a Virgin (Madonna)", "Control (Janet Jackson)"],
+    "correct": 0,
+    "note": "Grazie a 'Teenage Dream', divenne la prima donna a eguagliare 'Bad' (1987)."
+  },
+  {
+    "id": "cantanti_usa-a-09",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quale brano valse a Billie Eilish il Grammy 'Record of the Year' nel gennaio 2020?",
+    "options": ["Ocean Eyes", "Bad Guy", "Lovely", "Bury a Friend"],
+    "correct": 1,
+    "note": "Alla 62ª edizione dei Grammy conquistò tutti e quattro i premi 'Big Four'."
+  },
+  {
+    "id": "cantanti_usa-a-10",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Come si intitola il singolo di debutto assoluto pubblicato da Taylor Swift nel giugno 2006?",
+    "options": ["Teardrops on My Guitar", "Our Song", "Picture to Burn", "Tim McGraw"],
+    "correct": 3,
+    "note": "'Tim McGraw' uscì il 19 giugno 2006 anticipando l'album omonimo."
+  },
+  {
+    "id": "cantanti_usa-a-11",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quanti premi Grammy vinse Tina Turner nel 1985 grazie a 'What's Love Got to Do with It'?",
+    "options": ["Tre Grammy", "Cinque Grammy", "Un Grammy", "Due Grammy"],
+    "correct": 0,
+    "note": "Record of the Year, Song of the Year e Best Female Pop Vocal Performance."
+  },
+  {
+    "id": "cantanti_usa-a-12",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "In quale studio di Stoccolma fu registrato '...Baby One More Time' di Britney Spears?",
+    "options": ["Abbey Road Studios", "Electric Lady Studios", "Cheiron Studios", "Sun Studio"],
+    "correct": 2,
+    "note": "Gli storici Cheiron Studios erano la fabbrica pop di Max Martin."
+  },
+  {
+    "id": "cantanti_usa-a-13",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quale etichetta pubblicò nel 1999 il singolo esplosivo 'Genie in a Bottle' di Christina Aguilera?",
+    "options": ["Jive Records", "LaFace Records", "RCA Records", "A&M Records"],
+    "correct": 2,
+    "note": "RCA la mise sotto contratto proprio dopo la performance di 'Reflection'."
+  },
+  {
+    "id": "cantanti_usa-a-14",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "A quale celebre partner artistico Dolly Parton dedicò nel 1974 'I Will Always Love You'?",
+    "options": ["Porter Wagoner", "Kenny Rogers", "Johnny Cash", "Willie Nelson"],
+    "correct": 0,
+    "note": "Fu scritta come canzone d'addio al termine del loro sodalizio country."
+  },
+  {
+    "id": "cantanti_usa-a-15",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quale quinto singolo completò nel 2011 il filotto dei #1 di 'Teenage Dream' di Katy Perry?",
+    "options": ["Firework", "California Gurls", "E.T.", "Last Friday Night"],
+    "correct": 3,
+    "note": "I 5: California Gurls, Teenage Dream, Firework, E.T., Last Friday Night."
+  },
+  {
+    "id": "cantanti_usa-a-16",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Con quale etichetta uscì nel 1986 l'album 'Control' di Janet Jackson?",
+    "options": ["Motown", "A&M Records", "Atlantic Records", "Epic Records"],
+    "correct": 1,
+    "note": "Pubblicato il 4 febbraio 1986 dalla A&M Records."
+  }
+]

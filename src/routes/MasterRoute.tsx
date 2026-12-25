@@ -1,0 +1,598 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Board } from '../components/Board';
+import { Feed } from '../components/Feed';
+import { Leaderboard } from '../components/Leaderboard';
+import { MangaSequence } from '../components/MangaSequence';
+import { QrPanel } from '../components/QrPanel';
+import { RevealCeremony } from '../components/RevealCeremony';
+import { api, sessionStore } from '../lib/api';
+import { getThemeMeta, portraitUrl } from '../lib/constants';
+import { remainingMs } from '../lib/clock';
+import { useGameSnapshot } from '../lib/store';
+import type { CharacterId, Snapshot } from '../lib/types';
+
+interface MasterRouteProps {
+  code: string;
+  onNavigate: (hash: string) => void;
+  demoSnapshot?: Snapshot | null;
+}
+
+export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps) {
+  const session = useMemo(() => (demoSnapshot ? null : sessionStore.getMaster(code)), [demoSnapshot, code]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'main' | 'qr' | 'board' | 'feed' | 'tools'>('main');
+  const [adjPlayer, setAdjPlayer] = useState<string>('');
+  const [adjPremio, setAdjPremio] = useState<string>('0');
+  const [adjMana, setAdjMana] = useState<string>('0');
+  const [adjReason, setAdjReason] = useState<string>('');
+  const [rem, setRem] = useState(0);
+  const inFlightRef = useRef(false);
+
+  useEffect(() => {
+    if (!demoSnapshot && !session) {
+      onNavigate('#/master');
+    }
+  }, [demoSnapshot, session, onNavigate]);
+
+  const { snapshot, loading, connState, refresh } = useGameSnapshot({
+    gameId: demoSnapshot?.game.id ?? session?.gameId ?? null,
+    token: session?.masterToken ?? null,
+    demoSnapshot,
+  });
+
+  const run = useCallback(
+    async (fn: (tok: string) => Promise<unknown>) => {
+      if (demoSnapshot || !session || inFlightRef.current) return;
+      inFlightRef.current = true;
+      setBusy(true);
+      setErr(null);
+      try {
+        await fn(session.masterToken);
+        await refresh();
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : 'Errore operazione Master');
+      } finally {
+        inFlightRef.current = false;
+        setBusy(false);
+      }
+    },
+    [demoSnapshot, session, refresh],
+  );
+
+  // FIX A3: callback stabile per MangaSequence (evita restart timeline in loop!)
+  const handlePowerDone = useCallback(() => {
+    if (!demoSnapshot) void run(api.masterPowerDone);
+  }, [demoSnapshot, run]);
+
+  // Live countdown ticker
+  useEffect(() => {
+    const deadline =
+      snapshot?.game.phase === 'question_prep'
+        ? snapshot.game.q_prep_deadline
+        : snapshot?.game.phase === 'question_live'
+          ? snapshot.game.q_deadline
+          : snapshot?.game.phase === 'mana_window'
+            ? snapshot.game.mana_window_until
+            : null;
+    if (!deadline) {
+      setRem(0);
+      return;
+    }
+    const id = window.setInterval(() => setRem(remainingMs(deadline)), 120);
+    return () => window.clearInterval(id);
+  }, [
+    snapshot?.game.phase,
+    snapshot?.game.q_prep_deadline,
+    snapshot?.game.q_deadline,
+    snapshot?.game.mana_window_until,
+  ]);
+
+  // FIX A4: buffer auto-close +1800ms (> grace server +1500ms)
+  useEffect(() => {
+    if (!snapshot || demoSnapshot || !session || snapshot.game.paused) return;
+    if (snapshot.game.phase !== 'question_live' || !snapshot.game.q_deadline) return;
+    const msLeft = remainingMs(snapshot.game.q_deadline);
+    const id = window.setTimeout(() => {
+      if (snapshot.game.q_kind === 'shot') void run(api.masterCloseShot);
+      else void run(api.masterClose);
+    }, msLeft + 1800);
+    return () => window.clearTimeout(id);
+  }, [
+    snapshot?.game.phase,
+    snapshot?.game.q_deadline,
+    snapshot?.game.q_kind,
+    snapshot?.game.paused,
+    demoSnapshot,
+    session,
+    run,
+  ]);
+
+  if (loading || !snapshot) {
+    return (
+      <main className="cb-content" style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <div className="toy-card center">Caricamento Regia Master...</div>
+      </main>
+    );
+  }
+
+  const { game, characters, players, round_stats, power_events, events, master_preview, answered_count } = snapshot;
+  const queuedPowers = power_events.filter((e) => e.status === 'queued');
+  const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
+  const playingPower =
+    (game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot')) &&
+    game.current_power_event_id
+      ? power_events.find((e) => e.id === game.current_power_event_id) ?? null
+      : null;
+
+  const exportCsv = async () => {
+    if (!session) return;
+    try {
+      const data = await api.masterExport(session.masterToken);
+      const rows = (data.players as Array<Record<string, unknown>>) ?? [];
+      const header = 'character_id,premio,mana\n';
+      const body = rows.map((r) => `${r.character_id},${r.premio},${r.mana}`).join('\n');
+      const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `christmas-battle-${code}.csv`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Errore export CSV');
+    }
+  };
+
+  return (
+    <>
+      <header
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 30,
+          background: 'rgba(10, 24, 52, 0.95)',
+          backdropFilter: 'blur(10px)',
+          borderBottom: '3px solid #0A1428',
+          padding: 'max(8px, env(safe-area-inset-top, 0px)) 10px 8px',
+        }}
+      >
+        <div className="row-between">
+          <div>
+            <div className="txt-outline" style={{ fontSize: '1.05rem', color: '#FFE98A' }}>
+              👑 REGIA · {code.toUpperCase()}
+            </div>
+            <div style={{ fontSize: '0.72rem', color: '#BDD2EE' }}>
+              {game.stage === 6 ? 'FINALE' : `Tappa ${game.stage} · Manche ${game.round}`} · Quiz {game.q_index}/5 ·{' '}
+              <span style={{ color: connState === 'live' ? '#42c97d' : '#ffd166' }}>● {connState}</span>
+            </div>
+          </div>
+          <div className="row" style={{ gap: 5 }}>
+            <button
+              type="button"
+              className="pill"
+              style={{ background: game.paused ? '#FFB300' : '#1e3a68', color: game.paused ? '#0A1428' : '#fff', minBlockSize: 44 }}
+              onClick={() => run(api.masterTogglePause)}
+            >
+              {game.paused ? '▶ Riprendi' : '⏸ Pausa'}
+            </button>
+          </div>
+        </div>
+
+        <div className="row" style={{ marginTop: 6, gap: 4, overflowX: 'auto' }}>
+          {([
+            ['main', '🎛️ Regia'],
+            ['qr', '📱 QR'],
+            ['board', '🏁 Pista'],
+            ['feed', '📜 Feed'],
+            ['tools', '🛠️ Tool'],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setPanel(id)}
+              className="pill"
+              style={{
+                minBlockSize: 44,
+                paddingInline: 10,
+                background: panel === id ? '#F4C430' : 'rgba(255,255,255,0.1)',
+                color: panel === id ? '#0A1428' : '#fff',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <main className="cb-content" style={{ paddingBottom: 32, gap: 10 }}>
+        {err && (
+          <div className="toy-card" style={{ background: '#7f1d1d', borderColor: '#ff5a69', padding: 10, fontSize: '0.86rem' }} role="alert">
+            {err}
+          </div>
+        )}
+
+        {panel === 'qr' && <QrPanel code={code} />}
+        {panel === 'board' && (
+          <Board
+            players={players}
+            characters={characters}
+            completedRounds={game.completed_rounds}
+            boostPlayerId={activeBoostId}
+            currentStage={game.stage}
+          />
+        )}
+        {panel === 'feed' && <Feed events={events} characters={characters} />}
+        {panel === 'tools' && (
+          <div className="col" style={{ gap: 10 }}>
+            <div className="toy-card col" style={{ gap: 8 }}>
+              <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#FFE98A' }}>
+                🛠️ Correzione manuale punti
+              </h2>
+              <select className="cb-input" value={adjPlayer} onChange={(e) => setAdjPlayer(e.target.value)}>
+                <option value="">Seleziona giocatore...</option>
+                {players.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {characters.find((c) => c.id === p.character_id)?.short_name} (🎁 {p.premio} / ⚡ {p.mana})
+                  </option>
+                ))}
+              </select>
+              <div className="grid-2">
+                <input className="cb-input" type="number" placeholder="Δ PREMIO" value={adjPremio} onChange={(e) => setAdjPremio(e.target.value)} />
+                <input className="cb-input" type="number" placeholder="Δ MANA" value={adjMana} onChange={(e) => setAdjMana(e.target.value)} />
+              </div>
+              <input className="cb-input" placeholder="Motivo (es. bonus tecnico)" value={adjReason} onChange={(e) => setAdjReason(e.target.value)} />
+              <button
+                type="button"
+                className="toy-btn toy-btn-blue"
+                disabled={!adjPlayer || busy}
+                onClick={() =>
+                  run((tok) =>
+                    api.masterAdjust(tok, adjPlayer, Number(adjPremio) || 0, Number(adjMana) || 0, adjReason || 'Correzione Master'),
+                  )
+                }
+              >
+                APPLICA CORREZIONE
+              </button>
+            </div>
+
+            <div className="toy-card col" style={{ gap: 8 }}>
+              <button type="button" className="toy-btn toy-btn-green" onClick={exportCsv}>
+                📥 ESPORTA CLASSIFICA CSV
+              </button>
+              <button type="button" className="toy-btn toy-btn-dark" onClick={() => onNavigate('#/')}>
+                TORNA ALLA HOME
+              </button>
+            </div>
+          </div>
+        )}
+
+        {panel === 'main' && (
+          <div className="col" style={{ gap: 10 }}>
+            {/* LOBBY */}
+            {game.phase === 'lobby' && (
+              <>
+                <QrPanel code={code} />
+                <div className="toy-card col" style={{ gap: 8 }}>
+                  <div className="row-between">
+                    <h2 className="txt-outline" style={{ fontSize: '1.1rem', color: '#FFE98A' }}>
+                      Giocatori pronti ({players.length}/7)
+                    </h2>
+                  </div>
+                  <div className="col" style={{ gap: 6 }}>
+                    {characters.map((c) => {
+                      const p = players.find((x) => x.character_id === c.id);
+                      return (
+                        <div key={c.id} className="row" style={{ background: 'rgba(6,15,34,0.72)', borderRadius: 12, padding: '6px 10px' }}>
+                          <img src={portraitUrl(c.id)} alt="" style={{ inlineSize: 32, blockSize: 32, borderRadius: '50%', background: c.color }} />
+                          <span className="grow" style={{ fontWeight: 700 }}>{c.short_name}</span>
+                          {p ? (
+                            <>
+                              <span className="pill" style={{ background: p.connected ? '#2A9D5C' : '#FFB300', color: p.connected ? '#FFFFFF' : '#0A1428', fontSize: '0.68rem' }}>
+                                {p.connected ? 'ONLINE' : 'OFFLINE'}
+                              </span>
+                              <button
+                                type="button"
+                                className="pill"
+                                onClick={() => run((tok) => api.masterResetSlot(tok, c.id as CharacterId))}
+                                style={{ fontSize: '0.68rem', minBlockSize: 44 }}
+                              >
+                                Libera
+                              </button>
+                            </>
+                          ) : (
+                            <span className="muted" style={{ fontSize: '0.78rem' }}>Libera</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    className="toy-btn toy-btn-green pulse-ready"
+                    disabled={players.length < 2 || busy}
+                    onClick={() => run(api.masterStart)}
+                    style={{ inlineSize: '100%' }}
+                  >
+                    🚦 AVVIA PARTITA ({players.length} giocatori)
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* ROUND INTRO */}
+            {game.phase === 'round_intro' && (
+              <div className="toy-card col center" style={{ gap: 10 }}>
+                <h2 className="txt-outline-lg" style={{ fontSize: '1.45rem', color: '#FFE98A' }}>
+                  {game.stage === 6 ? '⭐ TAPPA FINALE (×2)' : `Tappa ${game.stage} · Manche ${game.round}`}
+                </h2>
+                <button
+                  type="button"
+                  className="toy-btn toy-btn-gold"
+                  disabled={busy}
+                  onClick={() => run(api.masterPrepare)}
+                  style={{ inlineSize: '100%' }}
+                >
+                  📋 PREPARA QUIZ 1
+                </button>
+                <button
+                  type="button"
+                  className="toy-btn toy-btn-blue"
+                  disabled={busy}
+                  onClick={() => run(api.masterShowOverall)}
+                  style={{ inlineSize: '100%' }}
+                >
+                  📊 MOSTRA CLASSIFICA GENERALE
+                </button>
+              </div>
+            )}
+
+            {/* PREP / LIVE / CLOSED */}
+            {(game.phase === 'question_prep' || game.phase === 'question_live' || game.phase === 'question_closed') && (
+              <div className="toy-card col" style={{ gap: 10 }}>
+                <div className="row-between">
+                  <span className="pill" style={{ background: game.q_kind === 'shot' ? '#0096C7' : '#D62839' }}>
+                    {game.q_kind === 'shot' ? '⚡ SINGLE-SHOT' : `QUIZ ${game.q_index}/5`} · {game.phase.replace('question_', '').toUpperCase()}
+                  </span>
+                  <span className="pill" style={{ color: '#FFE98A' }}>
+                    {rem > 0 ? `⏱️ ${Math.ceil(rem / 1000)} s` : `Risposte: ${answered_count}/${game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length}`}
+                  </span>
+                </div>
+
+                {/* Master-only question & answer preview */}
+                {master_preview && (
+                  <div className="col" style={{ gap: 6, background: 'rgba(5,13,30,0.8)', borderRadius: 14, padding: 10 }}>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#FFE98A' }}>
+                      {getThemeMeta(master_preview.theme).emoji} {getThemeMeta(master_preview.theme).label} (SOLO MASTER)
+                    </div>
+                    {(['basic', 'medium', 'advanced', 'extreme'] as const).map((lvl) => {
+                      const v = master_preview.variants[lvl];
+                      const cIdx = master_preview.correct[lvl];
+                      if (!v) return null;
+                      return (
+                        <div key={lvl} style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 5, fontSize: '0.8rem' }}>
+                          <strong style={{ color: lvl === 'extreme' ? '#7BDFF2' : lvl === 'advanced' ? '#ff6b6b' : lvl === 'medium' ? '#ffd166' : '#42c97d' }}>
+                            {lvl.toUpperCase()}:
+                          </strong>{' '}
+                          {v.text}
+                          {cIdx !== undefined && (
+                            <div style={{ color: '#42c97d', fontWeight: 700 }}>✓ {v.options[cIdx]}</div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {game.phase === 'question_prep' && (
+                  <button type="button" className="toy-btn toy-btn-green pulse-ready" disabled={busy} onClick={() => run(api.masterGo)}>
+                    🚀 VIA! (APRI TIMER)
+                  </button>
+                )}
+
+                {game.phase === 'question_live' && (
+                  <>
+                    <div className="center" style={{ fontWeight: 700, fontSize: '0.9rem' }}>
+                      Hanno risposto: <strong>{answered_count}</strong> / {game.q_kind === 'shot' ? Math.max(1, players.length - 1) : players.length}
+                    </div>
+                    <button
+                      type="button"
+                      className="toy-btn toy-btn-red"
+                      disabled={busy}
+                      onClick={() => run(game.q_kind === 'shot' ? api.masterCloseShot : api.masterClose)}
+                    >
+                      ⏹️ CHIUDI {game.q_kind === 'shot' ? 'SINGLE-SHOT' : 'DOMANDA'}
+                    </button>
+                  </>
+                )}
+
+                {game.phase === 'question_closed' && game.q_kind === 'shot' && (
+                  <button type="button" className="toy-btn toy-btn-purple" disabled={busy} onClick={() => run(api.masterPowerDone)}>
+                    CONTINUA (FINE EFFETTO)
+                  </button>
+                )}
+
+                {game.phase === 'question_closed' && game.q_kind === 'normal' && (
+                  game.q_index < 5 ? (
+                    <button type="button" className="toy-btn toy-btn-gold" disabled={busy} onClick={() => run(api.masterPrepare)}>
+                      ➡️ PREPARA QUIZ {game.q_index + 1}
+                    </button>
+                  ) : (
+                    <button type="button" className="toy-btn toy-btn-green pulse-ready" disabled={busy} onClick={() => run(api.masterFinishRound)}>
+                      🏆 CALCOLA CLASSIFICA MANCHE
+                    </button>
+                  )
+                )}
+
+                {game.q_kind === 'normal' && (
+                  <button type="button" className="toy-btn toy-btn-dark" disabled={busy} onClick={() => run(api.masterRedoQuestion)}>
+                    ↩️ RIPETI QUESTO QUIZ
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* PATHOS REVEAL */}
+            {(game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') && (
+              <div className="col" style={{ gap: 10 }}>
+                <div className="toy-card col" style={{ gap: 8 }}>
+                  <button
+                    type="button"
+                    className="toy-btn toy-btn-gold pulse-ready"
+                    disabled={busy || game.reveal_step >= players.length}
+                    onClick={() => run(api.masterRevealNext)}
+                    style={{ inlineSize: '100%' }}
+                  >
+                    {game.reveal_step >= players.length
+                      ? '✓ SVELAMENTO COMPLETATO'
+                      : `🥁 SVELA ${players.length - game.reveal_step}° POSTO (${game.reveal_step + 1}/${players.length})`}
+                  </button>
+
+                  {game.phase === 'overall_reveal' ? (
+                    <button
+                      type="button"
+                      className="toy-btn toy-btn-blue"
+                      disabled={busy}
+                      onClick={() => run(api.masterCloseOverall)}
+                      style={{ inlineSize: '100%' }}
+                    >
+                      ← CHIUDI CLASSIFICA
+                    </button>
+                  ) : game.phase !== 'final_ceremony' && (
+                    <div className="grid-2">
+                      {game.stage < 6 && game.last_mana_round_key !== `${game.stage}-${game.round}` && (
+                        <button
+                          type="button"
+                          className="toy-btn toy-btn-purple"
+                          disabled={busy}
+                          onClick={() => run((tok) => api.masterOpenMana(tok, 30))}
+                        >
+                          ⚡ APRI MANA (30s)
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="toy-btn toy-btn-blue"
+                        disabled={busy}
+                        onClick={() => run(api.masterShowOverall)}
+                      >
+                        📊 GENERALE
+                      </button>
+                    </div>
+                  )}
+
+                  {!(game.phase === 'overall_reveal' && game.prev_phase === 'round_intro') && (
+                    <button
+                      type="button"
+                      className="toy-btn toy-btn-green"
+                      disabled={busy}
+                      onClick={() => run(api.masterNext)}
+                    >
+                      {game.phase === 'final_ceremony'
+                        ? '🎉 CHIUDI PARTITA'
+                        : game.stage === 6
+                          ? '👑 CERIMONIA FINALE'
+                          : '➡️ PROSSIMA MANCHE'}
+                    </button>
+                  )}
+                </div>
+
+                <RevealCeremony
+                  kind={game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round')}
+                  revealStep={game.reveal_step}
+                  players={players}
+                  characters={characters}
+                  roundStats={round_stats}
+                />
+              </div>
+            )}
+
+            {/* MANA WINDOW & POWER QUEUE */}
+            {game.phase === 'mana_window' && (
+              <div className="toy-card col" style={{ gap: 10 }}>
+                <div className="row-between">
+                  <h2 className="txt-outline" style={{ fontSize: '1.2rem', color: '#FFE98A' }}>
+                    ⚡ Finestra MANA
+                  </h2>
+                  <span className="pill" style={{ background: rem > 0 ? '#D62839' : '#334155' }}>
+                    {rem > 0 ? `${Math.ceil(rem / 1000)} s` : 'Chiusa'}
+                  </span>
+                </div>
+
+                {rem > 0 && (
+                  <button type="button" className="toy-btn toy-btn-dark" disabled={busy} onClick={() => run(api.masterCloseMana)}>
+                    CHIUDI RACCOLTA POTERI
+                  </button>
+                )}
+
+                <div className="col" style={{ gap: 6 }}>
+                  <strong>Coda poteri ({queuedPowers.length}):</strong>
+                  {queuedPowers.length === 0 && <p className="muted" style={{ fontSize: '0.86rem' }}>Nessun potere in coda.</p>}
+                  {queuedPowers.map((ev) => {
+                    const c = characters.find((x) => x.id === ev.power_id);
+                    return (
+                      <div key={ev.id} className="row" style={{ background: 'rgba(6,15,34,0.8)', borderRadius: 12, padding: '6px 10px' }}>
+                        <img src={portraitUrl(ev.power_id)} alt="" style={{ inlineSize: 30, blockSize: 30, borderRadius: '50%' }} />
+                        <span className="grow" style={{ fontWeight: 700, fontSize: '0.88rem' }}>
+                          {c?.short_name}{ev.copied_power ? ` (copia ${ev.copied_power})` : ''}
+                        </span>
+                        <span className="pill" style={{ fontSize: '0.68rem' }}>IN CODA</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {queuedPowers.length > 0 ? (
+                  <button type="button" className="toy-btn toy-btn-purple pulse-ready" disabled={busy} onClick={() => run(api.masterPlayNextPower)}>
+                    🎬 RIPRODUCI PROSSIMO POTERE
+                  </button>
+                ) : (
+                  <button type="button" className="toy-btn toy-btn-green" disabled={busy} onClick={() => run(api.masterNext)}>
+                    ➡️ PROSSIMA MANCHE
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* FINISHED */}
+            {game.phase === 'finished' && (
+              <div className="col" style={{ gap: 10 }}>
+                <RevealCeremony
+                  kind="final"
+                  revealStep={players.length}
+                  players={players}
+                  characters={characters}
+                  roundStats={round_stats}
+                />
+                <button type="button" className="toy-btn toy-btn-green" onClick={exportCsv}>
+                  📥 ESPORTA RISULTATI CSV
+                </button>
+              </div>
+            )}
+
+            {/* Live compact overall standings inside main regia */}
+            {game.phase !== 'lobby' && game.phase !== 'round_results' && game.phase !== 'overall_reveal' && game.phase !== 'final_ceremony' && game.phase !== 'finished' && (
+              <Leaderboard
+                mode="overall"
+                players={players}
+                characters={characters}
+                roundStats={round_stats}
+                boostPlayerId={activeBoostId}
+              />
+            )}
+          </div>
+        )}
+      </main>
+
+      {playingPower && (
+        <MangaSequence
+          event={playingPower}
+          players={players}
+          characters={characters}
+          onFinish={handlePowerDone}
+        />
+      )}
+    </>
+  );
+}

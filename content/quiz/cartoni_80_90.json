@@ -1,0 +1,398 @@
+[
+  {
+    "id": "cartoni_80_90-b-01",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Quale sport praticano Mila e Shiro nella celebre serie animata?",
+    "options": ["Pallavolo", "Pallacanestro", "Calcio", "Tennis"],
+    "correct": 0,
+    "note": "Attacker You! (1984), in Italia 'Mila e Shiro, due cuori nella pallavolo'."
+  },
+  {
+    "id": "cartoni_80_90-b-02",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Come si chiama il portiere rivale e poi compagno di Holly in 'Holly e Benji'?",
+    "options": ["Mark Lenders", "Benji Price", "Julian Ross", "Philip Callaghan"],
+    "correct": 1,
+    "note": "Benji Price (Genzo Wakabayashi) è il celebre portiere protagonista con Holly."
+  },
+  {
+    "id": "cartoni_80_90-b-03",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Quante sfere del drago bisogna riunire in 'Dragon Ball' per evocare il drago?",
+    "options": ["Cinque", "Sei", "Sette", "Nove"],
+    "correct": 2,
+    "note": "Le Sfere del Drago (Dragon Balls) sono sette, numerate da 1 a 7 stelle."
+  },
+  {
+    "id": "cartoni_80_90-b-04",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Quale gatta parlante affida i poteri magici a Sailor Moon?",
+    "options": ["Artemis", "Diana", "Posi", "Luna"],
+    "correct": 3,
+    "note": "Luna è la gatta nera con la mezzaluna sulla fronte che guida Bunny/Usagi."
+  },
+  {
+    "id": "cartoni_80_90-b-05",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "A quale divinità o mitologia si ispira la serie 'C'era una volta... Pollon'?",
+    "options": ["Mitologia greca", "Mitologia norrena", "Mitologia egizia", "Mitologia celtica"],
+    "correct": 0,
+    "note": "Pollon vive sul Monte Olimpo e vuole diventare una dea greca."
+  },
+  {
+    "id": "cartoni_80_90-b-06",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Come si chiama il gatto grassoccio di Andrea in 'Kiss Me Licia'?",
+    "options": ["Spank", "Giuliano", "Lucifero", "Silvestro"],
+    "correct": 1,
+    "note": "Giuliano (Jūriano) è il celebre gatto tigrato di Hashizō/Andrea."
+  },
+  {
+    "id": "cartoni_80_90-b-07",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Di che colore è la maschera di Michelangelo nelle Tartarughe Ninja del 1987?",
+    "options": ["Blu", "Viola", "Arancione", "Rossa"],
+    "correct": 2,
+    "note": "Nella serie animata del 1987: Leo blu, Raffaello rosso, Donatello viola, Mike arancione."
+  },
+  {
+    "id": "cartoni_80_90-b-08",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Chi è il capitano storico della fazione cattiva dei Decepticon nei Transformers?",
+    "options": ["Starscream", "Optimus Prime", "Soundwave", "Megatron"],
+    "correct": 3,
+    "note": "Megatron guida i Decepticon (chiamati Distructor nel primo doppiaggio italiano)."
+  },
+  {
+    "id": "cartoni_80_90-b-09",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Quale ladro gentiluomo è inseguito senza sosta dall'ispettore Zenigata?",
+    "options": ["Lupin III", "Diabolik", "Arsène", "Kaito Kid"],
+    "correct": 0,
+    "note": "L'ispettore Koichi Zenigata dell'Interpol dà la caccia ad Arsenio Lupin III."
+  },
+  {
+    "id": "cartoni_80_90-b-10",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "In quale nazione storica è ambientata la vicenda principale di 'Lady Oscar'?",
+    "options": ["Inghilterra", "Francia", "Spagna", "Austria"],
+    "correct": 1,
+    "note": "La serie segue la corte di Versailles e la Rivoluzione francese."
+  },
+  {
+    "id": "cartoni_80_90-b-11",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Quale attività segreta accomuna le tre sorelle di 'Occhi di Gatto'?",
+    "options": ["Detective private", "Cantanti pop", "Ladre d'arte", "Spie internazionali"],
+    "correct": 2,
+    "note": "Kelly, Sheila e Tati rubano le opere appartenute al padre artista."
+  },
+  {
+    "id": "cartoni_80_90-b-12",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Qual è il nome del protagonista della serie post-apocalittica 'Ken il Guerriero'?",
+    "options": ["Raoul", "Toki", "Jagi", "Kenshiro"],
+    "correct": 3,
+    "note": "Kenshiro è il 64º successore della Divina Scuola di Hokuto."
+  },
+  {
+    "id": "cartoni_80_90-b-13",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "In quale animale si trasforma Genma, padre di Ranma, con l'acqua fredda?",
+    "options": ["Un panda", "Un maiale", "Un gatto", "Un'anatra"],
+    "correct": 0,
+    "note": "Genma Saotome cadde nella Sorgente del Panda Annegato a Jusenkyo."
+  },
+  {
+    "id": "cartoni_80_90-b-14",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "In quale continente inizia l'infanzia di Georgie nella serie 'Lady Georgie'?",
+    "options": ["Sud America", "Australia", "Africa", "Nord America"],
+    "correct": 1,
+    "note": "Georgie cresce in Australia prima di trasferirsi a Londra."
+  },
+  {
+    "id": "cartoni_80_90-m-01",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Come si chiama la band rock capitanata da Mirko in 'Kiss Me Licia'?",
+    "options": ["The Holograms", "The Misfits", "Bee Hive", "Silver Arrows"],
+    "correct": 2,
+    "note": "Mirko (Gō Katō) è il frontman del gruppo rock Bee Hive."
+  },
+  {
+    "id": "cartoni_80_90-m-02",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Come si chiama il ristorante gestito dal padre di Licia, Marrabbio?",
+    "options": ["Ristorante Tokio", "Caffè Centrale", "Osteria Sakura", "Ristorante Mambo"],
+    "correct": 3,
+    "note": "Il locale si chiama Mambo (Manbou in originale) e serve okonomiyaki."
+  },
+  {
+    "id": "cartoni_80_90-m-03",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quale mestiere svolgono i genitori di Yū nella serie 'L'incantevole Creamy'?",
+    "options": ["Gestiscono una crêperie", "Sono maestri di magia", "Hanno un fioraio", "Dirigono un teatro"],
+    "correct": 0,
+    "note": "I genitori di Yū Morisawa gestiscono un negozio di crêpe."
+  },
+  {
+    "id": "cartoni_80_90-m-04",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quale accessorio tocca Jerrica Benton per trasformarsi nella rockstar Jem?",
+    "options": ["Un bracciale d'oro", "Orecchini a stella", "Un medaglione rosa", "Una spilla lunare"],
+    "correct": 1,
+    "note": "Gli orecchini a stella attivano le proiezioni olografiche del computer."
+  },
+  {
+    "id": "cartoni_80_90-m-05",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Come si chiama la squadra di calcio in cui debutta Holly insieme a Benji?",
+    "options": ["Muppet", "Toho", "New Team", "Flynet"],
+    "correct": 2,
+    "note": "La New Team (Nankatsu) è la squadra nata dall'unione con i ragazzi della San Francis."
+  },
+  {
+    "id": "cartoni_80_90-m-06",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Qual è il titolo originale giapponese de 'I Cavalieri dello Zodiaco'?",
+    "options": ["Hokuto no Ken", "Yoroiden Samurai", "Captain Tsubasa", "Saint Seiya"],
+    "correct": 3,
+    "note": "Manga e anime creati da Masami Kurumada col titolo 'Saint Seiya'."
+  },
+  {
+    "id": "cartoni_80_90-m-07",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quali sono i nomi dei due fratelli adottivi di Georgie?",
+    "options": ["Abel e Arthur", "Albert e Anthony", "Adam e Andrew", "Alex e Alfred"],
+    "correct": 0,
+    "note": "Abel e Arthur mantengono gli stessi nomi in originale e in italiano."
+  },
+  {
+    "id": "cartoni_80_90-m-08",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quale arma gigante estrae Kaori in 'City Hunter' per punire Ryo Saeba?",
+    "options": ["Una mazza chiodata", "Un martello da 100 t", "Un ventaglio di ferro", "Una padella d'acciaio"],
+    "correct": 1,
+    "note": "Il celebre martello da 100 tonnellate è la gag ricorrente di Kaori/Kreta."
+  },
+  {
+    "id": "cartoni_80_90-m-09",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quale forma assume il pupazzo in cui vive il folletto Moko in 'Magica Emi'?",
+    "options": ["Un coniglietto", "Un gattino nero", "Uno scoiattolo volante", "Un orsetto blu"],
+    "correct": 2,
+    "note": "Moko (Topo in originale) anima un peluche di scoiattolo volante."
+  },
+  {
+    "id": "cartoni_80_90-m-10",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Come si chiamano i due gattini inviati da Pino Pino accanto a Creamy?",
+    "options": ["Mimi e Coco", "Luna e Artemis", "Lilli e Leo", "Posi e Nega"],
+    "correct": 3,
+    "note": "Posi (femmina) e Nega (maschio) vegliano sui poteri magici di Yū."
+  },
+  {
+    "id": "cartoni_80_90-m-11",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quale numero di successore della Scuola di Hokuto è Kenshiro?",
+    "options": ["64º successore", "32º successore", "50º successore", "100º successore"],
+    "correct": 0,
+    "note": "Kenshiro è il 64º successore dell'Hokuto Shinken."
+  },
+  {
+    "id": "cartoni_80_90-m-12",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quale numero di maglia rende celebre Mila nelle Seven Fighters e in nazionale?",
+    "options": ["Numero 10", "Numero 7", "Numero 4", "Numero 9"],
+    "correct": 1,
+    "note": "Mila indossa il 7 nei team maggiori (alle medie aveva ottenuto inizialmente il 3)."
+  },
+  {
+    "id": "cartoni_80_90-m-13",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Di che colore è la giacca di Lupin III nella lunghissima seconda serie?",
+    "options": ["Verde", "Rosa", "Rossa", "Blu"],
+    "correct": 2,
+    "note": "Prima serie (1971) giacca verde; seconda serie (1977-1980) giacca rossa."
+  },
+  {
+    "id": "cartoni_80_90-m-14",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quale celeberrima autrice ha creato il manga e i personaggi di 'Ranma ½'?",
+    "options": ["Naoko Takeuchi", "Riyoko Ikeda", "Tsukasa Hōjō", "Rumiko Takahashi"],
+    "correct": 3,
+    "note": "Rumiko Takahashi è anche autrice di Lamù e Maison Ikkoku."
+  },
+  {
+    "id": "cartoni_80_90-a-01",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Su quale rete italiana debuttò 'Sailor Moon' il 21 febbraio 1995?",
+    "options": ["Canale 5", "Italia 1", "Retequattro", "Odeon TV"],
+    "correct": 0,
+    "note": "Esordì su Canale 5 dentro 'Bim Bum Bam' con l'episodio 'Una guerriera speciale'."
+  },
+  {
+    "id": "cartoni_80_90-a-02",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Come venne ribattezzata Kaori Makimura nel primo doppiaggio TV di 'City Hunter'?",
+    "options": ["Sonia Bellini", "Kreta Mancinelli", "Marta Conti", "Silvia Ferri"],
+    "correct": 1,
+    "note": "Nelle prime due stagioni TV italiane Kaori si chiamava Kreta Mancinelli."
+  },
+  {
+    "id": "cartoni_80_90-a-03",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Qual è il nome originale giapponese della sorella di mezzo di 'Occhi di Gatto'?",
+    "options": ["Rui Kisugi", "Ai Kisugi", "Hitomi Kisugi", "Miki Kisugi"],
+    "correct": 2,
+    "note": "Sheila è Hitomi Kisugi (Kelly è Rui, Tati è Ai)."
+  },
+  {
+    "id": "cartoni_80_90-a-04",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "In quale data precisa esordì 'Holly e Benji' su Italia 1 nel 1986?",
+    "options": ["4 aprile 1986", "10 settembre 1986", "26 marzo 1986", "19 luglio 1986"],
+    "correct": 3,
+    "note": "La prima messa in onda su Italia 1 fu sabato 19 luglio 1986."
+  },
+  {
+    "id": "cartoni_80_90-a-05",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Quanti episodi componevano la seconda serie di Lupin III (giacca rossa)?",
+    "options": ["112 episodi", "98 episodi", "134 episodi", "155 episodi"],
+    "correct": 3,
+    "note": "Prodotta tra il 1977 e il 1980, conta 155 episodi (contro i 23 della prima)."
+  },
+  {
+    "id": "cartoni_80_90-a-06",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Come si chiama nell'originale inglese il supercomputer olografico di 'Jem'?",
+    "options": ["Matrix", "Hologram", "Synergy", "Starlight"],
+    "correct": 2,
+    "note": "In originale si chiama Synergy (nel primo doppiaggio italiano fu chiamato Energy)."
+  },
+  {
+    "id": "cartoni_80_90-a-07",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Su quale emittente debuttarono in Italia 'I Cavalieri dello Zodiaco' nel 1990?",
+    "options": ["Italia 1", "Odeon TV", "Canale 5", "Rai 2"],
+    "correct": 1,
+    "note": "Prima messa in onda il 26 marzo 1990 su Odeon TV alle 13:30."
+  },
+  {
+    "id": "cartoni_80_90-a-08",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Qual è il nome originale giapponese della serie 'Kiss Me Licia'?",
+    "options": ["Ai shite Knight", "Mahō no Tenshi", "Versailles no Bara", "Cat's Eye"],
+    "correct": 0,
+    "note": "Il titolo originale è 'Ai shite Naito' (spesso traslitterato Ai shite Knight)."
+  },
+  {
+    "id": "cartoni_80_90-a-09",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Quale network italiano lanciò 'Tartarughe Ninja alla riscossa' nel dicembre 1989?",
+    "options": ["Italia 1", "Italia 7", "Rai 1", "Canale 5"],
+    "correct": 1,
+    "note": "La serie debuttò nel dicembre 1989 su Italia 7, per poi approdare su Italia 1."
+  },
+  {
+    "id": "cartoni_80_90-a-10",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Qual è il vero nome della bambina che si trasforma in 'Magica Emi'?",
+    "options": ["Yū Morisawa", "Usagi Tsukino", "Ai Kisugi", "Mai Kazuki"],
+    "correct": 3,
+    "note": "Mai Kazuki ha 10 anni e sogna di entrare nella compagnia dei nonni."
+  },
+  {
+    "id": "cartoni_80_90-a-11",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Quanti episodi conta in totale la serie animata 'C'era una volta... Pollon'?",
+    "options": ["46 episodi", "26 episodi", "52 episodi", "38 episodi"],
+    "correct": 0,
+    "note": "Trasmessa su Italia 1 dal 10 settembre al 3 dicembre 1984 (46 episodi)."
+  },
+  {
+    "id": "cartoni_80_90-a-12",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Qual è il nome originale giapponese del folletto Moko in 'Magica Emi'?",
+    "options": ["Pino", "Kero", "Topo", "Mimi"],
+    "correct": 2,
+    "note": "In originale il folletto proveniente dall'altra dimensione si chiama Topo."
+  },
+  {
+    "id": "cartoni_80_90-a-13",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Qual è il nome originale della regione cinese delle sorgenti maledette di Ranma?",
+    "options": ["Nankatsu", "Hikawa", "Jusenkyo", "Kojima"],
+    "correct": 2,
+    "note": "Le sorgenti maledette di Jusenkyo trasformano chi vi cade con acqua fredda."
+  },
+  {
+    "id": "cartoni_80_90-a-14",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Come si chiama il pianeta o stella d'origine dell'alieno Pino Pino in 'Creamy'?",
+    "options": ["Stella Piumata", "Stella d'Argento", "Luna Dorata", "Pianeta Cristal"],
+    "correct": 0,
+    "note": "Pino Pino arriva a bordo dell'arca della Stella Piumata."
+  },
+  {
+    "id": "cartoni_80_90-a-15",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Quale cognome italiano sostituì 'Kisugi' per le tre sorelle di 'Occhi di Gatto'?",
+    "options": ["Mitamura", "Tadashi", "Saeba", "Tashikel"],
+    "correct": 3,
+    "note": "Nell'adattamento TV italiano il cognome Kisugi divenne Tashikel."
+  },
+  {
+    "id": "cartoni_80_90-a-16",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "In quale anno iniziò la prima messa in onda di 'Ken il Guerriero' in Italia?",
+    "options": ["1985", "1987", "1989", "1991"],
+    "correct": 1,
+    "note": "Arrivò in Italia nel 1987 su syndication come Euro TV e TV locali."
+  }
+]

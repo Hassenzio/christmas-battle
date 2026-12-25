@@ -1,0 +1,230 @@
+import { useEffect, useRef, useState } from 'react';
+import { getThemeMeta, LEVEL_META } from '../lib/constants';
+import { remainingMs, serverNowMs } from '../lib/clock';
+import { haptics } from '../lib/haptics';
+import { sfx } from '../lib/sfx';
+import type { AnyLevel, LiveQuestion, MyAnswer, QuizLevel } from '../lib/types';
+
+interface QuizCardProps {
+  question: LiveQuestion;
+  level: AnyLevel;
+  openedAt: string | null;
+  allowedMs: number;
+  myAnswer: MyAnswer | null;
+  closed: boolean;
+  isShotCaster?: boolean;
+  onAnswer: (choice: number) => void;
+  busy?: boolean;
+}
+
+const KEY_COLORS = ['#E63946', '#1D6FD6', '#F4A261', '#2A9D8F'];
+const KEY_LETTERS = ['A', 'B', 'C', 'D'];
+
+export function QuizCard({
+  question,
+  level,
+  openedAt,
+  allowedMs,
+  myAnswer,
+  closed,
+  isShotCaster = false,
+  onAnswer,
+  busy = false,
+}: QuizCardProps) {
+  const effectiveDeadlineIso = openedAt
+    ? new Date(new Date(openedAt).getTime() + allowedMs).toISOString()
+    : null;
+  const [rem, setRem] = useState(() => remainingMs(effectiveDeadlineIso));
+  const lastSecRef = useRef<number>(99);
+
+  useEffect(() => {
+    if (closed || !effectiveDeadlineIso) return;
+    const tick = () => {
+      const r = remainingMs(effectiveDeadlineIso);
+      setRem(r);
+      const sec = Math.ceil(r / 1000);
+      if (sec !== lastSecRef.current && sec <= 3 && sec > 0 && !myAnswer) {
+        sfx.tick(sec === 1);
+      }
+      lastSecRef.current = sec;
+    };
+    tick();
+    const id = window.setInterval(tick, 80);
+    return () => window.clearInterval(id);
+  }, [effectiveDeadlineIso, closed, myAnswer]);
+
+  const variant = question.variants?.[level];
+  const tMeta = getThemeMeta(question.theme);
+  const revealedCorrect = question.correct_reveal?.[level];
+  const pct = Math.max(0, Math.min(1, rem / Math.max(1, allowedMs)));
+  const secsDisplay = Math.ceil(rem / 1000);
+  const ringR = 22;
+  const ringC = 2 * Math.PI * ringR;
+  const boostActive = question.kind === 'normal' && allowedMs !== 10000;
+  const expiredLocal = !closed && openedAt !== null && serverNowMs() > new Date(openedAt).getTime() + allowedMs;
+
+  if (isShotCaster) {
+    return (
+      <div className="toy-card col center" style={{ gap: 12, paddingBlock: 22 }}>
+        <div style={{ fontSize: '3rem' }} aria-hidden="true">⚡</div>
+        <h2 className="txt-outline-lg" style={{ fontSize: '1.5rem', color: '#7BDFF2' }}>
+          SINGLE-SHOT IN CORSO!
+        </h2>
+        <p className="muted">
+          Gli altri stanno rispondendo alla tua domanda <strong>EXTREME</strong> ({secsDisplay} s).
+          Chi sbaglia ti regala fino a 3 PREMIO, chi indovina ti regala 1 MANA!
+        </p>
+      </div>
+    );
+  }
+
+  const levelColor =
+    question.kind === 'shot'
+      ? '#0096C7'
+      : LEVEL_META[level as QuizLevel]?.color ?? '#D62839';
+  const levelTextColor = level === 'medium' || question.kind === 'shot' ? '#0A1428' : '#FFFFFF';
+  const showOutcome = closed && myAnswer !== null && myAnswer.correct !== null;
+
+  return (
+    <div className="toy-card col" style={{ gap: 12 }}>
+      <div className="row-between">
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+          <span
+            className="pill"
+            style={{
+              background: levelColor,
+              color: levelTextColor,
+            }}
+          >
+            {question.kind === 'shot'
+              ? '⚡ EXTREME'
+              : `${LEVEL_META[level as QuizLevel]?.label ?? level} · ${LEVEL_META[level as QuizLevel]?.points ?? ''}`}
+          </span>
+          <span className="pill" style={{ fontSize: '0.7rem' }}>
+            {tMeta.emoji} {tMeta.label}
+          </span>
+          {boostActive && (
+            <span className="pill" style={{ background: allowedMs > 10000 ? '#FFB300' : '#D62839', color: allowedMs > 10000 ? '#0A1428' : '#fff', fontSize: '0.68rem' }}>
+              {allowedMs > 10000 ? '🐺 15s BOOST' : '🐺 5s!'}
+            </span>
+          )}
+        </div>
+
+        {/* SVG ring timer */}
+        <div style={{ position: 'relative', inlineSize: 52, blockSize: 52, flexShrink: 0 }}>
+          <svg viewBox="0 0 52 52" style={{ inlineSize: '100%', blockSize: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
+            <circle cx="26" cy="26" r={ringR} fill="#071226" stroke="rgba(255,255,255,0.2)" strokeWidth="5" />
+            <circle
+              cx="26"
+              cy="26"
+              r={ringR}
+              fill="none"
+              stroke={closed ? '#42c97d' : secsDisplay <= 3 ? '#ff4d6d' : '#FFE066'}
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray={ringC}
+              strokeDashoffset={ringC * (closed ? 0 : 1 - pct)}
+            />
+          </svg>
+          <span
+            className="txt-outline"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'grid',
+              placeItems: 'center',
+              fontSize: '1.15rem',
+              color: secsDisplay <= 3 && !closed ? '#ff9aa2' : '#FFE98A',
+            }}
+          >
+            {closed ? '✓' : secsDisplay}
+          </span>
+        </div>
+      </div>
+
+      <div
+        style={{
+          background: 'rgba(6, 15, 34, 0.72)',
+          borderRadius: 16,
+          border: '2px solid rgba(255,255,255,0.18)',
+          padding: '14px 12px',
+          minBlockSize: 78,
+          display: 'grid',
+          placeItems: 'center',
+          textAlign: 'center',
+        }}
+      >
+        <p style={{ fontSize: '1.12rem', fontWeight: 700, lineHeight: 1.3 }}>
+          {variant?.text ?? 'Caricamento domanda...'}
+        </p>
+      </div>
+
+      <div className="col" style={{ gap: 9 }}>
+        {(variant?.options ?? []).map((opt, idx) => {
+          const isMine = myAnswer?.choice === idx;
+          const isCorrectOpt = revealedCorrect === idx;
+          let cls = 'quiz-opt';
+          if (closed || myAnswer) {
+            if (isCorrectOpt) cls += ' correct';
+            else if (showOutcome && isMine && !myAnswer?.correct) cls += ' wrong';
+            else if (isMine && !showOutcome) cls += ' selected';
+          }
+          const disabled = busy || Boolean(myAnswer) || closed || expiredLocal;
+          return (
+            <button
+              key={idx}
+              type="button"
+              className={cls}
+              disabled={disabled}
+              onClick={() => {
+                haptics.light();
+                sfx.tap();
+                onAnswer(idx);
+              }}
+            >
+              <span className="quiz-opt-key" style={{ background: KEY_COLORS[idx] }}>
+                {KEY_LETTERS[idx]}
+              </span>
+              <span>{opt}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {myAnswer && (
+        <div
+          className="center"
+          style={{
+            padding: 10,
+            borderRadius: 14,
+            border: '2.5px solid #0A1428',
+            background: !showOutcome
+              ? 'linear-gradient(180deg, #1d6fd6, #11438f)'
+              : myAnswer.correct
+                ? 'linear-gradient(180deg, #42c97d, #1e5631)'
+                : 'linear-gradient(180deg, #ff5a69, #931624)',
+            fontWeight: 700,
+          }}
+        >
+          {!showOutcome ? (
+            <span>
+              ✓ Risposta registrata! ({(myAnswer.elapsed_ms / 1000).toFixed(2)} s) — Attendi la chiusura...
+            </span>
+          ) : myAnswer.correct ? (
+            <span>
+              🎉 ESATTO! {(myAnswer.elapsed_ms / 1000).toFixed(2)} s
+              {question.kind === 'normal'
+                ? ` · +${Number(myAnswer.minidoni ?? 0).toLocaleString('it-IT')} minidoni`
+                : ' · +1 MANA donato al caster'}
+            </span>
+          ) : (
+            <span>
+              😅 {myAnswer.choice === null ? 'Tempo scaduto!' : 'Risposta errata!'}{' '}
+              {question.kind === 'normal' ? '0 minidoni' : 'Perdi fino a 3 PREMIO'}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

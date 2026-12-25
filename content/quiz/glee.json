@@ -1,0 +1,398 @@
+[
+  {
+    "id": "glee-b-01",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Come si chiama il coro protagonista della serie TV 'Glee' al liceo McKinley?",
+    "options": ["New Directions", "Vocal Adrenaline", "The Warblers", "Troubletones"],
+    "correct": 0,
+    "note": "Tradotto in italiano anche come 'Nuove Direzioni', è guidato da Will Schuester."
+  },
+  {
+    "id": "glee-b-02",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quale bevanda ghiacciata viene lanciata in faccia ai membri del Glee Club?",
+    "options": ["Frappè al caffè", "Granita (Slushie)", "Succo d'arancia", "Cola ghiacciata"],
+    "correct": 1,
+    "note": "La 'slushie' (granita colorata) è il gesto tipico di bullismo al McKinley."
+  },
+  {
+    "id": "glee-b-03",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Come si chiama la spietata coach delle cheerleader rivale del Glee Club?",
+    "options": ["Emma Pillsbury", "Shelby Corcoran", "Sue Sylvester", "Shannon Beiste"],
+    "correct": 2,
+    "note": "Interpretata da Jane Lynch, indossa quasi sempre la tuta sportiva."
+  },
+  {
+    "id": "glee-b-04",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quale celebre canzone dei Journey apre l'episodio pilota di 'Glee'?",
+    "options": ["Bohemian Rhapsody", "Somebody to Love", "I Want to Hold Your Hand", "Don't Stop Believin'"],
+    "correct": 3,
+    "note": "Interpretata da Rachel e Finn con il resto del gruppo, è l'inno della serie."
+  },
+  {
+    "id": "glee-b-05",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quale attrice interpreta la protagonista ambiziosa Rachel Berry?",
+    "options": ["Lea Michele", "Dianna Agron", "Naya Rivera", "Amber Riley"],
+    "correct": 0,
+    "note": "Rachel sogna Broadway sin dal primo episodio della serie."
+  },
+  {
+    "id": "glee-b-06",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quale materia scolastica insegna Will Schuester oltre a dirigere il coro?",
+    "options": ["Storia", "Spagnolo", "Matematica", "Francese"],
+    "correct": 1,
+    "note": "All'inizio insegna spagnolo al William McKinley High School."
+  },
+  {
+    "id": "glee-b-07",
+    "theme": "glee",
+    "level": "basic",
+    "text": "In quale Stato americano è ambientata la serie TV 'Glee'?",
+    "options": ["Indiana", "Michigan", "Ohio", "Pennsylvania"],
+    "correct": 2,
+    "note": "La città immaginaria/ispirata è Lima, in Ohio."
+  },
+  {
+    "id": "glee-b-08",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quale sport pratica Finn Hudson, stella popolare del liceo McKinley?",
+    "options": ["Basket", "Baseball", "Nuoto", "Football americano"],
+    "correct": 3,
+    "note": "Finn è il quarterback della squadra del liceo, ruolo di Cory Monteith."
+  },
+  {
+    "id": "glee-b-09",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Come si chiama la squadra di cheerleader allenata da Sue Sylvester?",
+    "options": ["Cheerios", "Titans", "Stars", "Sparkles"],
+    "correct": 0,
+    "note": "Le Cheerios competono con il coro per fondi e visibilità a scuola."
+  },
+  {
+    "id": "glee-b-10",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quante stagioni compongono complessivamente la serie 'Glee' (2009–2015)?",
+    "options": ["5 stagioni", "6 stagioni", "7 stagioni", "4 stagioni"],
+    "correct": 1,
+    "note": "Andò in onda sul canale Fox dal maggio 2009 al marzo 2015."
+  },
+  {
+    "id": "glee-b-11",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Come si chiama il coro maschile rivale vestito con blazer blu a bordi rossi?",
+    "options": ["Vocal Adrenaline", "Troubletones", "Dalton Academy Warblers", "Aural Intensity"],
+    "correct": 2,
+    "note": "I Warblers sono il coro a cappella della scuola privata maschile Dalton."
+  },
+  {
+    "id": "glee-b-12",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quale network televisivo statunitense trasmise originariamente 'Glee'?",
+    "options": ["CBS", "NBC", "ABC", "Fox"],
+    "correct": 3,
+    "note": "Creata per Fox da Ryan Murphy, Brad Falchuk e Ian Brennan."
+  },
+  {
+    "id": "glee-b-13",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quale attore interpreta Blaine Anderson, leader dei Warblers e compagno di Kurt?",
+    "options": ["Darren Criss", "Chris Colfer", "Kevin McHale", "Chord Overstreet"],
+    "correct": 0,
+    "note": "Entra nella stagione 2 alla Dalton Academy e passa poi al McKinley."
+  },
+  {
+    "id": "glee-b-14",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Da quale leggendaria popstar prende il titolo l'episodio tributo 'The Power of Madonna'?",
+    "options": ["Lady Gaga", "Madonna", "Britney Spears", "Whitney Houston"],
+    "correct": 1,
+    "note": "Madonna concesse i diritti del proprio catalogo alla serie nel 2010."
+  },
+  {
+    "id": "glee-m-01",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Come si chiama il coro temuto di un altro liceo diretto inizialmente da Shelby Corcoran?",
+    "options": ["The Warblers", "Troubletones", "Vocal Adrenaline", "Throat Explosion"],
+    "correct": 2,
+    "note": "I Vocal Adrenaline sono i rivali storici più agguerriti delle New Directions."
+  },
+  {
+    "id": "glee-m-02",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale fobia ossessiva caratterizza la consulente scolastica Emma Pillsbury?",
+    "options": ["Claustrofobia", "Agorafobia", "Acrofobia", "Misofobia (paura germi)"],
+    "correct": 3,
+    "note": "Emma disinfetta costantemente oggetti e cibo per via del disturbo ossessivo."
+  },
+  {
+    "id": "glee-m-03",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale iconico videoclip di Madonna ricrea Sue Sylvester in 'The Power of Madonna'?",
+    "options": ["Vogue", "Like a Virgin", "Material Girl", "Express Yourself"],
+    "correct": 0,
+    "note": "Con Kurt e Mercedes ai cori e Artie alla regia del video parodia."
+  },
+  {
+    "id": "glee-m-04",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Come si chiama il preside storico del liceo William McKinley nelle prime stagioni?",
+    "options": ["Preside Snyder", "Preside Figgins", "Preside Skinner", "Preside Belding"],
+    "correct": 1,
+    "note": "Interpretato da Iqbal Theba, è spesso succube delle manovre di Sue."
+  },
+  {
+    "id": "glee-m-05",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale celebre attrice e cantante interpreta Shelby Corcoran, madre biologica di Rachel?",
+    "options": ["Kristin Chenoweth", "Patti LuPone", "Idina Menzel", "Bernadette Peters"],
+    "correct": 2,
+    "note": "Idina Menzel fu scelta anche per la somiglianza fisica e vocale con Lea Michele."
+  },
+  {
+    "id": "glee-m-06",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Come si chiama il coro tutto al femminile creato da Mercedes e Santana nella stagione 3?",
+    "options": ["Siren Girls", "Diva Squad", "Glee Queens", "Troubletones"],
+    "correct": 3,
+    "note": "Guidato da Shelby Corcoran, rivaleggia con le New Directions."
+  },
+  {
+    "id": "glee-m-07",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale celebre accademia di New York sogna di frequentare Rachel Berry?",
+    "options": ["NYADA", "Juilliard", "Tisch School", "Actors Studio"],
+    "correct": 0,
+    "note": "NYADA è la 'New York Academy of the Dramatic Arts' immaginaria della serie."
+  },
+  {
+    "id": "glee-m-08",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale attrice premio Oscar interpreta la severa decana Carmen Tibideaux alla NYADA?",
+    "options": ["Meryl Streep", "Whoopi Goldberg", "Viola Davis", "Glenn Close"],
+    "correct": 1,
+    "note": "Giudica i provini di Rachel e Kurt nella terza stagione."
+  },
+  {
+    "id": "glee-m-09",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale guest star vinse un Emmy 2011 per il ruolo della supplente Holly Holliday?",
+    "options": ["Sarah Jessica Parker", "Kate Hudson", "Gwyneth Paltrow", "Demi Lovato"],
+    "correct": 2,
+    "note": "Vinse il Creative Arts Emmy come miglior attrice guest star in una commedia."
+  },
+  {
+    "id": "glee-m-10",
+    "theme": "glee",
+    "level": "medium",
+    "text": "In quale città si svolgono i Nazionali vinti dalle New Directions nella stagione 3?",
+    "options": ["New York", "Los Angeles", "Boston", "Chicago"],
+    "correct": 3,
+    "note": "Episodio 'Nazionali' (s3e21), davanti a una giuria nazionale."
+  },
+  {
+    "id": "glee-m-11",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Di quale cantante è il celebre mash-up 'Rumour Has It / Someone Like You'?",
+    "options": ["Adele", "Amy Winehouse", "Beyoncé", "Rihanna"],
+    "correct": 0,
+    "note": "Cantato dalle Troubletones nell'episodio 'Mash Off' (stagione 3)."
+  },
+  {
+    "id": "glee-m-12",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale personaggio ha come vero nome Noah Puckerman?",
+    "options": ["Sam", "Puck", "Artie", "Mike"],
+    "correct": 1,
+    "note": "Compagno di football di Finn e padre biologico della piccola Beth avuta con Quinn."
+  },
+  {
+    "id": "glee-m-13",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale premio vinse Chris Colfer ai Golden Globe 2011 per il ruolo di Kurt Hummel?",
+    "options": ["Miglior protagonista", "Miglior esordiente", "Miglior non protagonista", "Miglior colonna sonora"],
+    "correct": 2,
+    "note": "Alla 68ª edizione dei Golden Globe anche 'Glee' trionfò come miglior serie commedia."
+  },
+  {
+    "id": "glee-m-14",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Quale celebre duo di attori interpreta i due padri adottivi di Rachel, Hiram e LeRoy?",
+    "options": ["Ian McKellen e Patrick Stewart", "Bryan Cranston e Bob Odenkirk", "John Travolta e Nathan Lane", "J. Goldblum e B.S. Mitchell"],
+    "correct": 3,
+    "note": "Jeff Goldblum (Hiram) e Brian Stokes Mitchell (LeRoy) appaiono dalla stagione 3."
+  },
+  {
+    "id": "glee-a-01",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quanti episodi totali compongono le sei stagioni di 'Glee'?",
+    "options": ["121 episodi", "108 episodi", "132 episodi", "114 episodi"],
+    "correct": 0,
+    "note": "Trasmessi su Fox tra maggio 2009 e marzo 2015."
+  },
+  {
+    "id": "glee-a-02",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Come si intitola l'episodio tributo a Cory Monteith (Finn) nella stagione 5?",
+    "options": ["Goodbye", "The Quarterback", "New Directions", "City of Angels"],
+    "correct": 1,
+    "note": "Stagione 5 episodio 3 ('Addio, Finn'), andato in onda nell'ottobre 2013."
+  },
+  {
+    "id": "glee-a-03",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale brano di Meat Loaf chiude l'esibizione vincente ai Nazionali della stagione 3?",
+    "options": ["Bat Out of Hell", "I'd Do Anything for Love", "Paradise by the Dashboard Light", "Two Out of Three Ain't Bad"],
+    "correct": 2,
+    "note": "Esibizione corale conclusiva guidata da Finn e Rachel a Chicago."
+  },
+  {
+    "id": "glee-a-04",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale celebre ballata di Celine Dion canta Rachel da solista ai Nazionali s3?",
+    "options": ["My Heart Will Go On", "The Power of Love", "Because You Loved Me", "It's All Coming Back to Me Now"],
+    "correct": 3,
+    "note": "Performance acclamata anche da Jesse St. James in 'Nationals' (s3e21)."
+  },
+  {
+    "id": "glee-a-05",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale brano di Bob Dylan canta Rachel Berry nell'episodio tributo 'The Quarterback'?",
+    "options": ["Forever Young", "Blowin' in the Wind", "Knockin' on Heaven's Door", "Make You Feel My Love"],
+    "correct": 3,
+    "note": "Uno dei momenti più intensi di tutta la serie, dedicato a Finn/Cory Monteith."
+  },
+  {
+    "id": "glee-a-06",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "In quale numero e stagione va in onda l'episodio 'The Power of Madonna'?",
+    "options": ["Stagione 1, ep. 9", "Stagione 2, ep. 2", "Stagione 1, ep. 15", "Stagione 1, ep. 20"],
+    "correct": 2,
+    "note": "In italiano 'Come Madonna', trasmesso negli Stati Uniti nell'aprile 2010."
+  },
+  {
+    "id": "glee-a-07",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale canzone sceglie Rachel per il suo primo provino andato male alla NYADA?",
+    "options": ["Defying Gravity", "Don't Rain on My Parade", "People", "On My Own"],
+    "correct": 1,
+    "note": "Per la tensione sbaglia il testo di 'Don't Rain on My Parade' davanti a Tibideaux."
+  },
+  {
+    "id": "glee-a-08",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale brano canta invece Kurt per il suo provino davanti a Carmen Tibideaux?",
+    "options": ["Not the Boy Next Door", "Rose's Turn", "Being Alive", "Defying Gravity"],
+    "correct": 0,
+    "note": "L'audizione originale colpisce positivamente la severa decana della NYADA."
+  },
+  {
+    "id": "glee-a-09",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale famosa canzone di Lady Gaga duettano Rachel Berry e Shelby Corcoran?",
+    "options": ["Bad Romance", "Poker Face", "Just Dance", "Born This Way"],
+    "correct": 1,
+    "note": "Versione acustica emozionante di madre e figlia nella prima stagione."
+  },
+  {
+    "id": "glee-a-10",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "In quale episodio preciso della stagione 3 va in onda il mash-up delle Troubletones?",
+    "options": ["Stagione 3, ep. 1", "Stagione 3, ep. 14", "Stagione 3, ep. 9", "Stagione 3, ep. 6"],
+    "correct": 3,
+    "note": "Episodio 'Mash Off' ('La disfida'), s3e06."
+  },
+  {
+    "id": "glee-a-11",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale brano canta Mercedes in 'The Quarterback' ricordando Finn Hudson?",
+    "options": ["I'll Stand by You", "Seasons of Love", "Fire and Rain", "No Surrender"],
+    "correct": 0,
+    "note": "Mercedes canta 'I'll Stand by You'; l'intero cast apre con 'Seasons of Love'."
+  },
+  {
+    "id": "glee-a-12",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Come si chiama l'episodio della stagione 3 in cui appaiono i due padri di Rachel?",
+    "options": ["Yes/No", "Nationals", "Heart", "Hold On to Sixteen"],
+    "correct": 2,
+    "note": "Episodio di San Valentino 'Heart' ('Cuore'), s3e13."
+  },
+  {
+    "id": "glee-a-13",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale brano dei Fleetwood Mac canta Holly Holliday insieme a Santana e Brittany?",
+    "options": ["Dreams", "Go Your Own Way", "Landslide", "Rhiannon"],
+    "correct": 2,
+    "note": "Uno dei numeri più celebri di Gwyneth Paltrow nella seconda stagione."
+  },
+  {
+    "id": "glee-a-14",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Chi sono i tre creatori ufficiali della serie televisiva 'Glee'?",
+    "options": ["Murphy, Falchuk, Brennan", "Shonda, Berlanti, Abrams", "Chase, Gilligan, Weiner", "Kauffman, Crane, Bright"],
+    "correct": 0,
+    "note": "Ryan Murphy, Brad Falchuk e Ian Brennan crearono la serie per Fox."
+  },
+  {
+    "id": "glee-a-15",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quale personaggio è la madre adottiva di Beth (figlia di Quinn e Puck)?",
+    "options": ["Holly Holliday", "Emma Pillsbury", "Sue Sylvester", "Shelby Corcoran"],
+    "correct": 3,
+    "note": "Shelby Corcoran (Idina Menzel) adotta la piccola Beth alla fine della stagione 1."
+  },
+  {
+    "id": "glee-a-16",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Da quale presidente USA prende il nome il liceo immaginario di 'Glee'?",
+    "options": ["William Taft", "William McKinley", "Theodore Roosevelt", "Woodrow Wilson"],
+    "correct": 1,
+    "note": "Prende il nome dal 25º presidente degli Stati Uniti, William McKinley."
+  }
+]

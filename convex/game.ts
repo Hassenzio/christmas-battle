@@ -1,0 +1,1720 @@
+import { mutationGeneric, queryGeneric, type GenericMutationCtx, type GenericQueryCtx } from 'convex/server';
+import { v, type GenericId } from 'convex/values';
+import { CHARACTERS, CHARACTER_MAP } from './characters';
+import { QUIZ_BANK, QUIZ_BY_ID, type QuizQuestion } from './quizBank';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyDoc = Record<string, any>;
+type QCtx = GenericQueryCtx<any>;
+type MCtx = GenericMutationCtx<any>;
+type Doc<_T extends string> = AnyDoc;
+type Id<T extends string> = GenericId<T>;
+
+const THEMES = [
+  'cartoni_80_90',
+  'sigle_tv',
+  'cantanti_usa',
+  'cuccarini_parisi_carra',
+  'friends',
+  'glee',
+  'modern_family',
+  'star_trek',
+  'big_bang_theory',
+  'classici_napoletani',
+];
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+// ===================== HELPERS =====================
+
+async function hashPin(salt: string, pin: string): Promise<string> {
+  const bytes = new TextEncoder().encode(salt + pin);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function stableHash(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest).slice(0, 8))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function randomCode(): string {
+  const arr = new Uint8Array(6);
+  crypto.getRandomValues(arr);
+  let out = '';
+  for (let i = 0; i < 6; i++) {
+    out += CODE_CHARS[arr[i] % CODE_CHARS.length];
+  }
+  return out;
+}
+
+function shuffle4(): number[] {
+  const arr = [0, 1, 2, 3];
+  for (let i = 3; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function applyOrder(options: [string, string, string, string], order: number[]): [string, string, string, string] {
+  return [options[order[0]], options[order[1]], options[order[2]], options[order[3]]];
+}
+
+function mappedCorrect(correct: number, order: number[]): number {
+  return order.indexOf(correct);
+}
+
+function roundKey(stage: number, round: number): string {
+  return `${stage}-${round}`;
+}
+
+function nextRoundKey(stage: number, round: number): string | null {
+  if (stage >= 6) return null;
+  if (round < 5) return `${stage}-${round + 1}`;
+  if (stage < 5) return `${stage + 1}-1`;
+  return '6-1';
+}
+
+function allowedMsFor(game: Doc<'games'>, playerId: Id<'players'>): number {
+  if (game.q_kind === 'shot') return 10000;
+  if (
+    game.boost_round_key &&
+    game.boost_round_key === roundKey(game.stage, game.round) &&
+    game.boost_player_id
+  ) {
+    return game.boost_player_id === playerId ? 15000 : 5000;
+  }
+  return 10000;
+}
+
+function levelPoints(level: string): number {
+  if (level === 'basic') return 0.5;
+  if (level === 'medium') return 1;
+  if (level === 'advanced') return 3;
+  return 0;
+}
+
+function sanitizeGame(g: Doc<'games'>) {
+  return {
+    id: g._id,
+    code: g.code,
+    phase: g.phase,
+    stage: g.stage,
+    round: g.round,
+    q_index: g.q_index,
+    q_kind: g.q_kind,
+    qkey: g.qkey,
+    shot_seq: g.shot_seq,
+    q_prep_deadline: g.q_prep_deadline ? new Date(g.q_prep_deadline).toISOString() : null,
+    q_opened_at: g.q_opened_at ? new Date(g.q_opened_at).toISOString() : null,
+    q_deadline: g.q_deadline ? new Date(g.q_deadline).toISOString() : null,
+    reveal_kind: g.reveal_kind,
+    reveal_step: g.reveal_step,
+    mana_window_seq: g.mana_window_seq,
+    mana_window_until: g.mana_window_until ? new Date(g.mana_window_until).toISOString() : null,
+    last_mana_round_key: g.last_mana_round_key,
+    boost_player_id: g.boost_player_id,
+    boost_round_key: g.boost_round_key,
+    current_power_event_id: g.current_power_event_id,
+    prev_phase: g.prev_phase,
+    paused: g.paused,
+    paused_at: g.paused_at ? new Date(g.paused_at).toISOString() : null,
+    completed_rounds: g.completed_rounds,
+    created_at: new Date(g.created_at).toISOString(),
+    updated_at: new Date(g.updated_at).toISOString(),
+  };
+}
+
+function sanitizePlayer(p: Doc<'players'>, now: number) {
+  return {
+    id: p._id,
+    game_id: p.game_id,
+    character_id: p.character_id,
+    premio: p.premio,
+    mana: p.mana,
+    connected: p.connected && p.last_seen > now - 60000,
+    last_seen: new Date(p.last_seen).toISOString(),
+    power_used_window: p.power_used_window,
+    answered_qkey: p.answered_qkey,
+    chosen_level_qkey: p.chosen_level_qkey,
+  };
+}
+
+async function assertMaster(ctx: MCtx | QCtx, masterToken: string): Promise<Doc<'games'>> {
+  if (!masterToken) throw new Error('Token Master mancante');
+  const game = await ctx.db
+    .query('games')
+    .withIndex('by_master_token', (q: any) => q.eq('master_token', masterToken))
+    .unique();
+  if (!game) throw new Error('Sessione Master non valida o scaduta');
+  return game;
+}
+
+async function assertPlayer(ctx: MCtx | QCtx, token: string): Promise<Doc<'players'>> {
+  if (!token) throw new Error('Token giocatore mancante');
+  const player = await ctx.db
+    .query('players')
+    .withIndex('by_token', (q: any) => q.eq('token', token))
+    .unique();
+  if (!player) throw new Error('Sessione giocatore non valida o resettata');
+  return player;
+}
+
+async function logEvent(ctx: MCtx, gameId: Id<'games'>, type: string, payload: Record<string, unknown> = {}) {
+  await ctx.db.insert('event_log', {
+    game_id: gameId,
+    type,
+    payload,
+    created_at: Date.now(),
+  });
+}
+
+function pickQuestion(theme: string, level: 'basic' | 'medium' | 'advanced', used: Set<string>): QuizQuestion {
+  const poolThemeUnused = QUIZ_BANK.filter((q) => q.theme === theme && q.level === level && !used.has(q.id));
+  const poolThemeAll = QUIZ_BANK.filter((q) => q.theme === theme && q.level === level);
+  const poolAny = QUIZ_BANK.filter((q) => q.level === level);
+  const pool = poolThemeUnused.length > 0 ? poolThemeUnused : poolThemeAll.length > 0 ? poolThemeAll : poolAny;
+  if (pool.length === 0) throw new Error(`Nessuna domanda disponibile per ${theme}/${level}`);
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  used.add(picked.id);
+  return picked;
+}
+
+async function generateRoundPlan(ctx: MCtx, gameId: Id<'games'>) {
+  const used = new Set<string>();
+  let roundSeq = 0;
+  for (let stage = 1; stage <= 6; stage++) {
+    const rounds = stage === 6 ? 1 : 5;
+    for (let round = 1; round <= rounds; round++) {
+      const offset = (roundSeq * 5) % 10;
+      roundSeq += 1;
+      for (let qIndex = 1; qIndex <= 5; qIndex++) {
+        const theme = THEMES[(offset + qIndex - 1) % 10];
+        const qb = pickQuestion(theme, 'basic', used);
+        const qm = pickQuestion(theme, 'medium', used);
+        const qa = pickQuestion(theme, 'advanced', used);
+        await ctx.db.insert('round_plan', {
+          game_id: gameId,
+          stage,
+          round,
+          q_index: qIndex,
+          theme,
+          q_basic: qb.id,
+          q_medium: qm.id,
+          q_advanced: qa.id,
+          opt_order_basic: shuffle4(),
+          opt_order_medium: shuffle4(),
+          opt_order_advanced: shuffle4(),
+        });
+      }
+    }
+  }
+}
+
+async function buildNormalVariants(ctx: QCtx | MCtx, gameId: Id<'games'>, stage: number, round: number, qIndex: number) {
+  const plan = await ctx.db
+    .query('round_plan')
+    .withIndex('by_game_slot', (q: any) => q.eq('game_id', gameId).eq('stage', stage).eq('round', round).eq('q_index', qIndex))
+    .unique();
+  if (!plan) throw new Error('Piano domande mancante per questa manche');
+
+  const qb = QUIZ_BY_ID[plan.q_basic];
+  const qm = QUIZ_BY_ID[plan.q_medium];
+  const qa = QUIZ_BY_ID[plan.q_advanced];
+
+  if (stage === 6) {
+    return {
+      theme: plan.theme,
+      variants: {
+        advanced: { text: qa.text, options: applyOrder(qa.options, plan.opt_order_advanced) },
+      },
+      correct: {
+        advanced: mappedCorrect(qa.correct, plan.opt_order_advanced),
+      },
+    };
+  }
+  return {
+    theme: plan.theme,
+    variants: {
+      basic: { text: qb.text, options: applyOrder(qb.options, plan.opt_order_basic) },
+      medium: { text: qm.text, options: applyOrder(qm.options, plan.opt_order_medium) },
+      advanced: { text: qa.text, options: applyOrder(qa.options, plan.opt_order_advanced) },
+    },
+    correct: {
+      basic: mappedCorrect(qb.correct, plan.opt_order_basic),
+      medium: mappedCorrect(qm.correct, plan.opt_order_medium),
+      advanced: mappedCorrect(qa.correct, plan.opt_order_advanced),
+    },
+  };
+}
+
+async function recomputeRoundStats(ctx: MCtx, gameId: Id<'games'>, stage: number, round: number) {
+  const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', gameId)).collect();
+  const answers = await ctx.db
+    .query('answers')
+    .withIndex('by_game_round', (q: any) => q.eq('game_id', gameId).eq('stage', stage).eq('round', round))
+    .collect();
+
+  for (const p of players) {
+    const pAns = answers.filter((a) => a.player_id === p._id);
+    const minidoni = pAns.reduce((acc, a) => acc + a.minidoni, 0);
+    const totalMs = pAns.reduce((acc, a) => acc + a.elapsed_ms, 0);
+    const existing = await ctx.db
+      .query('round_stats')
+      .withIndex('by_game_player_round', (q: any) =>
+        q.eq('game_id', gameId).eq('player_id', p._id).eq('stage', stage).eq('round', round),
+      )
+      .unique();
+    if (existing) {
+      await ctx.db.patch(existing._id, { minidoni, total_ms: totalMs, answered: pAns.length });
+    } else {
+      await ctx.db.insert('round_stats', {
+        game_id: gameId,
+        player_id: p._id,
+        stage,
+        round,
+        minidoni,
+        total_ms: totalMs,
+        answered: pAns.length,
+        rank: null,
+        speed_rank: null,
+        premio_gain: 0,
+        mana_gain: 0,
+      });
+    }
+  }
+}
+
+async function upsertLiveQuestion(
+  ctx: MCtx,
+  gameId: Id<'games'>,
+  data: {
+    qkey: string;
+    kind: 'normal' | 'shot';
+    theme: string;
+    variants: unknown;
+    correct_reveal: unknown;
+  },
+) {
+  const existing = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', gameId)).unique();
+  const payload = { ...data, updated_at: Date.now() };
+  if (existing) {
+    await ctx.db.patch(existing._id, payload);
+  } else {
+    await ctx.db.insert('live_question', { game_id: gameId, ...payload });
+  }
+}
+
+function addDelta(
+  deltas: Record<string, { premio: number; mana: number }>,
+  playerId: string,
+  premio: number,
+  mana: number,
+) {
+  const prev = deltas[playerId] ?? { premio: 0, mana: 0 };
+  deltas[playerId] = { premio: prev.premio + premio, mana: prev.mana + mana };
+}
+
+// ===================== QUERIES =====================
+
+export const serverTime = queryGeneric({
+  args: {},
+  handler: async () => new Date(Date.now()).toISOString(),
+});
+
+export const lookupGameByCode = queryGeneric({
+  args: { code: v.string() },
+  handler: async (ctx, { code }) => {
+    const clean = code.trim().toUpperCase();
+    if (!clean) return null;
+    const game = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', clean)).unique();
+    return game ? game._id : null;
+  },
+});
+
+export const getSnapshot = queryGeneric({
+  args: {
+    game_id: v.id('games'),
+    token: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, { game_id, token }) => {
+    const game = await ctx.db.get(game_id);
+    if (!game) throw new Error('Partita non trovata');
+
+    const now = Date.now();
+    let isMaster = false;
+    let me: Doc<'players'> | null = null;
+    if (token) {
+      if (token === game.master_token) {
+        isMaster = true;
+      } else {
+        const candidate = await ctx.db.query('players').withIndex('by_token', (q: any) => q.eq('token', token)).unique();
+        if (candidate && candidate.game_id === game_id) me = candidate;
+      }
+    }
+
+    const liveQ = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', game_id)).unique();
+
+    let answeredCount = 0;
+    if (game.qkey) {
+      const qAnswers = await ctx.db
+        .query('answers')
+        .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game_id).eq('qkey', game.qkey!))
+        .collect();
+      answeredCount = qAnswers.length;
+    }
+
+    let myLevel: string | null = null;
+    let myAnswer: Doc<'answers'> | null = null;
+    if (me && game.qkey) {
+      const choiceDoc = await ctx.db
+        .query('question_choices')
+        .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game_id).eq('player_id', me!._id).eq('qkey', game.qkey!))
+        .unique();
+      myLevel = choiceDoc?.level ?? null;
+      myAnswer = await ctx.db
+        .query('answers')
+        .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game_id).eq('player_id', me!._id).eq('qkey', game.qkey!))
+        .unique();
+    }
+
+    // Anteprima Master (con soluzione) SOLO per Master autenticato
+    let masterPreview: unknown = null;
+    if (isMaster && game.qkey) {
+      if (game.q_kind === 'normal' && game.q_index >= 1 && game.q_index <= 5) {
+        const built = await buildNormalVariants(ctx, game_id, game.stage, game.round, game.q_index);
+        masterPreview = {
+          qkey: game.qkey,
+          kind: 'normal',
+          theme: built.theme,
+          variants: built.variants,
+          correct: built.correct,
+        };
+      } else if (game.q_kind === 'shot') {
+        const shot = await ctx.db
+          .query('used_shots')
+          .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game_id).eq('qkey', game.qkey!))
+          .unique();
+        if (shot) {
+          const sq = QUIZ_BY_ID[shot.question_id];
+          if (sq) {
+            masterPreview = {
+              qkey: game.qkey,
+              kind: 'shot',
+              theme: sq.theme,
+              variants: {
+                extreme: { text: sq.text, options: applyOrder(sq.options, shot.opt_order) },
+              },
+              correct: {
+                extreme: mappedCorrect(sq.correct, shot.opt_order),
+              },
+            };
+          }
+        }
+      }
+    }
+
+    const rawPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game_id)).collect();
+    rawPlayers.sort((a, b) => (CHARACTER_MAP.get(a.character_id)?.sort_order ?? 99) - (CHARACTER_MAP.get(b.character_id)?.sort_order ?? 99));
+
+    const rawStats = await ctx.db
+      .query('round_stats')
+      .withIndex('by_game_round', (q: any) => q.eq('game_id', game_id).eq('stage', game.stage).eq('round', game.round))
+      .collect();
+    rawStats.sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99) || b.minidoni - a.minidoni || a.total_ms - b.total_ms);
+
+    const rawPowers = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game_id)).collect();
+    rawPowers.sort((a, b) => a.created_at - b.created_at);
+
+    const rawEvents = await ctx.db.query('event_log').withIndex('by_game', (q: any) => q.eq('game_id', game_id)).collect();
+    rawEvents.sort((a, b) => b.created_at - a.created_at || b._creationTime - a._creationTime);
+    const recentEvents = rawEvents.slice(0, 30);
+
+    // FIX A1: nasconde correct e minidoni mentre la domanda è ancora aperta!
+    const revealAnswerOutcome = game.phase !== 'question_live';
+
+    return {
+      server_time: new Date(now).toISOString(),
+      role: isMaster ? 'master' : me ? 'player' : 'spectator',
+      game: sanitizeGame(game),
+      characters: CHARACTERS,
+      players: rawPlayers.map((p) => sanitizePlayer(p, now)),
+      live_question: liveQ
+        ? {
+            game_id: liveQ.game_id,
+            qkey: liveQ.qkey,
+            kind: liveQ.kind,
+            theme: liveQ.theme,
+            variants: liveQ.variants ?? null,
+            correct_reveal: liveQ.correct_reveal ?? null,
+            updated_at: new Date(liveQ.updated_at).toISOString(),
+          }
+        : null,
+      round_stats: rawStats.map((s) => ({
+        game_id: s.game_id,
+        player_id: s.player_id,
+        stage: s.stage,
+        round: s.round,
+        minidoni: s.minidoni,
+        total_ms: s.total_ms,
+        answered: s.answered,
+        rank: s.rank,
+        speed_rank: s.speed_rank,
+        premio_gain: s.premio_gain,
+        mana_gain: s.mana_gain,
+      })),
+      power_events: rawPowers.map((pe) => ({
+        id: pe._id,
+        game_id: pe.game_id,
+        caster_id: pe.caster_id,
+        power_id: pe.power_id,
+        copied_power: pe.copied_power,
+        targets: pe.targets,
+        status: pe.status,
+        result: pe.result ?? null,
+        created_at: new Date(pe.created_at).toISOString(),
+      })),
+      events: recentEvents.map((el) => ({
+        id: el._id,
+        game_id: el.game_id,
+        type: el.type,
+        payload: el.payload ?? {},
+        created_at: new Date(el.created_at).toISOString(),
+      })),
+      answered_count: answeredCount,
+      me: me
+        ? {
+            id: me._id,
+            character_id: me.character_id,
+            premio: me.premio,
+            mana: me.mana,
+            allowed_ms: allowedMsFor(game, me._id),
+            chosen_level: game.stage === 6 && game.q_kind === 'normal' ? 'advanced' : myLevel,
+            answer: myAnswer
+              ? {
+                  qkey: myAnswer.qkey,
+                  level: myAnswer.level,
+                  choice: myAnswer.choice,
+                  correct: revealAnswerOutcome ? myAnswer.correct : null,
+                  elapsed_ms: myAnswer.elapsed_ms,
+                  minidoni: revealAnswerOutcome ? myAnswer.minidoni : null,
+                }
+              : null,
+          }
+        : null,
+      master_preview: masterPreview,
+    };
+  },
+});
+
+// ===================== AUTH & LOBBY MUTATIONS =====================
+
+export const createGame = mutationGeneric({
+  args: { p_pin: v.string() },
+  handler: async (ctx, { p_pin }) => {
+    const cleanPin = p_pin.trim();
+    if (cleanPin.length < 4) throw new Error('Il PIN Master deve avere almeno 4 caratteri');
+
+    let code = '';
+    for (let i = 0; i < 30; i++) {
+      const candidate = randomCode();
+      const exists = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', candidate)).unique();
+      if (!exists) {
+        code = candidate;
+        break;
+      }
+    }
+    if (!code) throw new Error('Impossibile generare un codice partita univoco');
+
+    const now = Date.now();
+    const salt = crypto.randomUUID();
+    const pinHash = await hashPin(salt, cleanPin);
+    const masterToken = crypto.randomUUID();
+
+    const gameId = await ctx.db.insert('games', {
+      code,
+      phase: 'lobby',
+      stage: 1,
+      round: 1,
+      q_index: 0,
+      q_kind: 'normal',
+      qkey: null,
+      shot_seq: 0,
+      q_prep_deadline: null,
+      q_opened_at: null,
+      q_deadline: null,
+      reveal_kind: null,
+      reveal_step: 0,
+      mana_window_seq: 0,
+      mana_window_until: null,
+      last_mana_round_key: null,
+      boost_player_id: null,
+      boost_round_key: null,
+      current_power_event_id: null,
+      prev_phase: null,
+      prev_reveal_kind: null,
+      prev_reveal_step: null,
+      paused: false,
+      paused_at: null,
+      completed_rounds: 0,
+      created_at: now,
+      updated_at: now,
+      master_token: masterToken,
+      pin_salt: salt,
+      pin_hash: pinHash,
+      failed_attempts: 0,
+      locked_until: null,
+    });
+
+    await generateRoundPlan(ctx, gameId);
+    await logEvent(ctx, gameId, 'game_created', { code });
+
+    return { game_id: gameId, code, master_token: masterToken };
+  },
+});
+
+export const masterLogin = mutationGeneric({
+  args: { p_code: v.string(), p_pin: v.string() },
+  handler: async (ctx, { p_code, p_pin }) => {
+    const cleanCode = p_code.trim().toUpperCase();
+    const game = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', cleanCode)).unique();
+    if (!game) throw new Error('Partita non trovata');
+
+    const now = Date.now();
+    // FIX M2: Rate-limit contro brute-force sul PIN Master.
+    // Restituisce {ok:false} invece di throw così la transazione Convex COMMETTE l'incremento di failed_attempts/locked_until!
+    if (game.locked_until && game.locked_until > now) {
+      return { ok: false as const, error: 'Troppi tentativi: attendi 60 secondi' };
+    }
+
+    const attemptedHash = await hashPin(game.pin_salt, p_pin.trim());
+    if (attemptedHash !== game.pin_hash) {
+      const nextFails = game.failed_attempts + 1;
+      await ctx.db.patch(game._id, {
+        failed_attempts: nextFails >= 5 ? 0 : nextFails,
+        locked_until: nextFails >= 5 ? now + 60000 : null,
+      });
+      return {
+        ok: false as const,
+        error: nextFails >= 5 ? 'Troppi tentativi: attendi 60 secondi' : 'PIN Master errato',
+      };
+    }
+
+    await ctx.db.patch(game._id, { failed_attempts: 0, locked_until: null });
+    return { ok: true as const, game_id: game._id, code: game.code, master_token: game.master_token };
+  },
+});
+
+export const joinGame = mutationGeneric({
+  args: {
+    p_code: v.string(),
+    p_character_id: v.string(),
+    p_token: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, { p_code, p_character_id, p_token }) => {
+    const cleanCode = p_code.trim().toUpperCase();
+    const game = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', cleanCode)).unique();
+    if (!game) throw new Error('Partita non trovata');
+    if (!CHARACTER_MAP.has(p_character_id)) throw new Error('Personaggio non valido');
+
+    const now = Date.now();
+    if (p_token) {
+      const tokenPlayer = await ctx.db.query('players').withIndex('by_token', (q: any) => q.eq('token', p_token)).unique();
+      if (tokenPlayer && tokenPlayer.game_id === game._id && tokenPlayer.character_id === p_character_id) {
+        await ctx.db.patch(tokenPlayer._id, { connected: true, last_seen: now });
+        return {
+          game_id: game._id,
+          player_id: tokenPlayer._id,
+          character_id: tokenPlayer.character_id,
+          token: p_token,
+          rejoined: true,
+        };
+      }
+    }
+
+    // FIX M3: blocca nuovi ingressi dopo la lobby
+    if (game.phase !== 'lobby') {
+      throw new Error('La partita è già iniziata');
+    }
+
+    const existing = await ctx.db
+      .query('players')
+      .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('character_id', p_character_id))
+      .unique();
+    if (existing) throw new Error('Pedina già scelta da un altro giocatore');
+
+    const newToken = crypto.randomUUID();
+    const playerId = await ctx.db.insert('players', {
+      game_id: game._id,
+      character_id: p_character_id,
+      premio: 0,
+      mana: 0,
+      connected: true,
+      last_seen: now,
+      power_used_window: null,
+      answered_qkey: null,
+      chosen_level_qkey: null,
+      token: newToken,
+    });
+
+    await logEvent(ctx, game._id, 'player_joined', { character_id: p_character_id, player_id: playerId });
+    return {
+      game_id: game._id,
+      player_id: playerId,
+      character_id: p_character_id,
+      token: newToken,
+      rejoined: false,
+    };
+  },
+});
+
+export const reclaimSlot = mutationGeneric({
+  args: { p_code: v.string(), p_character_id: v.string(), p_reclaim_token: v.string() },
+  handler: async (ctx, { p_code, p_character_id, p_reclaim_token }) => {
+    const cleanCode = p_code.trim().toUpperCase();
+    const game = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', cleanCode)).unique();
+    if (!game) throw new Error('Partita non trovata');
+    const p = await ctx.db
+      .query('players')
+      .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('character_id', p_character_id))
+      .unique();
+    if (!p || p.token !== p_reclaim_token) throw new Error('Codice recupero non valido');
+    await ctx.db.patch(p._id, { connected: true, last_seen: Date.now() });
+    return { game_id: game._id, player_id: p._id, character_id: p.character_id, token: p_reclaim_token, rejoined: true };
+  },
+});
+
+export const heartbeat = mutationGeneric({
+  args: { p_token: v.string() },
+  handler: async (ctx, { p_token }) => {
+    const p = await assertPlayer(ctx, p_token);
+    const now = Date.now();
+    await ctx.db.patch(p._id, { connected: true, last_seen: now });
+    return { ok: true, server_time: new Date(now).toISOString() };
+  },
+});
+
+export const masterResetSlot = mutationGeneric({
+  args: { p_master_token: v.string(), p_character_id: v.string() },
+  handler: async (ctx, { p_master_token, p_character_id }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const p = await ctx.db
+      .query('players')
+      .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('character_id', p_character_id))
+      .unique();
+    if (!p) throw new Error('Slot già libero');
+
+    if (game.phase === 'lobby') {
+      await ctx.db.delete(p._id);
+      await logEvent(ctx, game._id, 'slot_freed', { character_id: p_character_id });
+      return { ok: true, mode: 'freed' as const };
+    }
+    const reclaimToken = crypto.randomUUID();
+    await ctx.db.patch(p._id, { token: reclaimToken, connected: false });
+    await logEvent(ctx, game._id, 'slot_reset', { character_id: p_character_id });
+    return { ok: true, mode: 'reset' as const, reclaim_token: reclaimToken };
+  },
+});
+
+// ===================== GAME FLOW MUTATIONS =====================
+
+export const masterStart = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase !== 'lobby') throw new Error('La partita è già iniziata');
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    if (players.length < 2) throw new Error('Servono almeno 2 giocatori per iniziare');
+
+    await ctx.db.patch(game._id, {
+      phase: 'round_intro',
+      stage: 1,
+      round: 1,
+      q_index: 0,
+      q_kind: 'normal',
+      qkey: null,
+      reveal_kind: null,
+      reveal_step: 0,
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'game_started', { players: players.length });
+    return { ok: true };
+  },
+});
+
+export const masterPrepare = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (!(game.phase === 'round_intro' || (game.phase === 'question_closed' && game.q_kind === 'normal'))) {
+      throw new Error('Stato non valido per preparare il prossimo quiz');
+    }
+    const nextQ = game.q_index + 1;
+    if (nextQ > 5) throw new Error('Tutti i 5 quiz della manche sono completati: calcola la classifica');
+
+    const qkey = `${game.stage}-${game.round}-${nextQ}`;
+    const plan = await ctx.db
+      .query('round_plan')
+      .withIndex('by_game_slot', (q: any) =>
+        q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round).eq('q_index', nextQ),
+      )
+      .unique();
+    if (!plan) throw new Error('Piano domande mancante');
+
+    const now = Date.now();
+    await upsertLiveQuestion(ctx, game._id, {
+      qkey,
+      kind: 'normal',
+      theme: plan.theme,
+      variants: null,
+      correct_reveal: null,
+    });
+    await ctx.db.patch(game._id, {
+      phase: 'question_prep',
+      q_kind: 'normal',
+      q_index: nextQ,
+      qkey,
+      q_prep_deadline: now + 5000,
+      q_opened_at: null,
+      q_deadline: null,
+      updated_at: now,
+    });
+    return { ok: true, qkey, theme: plan.theme };
+  },
+});
+
+export const chooseLevel = mutationGeneric({
+  args: { p_token: v.string(), p_level: v.string() },
+  handler: async (ctx, { p_token, p_level }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game) throw new Error('Partita non trovata');
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'question_prep' || game.q_kind !== 'normal' || !game.qkey) {
+      throw new Error('La scelta della difficoltà non è aperta');
+    }
+    if (!['basic', 'medium', 'advanced'].includes(p_level)) throw new Error('Livello non valido');
+
+    const eff = (game.stage === 6 ? 'advanced' : p_level) as 'basic' | 'medium' | 'advanced';
+    const existing = await ctx.db
+      .query('question_choices')
+      .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', player._id).eq('qkey', game.qkey!))
+      .unique();
+    const now = Date.now();
+    if (existing) {
+      await ctx.db.patch(existing._id, { level: eff, chosen_at: now });
+    } else {
+      await ctx.db.insert('question_choices', {
+        game_id: game._id,
+        player_id: player._id,
+        qkey: game.qkey,
+        level: eff,
+        chosen_at: now,
+      });
+    }
+    await ctx.db.patch(player._id, { chosen_level_qkey: game.qkey, last_seen: now });
+    return { ok: true, level: eff };
+  },
+});
+
+export const masterGo = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'question_prep' || game.q_kind !== 'normal' || !game.qkey) {
+      throw new Error('Prepara prima la domanda');
+    }
+    const built = await buildNormalVariants(ctx, game._id, game.stage, game.round, game.q_index);
+    const hasBoost =
+      game.boost_round_key === roundKey(game.stage, game.round) && Boolean(game.boost_player_id);
+    const durationSec = hasBoost ? 15 : 10;
+    const now = Date.now();
+
+    await upsertLiveQuestion(ctx, game._id, {
+      qkey: game.qkey,
+      kind: 'normal',
+      theme: built.theme,
+      variants: built.variants,
+      correct_reveal: null,
+    });
+    await ctx.db.patch(game._id, {
+      phase: 'question_live',
+      q_opened_at: now,
+      q_deadline: now + durationSec * 1000,
+      updated_at: now,
+    });
+    return { ok: true, duration_sec: durationSec };
+  },
+});
+
+export const submitAnswer = mutationGeneric({
+  args: { p_token: v.string(), p_choice: v.number() },
+  handler: async (ctx, { p_token, p_choice }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game) throw new Error('Partita non trovata');
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'question_live' || !game.qkey || game.q_opened_at === null) {
+      throw new Error('Tempo scaduto o domanda non attiva');
+    }
+    if (!Number.isInteger(p_choice) || p_choice < 0 || p_choice > 3) {
+      throw new Error('Scelta non valida');
+    }
+    const dup = await ctx.db
+      .query('answers')
+      .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', player._id).eq('qkey', game.qkey!))
+      .unique();
+    if (dup) throw new Error('Hai già risposto a questa domanda');
+
+    const now = Date.now();
+    const allowed = allowedMsFor(game, player._id);
+    const rawElapsed = Math.max(0, Math.floor(now - game.q_opened_at));
+    if (rawElapsed > allowed + 1500) {
+      throw new Error('Tempo scaduto');
+    }
+    const elapsedMs = Math.min(rawElapsed, allowed);
+
+    let level: 'basic' | 'medium' | 'advanced' | 'extreme' = 'basic';
+    let isCorrect = false;
+    let minidoni = 0;
+
+    if (game.q_kind === 'shot') {
+      const ev = game.current_power_event_id ? await ctx.db.get(game.current_power_event_id as Id<'power_events'>) : null;
+      if (ev && ev.caster_id === player._id) {
+        throw new Error('Non devi rispondere al tuo quiz single-shot');
+      }
+      const shot = await ctx.db
+        .query('used_shots')
+        .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
+        .unique();
+      if (!shot) throw new Error('Single-shot non trovato');
+      const sq = QUIZ_BY_ID[shot.question_id];
+      const corrIdx = mappedCorrect(sq.correct, shot.opt_order);
+      level = 'extreme';
+      isCorrect = p_choice === corrIdx;
+      minidoni = 0;
+    } else {
+      if (game.stage === 6) {
+        level = 'advanced';
+      } else {
+        const ch = await ctx.db
+          .query('question_choices')
+          .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', player._id).eq('qkey', game.qkey!))
+          .unique();
+        level = ch?.level ?? 'basic';
+      }
+      const plan = await ctx.db
+        .query('round_plan')
+        .withIndex('by_game_slot', (q: any) =>
+          q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round).eq('q_index', game.q_index),
+        )
+        .unique();
+      if (!plan) throw new Error('Piano domande mancante');
+      const qid = level === 'basic' ? plan.q_basic : level === 'medium' ? plan.q_medium : plan.q_advanced;
+      const order = level === 'basic' ? plan.opt_order_basic : level === 'medium' ? plan.opt_order_medium : plan.opt_order_advanced;
+      const qobj = QUIZ_BY_ID[qid];
+      const corrIdx = mappedCorrect(qobj.correct, order);
+      isCorrect = p_choice === corrIdx;
+      minidoni = isCorrect ? levelPoints(level) : 0;
+    }
+
+    await ctx.db.insert('answers', {
+      game_id: game._id,
+      player_id: player._id,
+      stage: game.stage,
+      round: game.round,
+      qkey: game.qkey,
+      level,
+      choice: p_choice,
+      correct: isCorrect,
+      elapsed_ms: elapsedMs,
+      minidoni,
+      answered_at: now,
+    });
+    await ctx.db.patch(player._id, { answered_qkey: game.qkey, last_seen: now });
+
+    // FIX A1: NON restituire correct/correct_index/minidoni finché la domanda è ancora aperta!
+    return { ok: true, level, elapsed_ms: elapsedMs };
+  },
+});
+
+export const masterClose = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'question_live' || game.q_kind !== 'normal' || !game.qkey) {
+      throw new Error('Nessun quiz normale attivo da chiudere');
+    }
+
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const now = Date.now();
+    for (const p of players) {
+      const existing = await ctx.db
+        .query('answers')
+        .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', p._id).eq('qkey', game.qkey!))
+        .unique();
+      if (!existing) {
+        let lvl: 'basic' | 'medium' | 'advanced' = 'basic';
+        if (game.stage === 6) {
+          lvl = 'advanced';
+        } else {
+          const ch = await ctx.db
+            .query('question_choices')
+            .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', p._id).eq('qkey', game.qkey!))
+            .unique();
+          lvl = ch?.level ?? 'basic';
+        }
+        await ctx.db.insert('answers', {
+          game_id: game._id,
+          player_id: p._id,
+          stage: game.stage,
+          round: game.round,
+          qkey: game.qkey,
+          level: lvl,
+          choice: null,
+          correct: false,
+          elapsed_ms: allowedMsFor(game, p._id),
+          minidoni: 0,
+          answered_at: now,
+        });
+      }
+    }
+
+    const built = await buildNormalVariants(ctx, game._id, game.stage, game.round, game.q_index);
+    await upsertLiveQuestion(ctx, game._id, {
+      qkey: game.qkey,
+      kind: 'normal',
+      theme: built.theme,
+      variants: built.variants,
+      correct_reveal: built.correct,
+    });
+    await recomputeRoundStats(ctx, game._id, game.stage, game.round);
+    await ctx.db.patch(game._id, { phase: 'question_closed', updated_at: now });
+    return { ok: true, correct_reveal: built.correct };
+  },
+});
+
+export const masterRedoQuestion = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (
+      game.q_kind !== 'normal' ||
+      !game.qkey ||
+      !['question_prep', 'question_live', 'question_closed'].includes(game.phase)
+    ) {
+      throw new Error('Puoi ripetere solo il quiz corrente');
+    }
+
+    const oldAnswers = await ctx.db
+      .query('answers')
+      .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
+      .collect();
+    for (const a of oldAnswers) await ctx.db.delete(a._id);
+
+    const oldChoices = await ctx.db
+      .query('question_choices')
+      .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
+      .collect();
+    for (const c of oldChoices) await ctx.db.delete(c._id);
+
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    for (const p of players) {
+      const patch: Partial<Doc<'players'>> = {};
+      if (p.answered_qkey === game.qkey) patch.answered_qkey = null;
+      if (p.chosen_level_qkey === game.qkey) patch.chosen_level_qkey = null;
+      if (Object.keys(patch).length > 0) await ctx.db.patch(p._id, patch);
+    }
+
+    await recomputeRoundStats(ctx, game._id, game.stage, game.round);
+    const liveQ = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).unique();
+    if (liveQ) {
+      await ctx.db.patch(liveQ._id, { variants: null, correct_reveal: null, updated_at: Date.now() });
+    }
+    const now = Date.now();
+    await ctx.db.patch(game._id, {
+      phase: 'question_prep',
+      q_prep_deadline: now + 5000,
+      q_opened_at: null,
+      q_deadline: null,
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'question_redo', { qkey: game.qkey });
+    return { ok: true, qkey: game.qkey };
+  },
+});
+
+// ===================== FINE MANCHE & PATHOS =====================
+
+export const masterFinishRound = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase !== 'question_closed' || game.q_kind !== 'normal' || game.q_index !== 5) {
+      throw new Error('La manche non è pronta per il calcolo finale (servono 5 quiz chiusi)');
+    }
+
+    await recomputeRoundStats(ctx, game._id, game.stage, game.round);
+    const stats = await ctx.db
+      .query('round_stats')
+      .withIndex('by_game_round', (q: any) => q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round))
+      .collect();
+    if (stats.some((s) => s.rank !== null)) {
+      throw new Error('Classifica di questa manche già calcolata');
+    }
+
+    const mult = game.stage === 6 ? 2 : 1;
+    const withTie = await Promise.all(
+      stats.map(async (s) => ({
+        s,
+        tie: await stableHash(`${game._id}-${game.stage}-${game.round}-${s.player_id}`),
+        spdTie: await stableHash(`${game._id}-spd-${game.stage}-${game.round}-${s.player_id}`),
+      })),
+    );
+
+    // Ranking per minidoni DESC, spareggio total_ms ASC, tiebreak stabile
+    withTie.sort((a, b) => b.s.minidoni - a.s.minidoni || a.s.total_ms - b.s.total_ms || a.tie.localeCompare(b.tie));
+
+    // Merito MANA: esclusi ultimi 2 della classifica minidoni
+    const eligibleCount = Math.max(0, withTie.length - 2);
+    const eligible = withTie.slice(0, eligibleCount);
+    const bySpeed = [...eligible].sort(
+      (a, b) => a.s.total_ms - b.s.total_ms || b.s.minidoni - a.s.minidoni || a.spdTie.localeCompare(b.spdTie),
+    );
+    const speedRankMap = new Map<string, number>();
+    bySpeed.forEach((item, idx) => speedRankMap.set(item.s.player_id, idx + 1));
+
+    for (let i = 0; i < withTie.length; i++) {
+      const rank = i + 1;
+      const st = withTie[i].s;
+      const spdRank = speedRankMap.get(st.player_id) ?? null;
+      const premioGain = Math.max(1, 8 - rank) * mult;
+      const manaGain = spdRank !== null ? Math.max(3, 8 - spdRank) : 0;
+
+      await ctx.db.patch(st._id, {
+        rank,
+        speed_rank: spdRank,
+        premio_gain: premioGain,
+        mana_gain: manaGain,
+      });
+
+      const p = await ctx.db.get(st.player_id);
+      if (p) {
+        await ctx.db.patch(p._id, {
+          premio: p.premio + premioGain,
+          mana: p.mana + manaGain,
+        });
+      }
+    }
+
+    await ctx.db.patch(game._id, {
+      phase: 'round_results',
+      reveal_kind: 'round',
+      reveal_step: 0,
+      completed_rounds: game.completed_rounds + 1,
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'round_finished', {
+      stage: game.stage,
+      round: game.round,
+      multiplier: mult,
+    });
+    return { ok: true, multiplier: mult };
+  },
+});
+
+export const masterRevealNext = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (!['round_results', 'overall_reveal', 'final_ceremony'].includes(game.phase)) {
+      throw new Error('Nessuna classifica da svelare');
+    }
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const total = players.length;
+    const next = Math.min(total, game.reveal_step + 1);
+    await ctx.db.patch(game._id, { reveal_step: next, updated_at: Date.now() });
+    if (next === total) {
+      await logEvent(ctx, game._id, 'reveal_winner', { kind: game.reveal_kind });
+    }
+    return { ok: true, reveal_step: next, total };
+  },
+});
+
+// FIX A2: salva/ripristina lo stato precedente evitando salto manche o deadlock coda poteri
+export const masterShowOverall = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (!['round_intro', 'round_results', 'mana_window', 'overall_reveal'].includes(game.phase)) {
+      throw new Error('Impossibile aprire la classifica generale in questa fase');
+    }
+    if (game.phase !== 'overall_reveal') {
+      await ctx.db.patch(game._id, {
+        prev_phase: game.phase,
+        prev_reveal_kind: game.reveal_kind,
+        prev_reveal_step: game.reveal_step,
+        phase: 'overall_reveal',
+        reveal_kind: 'overall',
+        reveal_step: 0,
+        updated_at: Date.now(),
+      });
+    } else {
+      await ctx.db.patch(game._id, { reveal_step: 0, updated_at: Date.now() });
+    }
+    await logEvent(ctx, game._id, 'overall_opened', { stage: game.stage, round: game.round });
+    return { ok: true };
+  },
+});
+
+export const masterCloseOverall = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase !== 'overall_reveal') throw new Error('Classifica generale non aperta');
+    const restorePhase = (game.prev_phase ?? 'round_results') as Doc<'games'>['phase'];
+    await ctx.db.patch(game._id, {
+      phase: restorePhase,
+      reveal_kind: game.prev_reveal_kind,
+      reveal_step: game.prev_reveal_step ?? 0,
+      prev_phase: null,
+      prev_reveal_kind: null,
+      prev_reveal_step: null,
+      updated_at: Date.now(),
+    });
+    return { ok: true, phase: restorePhase };
+  },
+});
+
+// ===================== FINESTRA MANA & 7 POTERI =====================
+
+export const masterOpenMana = mutationGeneric({
+  args: { p_master_token: v.string(), p_seconds: v.optional(v.number()) },
+  handler: async (ctx, { p_master_token, p_seconds }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.stage >= 6) throw new Error('Nessuna finestra MANA dopo la Tappa Finale');
+    if (!['round_results', 'overall_reveal'].includes(game.phase)) {
+      throw new Error('La finestra MANA si apre dopo lo svelamento della manche');
+    }
+    const rkey = roundKey(game.stage, game.round);
+    const stats = await ctx.db
+      .query('round_stats')
+      .withIndex('by_game_round', (q: any) => q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round))
+      .collect();
+    if (!stats.some((s) => s.rank !== null)) {
+      throw new Error('Calcola prima la classifica di manche');
+    }
+    if (game.last_mana_round_key === rkey) {
+      throw new Error('Finestra MANA già aperta per questa manche');
+    }
+
+    const secs = Math.max(10, Math.min(120, p_seconds ?? 30));
+    const now = Date.now();
+    await ctx.db.patch(game._id, {
+      phase: 'mana_window',
+      mana_window_seq: game.mana_window_seq + 1,
+      mana_window_until: now + secs * 1000,
+      last_mana_round_key: rkey,
+      prev_phase: null,
+      prev_reveal_kind: null,
+      prev_reveal_step: null,
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'mana_window_opened', { seconds: secs });
+    return { ok: true, seconds: secs };
+  },
+});
+
+export const usePower = mutationGeneric({
+  args: {
+    p_token: v.string(),
+    p_targets: v.array(v.string()),
+    p_copied_power: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, { p_token, p_targets, p_copied_power }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game) throw new Error('Partita non trovata');
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'mana_window') throw new Error('La finestra MANA non è aperta');
+    if (!game.mana_window_until || Date.now() > game.mana_window_until + 2000) {
+      throw new Error('Finestra MANA scaduta');
+    }
+    if (player.mana < 11) throw new Error('Servono almeno 11 punti MANA per attivare il potere');
+    if (player.power_used_window === game.mana_window_seq) {
+      throw new Error('Hai già usato un potere in questa finestra');
+    }
+
+    let effPower = player.character_id;
+    let copied: string | null = null;
+    if (player.character_id === 'humberto') {
+      if (
+        !p_copied_power ||
+        !['giovanni', 'elvira', 'roberto', 'angelo', 'salvatore', 'marco'].includes(p_copied_power)
+      ) {
+        throw new Error('Scegli un potere valido da duplicare');
+      }
+      effPower = p_copied_power;
+      copied = p_copied_power;
+    }
+
+    const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const opponentIds = new Set(allPlayers.filter((p) => p._id !== player._id).map((p) => p._id as string));
+
+    let targets = p_targets;
+    const uniqueTargets = new Set(targets);
+    if (uniqueTargets.size !== targets.length) throw new Error('I bersagli devono essere tutti diversi');
+    for (const tid of targets) {
+      if (!opponentIds.has(tid)) throw new Error('Uno o più bersagli non sono validi');
+    }
+
+    // FIX A6: Roberto richiede min(3, avversari disponibili) bersagli
+    if (effPower === 'giovanni' || effPower === 'elvira') {
+      if (targets.length !== 1) throw new Error('Devi scegliere esattamente 1 giocatore bersaglio');
+    } else if (effPower === 'roberto') {
+      const req = Math.min(3, opponentIds.size);
+      if (targets.length !== req) {
+        throw new Error(`Devi scegliere esattamente ${req} giocatori bersaglio`);
+      }
+    } else {
+      targets = [];
+    }
+
+    await ctx.db.patch(player._id, {
+      mana: player.mana - 10,
+      power_used_window: game.mana_window_seq,
+    });
+    const evId = await ctx.db.insert('power_events', {
+      game_id: game._id,
+      caster_id: player._id,
+      power_id: player.character_id,
+      copied_power: copied,
+      targets,
+      status: 'queued',
+      result: null,
+      created_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'power_queued', {
+      event_id: evId,
+      caster_character: player.character_id,
+      copied_power: copied,
+    });
+    return { ok: true, event_id: evId };
+  },
+});
+
+export const masterCloseMana = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase !== 'mana_window') throw new Error('La finestra MANA non è aperta');
+    const now = Date.now();
+    await ctx.db.patch(game._id, { mana_window_until: now, updated_at: now });
+    const allEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    return { ok: true, queued: allEvs.filter((e) => e.status === 'queued').length };
+  },
+});
+
+export const masterPlayNextPower = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'mana_window') throw new Error('Apri prima la finestra MANA per riprodurre i poteri');
+
+    const allEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    if (allEvs.some((e) => e.status === 'playing')) throw new Error('Un potere è già in esecuzione');
+
+    const queued = allEvs.filter((e) => e.status === 'queued').sort((a, b) => a.created_at - b.created_at);
+    const ev = queued[0];
+    if (!ev) return { ok: true, empty: true };
+
+    const effPower = ev.copied_power ?? ev.power_id;
+    const caster = await ctx.db.get(ev.caster_id);
+    if (!caster) throw new Error('Caster non trovato');
+
+    const now = Date.now();
+    await ctx.db.patch(ev._id, { status: 'playing' });
+    await ctx.db.patch(game._id, {
+      mana_window_until: Math.min(game.mana_window_until ?? now, now),
+      current_power_event_id: ev._id,
+      updated_at: now,
+    });
+
+    const deltas: Record<string, { premio: number; mana: number }> = {};
+    let summary = '';
+
+    if (effPower === 'giovanni') {
+      const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
+      if (target) {
+        await ctx.db.patch(target._id, { premio: target.premio + 10 });
+        addDelta(deltas, target._id, 10, 0);
+      }
+      await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + 7 });
+      addDelta(deltas, caster._id, 5, 7);
+      summary = 'Dona +10 PREMIO e si ricarica di +5 PREMIO e +7 MANA!';
+    } else if (effPower === 'elvira') {
+      const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
+      let taken = 0;
+      if (target) {
+        taken = Math.min(target.premio, 10);
+        await ctx.db.patch(target._id, { premio: target.premio - taken });
+        addDelta(deltas, target._id, -taken, 0);
+      }
+      await ctx.db.patch(caster._id, { premio: caster.premio + taken, mana: caster.mana + 5 });
+      addDelta(deltas, caster._id, taken, 5);
+      summary = `Ruba ${taken} PREMIO e si ricarica di +5 MANA!`;
+    } else if (effPower === 'roberto') {
+      for (const tid of ev.targets) {
+        const t = await ctx.db.get(tid as Id<'players'>);
+        if (t) {
+          const taken = Math.min(t.premio, 10);
+          await ctx.db.patch(t._id, { premio: t.premio - taken });
+          addDelta(deltas, t._id, -taken, 0);
+        }
+      }
+      await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + 5 });
+      addDelta(deltas, caster._id, 5, 5);
+      summary = `Cancella fino a 10 PREMIO a ${ev.targets.length} avversari e ottiene +5 PREMIO e +5 MANA!`;
+    } else if (effPower === 'angelo') {
+      const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+      let totalStolen = 0;
+      for (const t of allPlayers) {
+        if (t._id === caster._id) continue;
+        const taken = Math.min(t.premio, 2);
+        await ctx.db.patch(t._id, { premio: t.premio - taken });
+        addDelta(deltas, t._id, -taken, 0);
+        totalStolen += taken;
+      }
+      await ctx.db.patch(caster._id, { premio: caster.premio + totalStolen });
+      addDelta(deltas, caster._id, totalStolen, 0);
+      summary = `Ruba ${totalStolen} PREMIO totali con il Nastro di Chiffon!`;
+    } else if (effPower === 'marco') {
+      const nextRk = nextRoundKey(game.stage, game.round);
+      await ctx.db.patch(caster._id, { mana: caster.mana + 5 });
+      addDelta(deltas, caster._id, 0, 5);
+      await ctx.db.patch(game._id, { boost_player_id: caster._id, boost_round_key: nextRk });
+      summary = 'Ruba 5 s agli altri per la prossima manche (15 s vs 5 s) e ottiene +5 MANA!';
+    } else if (effPower === 'salvatore') {
+      const usedShots = await ctx.db.query('used_shots').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+      const usedIds = new Set(usedShots.map((u) => u.question_id));
+      const poolUnused = QUIZ_BANK.filter((q) => q.level === 'extreme' && !usedIds.has(q.id));
+      const poolAll = QUIZ_BANK.filter((q) => q.level === 'extreme');
+      const pool = poolUnused.length > 0 ? poolUnused : poolAll;
+      if (pool.length === 0) throw new Error('Nessuna domanda extreme disponibile');
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const order = shuffle4();
+      const shotSeq = game.shot_seq + 1;
+      const qkey = `shot-${shotSeq}`;
+
+      await ctx.db.insert('used_shots', {
+        game_id: game._id,
+        qkey,
+        question_id: picked.id,
+        opt_order: order,
+        caster_id: caster._id,
+      });
+      await upsertLiveQuestion(ctx, game._id, {
+        qkey,
+        kind: 'shot',
+        theme: picked.theme,
+        variants: { extreme: { text: picked.text, options: applyOrder(picked.options, order) } },
+        correct_reveal: null,
+      });
+      await ctx.db.patch(game._id, {
+        phase: 'question_live',
+        q_kind: 'shot',
+        qkey,
+        shot_seq: shotSeq,
+        q_prep_deadline: null,
+        q_opened_at: now,
+        q_deadline: now + 10000,
+        updated_at: now,
+      });
+      await logEvent(ctx, game._id, 'shot_started', {
+        event_id: ev._id,
+        caster_character: caster.character_id,
+        qkey,
+      });
+      return { ok: true, empty: false, event_id: ev._id, shot: true, qkey };
+    }
+
+    await ctx.db.patch(ev._id, {
+      result: { deltas, summary, effective_power: effPower },
+    });
+    await ctx.db.patch(game._id, { phase: 'power_playing', updated_at: now });
+    await logEvent(ctx, game._id, 'power_played', {
+      event_id: ev._id,
+      caster_character: caster.character_id,
+      effective_power: effPower,
+      summary,
+      deltas,
+    });
+    return { ok: true, empty: false, event_id: ev._id, shot: false, deltas, summary };
+  },
+});
+
+export const masterCloseShot = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'question_live' || game.q_kind !== 'shot' || !game.qkey || !game.current_power_event_id) {
+      throw new Error('Nessun quiz single-shot attivo');
+    }
+
+    const ev = await ctx.db.get(game.current_power_event_id as Id<'power_events'>);
+    const shot = await ctx.db
+      .query('used_shots')
+      .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
+      .unique();
+    if (!ev || !shot) throw new Error('Dati single-shot mancanti');
+    const qobj = QUIZ_BY_ID[shot.question_id];
+    const corrIdx = mappedCorrect(qobj.correct, shot.opt_order);
+
+    const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const deltas: Record<string, { premio: number; mana: number }> = {};
+    let gainPremio = 0;
+    let gainMana = 0;
+    const now = Date.now();
+
+    for (const p of allPlayers) {
+      if (p._id === ev.caster_id) continue;
+      const ans = await ctx.db
+        .query('answers')
+        .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', p._id).eq('qkey', game.qkey!))
+        .unique();
+      if (!ans) {
+        await ctx.db.insert('answers', {
+          game_id: game._id,
+          player_id: p._id,
+          stage: game.stage,
+          round: game.round,
+          qkey: game.qkey,
+          level: 'extreme',
+          choice: null,
+          correct: false,
+          elapsed_ms: 10000,
+          minidoni: 0,
+          answered_at: now,
+        });
+        const loss = Math.min(p.premio, 3);
+        await ctx.db.patch(p._id, { premio: p.premio - loss });
+        addDelta(deltas, p._id, -loss, 0);
+        gainPremio += loss;
+      } else if (!ans.correct) {
+        const loss = Math.min(p.premio, 3);
+        await ctx.db.patch(p._id, { premio: p.premio - loss });
+        addDelta(deltas, p._id, -loss, 0);
+        gainPremio += loss;
+      } else {
+        const mgive = Math.min(p.mana, 1);
+        await ctx.db.patch(p._id, { mana: p.mana - mgive });
+        addDelta(deltas, p._id, 0, -mgive);
+        gainMana += mgive;
+      }
+    }
+
+    const caster = await ctx.db.get(ev.caster_id);
+    if (caster) {
+      await ctx.db.patch(caster._id, { premio: caster.premio + gainPremio, mana: caster.mana + gainMana });
+      addDelta(deltas, caster._id, gainPremio, gainMana);
+    }
+
+    const summary = `Quiz single-shot chiuso: +${gainPremio} PREMIO e +${gainMana} MANA incassati!`;
+    await upsertLiveQuestion(ctx, game._id, {
+      qkey: game.qkey,
+      kind: 'shot',
+      theme: qobj.theme,
+      variants: { extreme: { text: qobj.text, options: applyOrder(qobj.options, shot.opt_order) } },
+      correct_reveal: { extreme: corrIdx },
+    });
+    await ctx.db.patch(ev._id, {
+      result: { deltas, summary, effective_power: 'salvatore', correct_index: corrIdx },
+    });
+    await ctx.db.patch(game._id, { phase: 'question_closed', updated_at: now });
+    await logEvent(ctx, game._id, 'shot_closed', { event_id: ev._id, summary, deltas });
+    return { ok: true, deltas, summary, correct_index: corrIdx };
+  },
+});
+
+export const masterPowerDone = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (!(game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot'))) {
+      throw new Error('Nessun potere in riproduzione');
+    }
+    if (game.current_power_event_id) {
+      await ctx.db.patch(game.current_power_event_id as Id<'power_events'>, { status: 'done' });
+    }
+    await ctx.db.patch(game._id, {
+      phase: 'mana_window',
+      q_kind: 'normal',
+      current_power_event_id: null,
+      updated_at: Date.now(),
+    });
+    const allEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    return { ok: true, remaining: allEvs.filter((e) => e.status === 'queued').length };
+  },
+});
+
+// ===================== ADVANCEMENT & ADMIN =====================
+
+export const masterNext = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+
+    if (game.phase === 'final_ceremony') {
+      await ctx.db.patch(game._id, { phase: 'finished', updated_at: Date.now() });
+      await logEvent(ctx, game._id, 'game_finished', {});
+      return { ok: true, phase: 'finished' };
+    }
+
+    // FIX A2: non permettere di saltare la manche da overall_reveal aperto durante round_intro
+    if (game.phase === 'overall_reveal' && game.prev_phase === 'round_intro') {
+      throw new Error('Chiudi prima la classifica generale per iniziare la manche');
+    }
+
+    if (!['round_results', 'overall_reveal', 'mana_window'].includes(game.phase)) {
+      throw new Error('Completa prima la fase corrente');
+    }
+
+    const evs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    if (evs.some((e) => e.status === 'queued' || e.status === 'playing')) {
+      throw new Error('Ci sono ancora poteri in coda da riprodurre');
+    }
+
+    if (game.stage === 6) {
+      await ctx.db.patch(game._id, {
+        phase: 'final_ceremony',
+        reveal_kind: 'final',
+        reveal_step: 0,
+        prev_phase: null,
+        prev_reveal_kind: null,
+        prev_reveal_step: null,
+        updated_at: Date.now(),
+      });
+      await logEvent(ctx, game._id, 'final_ceremony_started', {});
+      return { ok: true, phase: 'final_ceremony' };
+    }
+
+    let nextStage = game.stage;
+    let nextRound = game.round;
+    if (nextRound < 5) nextRound += 1;
+    else if (nextStage < 5) {
+      nextStage += 1;
+      nextRound = 1;
+    } else {
+      nextStage = 6;
+      nextRound = 1;
+    }
+
+    const liveQ = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).unique();
+    if (liveQ) await ctx.db.delete(liveQ._id);
+
+    await ctx.db.patch(game._id, {
+      phase: 'round_intro',
+      stage: nextStage,
+      round: nextRound,
+      q_index: 0,
+      q_kind: 'normal',
+      qkey: null,
+      q_prep_deadline: null,
+      q_opened_at: null,
+      q_deadline: null,
+      reveal_kind: null,
+      reveal_step: 0,
+      prev_phase: null,
+      prev_reveal_kind: null,
+      prev_reveal_step: null,
+      current_power_event_id: null,
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'round_started', { stage: nextStage, round: nextRound });
+    return { ok: true, stage: nextStage, round: nextRound };
+  },
+});
+
+export const masterAdjust = mutationGeneric({
+  args: {
+    p_master_token: v.string(),
+    p_player_id: v.id('players'),
+    p_d_premio: v.number(),
+    p_d_mana: v.number(),
+    p_reason: v.optional(v.string()),
+  },
+  handler: async (ctx, { p_master_token, p_player_id, p_d_premio, p_d_mana, p_reason }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const p = await ctx.db.get(p_player_id);
+    if (!p || p.game_id !== game._id) throw new Error('Giocatore non trovato in questa partita');
+    await ctx.db.patch(p._id, {
+      premio: Math.max(0, p.premio + Math.trunc(p_d_premio)),
+      mana: Math.max(0, p.mana + Math.trunc(p_d_mana)),
+    });
+    await logEvent(ctx, game._id, 'manual_adjust', {
+      character_id: p.character_id,
+      d_premio: Math.trunc(p_d_premio),
+      d_mana: Math.trunc(p_d_mana),
+      reason: p_reason?.trim() || 'Correzione Master',
+    });
+    return { ok: true };
+  },
+});
+
+export const masterTogglePause = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const now = Date.now();
+    if (!game.paused) {
+      await ctx.db.patch(game._id, { paused: true, paused_at: now, updated_at: now });
+      return { ok: true, paused: true };
+    }
+    const dur = game.paused_at ? Math.max(0, now - game.paused_at) : 0;
+    await ctx.db.patch(game._id, {
+      paused: false,
+      paused_at: null,
+      // FIX M4: sposta anche q_prep_deadline alla ripresa
+      q_prep_deadline: game.phase === 'question_prep' && game.q_prep_deadline ? game.q_prep_deadline + dur : game.q_prep_deadline,
+      q_opened_at: game.phase === 'question_live' && game.q_opened_at ? game.q_opened_at + dur : game.q_opened_at,
+      q_deadline: game.phase === 'question_live' && game.q_deadline ? game.q_deadline + dur : game.q_deadline,
+      mana_window_until: game.phase === 'mana_window' && game.mana_window_until ? game.mana_window_until + dur : game.mana_window_until,
+      updated_at: now,
+    });
+    return { ok: true, paused: false };
+  },
+});
+
+export const masterExport = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const powerEvents = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const events = await ctx.db.query('event_log').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const now = Date.now();
+    return {
+      exported_at: new Date(now).toISOString(),
+      game: sanitizeGame(game),
+      players: players
+        .sort((a, b) => b.premio - a.premio || b.mana - a.mana)
+        .map((p) => sanitizePlayer(p, now)),
+      power_events: powerEvents.map((pe) => ({ ...pe, id: pe._id })),
+      event_log: events.map((el) => ({ ...el, id: el._id })),
+    };
+  },
+});

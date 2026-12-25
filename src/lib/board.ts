@@ -1,0 +1,65 @@
+import type { Player } from './types';
+
+export const TOTAL_TILES = 60; // 6 tappe x 10 caselle (settore 6 = Finale)
+export const TOTAL_ROUNDS = 26; // 5x5 + 1 finale
+
+/**
+ * Calcola la casella (0..59) per ogni giocatore:
+ * - Posizione leader = progresso partita (manche completate / 26 * 59)
+ * - Altri giocatori = posizione leader * (premio / premioLeader), arrotondata
+ */
+export function computeBoardPositions(players: Player[], completedRounds: number): Record<string, number> {
+  const result: Record<string, number> = {};
+  if (players.length === 0) return result;
+  const maxPremio = Math.max(0, ...players.map((p) => p.premio));
+  const leaderTile = Math.min(
+    TOTAL_TILES - 1,
+    Math.max(completedRounds > 0 ? 2 : 0, Math.round((completedRounds / TOTAL_ROUNDS) * (TOTAL_TILES - 1))),
+  );
+  for (const p of players) {
+    if (maxPremio <= 0) {
+      result[p.id] = 0;
+    } else {
+      result[p.id] = Math.min(TOTAL_TILES - 1, Math.round(leaderTile * (p.premio / maxPremio)));
+    }
+  }
+  return result;
+}
+
+/**
+ * Restituisce le coordinate (x, y) su una pista ovale (viewBox 0 0 380 560)
+ * parametrizzate per indice casella (0..59) e indice corsia (0..6, 0=interna, 6=esterna).
+ * Il giro procede in senso orario partendo dal basso a sinistra.
+ */
+export function trackPoint(tileIndex: number, laneIndex: number): { x: number; y: number; angle: number } {
+  const cx = 190;
+  const cy = 280;
+  // Base oval semi-axes (centro delle 7 corsie)
+  const laneSpacing = 12.2;
+  const laneOffset = (laneIndex - 3) * laneSpacing;
+  const rx = 124 + laneOffset;
+  const ry = 204 + laneOffset * 1.08;
+  // Start at bottom-left, go clockwise around the stadium track
+  const t = (Math.max(0, Math.min(TOTAL_TILES - 1, tileIndex)) / TOTAL_TILES) * Math.PI * 2;
+  const theta = Math.PI * 0.65 + t;
+  // Superellipse (stadium feel between athletics track & Monopoly board!)
+  const cos = Math.cos(theta);
+  const sin = Math.sin(theta);
+  const pow = 0.78;
+  const sx = Math.sign(cos) * Math.pow(Math.abs(cos), pow);
+  const sy = Math.sign(sin) * Math.pow(Math.abs(sin), pow);
+  const x = cx + rx * sx;
+  const y = cy + ry * sy;
+  const angle = Math.atan2(ry * cos, -rx * sin);
+  return { x, y, angle };
+}
+
+export function lanePathD(laneIndex: number, steps = 96): string {
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * TOTAL_TILES;
+    const { x, y } = trackPoint(t % TOTAL_TILES, laneIndex);
+    pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  return pts.join(' ') + ' Z';
+}

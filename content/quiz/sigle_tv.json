@@ -1,0 +1,398 @@
+[
+  {
+    "id": "sigle_tv-b-01",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Chi è l'interprete storica de 'La canzone dei Puffi', 'Kiss Me Licia' e 'Sailor Moon'?",
+    "options": ["Cristina D'Avena", "Elisabetta Viviani", "Heather Parisi", "Lorella Cuccarini"],
+    "correct": 0,
+    "note": "Cristina D'Avena è la voce simbolo delle sigle TV dei cartoni Mediaset/Fininvest."
+  },
+  {
+    "id": "sigle_tv-b-02",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Chi canta la celebre sigla italiana di 'Dragon Ball Z', 'What's My Destiny Dragon Ball'?",
+    "options": ["Enzo Draghi", "Giorgio Vanni", "Massimo Dorati", "Riccardo Zara"],
+    "correct": 1,
+    "note": "Scritta da Max Longhi e Giorgio Vanni, uscita nel 2000 su Italia 1."
+  },
+  {
+    "id": "sigle_tv-b-03",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale showgirl ha portato al successo 'Cicale', sigla di Fantastico 2?",
+    "options": ["Raffaella Carrà", "Lorella Cuccarini", "Heather Parisi", "Sabrina Salerno"],
+    "correct": 2,
+    "note": "Cicale (1981-82) raggiunse il primo posto nella hit parade italiana."
+  },
+  {
+    "id": "sigle_tv-b-04",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale celebre sigla di varietà del 1988 è cantata da Lorella Cuccarini?",
+    "options": ["Disco Bambina", "Tuca Tuca", "Ma che musica maestro", "La notte vola"],
+    "correct": 3,
+    "note": "'La notte vola' era la sigla d'apertura di 'Odiens' su Canale 5 (1988-89)."
+  },
+  {
+    "id": "sigle_tv-b-05",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale famoso duo ha firmato e cantato la sigla TV di 'Sandokan' nel 1976?",
+    "options": ["Oliver Onions", "Superobots", "I Cavalieri del Re", "D.D. Sound"],
+    "correct": 0,
+    "note": "Oliver Onions è lo pseudonimo dei fratelli Guido e Maurizio De Angelis."
+  },
+  {
+    "id": "sigle_tv-b-06",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Come inizia il ritornello più celebre della sigla 'Heidi' del 1978?",
+    "options": ["Si trasforma in un razzo", "Ti sorridono i monti", "Corri forte sul prato", "Vola alta nel cielo"],
+    "correct": 1,
+    "note": "'Ti sorridono i monti, le caprette ti fanno ciao!' cantata da Elisabetta Viviani."
+  },
+  {
+    "id": "sigle_tv-b-07",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Chi interpreta la storica sigla 'Furia cavallo del west'?",
+    "options": ["Little Tony", "Gianni Morandi", "Mal", "Bobby Solo"],
+    "correct": 2,
+    "note": "Mal interpretò la fortunatissima sigla legata al telefilm western anni '70."
+  },
+  {
+    "id": "sigle_tv-b-08",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Come si chiama la celebre collana di compilation con le sigle Fininvest?",
+    "options": ["Siglemania", "Cartonilandia", "BimBumMix", "Fivelandia"],
+    "correct": 3,
+    "note": "Fivelandia raccoglieva le sigle dei cartoni animati delle reti Fininvest/Mediaset."
+  },
+  {
+    "id": "sigle_tv-b-09",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale brano dei The Rembrandts è la sigla della sitcom americana 'Friends'?",
+    "options": ["I'll Be There for You", "Falling", "Don't Stop Believin'", "Stand by Me"],
+    "correct": 0,
+    "note": "'I'll Be There for You' è la celebre sigla con il battito di mani."
+  },
+  {
+    "id": "sigle_tv-b-10",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale programma TV di divulgazione di Piero Angela usa l'Aria di Bach?",
+    "options": ["Passaggio a Nord Ovest", "Quark e Superquark", "Geo & Geo", "Ulisse"],
+    "correct": 1,
+    "note": "L'Aria sulla quarta corda è diventata il marchio sonoro di Quark dal 1981."
+  },
+  {
+    "id": "sigle_tv-b-11",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale robot apre la sigla con il verso 'Si trasforma in un razzo missile'?",
+    "options": ["Mazinga Z", "Daitarn 3", "Goldrake (Ufo Robot)", "Jeeg Robot"],
+    "correct": 2,
+    "note": "Sigla 'Ufo Robot' (1978) per la serie 'Atlas Ufo Robot' (Goldrake)."
+  },
+  {
+    "id": "sigle_tv-b-12",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale showgirl ha lanciato 'Ma che musica maestro' e 'Rumore' a Canzonissima?",
+    "options": ["Mina", "Loretta Goggi", "Ornella Vanoni", "Raffaella Carrà"],
+    "correct": 3,
+    "note": "Raffaella Carrà presentò entrambi i brani nel varietà storico di Rai 1."
+  },
+  {
+    "id": "sigle_tv-b-13",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale gruppo storico ha inciso la prima sigla italiana di 'Lady Oscar' (1982)?",
+    "options": ["I Cavalieri del Re", "Superobots", "Micronauti", "Oliver Onions"],
+    "correct": 0,
+    "note": "Scritta da Riccardo Zara per I Cavalieri del Re, su etichetta RCA."
+  },
+  {
+    "id": "sigle_tv-b-14",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale celebre sigla comica della Gialappa's commentava folli giochi giapponesi?",
+    "options": ["Mai dire Gol", "Mai dire Banzai", "Mai dire TV", "Mai dire Grande Fratello"],
+    "correct": 1,
+    "note": "'Mai dire Banzai' rimontava show giapponesi come Takeshi's Castle."
+  },
+  {
+    "id": "sigle_tv-m-01",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Chi è il gruppo vocale che esegue la versione jazz-vocale della sigla di Quark?",
+    "options": ["Pentatonix", "Neri per Caso", "Swingle Singers", "Quartetto Cetra"],
+    "correct": 2,
+    "note": "Piero Angela scoprì i Swingle Singers nel 1967 a Bruxelles."
+  },
+  {
+    "id": "sigle_tv-m-02",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Qual è stata la primissima sigla di un cartone animato incisa da Cristina D'Avena?",
+    "options": ["La canzone dei Puffi", "L'incantevole Creamy", "Pollon combinaguai", "Bambino Pinocchio"],
+    "correct": 3,
+    "note": "Incisa nel 1981 (distribuita inizio 1982) su Five Record FM 13008."
+  },
+  {
+    "id": "sigle_tv-m-03",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale storica autrice firmava i testi della maggioranza delle sigle di Cristina D'Avena?",
+    "options": ["Alessandra Valeri Manera", "Mara Maionchi", "Maria De Filippi", "Lucia Annunziata"],
+    "correct": 0,
+    "note": "Responsabile ragazzi Fininvest, ha scritto centinaia di sigle iconiche."
+  },
+  {
+    "id": "sigle_tv-m-04",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Chi ha composto la celebre colonna sonora inquietante della serie TV 'Twin Peaks'?",
+    "options": ["Mark Snow", "Angelo Badalamenti", "Ennio Morricone", "Hans Zimmer"],
+    "correct": 1,
+    "note": "Badalamenti firmò i celebri temi synth-jazz della serie di David Lynch."
+  },
+  {
+    "id": "sigle_tv-m-05",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Chi ha scritto l'inconfondibile sigla fischiata della serie cult 'X-Files'?",
+    "options": ["Danny Elfman", "Angelo Badalamenti", "Mark Snow", "John Carpenter"],
+    "correct": 2,
+    "note": "Mark Snow compose il celebre tema della serie fantascientifica anni '90."
+  },
+  {
+    "id": "sigle_tv-m-06",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale brano di Lorella Cuccarini fu sigla di 'Fantastico 6' nel 1985?",
+    "options": ["La notte vola", "Vola", "Liberi liberi", "Sugar Sugar"],
+    "correct": 3,
+    "note": "'Sugar Sugar' fu il suo singolo d'esordio discografico a Fantastico 6."
+  },
+  {
+    "id": "sigle_tv-m-07",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Chi cantava la sigla della serie per ragazzi 'La banda dei cinque'?",
+    "options": ["Elisabetta Viviani", "Cristina D'Avena", "Heather Parisi", "Raffaella Carrà"],
+    "correct": 0,
+    "note": "Elisabetta Viviani incise anche la celebre sigla oltre a 'Heidi'."
+  },
+  {
+    "id": "sigle_tv-m-08",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale compositore prese in carico le musiche di 'La piovra' dalla seconda stagione?",
+    "options": ["Riz Ortolani", "Ennio Morricone", "Piero Piccioni", "Armando Trovajoli"],
+    "correct": 1,
+    "note": "Riz Ortolani firmò la prima stagione (1984); Morricone subentrò nel 1985."
+  },
+  {
+    "id": "sigle_tv-m-09",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale gruppo cantava la sigla originale italiana di 'Daitarn 3' (1980)?",
+    "options": ["Superobots", "I Cavalieri del Re", "Micronauti", "Actarus"],
+    "correct": 2,
+    "note": "I Micronauti erano un progetto legato al maestro Vince Tempera."
+  },
+  {
+    "id": "sigle_tv-m-10",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Chi era il leader, autore e compositore storico de 'I Cavalieri del Re'?",
+    "options": ["Vince Tempera", "Augusto Martelli", "Franco Migliacci", "Riccardo Zara"],
+    "correct": 3,
+    "note": "Zara fondò il gruppo attivo soprattutto tra il 1981 e il 1986."
+  },
+  {
+    "id": "sigle_tv-m-11",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale programma lanciò nel 1979 la sigla d'esordio 'Disco Bambina' di Heather Parisi?",
+    "options": ["Fantastico 1", "Canzonissima", "Drive In", "Odiens"],
+    "correct": 0,
+    "note": "La prima edizione di 'Fantastico' (1979) consacrò Heather Parisi."
+  },
+  {
+    "id": "sigle_tv-m-12",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale celebre sigla storica degli Oliver Onions debuttò per lo sceneggiato omonimo del 1976?",
+    "options": ["Galaxy Express 999", "Orzowei", "Bambino Pinocchio", "Ufo Robot"],
+    "correct": 1,
+    "note": "Oltre a Sandokan, nel 1976 incisero la celeberrima sigla 'Orzowei'."
+  },
+  {
+    "id": "sigle_tv-m-13",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Chi ha composto la celebre musica di 'Ufo Robot' (Goldrake) nel 1978?",
+    "options": ["Guido De Angelis", "Augusto Martelli", "Vince Tempera", "Christian Bruhn"],
+    "correct": 2,
+    "note": "Musica di Vince Tempera, testo di Luigi Albertelli, arrangiamento Ares Tavolazzi."
+  },
+  {
+    "id": "sigle_tv-m-14",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale gruppo storico ha inciso 'Il grande Mazinger' nel 1979?",
+    "options": ["Micronauti", "Actarus", "Oliver Onions", "Superobots"],
+    "correct": 3,
+    "note": "I Superobots incisero il brano con Franco Migliacci che urla i nomi dei robot."
+  },
+  {
+    "id": "sigle_tv-a-01",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale fu la prima sigla animata cantata da Giorgio Vanni nel 1998 con Max Longhi?",
+    "options": ["Superman", "Dragon Ball", "Pokémon", "One Piece"],
+    "correct": 0,
+    "note": "Pubblicata nel 1998 in 'Fivelandia 16' per la serie Warner su Retequattro."
+  },
+  {
+    "id": "sigle_tv-a-02",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale musicista incise la prima versione TV della sigla 'Jeeg Robot d'acciaio' (1979)?",
+    "options": ["Vince Tempera", "Fogus", "Riccardo Zara", "Alberto Tadini"],
+    "correct": 1,
+    "note": "Fogus (Roberto Fogu) cantò l'originale TV; i Superobots ne fecero una cover."
+  },
+  {
+    "id": "sigle_tv-a-03",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Come si intitola la storica sigla strumentale di '90° Minuto'?",
+    "options": ["A Taste of Honey", "Disco Bass", "Pancho", "Fantasy"],
+    "correct": 2,
+    "note": "Composta dal musicista olandese Jan Stoeckart (pseudonimo Jack Trombey)."
+  },
+  {
+    "id": "sigle_tv-a-04",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale brano di Herb Alpert & The Tijuana Brass è la sigla di 'Tutto il calcio minuto per minuto'?",
+    "options": ["Spanish Flea", "Tijuana Taxi", "Pancho", "A Taste of Honey"],
+    "correct": 3,
+    "note": "Versione strumentale pubblicata nel 1965, simbolo della radio domenicale."
+  },
+  {
+    "id": "sigle_tv-a-05",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale maestro rielaborò la tarantella napoletana 'I pagliacci' per la sigla di Carosello (1957)?",
+    "options": ["Armando Trovajoli", "Piero Umiliani", "Lelio Luttazzi", "Raffaele Gervasio"],
+    "correct": 3,
+    "note": "Gervasio curò l'arrangiamento orchestrale su un'aria popolare anonima del 1825."
+  },
+  {
+    "id": "sigle_tv-a-06",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale cantante interpretò la storica sigla TV de 'I Cavalieri dello Zodiaco' su Odeon TV (1990)?",
+    "options": ["Giorgio Vanni", "Enzo Draghi", "Massimo Dorati", "Riccardo Zara"],
+    "correct": 2,
+    "note": "Massimo Dorati cantò la celebre sigla della prima messa in onda italiana."
+  },
+  {
+    "id": "sigle_tv-a-07",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale brano di 'La Domenica Sportiva' di fine anni '70 era eseguito dai D.D. Sound?",
+    "options": ["Una domenica sportiva", "Disco Bass", "Boxes", "Disco Samba"],
+    "correct": 1,
+    "note": "I D.D. Sound (progetto dei La Bionda) eseguivano 'Disco Bass'."
+  },
+  {
+    "id": "sigle_tv-a-08",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Chi compose la musica originale della sigla italiana di 'Heidi' (testo di Franco Migliacci)?",
+    "options": ["Christian Bruhn", "Vince Tempera", "Augusto Martelli", "Maurizio De Angelis"],
+    "correct": 0,
+    "note": "Christian Bruhn era il compositore tedesco della colonna sonora originale."
+  },
+  {
+    "id": "sigle_tv-a-09",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale autore firmò la sigla di 'Lady Oscar' (1982) poi approdata al 7º posto in hit parade?",
+    "options": ["Enzo Draghi", "Riccardo Zara", "Luigi Albertelli", "Franco Migliacci"],
+    "correct": 1,
+    "note": "Riccardo Zara compose musica e testo; 'Una spada per Lady Oscar' è successiva."
+  },
+  {
+    "id": "sigle_tv-a-10",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale brano fu utilizzato come sigla di apertura di 'Canzonissima 1974' con Raffaella Carrà?",
+    "options": ["Ma che musica maestro", "Tuca Tuca", "A far l'amore", "Rumore"],
+    "correct": 3,
+    "note": "1970 'Ma che musica maestro', 1971 'Tuca Tuca', 1974 'Rumore'."
+  },
+  {
+    "id": "sigle_tv-a-11",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Chi cantava la voce solista principale nella sigla 'Ufo Robot' accreditata agli 'Actarus'?",
+    "options": ["Alberto 'Michel' Tadini", "Fabio Concato", "Marco Ferradini", "Vince Tempera"],
+    "correct": 0,
+    "note": "Tadini era la voce solista; Concato e Ferradini parteciparono ai cori."
+  },
+  {
+    "id": "sigle_tv-a-12",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "La base di quale sigla degli Oliver Onions divenne 'Fantasy' nel film 'Bomber' con Bud Spencer?",
+    "options": ["Sandokan", "Orzowei", "Galaxy Express 999", "Dune Buggy"],
+    "correct": 2,
+    "note": "Incisa nel 1982 per l'anime, la base musicale fu riusata per il film."
+  },
+  {
+    "id": "sigle_tv-a-13",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Chi firmò il testo di 'Bambino Pinocchio' insieme alla musica di Augusto Martelli?",
+    "options": ["Luigi Albertelli", "Franco Migliacci", "Luciano Beretta", "Alessandra Valeri Manera"],
+    "correct": 2,
+    "note": "Luciano Beretta scrisse il testo del primo 45 giri di Cristina D'Avena."
+  },
+  {
+    "id": "sigle_tv-a-14",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale autore firmò la musica di 'Una domenica sportiva' (1982) per La Domenica Sportiva?",
+    "options": ["Van Wood Quartet", "D.D. Sound", "La Bionda", "Herb Alpert"],
+    "correct": 0,
+    "note": "Il Van Wood Quartet compose e interpretò la sigla del 1982."
+  },
+  {
+    "id": "sigle_tv-a-15",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale regista di 'Sandokan' (1976) è coautore del testo della celebre sigla TV?",
+    "options": ["Sergio Leone", "Dario Argento", "Damiano Damiani", "Sergio Sollima"],
+    "correct": 3,
+    "note": "Il testo fu scritto da Sergio Sollima, Susan Duncan-Smith e Cesare De Natale."
+  },
+  {
+    "id": "sigle_tv-a-16",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale sigla fu trasmessa nella primissima messa in onda italiana di 'Dragon Ball' (1989)?",
+    "options": ["Versione Giorgio Vanni", "L'originale giapponese", "Versione Cristina D'Avena", "Versione Superobots"],
+    "correct": 1,
+    "note": "Nel 1989 andarono in onda le sigle giapponesi ('Makafushigi Adventure!')."
+  }
+]
