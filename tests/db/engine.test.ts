@@ -584,4 +584,51 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const fin = (await t.mutation(fn.masterFinishRound, { p_master_token: master_token })) as any;
     expect(fin.ok).toBe(true);
   });
+
+  it('Regressione GTFPM9: MANAPOWER dopo mini-game (q_index > quizzes_per_round) non fa crashare getSnapshot Master', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 1,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 3,
+      p_include_final: false,
+      p_include_minigame: true,
+    })) as any;
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'roberto', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'angelo', p_token: null })) as any;
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+
+    // 3 quiz normali
+    for (let i = 0; i < 3; i++) {
+      await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+      await t.mutation(fn.masterGo, { p_master_token: master_token });
+      await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: 0 });
+      await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: 0 });
+      await t.mutation(fn.masterClose, { p_master_token: master_token });
+    }
+    // 4° slot = Mini-Game (q_index = 4 > quizzes_per_round = 3)
+    const mgPrep = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    expect(mgPrep.kind).toBe('minigame');
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+    await t.mutation(fn.submitMinigame, { p_token: p1.token, p_solved: true });
+    await t.mutation(fn.submitMinigame, { p_token: p2.token, p_solved: false });
+    await t.mutation(fn.masterClose, { p_master_token: master_token });
+    await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
+
+    // Roberto ottiene 10 MANA e lancia il potere durante round_results
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: p1.player_id, p_d_premio: 12, p_d_mana: 10 });
+    const pow = (await t.mutation(fn.usePower, {
+      p_token: p1.token,
+      p_targets: [p2.player_id],
+      p_copied_power: null,
+    })) as any;
+    expect(pow.ok).toBe(true);
+
+    // Chiusura animazione -> getSnapshot Master NON deve lanciare errori!
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: pow.event_id });
+    const masterSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(masterSnap.game.phase).toBe('round_results');
+    expect(masterSnap.game.qkey).toBeNull();
+    expect(masterSnap.master_preview).toBeNull();
+  });
 });

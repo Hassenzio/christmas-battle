@@ -515,18 +515,27 @@ export const getSnapshot = queryGeneric({
         .unique();
     }
 
-    // Anteprima Master (con soluzione) SOLO per Master autenticato
+    // Anteprima Master (con soluzione) SOLO per Master autenticato e solo durante fasi domanda attive
     let masterPreview: unknown = null;
-    if (isMaster && game.qkey) {
-      if (game.q_kind === 'normal' && game.q_index >= 1 && game.q_index <= 5) {
-        const built = await buildNormalVariants(ctx, game_id, game.stage, game.round, game.q_index);
-        masterPreview = {
-          qkey: game.qkey,
-          kind: 'normal',
-          theme: built.theme,
-          variants: built.variants,
-          correct: built.correct,
-        };
+    if (
+      isMaster &&
+      game.qkey &&
+      ['question_prep', 'question_live', 'question_closed'].includes(game.phase)
+    ) {
+      const qPerRound = getGameConfig(game).quizzesPerRound;
+      if (game.q_kind === 'normal' && game.q_index >= 1 && game.q_index <= qPerRound) {
+        try {
+          const built = await buildNormalVariants(ctx, game_id, game.stage, game.round, game.q_index);
+          masterPreview = {
+            qkey: game.qkey,
+            kind: 'normal',
+            theme: built.theme,
+            variants: built.variants,
+            correct: built.correct,
+          };
+        } catch {
+          masterPreview = null;
+        }
       } else if (game.q_kind === 'shot') {
         const shot = await ctx.db
           .query('used_shots')
@@ -1751,6 +1760,7 @@ async function restoreAfterPower(ctx: MCtx, game: Doc<'games'>) {
     await ctx.db.patch(game.current_power_event_id as Id<'power_events'>, { status: 'done' });
   }
   const restorePhase = (game.power_return_phase ?? 'round_results') as Doc<'games'>['phase'];
+  const inQuestionPhase = ['question_prep', 'question_live', 'question_closed'].includes(restorePhase);
   const patch: Record<string, unknown> = {
     phase: restorePhase,
     q_kind: 'normal',
@@ -1761,6 +1771,9 @@ async function restoreAfterPower(ctx: MCtx, game: Doc<'games'>) {
     power_return_revealed_ids: null,
     updated_at: Date.now(),
   };
+  if (!inQuestionPhase) {
+    patch.qkey = null;
+  }
   if (game.power_return_reveal_kind !== undefined && game.power_return_reveal_kind !== null) {
     patch.reveal_kind = game.power_return_reveal_kind;
   }
