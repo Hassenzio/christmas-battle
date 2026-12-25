@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Confetti } from '../Confetti';
-import { ALL_MINIGAMES } from '../../data/minigames';
-import { LEVEL_META } from '../../lib/constants';
+import { ALL_MINIGAMES, type AnyMinigameDef, type UnoCard, type UnoColor } from '../../data/minigames';
+import { assetUrl, LEVEL_META, portraitUrl } from '../../lib/constants';
 import { remainingMs } from '../../lib/clock';
 import { haptics } from '../../lib/haptics';
 import { sfx } from '../../lib/sfx';
@@ -25,6 +25,174 @@ interface MinigameHostProps {
   characters: Character[];
   onSubmit: (solved: boolean) => void;
   busy?: boolean;
+}
+
+const UNO_BG: Record<UnoColor, string> = {
+  red: '#D62839',
+  green: '#2A9D5C',
+  blue: '#1D6FD6',
+  gold: '#E9A800',
+};
+
+function findUnoSolution(top: UnoCard, hand: UnoCard[], need: number): UnoCard[] {
+  const dfs = (curTop: UnoCard, rem: UnoCard[], path: UnoCard[]): UnoCard[] | null => {
+    if (path.length >= need) return path;
+    for (let i = 0; i < rem.length; i++) {
+      const c = rem[i];
+      if (c.color === curTop.color || c.value === curTop.value) {
+        const nextRem = rem.filter((_, idx) => idx !== i);
+        const found = dfs(c, nextRem, [...path, c]);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  return dfs(top, hand, []) ?? [];
+}
+
+function MinigameSolution({
+  def,
+  level,
+  characters,
+}: {
+  def: AnyMinigameDef;
+  level: QuizLevel;
+  characters: Character[];
+}) {
+  if (def.type === 'trova_differenza') {
+    const diffCount = level === 'basic' ? 2 : level === 'medium' ? 3 : 4;
+    const targets = def.items.slice(0, diffCount);
+    return (
+      <div className="col" style={{ gap: 4, inlineSize: '100%' }}>
+        {targets.map((it) => (
+          <div key={it.id} className="row-between" style={{ background: 'rgba(10,20,40,0.85)', borderRadius: 10, padding: '5px 9px', fontSize: '0.8rem' }}>
+            <span style={{ fontWeight: 700, color: '#FFE98A' }}>{it.label}</span>
+            <span>{it.base} → {it.alt}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (def.type === 'sudoku') {
+    return (
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: 3,
+          maxInlineSize: 168,
+          marginInline: 'auto',
+          background: '#0A1428',
+          padding: 4,
+          borderRadius: 10,
+        }}
+      >
+        {def.solution.flatMap((row, r) =>
+          row.map((val, c) => (
+            <div
+              key={`${r}-${c}`}
+              style={{
+                blockSize: 34,
+                borderRadius: 6,
+                background: (Math.floor(r / 2) + Math.floor(c / 2)) % 2 === 0 ? '#1d3966' : '#264b82',
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: '1.1rem',
+              }}
+            >
+              {def.symbols[val]}
+            </div>
+          )),
+        )}
+      </div>
+    );
+  }
+
+  if (def.type === 'sequenza') {
+    return (
+      <div className="col" style={{ gap: 4, inlineSize: '100%' }}>
+        {def.items[level].map((item, idx) => (
+          <div key={idx} className="row" style={{ gap: 6, background: 'rgba(10,20,40,0.85)', borderRadius: 9, padding: '4px 9px', fontSize: '0.78rem', textAlign: 'left' }}>
+            <span className="pill" style={{ background: '#F4C430', color: '#0A1428', padding: '1px 6px', fontSize: '0.68rem' }}>
+              {idx + 1}°
+            </span>
+            <span style={{ fontWeight: 700 }}>{item}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (def.type === 'indovina_chi') {
+    const ch = characters.find((c) => c.id === def.answer);
+    return (
+      <div className="row" style={{ justifyContent: 'center', gap: 10, background: 'rgba(10,20,40,0.85)', borderRadius: 12, padding: '8px 14px' }}>
+        <img
+          src={portraitUrl(def.answer)}
+          alt={ch?.short_name ?? def.answer}
+          style={{ inlineSize: 44, blockSize: 44, borderRadius: '50%', background: ch?.color, border: '2px solid #FFE98A' }}
+        />
+        <strong style={{ fontSize: '1.05rem', color: '#FFE98A' }}>
+          {ch?.name ?? def.answer.toUpperCase()}
+        </strong>
+      </div>
+    );
+  }
+
+  if (def.type === 'uno') {
+    const chain = findUnoSolution(def.topCard, def.hand, def.needPlays[level]);
+    return (
+      <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
+        <span className="pill" style={{ background: UNO_BG[def.topCard.color], color: '#fff', fontSize: '0.76rem' }}>
+          {def.topCard.value}
+        </span>
+        {chain.map((card, i) => (
+          <span key={i} className="row" style={{ gap: 4 }}>
+            <span aria-hidden="true">→</span>
+            <span className="pill" style={{ background: UNO_BG[card.color], color: '#fff', fontSize: '0.76rem' }}>
+              {card.value}
+            </span>
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  if (def.type === 'puzzle') {
+    return (
+      <div className="col center" style={{ gap: 4 }}>
+        <img
+          src={assetUrl(def.image)}
+          alt={def.label}
+          style={{ inlineSize: 136, blockSize: 136, objectFit: 'cover', borderRadius: 12, border: '3px solid #FFE98A', marginInline: 'auto' }}
+        />
+        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#FFE98A' }}>{def.label}</span>
+      </div>
+    );
+  }
+
+  if (def.type === 'impiccato') {
+    const info = def.words[level];
+    return (
+      <div className="col center" style={{ gap: 3 }}>
+        <span className="pill" style={{ alignSelf: 'center', background: '#0A1428', border: '2px solid #FFE98A', color: '#FFE98A', fontSize: '1.05rem', letterSpacing: '0.1em' }}>
+          {info.word}
+        </span>
+        <span style={{ fontSize: '0.72rem', opacity: 0.9 }}>{info.hint}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
+      {def.words[level].list.map((w) => (
+        <span key={w} className="pill" style={{ background: '#0A1428', border: '2px solid #42c97d', color: '#FFE98A', fontSize: '0.76rem' }}>
+          {w}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 export function MinigameHost({
@@ -193,6 +361,27 @@ export function MinigameHost({
           {solved && myAnswer?.minidoni !== null && (
             <span className="pill" style={{ background: '#0A1428', color: '#FFE98A' }}>
               +{Number(myAnswer?.minidoni ?? 0).toLocaleString('it-IT')} minidoni
+            </span>
+          )}
+          {closed ? (
+            <div
+              className="col"
+              style={{
+                marginTop: 8,
+                paddingTop: 8,
+                borderTop: '2px dashed rgba(255,255,255,0.45)',
+                inlineSize: '100%',
+                gap: 6,
+              }}
+            >
+              <strong style={{ fontSize: '0.8rem', color: '#FFE98A', letterSpacing: '0.04em' }}>
+                ✓ SOLUZIONE CORRETTA
+              </strong>
+              <MinigameSolution def={def} level={level} characters={characters} />
+            </div>
+          ) : (
+            <span style={{ fontSize: '0.76rem', opacity: 0.92, marginTop: 4 }}>
+              Attendi la chiusura per vedere la soluzione...
             </span>
           )}
         </div>

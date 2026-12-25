@@ -30,6 +30,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const [adjMana, setAdjMana] = useState<string>('0');
   const [adjReason, setAdjReason] = useState<string>('');
   const [rem, setRem] = useState(0);
+  const [dismissedPowerId, setDismissedPowerId] = useState<string | null>(null);
   const inFlightRef = useRef(false);
   const autoKeyRef = useRef<string | null>(null);
   const activePowerCtxRef = useRef<{ gameId: string; eventId: string } | null>(null);
@@ -80,6 +81,37 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   }, [snapshot?.game.phase, snapshot?.game.q_kind, snapshot?.game.current_power_event_id, snapshot?.game.id]);
 
   const powerClosingRef = useRef<string | null>(null);
+  const forceClosePower = useCallback(() => {
+    const ctx = activePowerCtxRef.current;
+    const eventId = ctx?.eventId ?? snapshot?.game.current_power_event_id ?? null;
+    if (eventId) setDismissedPowerId(eventId);
+    if (demoSnapshot || !session) return;
+    void (async () => {
+      let closed = false;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          await api.masterPowerDone(session.masterToken);
+          closed = true;
+          break;
+        } catch {
+          if (ctx) {
+            try {
+              await api.finishPowerAnimation(ctx.gameId, ctx.eventId);
+              closed = true;
+              break;
+            } catch {
+              /* retry */
+            }
+          }
+          await new Promise((r) => window.setTimeout(r, 350));
+        }
+      }
+      if (closed || ctx) {
+        await refresh();
+      }
+    })();
+  }, [demoSnapshot, session, snapshot?.game.current_power_event_id, refresh]);
+
   const handlePowerDone = useCallback(() => {
     const ctx = activePowerCtxRef.current;
     if (demoSnapshot || !ctx || powerClosingRef.current === ctx.eventId) return;
@@ -107,6 +139,41 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
       }
     })();
   }, [demoSnapshot, session, refresh]);
+
+  // Independent Master watchdog: never allow power_playing to stay stuck even if GSAP/tab is throttled
+  useEffect(() => {
+    const g = snapshot?.game;
+    const isPowerPhase =
+      g && (g.phase === 'power_playing' || (g.phase === 'question_closed' && g.q_kind === 'shot'));
+    if (!isPowerPhase || !g?.current_power_event_id || demoSnapshot || !session) return;
+    const gameId = g.id;
+    const eventId = g.current_power_event_id;
+    let intervalId: number | null = null;
+    const tryClose = () => {
+      void api
+        .finishPowerAnimation(gameId, eventId)
+        .catch(() => api.masterPowerDone(session.masterToken).catch(() => undefined))
+        .finally(() => {
+          void refresh();
+        });
+    };
+    const startId = window.setTimeout(() => {
+      tryClose();
+      intervalId = window.setInterval(tryClose, 2000);
+    }, 9200);
+    return () => {
+      window.clearTimeout(startId);
+      if (intervalId !== null) window.clearInterval(intervalId);
+    };
+  }, [
+    snapshot?.game.id,
+    snapshot?.game.phase,
+    snapshot?.game.q_kind,
+    snapshot?.game.current_power_event_id,
+    demoSnapshot,
+    session,
+    refresh,
+  ]);
 
   // Live countdown ticker
   useEffect(() => {
@@ -358,6 +425,33 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
       </header>
 
       <main className="cb-content" style={{ paddingBottom: 32, gap: 10 }}>
+        {(game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot')) && (
+          <div
+            className="toy-card col center"
+            style={{
+              position: 'sticky',
+              top: 6,
+              zIndex: 25,
+              borderColor: '#FFE98A',
+              background: 'linear-gradient(180deg, #5b21b6, #2e1065)',
+              padding: 10,
+              gap: 8,
+            }}
+          >
+            <strong style={{ fontSize: '0.84rem', color: '#FFE98A' }}>
+              ⚡ MANAPOWER IN CORSO
+            </strong>
+            <button
+              type="button"
+              className="toy-btn toy-btn-gold"
+              style={{ inlineSize: '100%', minBlockSize: 46, fontSize: '0.9rem' }}
+              onClick={forceClosePower}
+            >
+              ← TORNA ALLA CONSOLE MASTER (CHIUDI POTERE)
+            </button>
+          </div>
+        )}
+
         {err && (
           <div className="toy-card" style={{ background: '#7f1d1d', borderColor: '#ff5a69', padding: 10, fontSize: '0.86rem' }} role="alert">
             {err}
@@ -1041,7 +1135,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
         )}
       </main>
 
-      {playingPower && (
+      {playingPower && dismissedPowerId !== playingPower.id && (
         <MangaSequence
           key={playingPower.id}
           event={playingPower}
@@ -1049,6 +1143,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
           characters={characters}
           isMaster
           onFinish={handlePowerDone}
+          onMasterExit={forceClosePower}
         />
       )}
     </>

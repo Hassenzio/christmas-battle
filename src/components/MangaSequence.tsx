@@ -12,6 +12,7 @@ interface MangaSequenceProps {
   characters: Character[];
   isMaster?: boolean;
   onFinish?: () => void;
+  onMasterExit?: () => void;
 }
 
 /**
@@ -27,6 +28,7 @@ export function MangaSequence({
   characters,
   isMaster = false,
   onFinish,
+  onMasterExit,
 }: MangaSequenceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const cutinRef = useRef<HTMLDivElement | null>(null);
@@ -63,9 +65,12 @@ export function MangaSequence({
   }, [event.id, effId, hasSplashAsset]);
 
   const triggerManualClose = () => {
-    if (doneRef.current) return;
     doneRef.current = true;
-    onFinishRef.current?.();
+    if (onMasterExit) {
+      onMasterExit();
+    } else {
+      onFinishRef.current?.();
+    }
   };
 
   useEffect(() => {
@@ -358,7 +363,7 @@ export function MangaSequence({
     >
       <Confetti active={burstOn} />
 
-      {/* Master-only immediate close button so regia can never stay blocked */}
+      {/* Master-only unmistakable top-right skip button */}
       {isMaster && (
         <button
           type="button"
@@ -368,13 +373,14 @@ export function MangaSequence({
             position: 'absolute',
             top: 'max(10px, env(safe-area-inset-top, 0px))',
             right: 10,
-            zIndex: 20,
-            minBlockSize: 38,
+            zIndex: 30,
+            minBlockSize: 40,
             paddingInline: 12,
             background: '#0A1428',
             borderColor: '#FFE98A',
             color: '#FFE98A',
-            fontSize: '0.74rem',
+            fontSize: '0.76rem',
+            cursor: 'pointer',
           }}
         >
           ⏭️ CHIUDI
@@ -945,6 +951,26 @@ export function MangaSequence({
           </div>
         )}
       </div>
+
+      {/* Prominent Master-only return button always visible at the bottom */}
+      {isMaster && (
+        <button
+          type="button"
+          onClick={triggerManualClose}
+          className="toy-btn toy-btn-gold"
+          style={{
+            position: 'relative',
+            zIndex: 30,
+            inlineSize: '100%',
+            minBlockSize: 50,
+            marginTop: 10,
+            fontSize: '0.94rem',
+            flexShrink: 0,
+          }}
+        >
+          ← TORNA ALLA CONSOLE MASTER
+        </button>
+      )}
     </div>
   );
 }
