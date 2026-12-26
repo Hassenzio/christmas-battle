@@ -38,19 +38,20 @@ export function computeBoardPositions(
  */
 export function trackPoint(tileIndex: number, laneIndex: number): { x: number; y: number; angle: number } {
   const cx = 190;
-  const cy = 280;
-  // Base oval semi-axes (centro delle 7 corsie)
-  const laneSpacing = 12.2;
+  const cy = 274;
+  // Slender oval calibrated to sit cleanly inside the 3D diorama corridor
+  // leaving all 4 miniature corner worlds 100% uncovered and visible!
+  const laneSpacing = 5.4;
   const laneOffset = (laneIndex - 3) * laneSpacing;
-  const rx = 124 + laneOffset;
-  const ry = 204 + laneOffset * 1.08;
+  const rx = 114 + laneOffset;
+  const ry = 172 + laneOffset * 1.05;
   // Start at bottom-left, go clockwise around the stadium track
   const t = (Math.max(0, Math.min(TOTAL_TILES - 1, tileIndex)) / TOTAL_TILES) * Math.PI * 2;
   const theta = Math.PI * 0.65 + t;
-  // Superellipse (stadium feel between athletics track & Monopoly board!)
+  // Capsule-oval superellipse aligned with the diorama's center turf
   const cos = Math.cos(theta);
   const sin = Math.sin(theta);
-  const pow = 0.78;
+  const pow = 0.72;
   const sx = Math.sign(cos) * Math.pow(Math.abs(cos), pow);
   const sy = Math.sign(sin) * Math.pow(Math.abs(sin), pow);
   const x = cx + rx * sx;

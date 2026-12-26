@@ -534,14 +534,14 @@ p {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  filter: saturate(1.12) brightness(0.88);
+  filter: saturate(1.16) brightness(1.02);
   pointer-events: none;
 }
 
 .board-diorama-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 48%, rgba(6, 18, 36, 0.14) 0%, rgba(4, 12, 26, 0.45) 100%);
+  background: radial-gradient(circle at 50% 48%, rgba(4, 12, 26, 0.06) 0%, rgba(4, 12, 26, 0.28) 100%);
   pointer-events: none;
 }
 

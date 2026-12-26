@@ -204,7 +204,7 @@ export function Board({
   const cornerHubs = useMemo(
     () =>
       STAGES.map((st, idx) => {
-        const pt = trackPoint(idx * 10, 7.15);
+        const pt = trackPoint(idx * 10, 7.4);
         return { ...st, x: pt.x, y: pt.y };
       }),
     [],
@@ -212,7 +212,7 @@ export function Board({
 
   const startPt = useMemo(() => trackPoint(0, 3), []);
 
-  // 24 twinkling Christmas fairy-light bulbs evenly distributed around the raised outer curb
+  // 24 twinkling Christmas fairy-light bulbs evenly distributed along the outer gold rail
   const fairyBulbs = useMemo(() => {
     const colors = ['#FFE98A', '#FF4D5A', '#42C97D', '#7BDFF2'];
     return Array.from({ length: 24 }, (_, idx) => {
@@ -398,32 +398,22 @@ export function Board({
             </filter>
           </defs>
 
-          {/* 3D Extruded Tabletop Base Wall (depth under the raised track!) */}
-          <g transform="translate(0, 9)">
-            <path d={lanePathD(3, 96)} fill="none" stroke="#060f1f" strokeWidth="112" opacity="0.92" />
-            <path d={lanePathD(3, 96)} fill="none" stroke="#5a0d1b" strokeWidth="104" />
-          </g>
+          {/* Recessed translucent dark-ice track bed (lets 3D diorama shine through!) */}
+          <path d={lanePathD(3, 96)} fill="none" stroke="rgba(6, 18, 36, 0.44)" strokeWidth="44" filter="url(#cb-track-shadow)" />
 
-          {/* Snow-frosted outer raised curb */}
-          <path d={lanePathD(3, 96)} fill="none" stroke="url(#cb-curb-snow)" strokeWidth="112" filter="url(#cb-track-shadow)" />
-          <path d={lanePathD(3, 96)} fill="none" stroke="#0A1428" strokeWidth="103" />
+          {/* Frosted-gold beveled outer & inner rails */}
+          <path d={lanePathD(6.6, 96)} fill="none" stroke="url(#cb-rim-gold)" strokeWidth="2.4" opacity="0.92" />
+          <path d={lanePathD(-0.6, 96)} fill="none" stroke="url(#cb-rim-gold)" strokeWidth="2.4" opacity="0.92" />
 
-          {/* Bold 3D track base */}
-          <path d={lanePathD(3, 96)} fill="none" stroke="#8E1928" strokeWidth="96" />
-
-          {/* Recessed dark-emerald winter stadium infield with golden trim */}
-          <ellipse cx="190" cy="272" rx="79" ry="152" fill="url(#cb-field-grad)" stroke="url(#cb-rim-gold)" strokeWidth="5.5" />
-          <ellipse cx="190" cy="272" rx="72" ry="145" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="1.5" strokeDasharray="5 5" />
-
-          {/* 7 Glossy Athletics Lanes */}
+          {/* 7 Refined Translucent Jewel-Toned Athletics Lanes */}
           {lanePaths.map((d, i) => (
             <path
               key={i}
               d={d}
               fill="none"
               stroke={LANE_COLORS[i]}
-              strokeWidth="10.8"
-              opacity="0.9"
+              strokeWidth="4.4"
+              opacity="0.74"
             />
           ))}
           {lanePaths.map((d, i) => (
@@ -431,14 +421,11 @@ export function Board({
               key={`line-${i}`}
               d={d}
               fill="none"
-              stroke="rgba(255,255,255,0.68)"
-              strokeWidth="1.2"
-              strokeDasharray="6 6"
+              stroke="rgba(255,255,255,0.45)"
+              strokeWidth="0.7"
+              strokeDasharray="5 5"
             />
           ))}
-
-          {/* Metallic specular sheen across top of the 3D track */}
-          <path d={lanePathD(3, 96)} fill="none" stroke="url(#cb-track-sheen)" strokeWidth="94" style={{ mixBlendMode: 'screen' }} />
 
           {/* Gold-beveled Monopoly tile dividers across track */}
           {tileTicks.map((t) => (
@@ -448,20 +435,20 @@ export function Board({
               y1={t.y1}
               x2={t.x2}
               y2={t.y2}
-              stroke={t.major ? 'url(#cb-rim-gold)' : 'rgba(255,255,255,0.46)'}
-              strokeWidth={t.major ? 5.2 : 1.2}
+              stroke={t.major ? 'url(#cb-rim-gold)' : 'rgba(255,255,255,0.48)'}
+              strokeWidth={t.major ? 3.2 : 0.9}
               strokeLinecap="round"
             />
           ))}
 
-          {/* 24 Twinkling Christmas Fairy-Light Bulbs along raised outer rim */}
+          {/* 24 Warm Twinkling Christmas Fairy-Light Bulbs along outer gold rail */}
           <g filter="url(#cb-bulb-glow)">
             {fairyBulbs.map((b) => (
               <circle
                 key={b.idx}
                 cx={b.x}
                 cy={b.y}
-                r={3.2}
+                r={2.4}
                 fill={b.color}
                 className="cb-bulb-twinkle"
                 style={{ transformOrigin: `${b.x}px ${b.y}px`, animationDelay: `${(b.idx * 0.14) % 1.6}s` }}
@@ -469,65 +456,64 @@ export function Board({
             ))}
           </g>
 
-          {/* 3D Candy-Cane Checkered Start/Finish Arch */}
+          {/* Candy-Cane Start/Finish Marker */}
           <g transform={`translate(${startPt.x}, ${startPt.y})`} filter="url(#cb-medallion-shadow)">
-            <circle r="15.5" fill="#D62839" stroke="url(#cb-rim-gold)" strokeWidth="3" />
-            <circle r="12" fill="#0A1428" />
-            <text textAnchor="middle" dominantBaseline="central" fontSize="13.5">🏁</text>
+            <circle r="11.5" fill="#D62839" stroke="url(#cb-rim-gold)" strokeWidth="2.4" />
+            <circle r="9" fill="#0A1428" />
+            <text textAnchor="middle" dominantBaseline="central" fontSize="10.5">🏁</text>
           </g>
 
-          {/* Embossed 3D Center Stadium Crest */}
+          {/* Frosted-Glass Center Crest (lets diorama's emerald velvet-snow infield breathe!) */}
           <g filter="url(#cb-medallion-shadow)">
-            <circle cx="190" cy="272" r="54" fill="url(#cb-rim-gold)" />
-            <circle cx="190" cy="272" r="49" fill="#091832" stroke="#FFE98A" strokeWidth="1.5" />
-            <circle cx="190" cy="272" r="43" fill="none" stroke="rgba(255,233,138,0.35)" strokeWidth="1.5" strokeDasharray="3 4" />
-            <ellipse cx="190" cy="252" rx="34" ry="18" fill="url(#cb-dome-gloss)" />
-            <text x="190" y="261" textAnchor="middle" fontSize="29">🎄</text>
+            <circle cx="190" cy="274" r="36" fill="rgba(8, 22, 44, 0.72)" stroke="url(#cb-rim-gold)" strokeWidth="3" />
+            <circle cx="190" cy="274" r="31.5" fill="none" stroke="rgba(255,233,138,0.35)" strokeWidth="1" strokeDasharray="3 3" />
+            <ellipse cx="190" cy="260" rx="23" ry="12" fill="url(#cb-dome-gloss)" />
+            <text x="190" y="266" textAnchor="middle" fontSize="20">🎄</text>
             <text
               x="190"
-              y="286"
+              y="284"
               textAnchor="middle"
               fontFamily="Lilita One, sans-serif"
-              fontSize="12.5"
+              fontSize="8.8"
               fill="#FFE98A"
               stroke="#0A1428"
-              strokeWidth="2.8"
+              strokeWidth="2.2"
               paintOrder="stroke fill"
             >
               CHRISTMAS
             </text>
             <text
               x="190"
-              y="301"
+              y="294.5"
               textAnchor="middle"
               fontFamily="Lilita One, sans-serif"
-              fontSize="13.5"
+              fontSize="9.6"
               fill="#FFFFFF"
               stroke="#0A1428"
-              strokeWidth="2.8"
+              strokeWidth="2.2"
               paintOrder="stroke fill"
             >
               BATTLE
             </text>
           </g>
 
-          {/* 3D Glossy Monopoly Stage Medallions */}
+          {/* Compact 3D Glossy Monopoly Stage Medallions */}
           {cornerHubs.map((hub) => {
             const active = hub.stage === currentStage;
-            const r = active ? 16.5 : 13;
+            const r = active ? 13 : 10.5;
             return (
-              <g key={hub.stage} transform={`translate(${hub.x}, ${hub.y - 4})`} filter="url(#cb-medallion-shadow)">
+              <g key={hub.stage} transform={`translate(${hub.x}, ${hub.y - 3})`} filter="url(#cb-medallion-shadow)">
                 {active && (
-                  <circle r={r + 5} fill="none" stroke="#FFE98A" strokeWidth="2.5" className="cb-stage-halo" />
+                  <circle r={r + 4} fill="none" stroke="#FFE98A" strokeWidth="2" className="cb-stage-halo" />
                 )}
                 <circle
                   r={r}
                   fill={hub.color}
                   stroke={active ? 'url(#cb-rim-gold)' : '#0A1428'}
-                  strokeWidth={active ? 3.5 : 2.5}
+                  strokeWidth={active ? 2.8 : 2}
                 />
                 <ellipse cx={0} cy={-r * 0.34} rx={r * 0.62} ry={r * 0.32} fill="url(#cb-dome-gloss)" />
-                <text textAnchor="middle" dominantBaseline="central" fontSize={active ? 15.5 : 11.5}>
+                <text textAnchor="middle" dominantBaseline="central" fontSize={active ? 12.5 : 9.5}>
                   {hub.emoji}
                 </text>
               </g>
@@ -566,7 +552,7 @@ export function Board({
           const isBoost = p.id === boostPlayerId;
           const isGrSelectable = Boolean(giftReversePick?.isMeCaster && p.id !== giftReversePick.casterId);
           const isGrSelected = Boolean(giftReversePick && selectedGrTargets.includes(p.id));
-          const sz = isMe || isGrSelected ? 44 : 34;
+          const sz = isMe || isGrSelected ? 38 : 30;
           return (
             <div
               key={p.id}
