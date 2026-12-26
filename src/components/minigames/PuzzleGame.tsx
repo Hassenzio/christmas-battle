@@ -68,14 +68,16 @@ export function PuzzleGame({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
           gap: 3,
           inlineSize: '100%',
-          maxInlineSize: 276,
+          maxInlineSize: 280,
           background: '#0A1428',
           padding: 4,
           borderRadius: 12,
           border: '3px solid #FFE98A',
+          boxSizing: 'border-box',
+          overflow: 'hidden',
         }}
       >
         {tiles.map((pieceIdx, pos) => {
@@ -93,6 +95,11 @@ export function PuzzleGame({
               onClick={() => tapTile(pos)}
               aria-label={`${t('Tessera', 'Tile')} ${pos + 1}`}
               style={{
+                inlineSize: '100%',
+                minInlineSize: 0,
+                minBlockSize: 0,
+                padding: 0,
+                boxSizing: 'border-box',
                 aspectRatio: '4 / 3',
                 borderRadius: 6,
                 border: isSel ? '3px solid #FFE98A' : isOk ? '2px solid #42c97d' : '2px solid rgba(255,255,255,0.2)',

@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import type { ImpiccatoDef } from '../../data/minigames';
 import { haptics } from '../../lib/haptics';
-import { useLang } from '../../lib/i18n';
 import { sfx } from '../../lib/sfx';
 import type { QuizLevel } from '../../lib/types';
 
-const ALPHA_IT = 'ABCDEFGHILMNOPQRSTUVZ'.split('');
-const ALPHA_EN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const ALPHA_FULL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 export function ImpiccatoGame({
   def,
@@ -21,8 +19,7 @@ export function ImpiccatoGame({
   onSolve: () => void;
   onFail: () => void;
 }) {
-  const { lang } = useLang();
-  const ALPHA = lang === 'en' ? ALPHA_EN : ALPHA_IT;
+  const ALPHA = ALPHA_FULL;
   const cfg = def.words[level];
   const target = cfg.word.toUpperCase();
   const [guessed, setGuessed] = useState<string[]>([]);
@@ -91,8 +88,8 @@ export function ImpiccatoGame({
         )}
       </div>
 
-      {/* On-screen Italian keyboard */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, inlineSize: '100%' }}>
+      {/* On-screen keyboard */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4, inlineSize: '100%', boxSizing: 'border-box' }}>
         {ALPHA.map((ch) => {
           const used = guessed.includes(ch);
           const hit = used && target.includes(ch);
@@ -103,13 +100,16 @@ export function ImpiccatoGame({
               disabled={disabled || used}
               onClick={() => guess(ch)}
               style={{
-                minBlockSize: 38,
+                minInlineSize: 0,
+                minBlockSize: 36,
+                padding: 0,
+                boxSizing: 'border-box',
                 borderRadius: 8,
                 border: '2px solid #0A1428',
                 background: !used ? '#1e3a68' : hit ? '#2A9D5C' : '#552028',
                 color: !used ? '#fff' : hit ? '#fff' : 'rgba(255,255,255,0.45)',
                 fontWeight: 800,
-                fontSize: '0.9rem',
+                fontSize: '0.88rem',
               }}
             >
               {ch}

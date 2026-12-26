@@ -49,6 +49,8 @@ const fn = {
   masterNext: makeFunctionReference<'mutation'>('game:masterNext'),
   masterAdjust: makeFunctionReference<'mutation'>('game:masterAdjust'),
   masterTogglePause: makeFunctionReference<'mutation'>('game:masterTogglePause'),
+  masterResetGame: makeFunctionReference<'mutation'>('game:masterResetGame'),
+  masterEndGame: makeFunctionReference<'mutation'>('game:masterEndGame'),
   masterExport: makeFunctionReference<'mutation'>('game:masterExport'),
 };
 
@@ -866,5 +868,59 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const snap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     expect(snap.game.paused).toBe(false);
     expect(snap.game.phase).toBe('question_closed');
+  });
+
+  it('v4.3: masterPowerDone idempotente (42798d8c435d2a02), masterResetGame e masterEndGame', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 1,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: false,
+    })) as any;
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'roberto', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'angelo', p_token: null })) as any;
+
+    // 1) masterPowerDone quando nessun potere è attivo deve restituire ok:true, already_done:true (mai errore!)
+    const noopDone = (await t.mutation(fn.masterPowerDone, { p_master_token: master_token })) as any;
+    expect(noopDone.ok).toBe(true);
+    expect(noopDone.already_done).toBe(true);
+
+    // 2) Avvia partita e assegna punti + mana
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: p1.player_id, p_d_premio: 12, p_d_mana: 4 });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: p2.player_id, p_d_premio: 5, p_d_mana: 2 });
+
+    // 3) masterEndGame chiude immediatamente la partita con podio finale
+    const endRes = (await t.mutation(fn.masterEndGame, { p_master_token: master_token })) as any;
+    expect(endRes.ok).toBe(true);
+    expect(endRes.phase).toBe('finished');
+    const endedSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(endedSnap.game.phase).toBe('finished');
+    expect(endedSnap.game.reveal_kind).toBe('final');
+    expect(endedSnap.game.reveal_step).toBe(2);
+
+    // 4) masterResetGame mantiene stesso codice/giocatori, azzera punti/mana e riporta in lobby
+    const resetRes = (await t.mutation(fn.masterResetGame, { p_master_token: master_token })) as any;
+    expect(resetRes.ok).toBe(true);
+    expect(resetRes.phase).toBe('lobby');
+    const resetSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(resetSnap.game.code).toBe(code);
+    expect(resetSnap.game.phase).toBe('lobby');
+    expect(resetSnap.game.stage).toBe(1);
+    expect(resetSnap.game.round).toBe(1);
+    expect(resetSnap.game.completed_rounds).toBe(0);
+    expect(resetSnap.players).toHaveLength(2);
+    for (const pl of resetSnap.players) {
+      expect(pl.premio).toBe(0);
+      expect(pl.mana).toBe(0);
+      expect(pl.gift_reverse).toBe(0);
+    }
+
+    // 5) Dopo reset si può riavviare la partita regolarmente
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    const restartedSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(restartedSnap.game.phase).toBe('round_intro');
   });
 });

@@ -56,14 +56,16 @@ export function SudokuGame({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 4,
+          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+          gap: 3,
           inlineSize: '100%',
-          maxInlineSize: 248,
+          maxInlineSize: 256,
           background: '#0A1428',
           padding: 5,
           borderRadius: 14,
           border: '3px solid #FFE98A',
+          boxSizing: 'border-box',
+          overflow: 'hidden',
         }}
       >
         {grid.map((row, r) =>
@@ -71,6 +73,8 @@ export function SudokuGame({
             const isBlank = blankSet.has(`${r}-${c}`);
             const isSel = active && active[0] === r && active[1] === c;
             const isWrong = isBlank && val !== null && val !== def.solution[r][c];
+            const boxRight = c === 1;
+            const boxBottom = r === 1;
             return (
               <button
                 key={`${r}-${c}`}
@@ -78,10 +82,24 @@ export function SudokuGame({
                 disabled={disabled || !isBlank}
                 onClick={() => isBlank && setActive([r, c])}
                 style={{
+                  inlineSize: '100%',
+                  minInlineSize: 0,
+                  minBlockSize: 0,
+                  padding: 0,
                   aspectRatio: '1',
-                  minBlockSize: 50,
-                  borderRadius: 10,
+                  boxSizing: 'border-box',
+                  display: 'grid',
+                  placeItems: 'center',
+                  borderRadius: 8,
                   border: isSel ? '3px solid #FFE98A' : '2px solid rgba(255,255,255,0.18)',
+                  boxShadow:
+                    boxRight && boxBottom
+                      ? '2px 0 0 #FFE98A, 0 2px 0 #FFE98A'
+                      : boxRight
+                        ? '2px 0 0 #FFE98A'
+                        : boxBottom
+                          ? '0 2px 0 #FFE98A'
+                          : undefined,
                   background: !isBlank
                     ? 'rgba(30, 58, 104, 0.92)'
                     : isWrong
@@ -90,8 +108,6 @@ export function SudokuGame({
                   fontSize: '1.35rem',
                   fontWeight: 800,
                   color: '#fff',
-                  marginRight: c === 1 ? 4 : 0,
-                  marginBottom: r === 1 ? 4 : 0,
                 }}
               >
                 {val !== null ? def.symbols[val] : ''}
@@ -101,7 +117,7 @@ export function SudokuGame({
         )}
       </div>
 
-      <div className="grid-2" style={{ inlineSize: '100%', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+      <div className="grid-2" style={{ inlineSize: '100%', maxInlineSize: 256, gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, boxSizing: 'border-box' }}>
         {def.symbols.map((sym, idx) => (
           <button
             key={idx}
@@ -109,7 +125,7 @@ export function SudokuGame({
             disabled={disabled || !active}
             onClick={() => pickSymbol(idx)}
             className="toy-btn toy-btn-blue"
-            style={{ minBlockSize: 48, fontSize: '1.3rem', padding: 0 }}
+            style={{ minInlineSize: 0, minBlockSize: 46, fontSize: '1.3rem', padding: 0, boxSizing: 'border-box' }}
           >
             {sym}
           </button>

@@ -237,6 +237,10 @@ export const api = {
     }),
   masterTogglePause: (masterToken: string) =>
     callMutation<{ ok: boolean; paused: boolean }>(fnRef.masterTogglePause, { p_master_token: masterToken }),
+  masterResetGame: (masterToken: string) =>
+    callMutation<{ ok: boolean; phase: string }>(fnRef.masterResetGame, { p_master_token: masterToken }),
+  masterEndGame: (masterToken: string) =>
+    callMutation<{ ok: boolean; phase: string }>(fnRef.masterEndGame, { p_master_token: masterToken }),
   masterExport: (masterToken: string) =>
     callMutation<Record<string, unknown>>(fnRef.masterExport, { p_master_token: masterToken }),
 };

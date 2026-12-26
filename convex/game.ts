@@ -229,22 +229,22 @@ function sanitizePlayer(p: Doc<'players'>, now: number) {
 }
 
 async function assertMaster(ctx: MCtx | QCtx, masterToken: string): Promise<Doc<'games'>> {
-  if (!masterToken) throw new Error('Token Master mancante');
+  if (!masterToken) throw new ConvexError('Token Master mancante');
   const game = await ctx.db
     .query('games')
     .withIndex('by_master_token', (q: any) => q.eq('master_token', masterToken))
     .unique();
-  if (!game) throw new Error('Sessione Master non valida o scaduta');
+  if (!game) throw new ConvexError('Sessione Master non valida o scaduta');
   return game;
 }
 
 async function assertPlayer(ctx: MCtx | QCtx, token: string): Promise<Doc<'players'>> {
-  if (!token) throw new Error('Token giocatore mancante');
+  if (!token) throw new ConvexError('Token giocatore mancante');
   const player = await ctx.db
     .query('players')
     .withIndex('by_token', (q: any) => q.eq('token', token))
     .unique();
-  if (!player) throw new Error('Sessione giocatore non valida o resettata');
+  if (!player) throw new ConvexError('Sessione giocatore non valida o resettata');
   return player;
 }
 
@@ -262,7 +262,7 @@ function pickQuestion(theme: string, level: 'basic' | 'medium' | 'advanced', use
   const poolThemeAll = QUIZ_BANK.filter((q) => q.theme === theme && q.level === level);
   const poolAny = QUIZ_BANK.filter((q) => q.level === level);
   const pool = poolThemeUnused.length > 0 ? poolThemeUnused : poolThemeAll.length > 0 ? poolThemeAll : poolAny;
-  if (pool.length === 0) throw new Error(`Nessuna domanda disponibile per ${theme}/${level}`);
+  if (pool.length === 0) throw new ConvexError(`Nessuna domanda disponibile per ${theme}/${level}`);
   const picked = pool[Math.floor(Math.random() * pool.length)];
   used.add(picked.id);
   return picked;
@@ -372,7 +372,7 @@ async function buildNormalVariants(ctx: QCtx | MCtx, gameId: Id<'games'>, stage:
     .query('round_plan')
     .withIndex('by_game_slot', (q: any) => q.eq('game_id', gameId).eq('stage', stage).eq('round', round).eq('q_index', qIndex))
     .unique();
-  if (!plan) throw new Error('Piano domande mancante per questa manche');
+  if (!plan) throw new ConvexError('Piano domande mancante per questa manche');
 
   const qb = QUIZ_BY_ID[plan.q_basic];
   const qm = QUIZ_BY_ID[plan.q_medium];
@@ -515,7 +515,7 @@ export const getSnapshot = queryGeneric({
   },
   handler: async (ctx, { game_id, token }) => {
     const game = await ctx.db.get(game_id);
-    if (!game) throw new Error('Partita non trovata');
+    if (!game) throw new ConvexError('Partita non trovata');
 
     const now = Date.now();
     let isMaster = false;
@@ -744,7 +744,7 @@ export const createGame = mutationGeneric({
     },
   ) => {
     const cleanPin = p_pin.trim();
-    if (cleanPin.length < 4) throw new Error('Il PIN Master deve avere almeno 4 caratteri');
+    if (cleanPin.length < 4) throw new ConvexError('Il PIN Master deve avere almeno 4 caratteri');
 
     const stagesCount = Math.max(1, Math.min(5, Math.floor(p_stages_count ?? 5)));
     const roundsPerStage = Math.max(1, Math.min(5, Math.floor(p_rounds_per_stage ?? 5)));
@@ -766,7 +766,7 @@ export const createGame = mutationGeneric({
         break;
       }
     }
-    if (!code) throw new Error('Impossibile generare un codice partita univoco');
+    if (!code) throw new ConvexError('Impossibile generare un codice partita univoco');
 
     const now = Date.now();
     const salt = crypto.randomUUID();
@@ -842,7 +842,7 @@ export const masterLogin = mutationGeneric({
   handler: async (ctx, { p_code, p_pin }) => {
     const cleanCode = p_code.trim().toUpperCase();
     const game = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', cleanCode)).unique();
-    if (!game) throw new Error('Partita non trovata');
+    if (!game) throw new ConvexError('Partita non trovata');
 
     const now = Date.now();
     // FIX M2: Rate-limit contro brute-force sul PIN Master.
@@ -878,8 +878,8 @@ export const joinGame = mutationGeneric({
   handler: async (ctx, { p_code, p_character_id, p_token }) => {
     const cleanCode = p_code.trim().toUpperCase();
     const game = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', cleanCode)).unique();
-    if (!game) throw new Error('Partita non trovata');
-    if (!CHARACTER_MAP.has(p_character_id)) throw new Error('Personaggio non valido');
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (!CHARACTER_MAP.has(p_character_id)) throw new ConvexError('Personaggio non valido');
 
     const now = Date.now();
     if (p_token) {
@@ -898,14 +898,14 @@ export const joinGame = mutationGeneric({
 
     // FIX M3: blocca nuovi ingressi dopo la lobby
     if (game.phase !== 'lobby') {
-      throw new Error('La partita è già iniziata');
+      throw new ConvexError('La partita è già iniziata');
     }
 
     const existing = await ctx.db
       .query('players')
       .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('character_id', p_character_id))
       .unique();
-    if (existing) throw new Error('Pedina già scelta da un altro giocatore');
+    if (existing) throw new ConvexError('Pedina già scelta da un altro giocatore');
 
     const newToken = crypto.randomUUID();
     const playerId = await ctx.db.insert('players', {
@@ -938,12 +938,12 @@ export const reclaimSlot = mutationGeneric({
   handler: async (ctx, { p_code, p_character_id, p_reclaim_token }) => {
     const cleanCode = p_code.trim().toUpperCase();
     const game = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', cleanCode)).unique();
-    if (!game) throw new Error('Partita non trovata');
+    if (!game) throw new ConvexError('Partita non trovata');
     const p = await ctx.db
       .query('players')
       .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('character_id', p_character_id))
       .unique();
-    if (!p || p.token !== p_reclaim_token) throw new Error('Codice recupero non valido');
+    if (!p || p.token !== p_reclaim_token) throw new ConvexError('Codice recupero non valido');
     await ctx.db.patch(p._id, { connected: true, last_seen: Date.now() });
     return { game_id: game._id, player_id: p._id, character_id: p.character_id, token: p_reclaim_token, rejoined: true };
   },
@@ -967,7 +967,7 @@ export const masterResetSlot = mutationGeneric({
       .query('players')
       .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('character_id', p_character_id))
       .unique();
-    if (!p) throw new Error('Slot già libero');
+    if (!p) throw new ConvexError('Slot già libero');
 
     if (game.phase === 'lobby') {
       await ctx.db.delete(p._id);
@@ -987,9 +987,9 @@ export const masterStart = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.phase !== 'lobby') throw new Error('La partita è già iniziata');
+    if (game.phase !== 'lobby') throw new ConvexError('La partita è già iniziata');
     const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
-    if (players.length < 2) throw new Error('Servono almeno 2 giocatori per iniziare');
+    if (players.length < 2) throw new ConvexError('Servono almeno 2 giocatori per iniziare');
 
     await ctx.db.patch(game._id, {
       phase: 'round_intro',
@@ -1102,7 +1102,7 @@ async function finalizeTopicAndEnterPrep(
     (p: Doc<'round_plan'>) =>
       p.stage === game.stage && p.round === game.round && p.q_index === game.q_index,
   );
-  if (!curPlan) throw new Error('Piano domande mancante');
+  if (!curPlan) throw new ConvexError('Piano domande mancante');
 
   const used = new Set<string>();
   for (const p of allPlans) {
@@ -1152,14 +1152,14 @@ export const masterPrepare = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
     if (!(game.phase === 'round_intro' || (game.phase === 'question_closed' && game.q_kind !== 'shot'))) {
-      throw new Error('Stato non valido per preparare il prossimo elemento');
+      throw new ConvexError('Stato non valido per preparare il prossimo elemento');
     }
     const cfg = getGameConfig(game);
     const nextQ = game.q_index + 1;
     if (nextQ > cfg.slotsPerRound) {
-      throw new Error(`Tutti i ${cfg.slotsPerRound} turni della manche sono completati: calcola la classifica`);
+      throw new ConvexError(`Tutti i ${cfg.slotsPerRound} turni della manche sono completati: calcola la classifica`);
     }
 
     const now = Date.now();
@@ -1197,7 +1197,7 @@ export const masterPrepare = mutationGeneric({
     // Slot finale = Mini-Game casuale (se abilitato e nessun picker)!
     if (isMg) {
       const meta = await getCurrentMinigameMeta(ctx, game);
-      if (!meta) throw new Error('Piano mini-game mancante per questa manche');
+      if (!meta) throw new ConvexError('Piano mini-game mancante per questa manche');
       const qkey = `${game.stage}-${game.round}-mg`;
       await upsertLiveQuestion(ctx, game._id, {
         qkey,
@@ -1236,7 +1236,7 @@ export const masterPrepare = mutationGeneric({
         q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round).eq('q_index', nextQ),
       )
       .unique();
-    if (!plan) throw new Error('Piano domande mancante');
+    if (!plan) throw new ConvexError('Piano domande mancante');
 
     await upsertLiveQuestion(ctx, game._id, {
       qkey,
@@ -1267,11 +1267,11 @@ export const chooseTopic = mutationGeneric({
   handler: async (ctx, { p_token, p_choice }) => {
     const player = await assertPlayer(ctx, p_token);
     const game = await ctx.db.get(player.game_id);
-    if (!game) throw new Error('Partita non trovata');
-    if (game.paused) throw new Error('La partita è in pausa');
-    if (game.phase !== 'topic_pick') throw new Error('La scelta argomento non è attiva');
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
+    if (game.phase !== 'topic_pick') throw new ConvexError('La scelta argomento non è attiva');
     if (game.topic_picker_player_id !== player._id) {
-      throw new Error('Non hai la mano di gioco per scegliere l\'argomento');
+      throw new ConvexError('Non hai la mano di gioco per scegliere l\'argomento');
     }
     const res = await finalizeTopicAndEnterPrep(ctx, game, p_choice);
     await logEvent(ctx, game._id, 'topic_chosen', {
@@ -1291,7 +1291,7 @@ export const masterResolveTopic = mutationGeneric({
   },
   handler: async (ctx, { p_master_token, p_choice }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
     if (game.phase !== 'topic_pick') return { ok: true, skipped: true };
     const res = await finalizeTopicAndEnterPrep(ctx, game, p_choice ?? null);
     await logEvent(ctx, game._id, 'topic_chosen', {
@@ -1309,12 +1309,12 @@ export const chooseLevel = mutationGeneric({
   handler: async (ctx, { p_token, p_level }) => {
     const player = await assertPlayer(ctx, p_token);
     const game = await ctx.db.get(player.game_id);
-    if (!game) throw new Error('Partita non trovata');
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
     if (game.phase !== 'question_prep' || game.q_kind === 'shot' || !game.qkey) {
-      throw new Error('La scelta della difficoltà non è aperta');
+      throw new ConvexError('La scelta della difficoltà non è aperta');
     }
-    if (!['basic', 'medium', 'advanced'].includes(p_level)) throw new Error('Livello non valido');
+    if (!['basic', 'medium', 'advanced'].includes(p_level)) throw new ConvexError('Livello non valido');
 
     const eff = (game.stage === 6 ? 'advanced' : p_level) as 'basic' | 'medium' | 'advanced';
     const existing = await ctx.db
@@ -1342,14 +1342,14 @@ export const masterGo = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
     if (game.phase !== 'question_prep' || game.q_kind === 'shot' || !game.qkey) {
-      throw new Error('Prepara prima la domanda o il mini-game');
+      throw new ConvexError('Prepara prima la domanda o il mini-game');
     }
     const now = Date.now();
     if (game.q_kind === 'minigame') {
       const meta = await getCurrentMinigameMeta(ctx, game);
-      if (!meta) throw new Error('Mini-game mancante');
+      if (!meta) throw new ConvexError('Mini-game mancante');
       const choices = await ctx.db
         .query('question_choices')
         .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
@@ -1423,7 +1423,7 @@ export const submitMinigame = mutationGeneric({
     const now = Date.now();
     const rawElapsed = Math.max(0, Math.floor(now - game.q_opened_at));
     if (rawElapsed > allowed + 2000) {
-      throw new Error('Tempo scaduto');
+      throw new ConvexError('Tempo scaduto');
     }
     const elapsedMs = Math.min(rawElapsed, allowed);
     const minidoni = p_solved ? levelPoints(level) : 0;
@@ -1455,25 +1455,25 @@ export const submitAnswer = mutationGeneric({
   handler: async (ctx, { p_token, p_choice }) => {
     const player = await assertPlayer(ctx, p_token);
     const game = await ctx.db.get(player.game_id);
-    if (!game) throw new Error('Partita non trovata');
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
     if (game.phase !== 'question_live' || !game.qkey || game.q_opened_at === null) {
-      throw new Error('Tempo scaduto o domanda non attiva');
+      throw new ConvexError('Tempo scaduto o domanda non attiva');
     }
     if (!Number.isInteger(p_choice) || p_choice < 0 || p_choice > 3) {
-      throw new Error('Scelta non valida');
+      throw new ConvexError('Scelta non valida');
     }
     const dup = await ctx.db
       .query('answers')
       .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', player._id).eq('qkey', game.qkey!))
       .unique();
-    if (dup) throw new Error('Hai già risposto a questa domanda');
+    if (dup) throw new ConvexError('Hai già risposto a questa domanda');
 
     const now = Date.now();
     const allowed = allowedMsFor(game, player._id);
     const rawElapsed = Math.max(0, Math.floor(now - game.q_opened_at));
     if (rawElapsed > allowed + 1500) {
-      throw new Error('Tempo scaduto');
+      throw new ConvexError('Tempo scaduto');
     }
     const elapsedMs = Math.min(rawElapsed, allowed);
 
@@ -1484,13 +1484,13 @@ export const submitAnswer = mutationGeneric({
     if (game.q_kind === 'shot') {
       const ev = game.current_power_event_id ? await ctx.db.get(game.current_power_event_id as Id<'power_events'>) : null;
       if (ev && ev.caster_id === player._id) {
-        throw new Error('Non devi rispondere al tuo quiz single-shot');
+        throw new ConvexError('Non devi rispondere al tuo quiz single-shot');
       }
       const shot = await ctx.db
         .query('used_shots')
         .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
         .unique();
-      if (!shot) throw new Error('Single-shot non trovato');
+      if (!shot) throw new ConvexError('Single-shot non trovato');
       const sq = QUIZ_BY_ID[shot.question_id];
       const corrIdx = mappedCorrect(sq.correct, shot.opt_order);
       level = 'extreme';
@@ -1512,7 +1512,7 @@ export const submitAnswer = mutationGeneric({
           q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round).eq('q_index', game.q_index),
         )
         .unique();
-      if (!plan) throw new Error('Piano domande mancante');
+      if (!plan) throw new ConvexError('Piano domande mancante');
       const qid = level === 'basic' ? plan.q_basic : level === 'medium' ? plan.q_medium : plan.q_advanced;
       const order = level === 'basic' ? plan.opt_order_basic : level === 'medium' ? plan.opt_order_medium : plan.opt_order_advanced;
       const qobj = QUIZ_BY_ID[qid];
@@ -1634,13 +1634,13 @@ export const masterRedoQuestion = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
     if (
       game.q_kind === 'shot' ||
       !game.qkey ||
       !['question_prep', 'question_live', 'question_closed'].includes(game.phase)
     ) {
-      throw new Error('Puoi ripetere solo il turno corrente');
+      throw new ConvexError('Puoi ripetere solo il turno corrente');
     }
 
     const oldAnswers = await ctx.db
@@ -1697,7 +1697,7 @@ export const masterFinishRound = mutationGeneric({
     const game = await assertMaster(ctx, p_master_token);
     const cfg = getGameConfig(game);
     if (game.phase !== 'question_closed' || game.q_kind === 'shot' || game.q_index !== cfg.slotsPerRound) {
-      throw new Error(`La manche non è pronta per il calcolo finale (servono ${cfg.slotsPerRound} turni chiusi)`);
+      throw new ConvexError(`La manche non è pronta per il calcolo finale (servono ${cfg.slotsPerRound} turni chiusi)`);
     }
 
     await recomputeRoundStats(ctx, game._id, game.stage, game.round);
@@ -1706,7 +1706,7 @@ export const masterFinishRound = mutationGeneric({
       .withIndex('by_game_round', (q: any) => q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round))
       .collect();
     if (stats.some((s) => s.rank !== null)) {
-      throw new Error('Classifica di questa manche già calcolata');
+      throw new ConvexError('Classifica di questa manche già calcolata');
     }
 
     const mult = game.stage === 6 ? 2 : 1;
@@ -1794,7 +1794,7 @@ export const masterRevealNext = mutationGeneric({
   handler: async (ctx, { p_master_token, p_player_id }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (!['round_results', 'overall_reveal', 'final_ceremony'].includes(game.phase)) {
-      throw new Error('Nessuna classifica da svelare');
+      throw new ConvexError('Nessuna classifica da svelare');
     }
     const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
     const kind = game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round');
@@ -1848,7 +1848,7 @@ export const masterShowOverall = mutationGeneric({
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (!['round_intro', 'round_results', 'mana_window', 'overall_reveal'].includes(game.phase)) {
-      throw new Error('Impossibile aprire la classifica generale in questa fase');
+      throw new ConvexError('Impossibile aprire la classifica generale in questa fase');
     }
     if (game.phase !== 'overall_reveal') {
       await ctx.db.patch(game._id, {
@@ -1874,7 +1874,7 @@ export const masterCloseOverall = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.phase !== 'overall_reveal') throw new Error('Classifica generale non aperta');
+    if (game.phase !== 'overall_reveal') throw new ConvexError('Classifica generale non aperta');
     const restorePhase = (game.prev_phase ?? 'round_results') as Doc<'games'>['phase'];
     await ctx.db.patch(game._id, {
       phase: restorePhase,
@@ -1952,19 +1952,19 @@ export const launchGiftReverse = mutationGeneric({
   handler: async (ctx, { p_token }) => {
     const player = await assertPlayer(ctx, p_token);
     const game = await ctx.db.get(player.game_id);
-    if (!game) throw new Error('Partita non trovata');
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
     if (['lobby', 'finished', 'gift_reverse'].includes(game.phase)) {
-      throw new Error('GIFT REVERSE non attivabile in questa fase');
+      throw new ConvexError('GIFT REVERSE non attivabile in questa fase');
     }
     const isRound2OrLater = game.completed_rounds >= 1 || game.stage > 1 || game.round >= 2;
     if (!isRound2OrLater) {
-      throw new Error('GIFT REVERSE è disponibile solo a partire dalla 2ª manche!');
+      throw new ConvexError('GIFT REVERSE è disponibile solo a partire dalla 2ª manche!');
     }
     const cfg = getGameConfig(game);
     const val = player.gift_reverse ?? 0;
     if (val < cfg.giftReverseT1) {
-      throw new Error(`Servono almeno ${cfg.giftReverseT1} punti GIFT REVERSE per lanciare la 1ª soglia!`);
+      throw new ConvexError(`Servono almeno ${cfg.giftReverseT1} punti GIFT REVERSE per lanciare la 1ª soglia!`);
     }
     const tier = val >= cfg.giftReverseT3 ? 3 : val >= cfg.giftReverseT2 ? 2 : 1;
 
@@ -2001,13 +2001,13 @@ export const confirmGiftReverseTargets = mutationGeneric({
   handler: async (ctx, { p_token, p_targets }) => {
     const player = await assertPlayer(ctx, p_token);
     const game = await ctx.db.get(player.game_id);
-    if (!game) throw new Error('Partita non trovata');
-    if (game.phase !== 'gift_reverse') throw new Error('Nessun GIFT REVERSE attivo');
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (game.phase !== 'gift_reverse') throw new ConvexError('Nessun GIFT REVERSE attivo');
     if (game.gift_reverse_caster_id !== player._id) {
-      throw new Error('Solo chi ha lanciato il GIFT REVERSE può scegliere con chi scambiare');
+      throw new ConvexError('Solo chi ha lanciato il GIFT REVERSE può scegliere con chi scambiare');
     }
     if ((game.gift_reverse_targets ?? []).length > 0) {
-      throw new Error('Bersagli dello scambio già confermati');
+      throw new ConvexError('Bersagli dello scambio già confermati');
     }
 
     const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
@@ -2017,13 +2017,13 @@ export const confirmGiftReverseTargets = mutationGeneric({
     const required = Math.min(tier, opponents.length);
 
     if (new Set(p_targets).size !== p_targets.length) {
-      throw new Error('Devi scegliere giocatori tutti diversi tra loro');
+      throw new ConvexError('Devi scegliere giocatori tutti diversi tra loro');
     }
     if (p_targets.length !== required) {
-      throw new Error(`Devi scegliere esattamente ${required} giocatori per lo scambio`);
+      throw new ConvexError(`Devi scegliere esattamente ${required} giocatori per lo scambio`);
     }
     for (const tid of p_targets) {
-      if (!opponentIds.has(tid)) throw new Error('Uno o più giocatori selezionati non sono validi');
+      if (!opponentIds.has(tid)) throw new ConvexError('Uno o più giocatori selezionati non sono validi');
     }
 
     await ctx.db.patch(game._id, {
@@ -2045,7 +2045,7 @@ export const masterResumeGiftReverse = mutationGeneric({
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (game.phase !== 'gift_reverse') {
-      throw new Error('Nessun GIFT REVERSE in corso');
+      throw new ConvexError('Nessun GIFT REVERSE in corso');
     }
     const now = Date.now();
     const frozenMs = Math.max(0, now - (game.gift_reverse_started_at ?? now));
@@ -2079,10 +2079,10 @@ export const masterOpenMana = mutationGeneric({
   args: { p_master_token: v.string(), p_seconds: v.optional(v.number()) },
   handler: async (ctx, { p_master_token, p_seconds }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
-    if (game.stage >= 6) throw new Error('Nessuna finestra MANA dopo la Tappa Finale');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
+    if (game.stage >= 6) throw new ConvexError('Nessuna finestra MANA dopo la Tappa Finale');
     if (!['round_results', 'overall_reveal'].includes(game.phase)) {
-      throw new Error('La finestra MANA si apre dopo lo svelamento della manche');
+      throw new ConvexError('La finestra MANA si apre dopo lo svelamento della manche');
     }
     const rkey = roundKey(game.stage, game.round);
     const stats = await ctx.db
@@ -2090,10 +2090,10 @@ export const masterOpenMana = mutationGeneric({
       .withIndex('by_game_round', (q: any) => q.eq('game_id', game._id).eq('stage', game.stage).eq('round', game.round))
       .collect();
     if (!stats.some((s) => s.rank !== null)) {
-      throw new Error('Calcola prima la classifica di manche');
+      throw new ConvexError('Calcola prima la classifica di manche');
     }
     if (game.last_mana_round_key === rkey) {
-      throw new Error('Finestra MANA già aperta per questa manche');
+      throw new ConvexError('Finestra MANA già aperta per questa manche');
     }
 
     const secs = Math.max(15, Math.min(300, p_seconds ?? 60));
@@ -2194,7 +2194,7 @@ async function executePowerEvent(
     const poolUnused = QUIZ_BANK.filter((q) => q.level === 'extreme' && !usedIds.has(q.id));
     const poolAll = QUIZ_BANK.filter((q) => q.level === 'extreme');
     const pool = poolUnused.length > 0 ? poolUnused : poolAll;
-    if (pool.length === 0) throw new Error('Nessuna domanda extreme disponibile');
+    if (pool.length === 0) throw new ConvexError('Nessuna domanda extreme disponibile');
     const picked = pool[Math.floor(Math.random() * pool.length)];
     const order = shuffle4();
     const shotSeq = game.shot_seq + 1;
@@ -2295,24 +2295,24 @@ export const usePower = mutationGeneric({
   handler: async (ctx, { p_token, p_targets, p_copied_power }) => {
     const player = await assertPlayer(ctx, p_token);
     const game = await ctx.db.get(player.game_id);
-    if (!game) throw new Error('Partita non trovata');
-    if (game.paused) throw new Error('La partita è in pausa');
-    if (game.stage >= 6) throw new Error('Nessun MANAPOWER nella Tappa Finale');
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
+    if (game.stage >= 6) throw new ConvexError('Nessun MANAPOWER nella Tappa Finale');
     if (!FREE_MANA_PHASES.has(game.phase)) {
-      throw new Error('Puoi attivare il MANAPOWER solo tra una manche e l\'altra (nessuna manche attiva)');
+      throw new ConvexError('Puoi attivare il MANAPOWER solo tra una manche e l\'altra (nessuna manche attiva)');
     }
     const existingEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
     if (existingEvs.some((e) => e.status === 'playing')) {
-      throw new Error('Un altro potere è già in corso, attendi la fine dell\'animazione');
+      throw new ConvexError('Un altro potere è già in corso, attendi la fine dell\'animazione');
     }
 
     const threshold = getGameConfig(game).manaThreshold;
     const curRoundKey = `${game.stage}-${game.round}-${game.completed_rounds}`;
     if (player.power_used_round_key === curRoundKey) {
-      throw new Error('Hai già usato il tuo MANAPOWER in questa pausa: potrai riusarlo dopo la prossima manche!');
+      throw new ConvexError('Hai già usato il tuo MANAPOWER in questa pausa: potrai riusarlo dopo la prossima manche!');
     }
     if (player.mana < threshold) {
-      throw new Error(`Servono almeno ${threshold} punti MANA per attivare il potere`);
+      throw new ConvexError(`Servono almeno ${threshold} punti MANA per attivare il potere`);
     }
 
     let effPower = player.character_id;
@@ -2322,7 +2322,7 @@ export const usePower = mutationGeneric({
         !p_copied_power ||
         !['giovanni', 'elvira', 'roberto', 'angelo', 'salvatore', 'marco'].includes(p_copied_power)
       ) {
-        throw new Error('Scegli un potere valido da duplicare');
+        throw new ConvexError('Scegli un potere valido da duplicare');
       }
       effPower = p_copied_power;
       copied = p_copied_power;
@@ -2333,18 +2333,18 @@ export const usePower = mutationGeneric({
 
     let targets = p_targets;
     const uniqueTargets = new Set(targets);
-    if (uniqueTargets.size !== targets.length) throw new Error('I bersagli devono essere tutti diversi');
+    if (uniqueTargets.size !== targets.length) throw new ConvexError('I bersagli devono essere tutti diversi');
     for (const tid of targets) {
-      if (!opponentIds.has(tid)) throw new Error('Uno o più bersagli non sono validi');
+      if (!opponentIds.has(tid)) throw new ConvexError('Uno o più bersagli non sono validi');
     }
 
     // FIX A6: Roberto richiede min(3, avversari disponibili) bersagli
     if (effPower === 'giovanni' || effPower === 'elvira') {
-      if (targets.length !== 1) throw new Error('Devi scegliere esattamente 1 giocatore bersaglio');
+      if (targets.length !== 1) throw new ConvexError('Devi scegliere esattamente 1 giocatore bersaglio');
     } else if (effPower === 'roberto') {
       const req = Math.min(3, opponentIds.size);
       if (targets.length !== req) {
-        throw new Error(`Devi scegliere esattamente ${req} giocatori bersaglio`);
+        throw new ConvexError(`Devi scegliere esattamente ${req} giocatori bersaglio`);
       }
     } else {
       targets = [];
@@ -2408,7 +2408,7 @@ export const masterCloseMana = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.phase !== 'mana_window') throw new Error('La finestra MANA non è aperta');
+    if (game.phase !== 'mana_window') throw new ConvexError('La finestra MANA non è aperta');
     const now = Date.now();
     await ctx.db.patch(game._id, { mana_window_until: now, updated_at: now });
     const allEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
@@ -2420,17 +2420,17 @@ export const masterPlayNextPower = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
-    if (game.phase !== 'mana_window') throw new Error('Apri prima la finestra MANA per riprodurre i poteri');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
+    if (game.phase !== 'mana_window') throw new ConvexError('Apri prima la finestra MANA per riprodurre i poteri');
 
     const allEvs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
-    if (allEvs.some((e) => e.status === 'playing')) throw new Error('Un potere è già in esecuzione');
+    if (allEvs.some((e) => e.status === 'playing')) throw new ConvexError('Un potere è già in esecuzione');
 
     const queued = allEvs.filter((e) => e.status === 'queued').sort((a, b) => a.created_at - b.created_at);
     const ev = queued[0];
     if (!ev) return { ok: true, empty: true };
     const caster = await ctx.db.get(ev.caster_id);
-    if (!caster) throw new Error('Caster non trovato');
+    if (!caster) throw new ConvexError('Caster non trovato');
     await ctx.db.patch(game._id, {
       mana_window_until: Math.min(game.mana_window_until ?? Date.now(), Date.now()),
       power_return_phase: game.power_return_phase ?? 'mana_window',
@@ -2456,7 +2456,7 @@ export const masterCloseShot = mutationGeneric({
       .query('used_shots')
       .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
       .unique();
-    if (!ev || !shot) throw new Error('Dati single-shot mancanti');
+    if (!ev || !shot) throw new ConvexError('Dati single-shot mancanti');
     const qobj = QUIZ_BY_ID[shot.question_id];
     const corrIdx = mappedCorrect(qobj.correct, shot.opt_order);
 
@@ -2540,7 +2540,7 @@ export const masterPowerDone = mutationGeneric({
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (!(game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot'))) {
-      throw new Error('Nessun potere in riproduzione');
+      return { ok: true, already_done: true, remaining: 0, phase: game.phase };
     }
     return await restoreAfterPower(ctx, game);
   },
@@ -2552,7 +2552,7 @@ export const masterNext = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
 
     if (game.phase === 'final_ceremony') {
       await ctx.db.patch(game._id, { phase: 'finished', updated_at: Date.now() });
@@ -2653,7 +2653,7 @@ export const masterAdjust = mutationGeneric({
   handler: async (ctx, { p_master_token, p_player_id, p_d_premio, p_d_mana, p_reason }) => {
     const game = await assertMaster(ctx, p_master_token);
     const p = await ctx.db.get(p_player_id);
-    if (!p || p.game_id !== game._id) throw new Error('Giocatore non trovato in questa partita');
+    if (!p || p.game_id !== game._id) throw new ConvexError('Giocatore non trovato in questa partita');
     await ctx.db.patch(p._id, {
       premio: Math.max(0, p.premio + Math.trunc(p_d_premio)),
       mana: Math.max(0, p.mana + Math.trunc(p_d_mana)),
@@ -2690,6 +2690,138 @@ export const masterTogglePause = mutationGeneric({
       updated_at: now,
     });
     return { ok: true, paused: false };
+  },
+});
+
+export const masterResetGame = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const cfg = getGameConfig(game);
+    const now = Date.now();
+
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    for (const p of players) {
+      await ctx.db.patch(p._id, {
+        premio: 0,
+        mana: 0,
+        gift_reverse: 0,
+        power_used_window: null,
+        power_used_round_key: null,
+        answered_qkey: null,
+        chosen_level_qkey: null,
+      });
+    }
+
+    const tablesToClear: ReadonlyArray<readonly [string, string]> = [
+      ['answers', 'by_game_qkey'],
+      ['question_choices', 'by_game_qkey'],
+      ['round_stats', 'by_game_round'],
+      ['power_events', 'by_game'],
+      ['used_shots', 'by_game'],
+      ['round_plan', 'by_game'],
+      ['minigame_plan', 'by_game'],
+    ];
+    for (const [tbl, idx] of tablesToClear) {
+      const docs = await ctx.db.query(tbl).withIndex(idx, (q: any) => q.eq('game_id', game._id)).collect();
+      for (const d of docs) await ctx.db.delete(d._id);
+    }
+
+    const liveQ = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).unique();
+    if (liveQ) await ctx.db.delete(liveQ._id);
+
+    await generateRoundPlan(ctx, game._id, {
+      stagesCount: cfg.stagesCount,
+      roundsPerStage: cfg.roundsPerStage,
+      quizzesPerRound: cfg.quizzesPerRound,
+      includeFinal: cfg.includeFinal,
+    });
+    if (cfg.includeMinigame) {
+      await generateMinigamePlan(ctx, game._id, {
+        stagesCount: cfg.stagesCount,
+        roundsPerStage: cfg.roundsPerStage,
+        includeFinal: cfg.includeFinal,
+      });
+    }
+
+    await ctx.db.patch(game._id, {
+      phase: 'lobby',
+      stage: 1,
+      round: 1,
+      q_index: 0,
+      q_kind: 'normal',
+      qkey: null,
+      shot_seq: 0,
+      q_prep_deadline: null,
+      q_opened_at: null,
+      q_deadline: null,
+      reveal_kind: null,
+      reveal_step: 0,
+      revealed_player_ids: [],
+      prev_revealed_player_ids: [],
+      mana_window_seq: 0,
+      mana_window_until: null,
+      last_mana_round_key: null,
+      boost_player_id: null,
+      boost_round_key: null,
+      current_power_event_id: null,
+      prev_phase: null,
+      prev_reveal_kind: null,
+      prev_reveal_step: null,
+      power_return_phase: null,
+      power_return_reveal_kind: null,
+      power_return_reveal_step: null,
+      power_return_revealed_ids: null,
+      last_question_winner_id: null,
+      topic_picker_player_id: null,
+      topic_pick_deadline: null,
+      topic_pick_kind: null,
+      gift_reverse_tier: null,
+      gift_reverse_targets: [],
+      gift_reverse_caster_id: null,
+      gift_reverse_started_at: null,
+      gift_reverse_return_phase: null,
+      paused: false,
+      paused_at: null,
+      completed_rounds: 0,
+      updated_at: now,
+    });
+
+    await logEvent(ctx, game._id, 'game_reset', { code: game.code, players: players.length });
+    return { ok: true, phase: 'lobby' };
+  },
+});
+
+export const masterEndGame = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase === 'finished') {
+      return { ok: true, phase: 'finished' };
+    }
+    const now = Date.now();
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const powerEvents = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    for (const ev of powerEvents) {
+      if (ev.status === 'playing' || ev.status === 'queued') {
+        await ctx.db.patch(ev._id, { status: 'done' });
+      }
+    }
+    const liveQ = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).unique();
+    if (liveQ) await ctx.db.delete(liveQ._id);
+
+    await ctx.db.patch(game._id, {
+      paused: false,
+      paused_at: null,
+      current_power_event_id: null,
+      phase: 'finished',
+      reveal_kind: 'final',
+      reveal_step: players.length,
+      revealed_player_ids: players.map((p: Doc<'players'>) => p._id),
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'game_ended_by_master', { players: players.length });
+    return { ok: true, phase: 'finished' };
   },
 });
 

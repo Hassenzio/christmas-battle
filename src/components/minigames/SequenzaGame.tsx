@@ -93,7 +93,15 @@ export function SequenzaGame({
               disabled={disabled}
               onClick={() => tapItem(item)}
               className="quiz-opt"
-              style={{ minBlockSize: 44, padding: '8px 12px', fontSize: '0.88rem' }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                textAlign: 'left',
+                minBlockSize: 44,
+                padding: '8px 14px',
+                fontSize: '0.88rem',
+              }}
             >
               <span>{item}</span>
             </button>

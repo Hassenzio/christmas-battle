@@ -8,52 +8,51 @@ import type { QuizLevel } from '../../lib/types';
 const FILL_IT = 'ABCDEFGHILMNOPRSTUVZ';
 const FILL_EN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-function buildGrid(size: number, words: string[], seed: number, filler: string) {
+export function buildGrid(size: number, words: string[], seed: number, filler: string) {
   const grid: string[][] = Array.from({ length: size }, () => Array(size).fill(''));
   const wordCoords: Record<string, string[]> = {};
 
-  words.forEach((word, wIdx) => {
-    const horizontal = wIdx % 2 === 0;
-    let placed = false;
-    for (let attempt = 0; attempt < 40 && !placed; attempt++) {
-      const r = horizontal
-        ? (seed + wIdx * 3 + attempt) % size
-        : (seed + attempt) % Math.max(1, size - word.length + 1);
-      const c = horizontal
-        ? (seed + attempt) % Math.max(1, size - word.length + 1)
-        : (seed + wIdx * 2 + attempt) % size;
+  // Place longest words first for maximum collision-free success
+  const ordered = [...words].sort((a, b) => b.length - a.length);
 
-      let ok = true;
-      for (let i = 0; i < word.length; i++) {
-        const rr = horizontal ? r : r + i;
-        const cc = horizontal ? c + i : c;
-        if (grid[rr][cc] !== '' && grid[rr][cc] !== word[i]) {
-          ok = false;
-          break;
+  const canPlace = (word: string, r: number, c: number, horizontal: boolean) => {
+    for (let i = 0; i < word.length; i++) {
+      const rr = horizontal ? r : r + i;
+      const cc = horizontal ? c + i : c;
+      if (rr >= size || cc >= size) return false;
+      if (grid[rr][cc] !== '' && grid[rr][cc] !== word[i]) return false;
+    }
+    return true;
+  };
+
+  ordered.forEach((word, wIdx) => {
+    const preferHoriz = wIdx % 2 === 0;
+    let placed = false;
+
+    const tryOrientation = (horizontal: boolean) => {
+      const maxR = horizontal ? size : Math.max(1, size - word.length + 1);
+      const maxC = horizontal ? Math.max(1, size - word.length + 1) : size;
+      for (let dr = 0; dr < maxR && !placed; dr++) {
+        for (let dc = 0; dc < maxC && !placed; dc++) {
+          const r = (seed + wIdx * 3 + dr) % maxR;
+          const c = (seed + wIdx * 2 + dc) % maxC;
+          if (canPlace(word, r, c, horizontal)) {
+            const coords: string[] = [];
+            for (let i = 0; i < word.length; i++) {
+              const rr = horizontal ? r : r + i;
+              const cc = horizontal ? c + i : c;
+              grid[rr][cc] = word[i];
+              coords.push(`${rr}-${cc}`);
+            }
+            wordCoords[word] = coords;
+            placed = true;
+          }
         }
       }
-      if (ok) {
-        const coords: string[] = [];
-        for (let i = 0; i < word.length; i++) {
-          const rr = horizontal ? r : r + i;
-          const cc = horizontal ? c + i : c;
-          grid[rr][cc] = word[i];
-          coords.push(`${rr}-${cc}`);
-        }
-        wordCoords[word] = coords;
-        placed = true;
-      }
-    }
-    // Guaranteed fallback row/col placement if crowded
-    if (!placed) {
-      const row = wIdx % size;
-      const coords: string[] = [];
-      for (let i = 0; i < Math.min(size, word.length); i++) {
-        grid[row][i] = word[i];
-        coords.push(`${row}-${i}`);
-      }
-      wordCoords[word] = coords;
-    }
+    };
+
+    tryOrientation(preferHoriz);
+    if (!placed) tryOrientation(!preferHoriz);
   });
 
   for (let r = 0; r < size; r++) {
@@ -147,14 +146,16 @@ export function CrucipuzzleGame({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${cfg.size}, 1fr)`,
+          gridTemplateColumns: `repeat(${cfg.size}, minmax(0, 1fr))`,
           gap: 3,
           inlineSize: '100%',
-          maxInlineSize: 300,
+          maxInlineSize: 320,
           background: '#0A1428',
-          padding: 4,
+          padding: 5,
           borderRadius: 12,
           border: '3px solid #FFE98A',
+          boxSizing: 'border-box',
+          overflow: 'hidden',
         }}
       >
         {grid.map((row, r) =>
@@ -169,13 +170,21 @@ export function CrucipuzzleGame({
                 disabled={disabled}
                 onClick={() => tapCell(r, c)}
                 style={{
+                  inlineSize: '100%',
+                  minInlineSize: 0,
+                  minBlockSize: 0,
+                  padding: 0,
                   aspectRatio: '1',
+                  boxSizing: 'border-box',
+                  display: 'grid',
+                  placeItems: 'center',
                   borderRadius: 6,
                   border: isSel ? '2.5px solid #FFE98A' : '1.5px solid rgba(255,255,255,0.16)',
                   background: isFound ? '#2A9D5C' : isSel ? '#1D6FD6' : 'rgba(255,255,255,0.08)',
                   color: '#fff',
                   fontWeight: 800,
-                  fontSize: cfg.size >= 7 ? '0.92rem' : '1.05rem',
+                  fontSize: cfg.size >= 7 ? '0.84rem' : '0.95rem',
+                  lineHeight: 1,
                 }}
               >
                 {ch}

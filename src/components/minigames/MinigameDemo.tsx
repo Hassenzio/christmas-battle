@@ -69,8 +69,8 @@ export function MinigameDemo({ type, title, onDone }: MinigameDemoProps) {
       'Guess the letters on the keyboard before running out of tries!',
     ],
     crucipuzzle: [
-      'Seleziona la prima e l’ultima lettera di ogni parola nascosta!',
-      'Tap the first and last letter of each hidden word!',
+      'Tocca tutte le lettere di ogni parola nascosta!',
+      'Tap all the letters of each hidden word!',
     ],
   };
 

@@ -34,6 +34,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const [adjReason, setAdjReason] = useState<string>('');
   const [rem, setRem] = useState(0);
   const [dismissedPowerId, setDismissedPowerId] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<'reset' | 'end' | 'new' | null>(null);
   const inFlightRef = useRef(false);
   const autoKeyRef = useRef<string | null>(null);
   const activePowerCtxRef = useRef<{ gameId: string; eventId: string } | null>(null);
@@ -721,6 +722,98 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               </button>
             </div>
 
+            <div className="toy-card col" style={{ gap: 8, borderColor: 'rgba(255,233,138,0.45)' }}>
+              <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#FFE98A' }}>
+                {t('⚙️ Gestione Partita', '⚙️ Game Lifecycle')}
+              </h2>
+              <div className="muted" style={{ fontSize: '0.76rem' }}>
+                {t(
+                  'Azzera mantiene lo stesso codice/QR e i giocatori già uniti. Fine chiude la partita e mostra il podio finale. Nuova apre una stanza nuova.',
+                  'Reset keeps the same code/QR and joined players. End finishes the game and shows the final podium. New opens a fresh room.',
+                )}
+              </div>
+              <div className="col" style={{ gap: 8 }}>
+                <button
+                  type="button"
+                  className="toy-btn toy-btn-blue"
+                  disabled={busy}
+                  onClick={() => setConfirmAction('reset')}
+                >
+                  {t('🔄 AZZERA PARTITA', '🔄 RESET GAME')}
+                </button>
+                <button
+                  type="button"
+                  className="toy-btn toy-btn-red"
+                  disabled={busy || game.phase === 'finished'}
+                  onClick={() => setConfirmAction('end')}
+                >
+                  {t('🏁 FINE PARTITA', '🏁 END GAME')}
+                </button>
+                <button
+                  type="button"
+                  className="toy-btn toy-btn-gold"
+                  disabled={busy}
+                  onClick={() => setConfirmAction('new')}
+                >
+                  {t('🆕 NUOVA PARTITA', '🆕 NEW GAME')}
+                </button>
+              </div>
+              {confirmAction && (
+                <div
+                  className="col"
+                  style={{
+                    gap: 8,
+                    padding: 10,
+                    borderRadius: 12,
+                    border: '2px solid #FFE98A',
+                    background: 'rgba(127, 29, 29, 0.85)',
+                  }}
+                >
+                  <strong style={{ fontSize: '0.82rem', color: '#FFE98A' }}>
+                    {confirmAction === 'reset'
+                      ? t('Confermi di azzerare tutti i punteggi e tornare in lobby (stesso QR)?', 'Reset all scores and return to lobby (same QR)?')
+                      : confirmAction === 'end'
+                        ? t('Confermi di chiudere subito la partita e mostrare la classifica finale?', 'End the game now and show final standings?')
+                        : t('Vuoi uscire da questa stanza e creare una nuova partita?', 'Leave this room and create a new game?')}
+                  </strong>
+                  <div className="row" style={{ gap: 8 }}>
+                    <button
+                      type="button"
+                      className="toy-btn toy-btn-gold grow"
+                      disabled={busy}
+                      onClick={() => {
+                        const act = confirmAction;
+                        setConfirmAction(null);
+                        if (act === 'reset') {
+                          void run(async (tok) => {
+                            await api.masterResetGame(tok);
+                            setPanel('main');
+                          });
+                        } else if (act === 'end') {
+                          void run(async (tok) => {
+                            await api.masterEndGame(tok);
+                            setPanel('main');
+                          });
+                        } else if (act === 'new') {
+                          onNavigate('#/master');
+                        }
+                      }}
+                    >
+                      {t('✓ CONFERMA', '✓ CONFIRM')}
+                    </button>
+                    <button
+                      type="button"
+                      className="toy-btn toy-btn-dark grow"
+                      disabled={busy}
+                      onClick={() => setConfirmAction(null)}
+                    >
+                      {t('ANNULLA', 'CANCEL')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="toy-card col" style={{ gap: 8 }}>
               <div className="muted" style={{ fontSize: '0.78rem', textAlign: 'center' }}>
                 {t('Configurazione:', 'Setup:')} {game.stages_count ?? 5} {t('tappe', 'stages')} · {game.rounds_per_stage ?? 5} {t('manche/tappa', 'rounds/stage')} · {quizzesPerRound} {t('quiz', 'quizzes')}{includeMinigame ? ' + 🎮 Mini-Game' : ''} · ⏱️ {roundTimeSec}s · MANA ≥ {manaThreshold}
@@ -1336,6 +1429,55 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 <button type="button" className="toy-btn toy-btn-green" onClick={exportCsv}>
                   {t('📥 ESPORTA RISULTATI CSV', '📥 EXPORT RESULTS CSV')}
                 </button>
+                <div className="grid-2" style={{ gap: 8 }}>
+                  <button
+                    type="button"
+                    className="toy-btn toy-btn-blue"
+                    disabled={busy}
+                    onClick={() => setConfirmAction('reset')}
+                  >
+                    {t('🔄 AZZERA PARTITA', '🔄 RESET GAME')}
+                  </button>
+                  <button
+                    type="button"
+                    className="toy-btn toy-btn-gold"
+                    disabled={busy}
+                    onClick={() => onNavigate('#/master')}
+                  >
+                    {t('🆕 NUOVA PARTITA', '🆕 NEW GAME')}
+                  </button>
+                </div>
+                {confirmAction === 'reset' && (
+                  <div
+                    className="toy-card col"
+                    style={{ gap: 8, borderColor: '#FFE98A', background: 'rgba(127, 29, 29, 0.9)' }}
+                  >
+                    <strong style={{ fontSize: '0.82rem', color: '#FFE98A' }}>
+                      {t('Confermi di azzerare tutti i punteggi e ripartire dalla lobby (stesso QR)?', 'Reset all scores and return to lobby (same QR)?')}
+                    </strong>
+                    <div className="row" style={{ gap: 8 }}>
+                      <button
+                        type="button"
+                        className="toy-btn toy-btn-gold grow"
+                        disabled={busy}
+                        onClick={() => {
+                          setConfirmAction(null);
+                          void run(api.masterResetGame);
+                        }}
+                      >
+                        {t('✓ CONFERMA', '✓ CONFIRM')}
+                      </button>
+                      <button
+                        type="button"
+                        className="toy-btn toy-btn-dark grow"
+                        disabled={busy}
+                        onClick={() => setConfirmAction(null)}
+                      >
+                        {t('ANNULLA', 'CANCEL')}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

@@ -52,11 +52,22 @@ export function UnoGame({
     if (next >= need) onSolve();
   };
 
+  const hasPlayable = hand.some((c) => canPlay(c, top));
+  const resetHand = () => {
+    if (disabled) return;
+    sfx.tap();
+    haptics.light();
+    setTop(def.topCard);
+    setHand(def.hand);
+    setPlayed(0);
+    setShakeIdx(null);
+  };
+
   return (
     <div className="col center" style={{ gap: 10 }}>
       <div className="row-between" style={{ inlineSize: '100%', fontSize: '0.78rem', fontWeight: 700 }}>
         <span>{t('Gioca', 'Play')} <strong>{need}</strong> {t('carte valide (stesso colore o simbolo)!', 'matching cards (same color or symbol)!')}</span>
-        <span className="pill" style={{ background: '#2A9D5C', fontSize: '0.7rem' }}>
+        <span className="pill" style={{ background: '#2A9D5C', fontSize: '0.7rem', whiteSpace: 'nowrap', flexShrink: 0 }}>
           {played} / {need}
         </span>
       </div>
@@ -92,6 +103,10 @@ export function UnoGame({
             style={{
               inlineSize: 54,
               blockSize: 76,
+              minInlineSize: 0,
+              minBlockSize: 0,
+              padding: 0,
+              boxSizing: 'border-box',
               borderRadius: 10,
               border: shakeIdx === i ? '3px solid #ff5a69' : '3px solid #fff',
               background: BG[card.color],
@@ -106,6 +121,23 @@ export function UnoGame({
           </button>
         ))}
       </div>
+
+      {!disabled && played > 0 && !hasPlayable && (
+        <button
+          type="button"
+          className="pill"
+          onClick={resetHand}
+          style={{
+            background: '#F4C430',
+            color: '#0A1428',
+            fontSize: '0.78rem',
+            paddingInline: 14,
+            minBlockSize: 38,
+          }}
+        >
+          ↺ {t('Riprova mano', 'Reset hand')}
+        </button>
+      )}
     </div>
   );
 }

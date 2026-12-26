@@ -57,5 +57,7 @@ export const fnRef = {
   masterNext: makeFunctionReference<'mutation'>('game:masterNext'),
   masterAdjust: makeFunctionReference<'mutation'>('game:masterAdjust'),
   masterTogglePause: makeFunctionReference<'mutation'>('game:masterTogglePause'),
+  masterResetGame: makeFunctionReference<'mutation'>('game:masterResetGame'),
+  masterEndGame: makeFunctionReference<'mutation'>('game:masterEndGame'),
   masterExport: makeFunctionReference<'mutation'>('game:masterExport'),
 };
