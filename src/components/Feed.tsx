@@ -19,6 +19,15 @@ function describeEvent(ev: EventLogItem, chars: Character[], lang: Lang): { icon
       return { icon: '🔑', text: en ? `${cname(p.character_id)} session reset` : `Sessione ${cname(p.character_id)} resettata` };
     case 'game_started':
       return { icon: '🚦', text: en ? `Game started with ${String(p.players ?? 0)} players!` : `Si parte con ${String(p.players ?? 0)} giocatori!` };
+    case 'opening_started':
+      return { icon: '🛷', text: en ? "Opening started: 5s countdown to launch Santa's sleigh!" : 'Opening avviato: countdown di 5 s per far partire la slitta!' };
+    case 'opening_completed':
+      return {
+        icon: '🎁',
+        text: en
+          ? `Sleigh launched! ${cname(p.winner_character)} leads with +3 starting gifts!`
+          : `Slitta partita! ${cname(p.winner_character)} in testa con +3 regali iniziali!`,
+      };
     case 'round_started':
       return {
         icon: '🏁',

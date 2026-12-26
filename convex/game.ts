@@ -2,6 +2,7 @@ import { mutationGeneric, queryGeneric, type GenericMutationCtx, type GenericQue
 import { ConvexError, v, type GenericId } from 'convex/values';
 import { CHARACTERS, CHARACTER_MAP } from './characters';
 import { MINIGAME_BY_ID, MINIGAME_CATALOG, MINIGAME_TYPES } from './minigameCatalog';
+import { OPENING_PUZZLES, OPENING_PUZZLE_BY_ID } from './openingCatalog';
 import { QUIZ_BANK, QUIZ_BY_ID, type QuizQuestion } from './quizBank';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -65,6 +66,14 @@ function shuffle4(): number[] {
   for (let i = 3; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function nonTrivialShuffle4(): number[] {
+  const arr = shuffle4();
+  if (arr[0] === 0 && arr[1] === 1 && arr[2] === 2 && arr[3] === 3) {
+    return [1, 0, 2, 3];
   }
   return arr;
 }
@@ -172,6 +181,7 @@ function sanitizeGame(g: Doc<'games'>) {
     q_prep_deadline: g.q_prep_deadline ? new Date(g.q_prep_deadline).toISOString() : null,
     q_opened_at: g.q_opened_at ? new Date(g.q_opened_at).toISOString() : null,
     q_deadline: g.q_deadline ? new Date(g.q_deadline).toISOString() : null,
+    q_closed_deadline: g.q_closed_deadline ? new Date(g.q_closed_deadline).toISOString() : null,
     reveal_kind: g.reveal_kind,
     reveal_step: g.reveal_step,
     reveal_order: g.reveal_order ?? 'bottom_up',
@@ -204,6 +214,10 @@ function sanitizeGame(g: Doc<'games'>) {
     gift_reverse_targets: g.gift_reverse_targets ?? [],
     gift_reverse_caster_id: g.gift_reverse_caster_id ?? null,
     gift_reverse_started_at: g.gift_reverse_started_at ? new Date(g.gift_reverse_started_at).toISOString() : null,
+    opening_puzzle_id: g.opening_puzzle_id ?? null,
+    opening_started_at: g.opening_started_at ? new Date(g.opening_started_at).toISOString() : null,
+    opening_deadline: g.opening_deadline ? new Date(g.opening_deadline).toISOString() : null,
+    opening_results: g.opening_results ?? null,
     slots_per_round: cfg.slotsPerRound,
     total_rounds: cfg.totalRounds,
     created_at: new Date(g.created_at).toISOString(),
@@ -630,6 +644,30 @@ export const getSnapshot = queryGeneric({
     // per i mini-game ogni giocatore gioca in autonomia, quindi vede subito il proprio esito!
     const revealAnswerOutcome = game.phase !== 'question_live' || game.q_kind === 'minigame';
 
+    const openingSubs = ['opening_countdown', 'opening_live', 'opening_ceremony'].includes(game.phase)
+      ? await ctx.db
+          .query('opening_submissions')
+          .withIndex('by_game', (q: any) => q.eq('game_id', game_id))
+          .collect()
+      : [];
+    const myOpeningSub = me ? openingSubs.find((s: Doc<'opening_submissions'>) => s.player_id === me!._id) ?? null : null;
+    const rawOpening = game.opening_puzzle_id ? OPENING_PUZZLE_BY_ID[game.opening_puzzle_id] : null;
+    const openingOrder = Array.isArray(game.opening_order) && game.opening_order.length === 4 ? game.opening_order : [1, 0, 3, 2];
+    const openingPuzzle = rawOpening
+      ? {
+          id: rawOpening.id,
+          emoji: rawOpening.emoji,
+          title_it: rawOpening.title_it,
+          title_en: rawOpening.title_en,
+          prompt_it: game.phase === 'opening_countdown' && !isMaster ? null : rawOpening.prompt_it,
+          prompt_en: game.phase === 'opening_countdown' && !isMaster ? null : rawOpening.prompt_en,
+          tiles:
+            game.phase === 'opening_countdown' && !isMaster
+              ? null
+              : openingOrder.map((idx: number) => rawOpening.tiles[idx]),
+        }
+      : null;
+
     return {
       server_time: new Date(now).toISOString(),
       role: isMaster ? 'master' : me ? 'player' : 'spectator',
@@ -680,6 +718,16 @@ export const getSnapshot = queryGeneric({
       })),
       answered_count: answeredCount,
       chosen_count: chosenCount,
+      opening_puzzle: openingPuzzle,
+      opening_submitted_count: openingSubs.length,
+      my_opening: myOpeningSub
+        ? {
+            sequence: myOpeningSub.sequence,
+            accuracy: myOpeningSub.accuracy,
+            correct: myOpeningSub.correct,
+            elapsed_ms: myOpeningSub.elapsed_ms,
+          }
+        : null,
       me: me
         ? {
             id: me._id,
@@ -785,6 +833,7 @@ export const createGame = mutationGeneric({
       q_prep_deadline: null,
       q_opened_at: null,
       q_deadline: null,
+      q_closed_deadline: null,
       reveal_kind: null,
       reveal_step: 0,
       mana_window_seq: 0,
@@ -1007,6 +1056,235 @@ export const masterStart = mutationGeneric({
   },
 });
 
+// ===================== OPENING: SLITTA DI BABBO NATALE =====================
+
+export const masterStartOpening = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase !== 'lobby') throw new ConvexError('La partita è già iniziata');
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    if (players.length < 2) throw new ConvexError('Servono almeno 2 giocatori per iniziare');
+
+    const prevSubs = await ctx.db
+      .query('opening_submissions')
+      .withIndex('by_game', (q: any) => q.eq('game_id', game._id))
+      .collect();
+    for (const s of prevSubs) await ctx.db.delete(s._id);
+
+    const puzzle = OPENING_PUZZLES[Math.floor(Math.random() * OPENING_PUZZLES.length)];
+    const order = nonTrivialShuffle4();
+    const now = Date.now();
+
+    await ctx.db.patch(game._id, {
+      phase: 'opening_countdown',
+      stage: 1,
+      round: 1,
+      q_index: 0,
+      q_kind: 'normal',
+      qkey: null,
+      q_closed_deadline: null,
+      reveal_kind: null,
+      reveal_step: 0,
+      opening_puzzle_id: puzzle.id,
+      opening_order: order,
+      opening_started_at: null,
+      opening_deadline: now + 5000,
+      opening_results: null,
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'opening_started', { players: players.length });
+    return { ok: true, puzzle_id: puzzle.id };
+  },
+});
+
+export const masterLaunchOpening = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase === 'opening_live') {
+      return { ok: true, already_live: true };
+    }
+    if (game.phase !== 'opening_countdown') {
+      throw new ConvexError('Nessun countdown di apertura in corso');
+    }
+    if (game.paused) throw new ConvexError('La partita è in pausa');
+
+    const now = Date.now();
+    await ctx.db.patch(game._id, {
+      phase: 'opening_live',
+      opening_started_at: now,
+      opening_deadline: now + 20000,
+      updated_at: now,
+    });
+    return { ok: true, duration_sec: 20 };
+  },
+});
+
+export const submitOpening = mutationGeneric({
+  args: {
+    p_token: v.string(),
+    p_sequence: v.array(v.number()),
+  },
+  handler: async (ctx, { p_token, p_sequence }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
+    if (game.phase !== 'opening_live' || game.opening_started_at === null) {
+      throw new ConvexError('La prova di partenza non è attiva');
+    }
+    if (p_sequence.length !== 4 || new Set(p_sequence).size !== 4) {
+      throw new ConvexError('Sequenza non valida: seleziona tutti e 4 i comandi');
+    }
+    for (const vIdx of p_sequence) {
+      if (!Number.isInteger(vIdx) || vIdx < 0 || vIdx > 3) {
+        throw new ConvexError('Sequenza non valida');
+      }
+    }
+
+    const dup = await ctx.db
+      .query('opening_submissions')
+      .withIndex('by_game_player', (q: any) => q.eq('game_id', game._id).eq('player_id', player._id))
+      .unique();
+    if (dup) throw new ConvexError('Hai già inviato la tua sequenza di decollo');
+
+    const now = Date.now();
+    const rawElapsed = Math.max(0, Math.floor(now - game.opening_started_at));
+    if (rawElapsed > 22000) {
+      throw new ConvexError('Tempo scaduto');
+    }
+    const elapsedMs = Math.min(rawElapsed, 20000);
+    let accuracy = 0;
+    for (let i = 0; i < 4; i++) {
+      if (p_sequence[i] === i) accuracy += 1;
+    }
+    const correct = accuracy === 4;
+
+    await ctx.db.insert('opening_submissions', {
+      game_id: game._id,
+      player_id: player._id,
+      sequence: p_sequence,
+      accuracy,
+      correct,
+      elapsed_ms: elapsedMs,
+      submitted_at: now,
+    });
+    await ctx.db.patch(player._id, { last_seen: now });
+    return { ok: true, accuracy, correct, elapsed_ms: elapsedMs };
+  },
+});
+
+export const masterCloseOpening = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase === 'opening_ceremony') {
+      return { ok: true, already_closed: true, results: game.opening_results ?? [] };
+    }
+    if (game.phase !== 'opening_live') {
+      throw new ConvexError('Nessuna prova di apertura da chiudere');
+    }
+    if (game.paused) {
+      await ctx.db.patch(game._id, { paused: false, paused_at: null, updated_at: Date.now() });
+    }
+
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const subs = await ctx.db
+      .query('opening_submissions')
+      .withIndex('by_game', (q: any) => q.eq('game_id', game._id))
+      .collect();
+    const subByPlayer = new Map<string, Doc<'opening_submissions'>>();
+    for (const s of subs) subByPlayer.set(s.player_id as string, s);
+
+    const ranked = await Promise.all(
+      players.map(async (p: Doc<'players'>) => {
+        const s = subByPlayer.get(p._id as string);
+        return {
+          player: p,
+          answered: Boolean(s),
+          accuracy: s?.accuracy ?? 0,
+          correct: s?.correct ?? false,
+          elapsed_ms: s?.elapsed_ms ?? 20000,
+          submitted_at: s?.submitted_at ?? Number.MAX_SAFE_INTEGER,
+          tie: await stableHash(`${game._id}-open-${p._id}`),
+        };
+      }),
+    );
+
+    ranked.sort(
+      (a, b) =>
+        b.accuracy - a.accuracy ||
+        (b.answered ? 1 : 0) - (a.answered ? 1 : 0) ||
+        a.elapsed_ms - b.elapsed_ms ||
+        a.submitted_at - b.submitted_at ||
+        a.tie.localeCompare(b.tie),
+    );
+
+    const results = [];
+    for (let i = 0; i < ranked.length; i++) {
+      const rank = i + 1;
+      const giftsAwarded = rank === 1 ? 3 : rank <= 3 ? 2 : 1;
+      const item = ranked[i];
+      await ctx.db.patch(item.player._id, {
+        premio: item.player.premio + giftsAwarded,
+      });
+      results.push({
+        player_id: item.player._id,
+        character_id: item.player.character_id,
+        rank,
+        accuracy: item.accuracy,
+        correct: item.correct,
+        elapsed_ms: item.elapsed_ms,
+        answered: item.answered,
+        gifts_awarded: giftsAwarded,
+        tile: giftsAwarded,
+      });
+    }
+
+    const now = Date.now();
+    await ctx.db.patch(game._id, {
+      phase: 'opening_ceremony',
+      opening_deadline: null,
+      opening_results: results,
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'opening_completed', {
+      winner_character: results[0]?.character_id ?? null,
+      total: results.length,
+    });
+    return { ok: true, results };
+  },
+});
+
+export const masterFinishOpening = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase === 'round_intro') {
+      return { ok: true, already_done: true };
+    }
+    if (game.phase !== 'opening_ceremony') {
+      throw new ConvexError('Nessuna cerimonia di apertura attiva');
+    }
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    await ctx.db.patch(game._id, {
+      phase: 'round_intro',
+      stage: 1,
+      round: 1,
+      q_index: 0,
+      q_kind: 'normal',
+      qkey: null,
+      q_closed_deadline: null,
+      reveal_kind: null,
+      reveal_step: 0,
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'game_started', { players: players.length, from_opening: true });
+    return { ok: true };
+  },
+});
+
 export const masterSetRoundTime = mutationGeneric({
   args: { p_master_token: v.string(), p_seconds: v.number() },
   handler: async (ctx, { p_master_token, p_seconds }) => {
@@ -1179,9 +1457,10 @@ export const masterPrepare = mutationGeneric({
         q_prep_deadline: null,
         q_opened_at: null,
         q_deadline: null,
+        q_closed_deadline: null,
         topic_picker_player_id: pickerId,
         topic_pick_kind: isMg ? 'minigame' : 'normal',
-        topic_pick_deadline: now + 3000,
+        topic_pick_deadline: now + 7000,
         updated_at: now,
       });
       return {
@@ -1220,6 +1499,7 @@ export const masterPrepare = mutationGeneric({
         q_prep_deadline: now + 6000,
         q_opened_at: null,
         q_deadline: null,
+        q_closed_deadline: null,
         q_duration_ms: meta.durations.advanced * 1000,
         topic_picker_player_id: null,
         topic_pick_deadline: null,
@@ -1253,6 +1533,7 @@ export const masterPrepare = mutationGeneric({
       q_prep_deadline: now + 5000,
       q_opened_at: null,
       q_deadline: null,
+      q_closed_deadline: null,
       topic_picker_player_id: null,
       topic_pick_deadline: null,
       topic_pick_kind: null,
@@ -1606,6 +1887,7 @@ export const masterClose = mutationGeneric({
       await recomputeRoundStats(ctx, game._id, game.stage, game.round);
       await ctx.db.patch(game._id, {
         phase: 'question_closed',
+        q_closed_deadline: now + 7000,
         last_question_winner_id: winnerPlayerId,
         updated_at: now,
       });
@@ -1623,6 +1905,7 @@ export const masterClose = mutationGeneric({
     await recomputeRoundStats(ctx, game._id, game.stage, game.round);
     await ctx.db.patch(game._id, {
       phase: 'question_closed',
+      q_closed_deadline: now + 7000,
       last_question_winner_id: winnerPlayerId,
       updated_at: now,
     });
@@ -1682,6 +1965,7 @@ export const masterRedoQuestion = mutationGeneric({
       q_prep_deadline: now + 5000,
       q_opened_at: null,
       q_deadline: null,
+      q_closed_deadline: null,
       updated_at: now,
     });
     await logEvent(ctx, game._id, 'question_redo', { qkey: game.qkey });
@@ -1759,6 +2043,7 @@ export const masterFinishRound = mutationGeneric({
 
     await ctx.db.patch(game._id, {
       phase: 'round_results',
+      q_closed_deadline: null,
       reveal_kind: 'round',
       reveal_step: 0,
       revealed_player_ids: [],
@@ -1954,7 +2239,7 @@ export const launchGiftReverse = mutationGeneric({
     const game = await ctx.db.get(player.game_id);
     if (!game) throw new ConvexError('Partita non trovata');
     if (game.paused) throw new ConvexError('La partita è in pausa');
-    if (['lobby', 'finished', 'gift_reverse'].includes(game.phase)) {
+    if (['lobby', 'opening_countdown', 'opening_live', 'opening_ceremony', 'finished', 'gift_reverse'].includes(game.phase)) {
       throw new ConvexError('GIFT REVERSE non attivabile in questa fase');
     }
     const isRound2OrLater = game.completed_rounds >= 1 || game.stage > 1 || game.round >= 2;
@@ -2059,6 +2344,10 @@ export const masterResumeGiftReverse = mutationGeneric({
         returnPhase === 'question_live' && game.q_opened_at ? game.q_opened_at + frozenMs : game.q_opened_at,
       q_deadline:
         returnPhase === 'question_live' && game.q_deadline ? game.q_deadline + frozenMs : game.q_deadline,
+      q_closed_deadline:
+        returnPhase === 'question_closed' && game.q_closed_deadline
+          ? game.q_closed_deadline + frozenMs
+          : game.q_closed_deadline,
       topic_pick_deadline:
         returnPhase === 'topic_pick' && game.topic_pick_deadline ? game.topic_pick_deadline + frozenMs : game.topic_pick_deadline,
       mana_window_until:
@@ -2629,6 +2918,7 @@ export const masterNext = mutationGeneric({
       q_prep_deadline: null,
       q_opened_at: null,
       q_deadline: null,
+      q_closed_deadline: null,
       reveal_kind: null,
       reveal_step: 0,
       prev_phase: null,
@@ -2681,11 +2971,17 @@ export const masterTogglePause = mutationGeneric({
     await ctx.db.patch(game._id, {
       paused: false,
       paused_at: null,
-      // FIX M4: sposta anche q_prep_deadline e topic_pick_deadline alla ripresa
+      // FIX M4: sposta anche q_prep_deadline, topic_pick_deadline, q_closed_deadline e opening deadlines alla ripresa
       topic_pick_deadline: game.phase === 'topic_pick' && game.topic_pick_deadline ? game.topic_pick_deadline + dur : game.topic_pick_deadline,
       q_prep_deadline: game.phase === 'question_prep' && game.q_prep_deadline ? game.q_prep_deadline + dur : game.q_prep_deadline,
       q_opened_at: game.phase === 'question_live' && game.q_opened_at ? game.q_opened_at + dur : game.q_opened_at,
       q_deadline: game.phase === 'question_live' && game.q_deadline ? game.q_deadline + dur : game.q_deadline,
+      q_closed_deadline: game.phase === 'question_closed' && game.q_closed_deadline ? game.q_closed_deadline + dur : game.q_closed_deadline,
+      opening_started_at: game.phase === 'opening_live' && game.opening_started_at ? game.opening_started_at + dur : game.opening_started_at,
+      opening_deadline:
+        (game.phase === 'opening_countdown' || game.phase === 'opening_live') && game.opening_deadline
+          ? game.opening_deadline + dur
+          : game.opening_deadline,
       mana_window_until: game.phase === 'mana_window' && game.mana_window_until ? game.mana_window_until + dur : game.mana_window_until,
       updated_at: now,
     });
@@ -2721,6 +3017,7 @@ export const masterResetGame = mutationGeneric({
       ['used_shots', 'by_game'],
       ['round_plan', 'by_game'],
       ['minigame_plan', 'by_game'],
+      ['opening_submissions', 'by_game'],
     ];
     for (const [tbl, idx] of tablesToClear) {
       const docs = await ctx.db.query(tbl).withIndex(idx, (q: any) => q.eq('game_id', game._id)).collect();
@@ -2755,6 +3052,7 @@ export const masterResetGame = mutationGeneric({
       q_prep_deadline: null,
       q_opened_at: null,
       q_deadline: null,
+      q_closed_deadline: null,
       reveal_kind: null,
       reveal_step: 0,
       revealed_player_ids: [],
@@ -2781,6 +3079,11 @@ export const masterResetGame = mutationGeneric({
       gift_reverse_caster_id: null,
       gift_reverse_started_at: null,
       gift_reverse_return_phase: null,
+      opening_puzzle_id: null,
+      opening_order: null,
+      opening_started_at: null,
+      opening_deadline: null,
+      opening_results: null,
       paused: false,
       paused_at: null,
       completed_rounds: 0,
@@ -2814,6 +3117,7 @@ export const masterEndGame = mutationGeneric({
       paused: false,
       paused_at: null,
       current_power_event_id: null,
+      q_closed_deadline: null,
       phase: 'finished',
       reveal_kind: 'final',
       reveal_step: players.length,

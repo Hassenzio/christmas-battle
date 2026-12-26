@@ -122,11 +122,20 @@ export function RulesGuide({
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
+                <strong style={{ color: '#FFE98A' }}>{t('🛷 Opening: Slitta di Babbo Natale', "🛷 Opening: Santa's Sleigh")}</strong>
+                <p>
+                  {t(
+                    'Dopo la scelta della pedina parte un countdown di 5 secondi e un rompicapo veloce per far decollare la slitta! Ordine per esattezza e velocità: 1° +3 🎁, 2° e 3° +2 🎁, tutti gli altri +1 🎁 con relativo vantaggio iniziale sulla pista.',
+                    "After picking pawns, a 5-second countdown kicks off a quick puzzle to launch Santa's sleigh! Ranked by accuracy and speed: 1st +3 🎁, 2nd & 3rd +2 🎁, everyone else +1 🎁 with a head start on the track.",
+                  )}
+                </p>
+              </div>
+              <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
                 <strong style={{ color: '#FFE98A' }}>{t('🔁 Come funziona una manche', '🔁 How a round works')}</strong>
                 <p>
                   {lang === 'en'
-                    ? `Each round has ${quizzesPerRound} consecutive quizzes (base timer: ${roundTimeSec}s, adjustable by the host)${includeMinigame ? ' plus 1 logic mini-game (30s+ with quick auto-demo!).' : '.'} Starting from Question 2, the fastest correct player from the previous turn gets 3 seconds to pick the next topic (or mini-game) right from the center of the track — otherwise it is picked at random!`
-                    : `Ogni manche prevede ${quizzesPerRound} quiz consecutivi (timer base attuale: ${roundTimeSec} s, modificabile dal Master)${includeMinigame ? ' più 1 Mini-Game logico finale (da 30 s in su con mini-demo!).' : '.'} Solo la 1ª domanda è casuale: poi chi risponde correttamente più velocemente ha 3 secondi per scegliere argomento (o mini-game) dal tabellone al centro della pista, altrimenti è casuale!`}
+                    ? `Each round has ${quizzesPerRound} consecutive quizzes (base timer: ${roundTimeSec}s, adjustable by the host)${includeMinigame ? ' plus 1 logic mini-game (30s+ with quick auto-demo!).' : '.'} Starting from Question 2, the fastest correct player from the previous turn gets 7 seconds to pick the next topic (or mini-game) right from the center of the track — otherwise it is picked at random! Each closed answer stays visible for 7 seconds.`
+                    : `Ogni manche prevede ${quizzesPerRound} quiz consecutivi (timer base attuale: ${roundTimeSec} s, modificabile dal Master)${includeMinigame ? ' più 1 Mini-Game logico finale (da 30 s in su con mini-demo!).' : '.'} Solo la 1ª domanda è casuale: poi chi risponde correttamente più velocemente ha 7 secondi per scegliere argomento (o mini-game) dal tabellone al centro della pista, altrimenti è casuale! Ogni risultato esatto resta visibile per 7 secondi.`}
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>

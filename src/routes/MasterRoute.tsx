@@ -4,6 +4,8 @@ import { Feed } from '../components/Feed';
 import { GiftReverseSequence } from '../components/GiftReverseSequence';
 import { Leaderboard } from '../components/Leaderboard';
 import { MangaSequence } from '../components/MangaSequence';
+import { OpeningSequence } from '../components/OpeningSequence';
+import { OpeningSleighPhase } from '../components/OpeningSleighPhase';
 import { QrPanel } from '../components/QrPanel';
 import { RevealCeremony } from '../components/RevealCeremony';
 import { api, sessionStore } from '../lib/api';
@@ -182,27 +184,77 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   // Live countdown ticker
   useEffect(() => {
     const deadline =
-      snapshot?.game.phase === 'topic_pick'
-        ? snapshot.game.topic_pick_deadline
-        : snapshot?.game.phase === 'question_prep'
-          ? snapshot.game.q_prep_deadline
-          : snapshot?.game.phase === 'question_live'
-            ? snapshot.game.q_deadline
-            : snapshot?.game.phase === 'mana_window'
-              ? snapshot.game.mana_window_until
-              : null;
+      snapshot?.game.phase === 'opening_countdown' || snapshot?.game.phase === 'opening_live'
+        ? snapshot.game.opening_deadline
+        : snapshot?.game.phase === 'topic_pick'
+          ? snapshot.game.topic_pick_deadline
+          : snapshot?.game.phase === 'question_prep'
+            ? snapshot.game.q_prep_deadline
+            : snapshot?.game.phase === 'question_live'
+              ? snapshot.game.q_deadline
+              : snapshot?.game.phase === 'question_closed' && snapshot.game.q_kind !== 'shot'
+                ? snapshot.game.q_closed_deadline
+                : snapshot?.game.phase === 'mana_window'
+                  ? snapshot.game.mana_window_until
+                  : null;
     if (!deadline) {
       setRem(0);
       return;
     }
+    setRem(remainingMs(deadline));
     const id = window.setInterval(() => setRem(remainingMs(deadline)), 120);
     return () => window.clearInterval(id);
   }, [
     snapshot?.game.phase,
+    snapshot?.game.opening_deadline,
     snapshot?.game.topic_pick_deadline,
     snapshot?.game.q_prep_deadline,
     snapshot?.game.q_deadline,
+    snapshot?.game.q_closed_deadline,
+    snapshot?.game.q_kind,
     snapshot?.game.mana_window_until,
+  ]);
+
+  // Opening countdown/live transitions (always active once Master triggered opening)
+  useEffect(() => {
+    if (!snapshot || demoSnapshot || !session || snapshot.game.paused) return;
+    const { game, players, opening_submitted_count = 0 } = snapshot;
+    const stepKey = `${game.phase}:${game.opening_puzzle_id ?? ''}`;
+
+    const fireOnce = (fn: (tok: string) => Promise<unknown>) => {
+      if (autoKeyRef.current === stepKey || inFlightRef.current) return;
+      autoKeyRef.current = stepKey;
+      void run(fn);
+    };
+
+    if (game.phase === 'opening_countdown') {
+      const delay = Math.max(120, remainingMs(game.opening_deadline) + 120);
+      const id = window.setTimeout(() => fireOnce(api.masterLaunchOpening), delay);
+      return () => window.clearTimeout(id);
+    }
+
+    if (game.phase === 'opening_live') {
+      const allDone = players.length > 0 && opening_submitted_count >= players.length;
+      const delay = allDone ? 450 : Math.max(200, remainingMs(game.opening_deadline) + 1200);
+      const id = window.setTimeout(() => fireOnce(api.masterCloseOpening), delay);
+      return () => window.clearTimeout(id);
+    }
+
+    if (autoPilot && game.phase === 'opening_ceremony') {
+      const id = window.setTimeout(() => fireOnce(api.masterFinishOpening), 8500);
+      return () => window.clearTimeout(id);
+    }
+  }, [
+    autoPilot,
+    snapshot?.game.phase,
+    snapshot?.game.opening_puzzle_id,
+    snapshot?.game.opening_deadline,
+    snapshot?.game.paused,
+    snapshot?.players.length,
+    snapshot?.opening_submitted_count,
+    demoSnapshot,
+    session,
+    run,
   ]);
 
   // AUTO-PILOT CONSECUTIVO: una volta avviata la manche, avanza automaticamente Quiz 1 → N → Classifica!
@@ -250,10 +302,11 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     }
 
     if (game.phase === 'question_closed' && game.q_kind !== 'shot') {
+      const delay = game.q_closed_deadline ? Math.max(250, remainingMs(game.q_closed_deadline)) : 7000;
       const id = window.setTimeout(() => {
         if (game.q_index < slotsPerRound) fireOnce(api.masterPrepare);
         else fireOnce(api.masterFinishRound);
-      }, 2400);
+      }, delay);
       return () => window.clearTimeout(id);
     }
   }, [
@@ -265,6 +318,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     snapshot?.game.topic_pick_deadline,
     snapshot?.game.q_prep_deadline,
     snapshot?.game.q_deadline,
+    snapshot?.game.q_closed_deadline,
     snapshot?.game.paused,
     snapshot?.game.quizzes_per_round,
     snapshot?.game.slots_per_round,
@@ -497,6 +551,34 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               onClick={forceClosePower}
             >
               {t('← TORNA ALLA CONSOLE MASTER (CHIUDI POTERE)', '← BACK TO HOST CONSOLE (CLOSE POWER)')}
+            </button>
+          </div>
+        )}
+
+        {game.phase === 'opening_ceremony' && (
+          <div
+            className="toy-card col center"
+            style={{
+              position: 'sticky',
+              top: 6,
+              zIndex: 25,
+              borderColor: '#FFE98A',
+              background: 'linear-gradient(180deg, #b91c1c, #7f1d1d)',
+              padding: 10,
+              gap: 8,
+            }}
+          >
+            <strong style={{ fontSize: '0.84rem', color: '#FFE98A' }}>
+              {t('🛷 ASSEGNAZIONE REGALI INIZIALI IN CORSO', '🛷 STARTING GIFTS CEREMONY ACTIVE')}
+            </strong>
+            <button
+              type="button"
+              className="toy-btn toy-btn-gold"
+              disabled={busy}
+              style={{ inlineSize: '100%', minBlockSize: 44, fontSize: '0.9rem' }}
+              onClick={() => run(api.masterFinishOpening)}
+            >
+              {t('🏁 POSIZIONA PEDINE SULLA PISTA', '🏁 PLACE PAWNS ON TRACK')}
             </button>
           </div>
         )}
@@ -878,15 +960,31 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     disabled={players.length < 2 || busy}
                     onClick={() => {
                       unlockAudio();
-                      sfx.roundStart();
-                      void run(api.masterStart);
+                      sfx.sleighLaunch();
+                      void run(api.masterStartOpening);
                     }}
                     style={{ inlineSize: '100%' }}
                   >
-                    {t(`🚦 AVVIA PARTITA (${players.length} giocatori)`, `🚦 START GAME (${players.length} players)`)}
+                    {t(`🛷 AVVIA PARTITA · OPENING SLITTA (${players.length} giocatori)`, `🛷 START GAME · SLEIGH OPENING (${players.length} players)`)}
                   </button>
                 </div>
               </>
+            )}
+
+            {/* OPENING: 5s COUNTDOWN & LIVE SLEIGH PUZZLE */}
+            {(game.phase === 'opening_countdown' || game.phase === 'opening_live') && (
+              <OpeningSleighPhase
+                mode={game.phase === 'opening_countdown' ? 'countdown' : 'live'}
+                deadline={game.opening_deadline ?? null}
+                puzzle={snapshot.opening_puzzle ?? null}
+                myOpening={null}
+                submittedCount={snapshot.opening_submitted_count ?? 0}
+                totalPlayers={players.length}
+                isMaster
+                busy={busy}
+                onMasterLaunchNow={() => run(api.masterLaunchOpening)}
+                onMasterCloseNow={() => run(api.masterCloseOpening)}
+              />
             )}
 
             {/* ROUND INTRO — Per-manche response time + ONE TAP starts all consecutive quizzes + mini-game! */}
@@ -1035,7 +1133,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                         ? game.q_opened_at && game.q_deadline
                           ? Math.max(1000, new Date(game.q_deadline).getTime() - new Date(game.q_opened_at).getTime())
                           : roundTimeSec * 1000
-                        : 1000;
+                        : 7000;
                   const secsLeft = Math.ceil(rem / 1000);
                   const pctLeft = Math.max(0, Math.min(100, Math.round((rem / totalMs) * 100)));
                   const isUrgent = game.phase !== 'question_closed' && rem > 0 && secsLeft <= (game.q_kind === 'minigame' ? 8 : 3);
@@ -1043,8 +1141,12 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   return (
                     <div className={`cb-master-countdown ${isUrgent ? 'urgent cb-countdown-urgent' : ''}`}>
                       <div className="row-between">
-                        <span className="cb-master-timer-num">
-                          {game.phase === 'question_closed' ? t('✓ CHIUSA', '✓ CLOSED') : `⏱️ ${secsLeft} s`}
+                        <span className="cb-master-timer-num" style={{ whiteSpace: 'nowrap', fontSize: game.phase === 'question_closed' ? 'clamp(1.25rem, 5.2vw, 1.65rem)' : undefined }}>
+                          {game.phase === 'question_closed'
+                            ? rem > 0 && game.q_kind !== 'shot'
+                              ? t(`✓ ESATTO · ${Math.min(7, secsLeft)} s`, `✓ RESULT · ${Math.min(7, secsLeft)} s`)
+                              : t('✓ CHIUSA', '✓ CLOSED')
+                            : `⏱️ ${secsLeft} s`}
                         </span>
                         <span className="pill" style={{ background: 'rgba(255,255,255,0.14)', color: '#FFE98A', fontSize: '0.8rem' }}>
                           {game.phase === 'question_prep'
@@ -1052,14 +1154,18 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                             : `${t('Risposte:', 'Answers:')} ${answered_count}/${expected}`}
                         </span>
                       </div>
-                      {game.phase !== 'question_closed' && (
+                      {(game.phase !== 'question_closed' || (rem > 0 && game.q_kind !== 'shot')) && (
                         <div className="cb-countdown-bar" role="timer" aria-live="off">
                           <div
                             className={`cb-countdown-fill ${isUrgent ? 'urgent' : pctLeft <= 40 ? 'warn' : ''}`}
                             style={{ inlineSize: `${pctLeft}%` }}
                           />
                           <span className="cb-countdown-label">
-                            {game.phase === 'question_prep' ? t(`Scelta difficoltà: ${secsLeft} s`, `Pick difficulty: ${secsLeft} s`) : t(`${secsLeft} s rimasti`, `${secsLeft} s left`)}
+                            {game.phase === 'question_prep'
+                              ? t(`Scelta difficoltà: ${secsLeft} s`, `Pick difficulty: ${secsLeft} s`)
+                              : game.phase === 'question_closed'
+                                ? t(`Risultato esatto: ${Math.min(7, secsLeft)} s`, `Correct result: ${Math.min(7, secsLeft)} s`)
+                                : t(`${secsLeft} s rimasti`, `${secsLeft} s left`)}
                           </span>
                         </div>
                       )}
@@ -1504,6 +1610,16 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
           isMaster
           onFinish={handlePowerDone}
           onMasterExit={forceClosePower}
+        />
+      )}
+
+      {game.phase === 'opening_ceremony' && (
+        <OpeningSequence
+          results={game.opening_results ?? []}
+          characters={characters}
+          isMaster
+          busy={busy}
+          onMasterContinue={() => run(api.masterFinishOpening)}
         />
       )}
 

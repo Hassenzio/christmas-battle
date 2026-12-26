@@ -17,10 +17,15 @@ export function computeBoardPositions(
   if (players.length === 0) return result;
   const maxPremio = Math.max(0, ...players.map((p) => p.premio));
   const safeTotal = Math.max(1, totalRounds);
-  const leaderTile = Math.min(
-    TOTAL_TILES - 1,
-    Math.max(completedRounds > 0 ? 4 : 0, Math.round((completedRounds / safeTotal) * (TOTAL_TILES - 1))),
-  );
+  const leaderTile =
+    completedRounds > 0
+      ? Math.min(
+          TOTAL_TILES - 1,
+          Math.max(5, Math.round((completedRounds / safeTotal) * (TOTAL_TILES - 1))),
+        )
+      : maxPremio > 0
+        ? Math.min(4, Math.max(1, Math.round(maxPremio)))
+        : 0;
   for (const p of players) {
     if (maxPremio <= 0) {
       result[p.id] = 0;

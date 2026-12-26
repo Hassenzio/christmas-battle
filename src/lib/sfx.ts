@@ -222,6 +222,18 @@ export const sfx = {
     tone(95, 0.42, 'sine', 0.32, 0.02, 28);
   },
   whoosh: () => tone(240, 0.24, 'triangle', 0.2, 0, 960),
+  sleighLaunch: () => {
+    // Festive sleigh bells + rising takeoff whoosh + bright major fanfare
+    tone(1318.5, 0.09, 'sine', 0.2, 0);
+    tone(1567.98, 0.09, 'sine', 0.2, 0.08);
+    tone(1318.5, 0.09, 'sine', 0.2, 0.16);
+    tone(220, 0.42, 'triangle', 0.22, 0.22, 1180);
+    tone(523.25, 0.16, 'triangle', 0.28, 0.42);
+    tone(659.25, 0.16, 'triangle', 0.28, 0.54);
+    tone(783.99, 0.18, 'triangle', 0.3, 0.66);
+    tone(1046.5, 0.52, 'triangle', 0.34, 0.78);
+    tone(1318.5, 0.48, 'sine', 0.22, 0.78);
+  },
   giftReverse: () => {
     // Festive Christmas bell fanfare + magic reverse swoosh
     tone(523.25, 0.12, 'triangle', 0.28, 0);

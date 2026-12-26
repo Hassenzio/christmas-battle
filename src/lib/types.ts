@@ -9,6 +9,9 @@ export type CharacterId =
 
 export type GamePhase =
   | 'lobby'
+  | 'opening_countdown'
+  | 'opening_live'
+  | 'opening_ceremony'
   | 'round_intro'
   | 'topic_pick'
   | 'question_prep'
@@ -49,6 +52,7 @@ export interface Game {
   q_prep_deadline: string | null;
   q_opened_at: string | null;
   q_deadline: string | null;
+  q_closed_deadline?: string | null;
   reveal_kind: 'round' | 'overall' | 'final' | null;
   reveal_step: number;
   reveal_order?: 'bottom_up' | 'top_down';
@@ -81,6 +85,10 @@ export interface Game {
   gift_reverse_targets?: string[];
   gift_reverse_caster_id?: string | null;
   gift_reverse_started_at?: string | null;
+  opening_puzzle_id?: string | null;
+  opening_started_at?: string | null;
+  opening_deadline?: string | null;
+  opening_results?: OpeningResultEntry[] | null;
   slots_per_round?: number;
   total_rounds?: number;
   created_at: string;
@@ -193,6 +201,42 @@ export interface MasterPreview {
   correct: Partial<Record<AnyLevel, number>>;
 }
 
+export interface OpeningTile {
+  idx: number;
+  emoji: string;
+  label_it: string;
+  label_en: string;
+}
+
+export interface OpeningPuzzleView {
+  id: string;
+  emoji: string;
+  title_it: string;
+  title_en: string;
+  prompt_it: string | null;
+  prompt_en: string | null;
+  tiles: OpeningTile[] | null;
+}
+
+export interface OpeningResultEntry {
+  player_id: string;
+  character_id: CharacterId;
+  rank: number;
+  accuracy: number;
+  correct: boolean;
+  elapsed_ms: number;
+  answered: boolean;
+  gifts_awarded: number;
+  tile: number;
+}
+
+export interface MyOpeningSubmission {
+  sequence: number[];
+  accuracy: number;
+  correct: boolean;
+  elapsed_ms: number;
+}
+
 export interface Snapshot {
   server_time: string;
   role: 'master' | 'player' | 'spectator';
@@ -205,6 +249,9 @@ export interface Snapshot {
   events: EventLogItem[];
   answered_count: number;
   chosen_count?: number;
+  opening_puzzle?: OpeningPuzzleView | null;
+  opening_submitted_count?: number;
+  my_opening?: MyOpeningSubmission | null;
   me: MeInfo | null;
   master_preview: MasterPreview | null;
 }

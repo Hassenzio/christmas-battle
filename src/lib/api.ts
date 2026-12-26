@@ -131,6 +131,25 @@ export const api = {
     }),
   masterStart: (masterToken: string) =>
     callMutation<{ ok: boolean }>(fnRef.masterStart, { p_master_token: masterToken }),
+  masterStartOpening: (masterToken: string) =>
+    callMutation<{ ok: boolean; puzzle_id: string }>(fnRef.masterStartOpening, { p_master_token: masterToken }),
+  masterLaunchOpening: (masterToken: string) =>
+    callMutation<{ ok: boolean; duration_sec?: number; already_live?: boolean }>(fnRef.masterLaunchOpening, {
+      p_master_token: masterToken,
+    }),
+  submitOpening: (token: string, sequence: number[]) =>
+    callMutation<{ ok: boolean; accuracy: number; correct: boolean; elapsed_ms: number }>(fnRef.submitOpening, {
+      p_token: token,
+      p_sequence: sequence,
+    }),
+  masterCloseOpening: (masterToken: string) =>
+    callMutation<{ ok: boolean; already_closed?: boolean; results: unknown[] }>(fnRef.masterCloseOpening, {
+      p_master_token: masterToken,
+    }),
+  masterFinishOpening: (masterToken: string) =>
+    callMutation<{ ok: boolean; already_done?: boolean }>(fnRef.masterFinishOpening, {
+      p_master_token: masterToken,
+    }),
   masterSetRoundTime: (masterToken: string, seconds: number) =>
     callMutation<{ ok: boolean; round_time_sec: number }>(fnRef.masterSetRoundTime, {
       p_master_token: masterToken,

@@ -254,7 +254,47 @@ export function Board({
       const xPct = (pt.x / 380) * 100;
       const yPct = (pt.y / 600) * 100;
 
-      if (prevTile === undefined || prevTile === targetTile || reduce) {
+      if (prevTile === undefined && completedRounds === 0 && targetTile > 0 && !reduce) {
+        const startPt0 = trackPoint(0, laneIdx);
+        gsap.set(el, {
+          left: `${(startPt0.x / 380) * 100}%`,
+          top: `${(startPt0.y / 600) * 100}%`,
+          scaleX: 1,
+          scaleY: 1,
+          yPercent: -55,
+        });
+        const steps = Math.min(4, targetTile);
+        const tl = gsap.timeline({ delay: 0.15 + laneIdx * 0.08 });
+        timelines.push(tl);
+        for (let s = 1; s <= steps; s++) {
+          const tile = Math.round((targetTile * s) / steps);
+          const spt = trackPoint(tile, laneIdx);
+          tl.to(el, {
+            scaleX: 1.28,
+            scaleY: 0.75,
+            duration: 0.06,
+            ease: 'power1.in',
+          }).to(el, {
+            left: `${(spt.x / 380) * 100}%`,
+            top: `${(spt.y / 600) * 100}%`,
+            yPercent: -92,
+            scaleX: 0.82,
+            scaleY: 1.26,
+            duration: 0.16,
+            ease: 'power2.out',
+            onStart: () => {
+              if (s === 1) sfx.hop();
+            },
+          }).to(el, {
+            yPercent: -55,
+            scaleX: 1.14,
+            scaleY: 0.88,
+            duration: 0.09,
+            ease: 'bounce.out',
+          });
+        }
+        tl.to(el, { scaleX: 1, scaleY: 1, duration: 0.12 });
+      } else if (prevTile === undefined || prevTile === targetTile || reduce) {
         gsap.set(el, { left: `${xPct}%`, top: `${yPct}%`, scaleX: 1, scaleY: 1, yPercent: -55 });
       } else {
         const diff = targetTile - prevTile;
@@ -694,7 +734,7 @@ export function Board({
           const pickerPlayer = players.find((p) => p.id === topicPick.pickerPlayerId);
           const pickerChar = pickerPlayer ? characters.find((c) => c.id === pickerPlayer.character_id) : undefined;
           const secs = Math.ceil(pickRem / 1000);
-          const pct = Math.max(0, Math.min(100, Math.round((pickRem / 3000) * 100)));
+          const pct = Math.max(0, Math.min(100, Math.round((pickRem / 7000) * 100)));
           const isMg = topicPick.kind === 'minigame';
           return (
             <div
@@ -741,10 +781,10 @@ export function Board({
                         : t(`🎯 ${pickerChar?.short_name ?? 'Winner'} sceglie l'argomento...`, `🎯 ${pickerChar?.short_name ?? 'Winner'} picks topic...`)}
                   </span>
                   <span
-                    className={`pill ${secs <= 1 ? 'cb-countdown-urgent' : ''}`}
+                    className={`pill ${secs <= 2 ? 'cb-countdown-urgent' : ''}`}
                     style={{
-                      background: secs <= 1 ? '#D62839' : '#F4C430',
-                      color: secs <= 1 ? '#fff' : '#0A1428',
+                      background: secs <= 2 ? '#D62839' : '#F4C430',
+                      color: secs <= 2 ? '#fff' : '#0A1428',
                       fontSize: '0.78rem',
                       padding: '2px 8px',
                       flexShrink: 0,
@@ -756,7 +796,7 @@ export function Board({
 
                 <div className="cb-countdown-bar" style={{ blockSize: 10 }}>
                   <div
-                    className={`cb-countdown-fill ${secs <= 1 ? 'urgent' : secs <= 2 ? 'warn' : ''}`}
+                    className={`cb-countdown-fill ${secs <= 2 ? 'urgent' : secs <= 4 ? 'warn' : ''}`}
                     style={{ inlineSize: `${pct}%` }}
                   />
                 </div>

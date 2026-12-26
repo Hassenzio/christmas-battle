@@ -6,6 +6,8 @@ import { GiftReverseSequence } from '../components/GiftReverseSequence';
 import { LevelPicker } from '../components/LevelPicker';
 import { MangaSequence } from '../components/MangaSequence';
 import { MinigameHost } from '../components/minigames/MinigameHost';
+import { OpeningSequence } from '../components/OpeningSequence';
+import { OpeningSleighPhase } from '../components/OpeningSleighPhase';
 import { PowerCard } from '../components/PowerCard';
 import { QuizCard } from '../components/QuizCard';
 import { RevealCeremony } from '../components/RevealCeremony';
@@ -84,7 +86,18 @@ export function PlayerRoute({
     const pKey = `${game.phase}:${game.qkey ?? ''}`;
     if (lastPhaseRef.current && lastPhaseRef.current !== pKey) {
       if (game.phase === 'round_intro') sfx.roundStart();
-      else if (game.phase === 'question_prep') {
+      else if (game.phase === 'opening_countdown') {
+        sfx.questionOpen();
+        setBoardSheetOpen(false);
+        setTab('board');
+      } else if (game.phase === 'opening_live') {
+        sfx.whoosh();
+        setBoardSheetOpen(false);
+        setTab('board');
+      } else if (game.phase === 'opening_ceremony') {
+        setBoardSheetOpen(false);
+        setTab('board');
+      } else if (game.phase === 'question_prep') {
         sfx.questionOpen();
         setBoardSheetOpen(false);
         setTab('board');
@@ -322,6 +335,22 @@ export function PlayerRoute({
     }
   };
 
+  const handleSubmitOpening = async (sequence: number[]) => {
+    if (demoSnapshot || !session || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setBusy(true);
+    try {
+      await api.submitOpening(session.token, sequence);
+      showToast(t('🛷 Sequenza inviata!', '🛷 Sequence submitted!'));
+      await refresh();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : t('Errore invio apertura', 'Opening submit error'));
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
   const handleConfirmGrTargets = async (targets: string[]) => {
     if (demoSnapshot || !session || inFlightRef.current) return;
     inFlightRef.current = true;
@@ -348,7 +377,7 @@ export function PlayerRoute({
     isRound2Plus &&
     myGrTier >= 1 &&
     !game.paused &&
-    !['lobby', 'finished', 'gift_reverse'].includes(game.phase);
+    !['lobby', 'opening_countdown', 'opening_live', 'opening_ceremony', 'finished', 'gift_reverse'].includes(game.phase);
   const grTargets = game.gift_reverse_targets ?? [];
   const grPickingTargets = game.phase === 'gift_reverse' && grTargets.length === 0;
   const grActiveTier = Math.max(1, Math.min(3, Math.floor(game.gift_reverse_tier ?? 1)));
@@ -369,7 +398,30 @@ export function PlayerRoute({
   let centerPulse = false;
   let onCenter = handleOpenBoard;
 
-  if (game.phase === 'question_prep') {
+  if (game.phase === 'opening_countdown') {
+    centerLabel = t('SLITTA PRONTA! 🛷', 'SLEIGH READY! 🛷');
+    centerVariant = 'gold';
+    centerPulse = true;
+    onCenter = () => {
+      setBoardSheetOpen(false);
+      setTab('board');
+    };
+  } else if (game.phase === 'opening_live') {
+    centerLabel = snapshot.my_opening ? t('SEQUENZA DATA ✓', 'SUBMITTED ✓') : t('DECOLLA ORA!', 'LAUNCH NOW!');
+    centerVariant = snapshot.my_opening ? 'dark' : 'red';
+    centerPulse = !snapshot.my_opening;
+    onCenter = () => {
+      setBoardSheetOpen(false);
+      setTab('board');
+    };
+  } else if (game.phase === 'opening_ceremony') {
+    centerLabel = t('REGALI! 🎁', 'GIFTS! 🎁');
+    centerVariant = 'gold';
+    onCenter = () => {
+      setBoardSheetOpen(false);
+      setTab('board');
+    };
+  } else if (game.phase === 'question_prep') {
     centerLabel = me.chosen_level ? t('LIVELLO PRONTO ✓', 'LEVEL READY ✓') : t('SCEGLI LIVELLO', 'PICK LEVEL');
     centerVariant = me.chosen_level ? 'blue' : 'gold';
     centerPulse = !me.chosen_level;
@@ -516,6 +568,20 @@ export function PlayerRoute({
           </div>
         )}
 
+        {/* Opening: 5s Countdown & Sleigh Puzzle */}
+        {(game.phase === 'opening_countdown' || game.phase === 'opening_live') && (
+          <OpeningSleighPhase
+            mode={game.phase === 'opening_countdown' ? 'countdown' : 'live'}
+            deadline={game.opening_deadline ?? null}
+            puzzle={snapshot.opening_puzzle ?? null}
+            myOpening={snapshot.my_opening ?? null}
+            submittedCount={snapshot.opening_submitted_count ?? 0}
+            totalPlayers={players.length}
+            busy={busy}
+            onSubmit={handleSubmitOpening}
+          />
+        )}
+
         {/* Compact Board-first LOBBY */}
         {game.phase === 'lobby' && (
           <div className="col cb-phase-enter" style={{ gap: 8 }}>
@@ -566,6 +632,14 @@ export function PlayerRoute({
               <h2 className="txt-outline-lg" style={{ fontSize: '1.28rem', color: '#FFE98A' }}>
                 {game.stage === 6 ? t('PREMIO RADDOPPIATI (×2)!', 'DOUBLE PRIZE POINTS (×2)!') : t('In posizione ai blocchi!', 'Take your marks!')}
               </h2>
+              {game.completed_rounds === 0 && me.premio > 0 && (
+                <span className="pill" style={{ background: '#2A9D5C', color: '#fff', fontSize: '0.72rem' }}>
+                  {t(
+                    `🛷 Slitta partita! +${me.premio} 🎁 → Parti dalla Casella ${Math.min(4, Math.max(1, me.premio))}!`,
+                    `🛷 Sleigh launched! +${me.premio} 🎁 → Starting at Tile ${Math.min(4, Math.max(1, me.premio))}!`,
+                  )}
+                </span>
+              )}
               {activeBoostId && (
                 <p style={{ fontSize: '0.78rem', color: '#FFE98A', fontWeight: 700 }}>
                   {t(
@@ -810,6 +884,14 @@ export function PlayerRoute({
           quizzesPerRound={quizzesPerRound}
           includeMinigame={game.include_minigame ?? true}
           onClose={() => setRulesOpen(false)}
+        />
+      )}
+
+      {game.phase === 'opening_ceremony' && (
+        <OpeningSequence
+          results={game.opening_results ?? []}
+          characters={characters}
+          myPlayerId={me.id}
         />
       )}
 

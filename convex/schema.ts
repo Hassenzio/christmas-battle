@@ -6,6 +6,9 @@ export default defineSchema({
     code: v.string(),
     phase: v.union(
       v.literal('lobby'),
+      v.literal('opening_countdown'),
+      v.literal('opening_live'),
+      v.literal('opening_ceremony'),
       v.literal('round_intro'),
       v.literal('topic_pick'),
       v.literal('question_prep'),
@@ -28,6 +31,7 @@ export default defineSchema({
     q_prep_deadline: v.union(v.number(), v.null()),
     q_opened_at: v.union(v.number(), v.null()),
     q_deadline: v.union(v.number(), v.null()),
+    q_closed_deadline: v.optional(v.union(v.number(), v.null())),
     q_duration_ms: v.optional(v.number()),
     reveal_kind: v.union(v.literal('round'), v.literal('overall'), v.literal('final'), v.null()),
     reveal_step: v.number(),
@@ -69,6 +73,11 @@ export default defineSchema({
     gift_reverse_caster_id: v.optional(v.union(v.string(), v.null())),
     gift_reverse_started_at: v.optional(v.union(v.number(), v.null())),
     gift_reverse_return_phase: v.optional(v.union(v.string(), v.null())),
+    opening_puzzle_id: v.optional(v.union(v.string(), v.null())),
+    opening_order: v.optional(v.union(v.array(v.number()), v.null())),
+    opening_started_at: v.optional(v.union(v.number(), v.null())),
+    opening_deadline: v.optional(v.union(v.number(), v.null())),
+    opening_results: v.optional(v.any()),
     created_at: v.number(),
     updated_at: v.number(),
     // Campi server-only: MAI restituiti dalle query pubbliche
@@ -206,4 +215,16 @@ export default defineSchema({
     payload: v.any(),
     created_at: v.number(),
   }).index('by_game', ['game_id']),
+
+  opening_submissions: defineTable({
+    game_id: v.id('games'),
+    player_id: v.id('players'),
+    sequence: v.array(v.number()),
+    accuracy: v.number(),
+    correct: v.boolean(),
+    elapsed_ms: v.number(),
+    submitted_at: v.number(),
+  })
+    .index('by_game', ['game_id'])
+    .index('by_game_player', ['game_id', 'player_id']),
 });

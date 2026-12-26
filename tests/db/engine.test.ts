@@ -5,6 +5,7 @@ import schema from '../../convex/schema';
 import * as gameMod from '../../convex/game';
 import { MINIGAME_CATALOG, MINIGAME_TYPES } from '../../convex/minigameCatalog';
 import { QUIZ_BANK } from '../../convex/quizBank';
+import { computeBoardPositions } from '../../src/lib/board';
 
 const modules = {
   '../../convex/game.ts': () => Promise.resolve(gameMod),
@@ -19,6 +20,11 @@ const fn = {
   masterLogin: makeFunctionReference<'mutation'>('game:masterLogin'),
   joinGame: makeFunctionReference<'mutation'>('game:joinGame'),
   masterStart: makeFunctionReference<'mutation'>('game:masterStart'),
+  masterStartOpening: makeFunctionReference<'mutation'>('game:masterStartOpening'),
+  masterLaunchOpening: makeFunctionReference<'mutation'>('game:masterLaunchOpening'),
+  submitOpening: makeFunctionReference<'mutation'>('game:submitOpening'),
+  masterCloseOpening: makeFunctionReference<'mutation'>('game:masterCloseOpening'),
+  masterFinishOpening: makeFunctionReference<'mutation'>('game:masterFinishOpening'),
   masterSetRoundTime: makeFunctionReference<'mutation'>('game:masterSetRoundTime'),
   masterPrepare: makeFunctionReference<'mutation'>('game:masterPrepare'),
   chooseTopic: makeFunctionReference<'mutation'>('game:chooseTopic'),
@@ -922,5 +928,121 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     await t.mutation(fn.masterStart, { p_master_token: master_token });
     const restartedSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     expect(restartedSnap.game.phase).toBe('round_intro');
+  });
+
+  it('v4.4: Opening Slitta (countdown 5s, rompicapo, 3/2/2/1 regali, vantaggio pista) + timer 7s argomento e risultato esatto', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 1,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 2,
+      p_include_final: false,
+      p_include_minigame: false,
+    })) as any;
+
+    const fiveChars = ['giovanni', 'elvira', 'roberto', 'angelo', 'salvatore'] as const;
+    const pl: Record<string, any> = {};
+    for (const c of fiveChars) {
+      pl[c] = await t.mutation(fn.joinGame, { p_code: code, p_character_id: c, p_token: null });
+    }
+
+    // 1) Master avvia opening -> countdown 5s, blocca nuovi join e non svela prompt/tessere ai player
+    const startBefore = Date.now();
+    const startOp = (await t.mutation(fn.masterStartOpening, { p_master_token: master_token })) as any;
+    expect(startOp.ok).toBe(true);
+    const cdSnap = (await t.query(fn.getSnapshot, { game_id, token: pl.giovanni.token })) as any;
+    expect(cdSnap.game.phase).toBe('opening_countdown');
+    const cdMs = new Date(cdSnap.game.opening_deadline).getTime() - startBefore;
+    expect(cdMs).toBeGreaterThanOrEqual(4500);
+    expect(cdMs).toBeLessThanOrEqual(6500);
+    expect(cdSnap.opening_puzzle.tiles).toBeNull();
+    await expect(
+      t.mutation(fn.joinGame, { p_code: code, p_character_id: 'marco', p_token: null }),
+    ).rejects.toThrow(/già iniziata/);
+
+    // 2) Fine countdown -> opening_live con 4 tessere mescolate non banali
+    const launchRes = (await t.mutation(fn.masterLaunchOpening, { p_master_token: master_token })) as any;
+    expect(launchRes.ok).toBe(true);
+    const liveSnap = (await t.query(fn.getSnapshot, { game_id, token: pl.giovanni.token })) as any;
+    expect(liveSnap.game.phase).toBe('opening_live');
+    expect(liveSnap.opening_puzzle.tiles).toHaveLength(4);
+    const tileOrder = liveSnap.opening_puzzle.tiles.map((x: any) => x.idx);
+    expect(tileOrder).not.toEqual([0, 1, 2, 3]);
+
+    // 3) 4 invii (esattezze e tempi diversi) + 1 non risponde (salvatore)
+    // elvira: 4/4 veloce (1.0s) -> 1° (+3)
+    await t.run(async (ctx) => ctx.db.patch(game_id, { opening_started_at: Date.now() - 1000 }));
+    await t.mutation(fn.submitOpening, { p_token: pl.elvira.token, p_sequence: [0, 1, 2, 3] });
+    // giovanni: 4/4 lento (2.5s) -> 2° (+2)
+    await t.run(async (ctx) => ctx.db.patch(game_id, { opening_started_at: Date.now() - 2500 }));
+    await t.mutation(fn.submitOpening, { p_token: pl.giovanni.token, p_sequence: [0, 1, 2, 3] });
+    // roberto: 2/4 (1.5s) -> 3° (+2)
+    await t.run(async (ctx) => ctx.db.patch(game_id, { opening_started_at: Date.now() - 1500 }));
+    await t.mutation(fn.submitOpening, { p_token: pl.roberto.token, p_sequence: [0, 1, 3, 2] });
+    // angelo: 0/4 (1.8s) -> 4° (+1)
+    await t.run(async (ctx) => ctx.db.patch(game_id, { opening_started_at: Date.now() - 1800 }));
+    await t.mutation(fn.submitOpening, { p_token: pl.angelo.token, p_sequence: [3, 2, 1, 0] });
+    // salvatore: non invia -> 5° (+1)
+
+    // 4) Chiudi prova -> opening_ceremony, premi esatti 3 / 2 / 2 / 1 / 1
+    const closedOp = (await t.mutation(fn.masterCloseOpening, { p_master_token: master_token })) as any;
+    expect(closedOp.ok).toBe(true);
+    expect(closedOp.results.map((r: any) => [r.character_id, r.rank, r.gifts_awarded, r.tile])).toEqual([
+      ['elvira', 1, 3, 3],
+      ['giovanni', 2, 2, 2],
+      ['roberto', 3, 2, 2],
+      ['angelo', 4, 1, 1],
+      ['salvatore', 5, 1, 1],
+    ]);
+
+    // 5) Termina cerimonia -> round_intro con posizioni iniziali vantaggiose sulla pista (3, 2, 2, 1, 1)
+    const finOp = (await t.mutation(fn.masterFinishOpening, { p_master_token: master_token })) as any;
+    expect(finOp.ok).toBe(true);
+    const introSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(introSnap.game.phase).toBe('round_intro');
+    expect(introSnap.game.completed_rounds).toBe(0);
+    const positions = computeBoardPositions(introSnap.players, 0, introSnap.game.total_rounds);
+    const posByChar = Object.fromEntries(
+      introSnap.players.map((p: any) => [p.character_id, positions[p.id]]),
+    );
+    expect(posByChar).toEqual({
+      elvira: 3,
+      giovanni: 2,
+      roberto: 2,
+      angelo: 1,
+      salvatore: 1,
+    });
+
+    // 6) Verifica timer 7s per visione risultato esatto (q_closed_deadline) e 7s per scelta argomento (topic_pick_deadline)
+    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+    const ms1 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    await t.mutation(fn.submitAnswer, { p_token: pl.elvira.token, p_choice: ms1.master_preview.correct.basic });
+    const closeBefore = Date.now();
+    await t.mutation(fn.masterClose, { p_master_token: master_token });
+    const closedSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    const closedMs = new Date(closedSnap.game.q_closed_deadline).getTime() - closeBefore;
+    expect(closedMs).toBeGreaterThanOrEqual(6500);
+    expect(closedMs).toBeLessThanOrEqual(8500);
+
+    const pickBefore = Date.now();
+    const prep2 = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    expect(prep2.phase).toBe('topic_pick');
+    const pickSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    const pickMs = new Date(pickSnap.game.topic_pick_deadline).getTime() - pickBefore;
+    expect(pickMs).toBeGreaterThanOrEqual(6500);
+    expect(pickMs).toBeLessThanOrEqual(8500);
+
+    // 7) masterResetGame pulisce opening_submissions e azzera tutti i regali in lobby
+    await t.mutation(fn.masterResetGame, { p_master_token: master_token });
+    const resetSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(resetSnap.game.phase).toBe('lobby');
+    expect(resetSnap.game.opening_results).toBeNull();
+    expect(resetSnap.game.q_closed_deadline).toBeNull();
+    for (const plDoc of resetSnap.players) {
+      expect(plDoc.premio).toBe(0);
+    }
+    const leftSubs = await t.run(async (ctx) => ctx.db.query('opening_submissions').collect());
+    expect(leftSubs).toHaveLength(0);
   });
 });

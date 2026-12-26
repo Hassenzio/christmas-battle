@@ -15,6 +15,9 @@ interface TopHUDProps {
 
 const PHASE_LABEL_IT: Record<Game['phase'], string> = {
   lobby: 'IN ATTESA',
+  opening_countdown: 'SLITTA!',
+  opening_live: 'DECOLLO',
+  opening_ceremony: 'REGALI!',
   round_intro: 'PRONTI',
   topic_pick: 'TEMA!',
   question_prep: 'SCEGLI!',
@@ -31,6 +34,9 @@ const PHASE_LABEL_IT: Record<Game['phase'], string> = {
 
 const PHASE_LABEL_EN: Record<Game['phase'], string> = {
   lobby: 'WAITING',
+  opening_countdown: 'SLEIGH!',
+  opening_live: 'LAUNCH!',
+  opening_ceremony: 'GIFTS!',
   round_intro: 'READY',
   topic_pick: 'TOPIC!',
   question_prep: 'PICK!',
