@@ -92,11 +92,14 @@ export function QuizCard({
       ? '#0096C7'
       : locLevel(level as QuizLevel, lang)?.color ?? '#D62839';
   const levelTextColor = level === 'medium' || question.kind === 'shot' ? '#0A1428' : '#FFFFFF';
-  const showOutcome = closed && myAnswer !== null && myAnswer.correct !== null;
+  const isCorrectAnswer =
+    myAnswer?.correct === true ||
+    (revealedCorrect !== undefined && myAnswer?.choice === revealedCorrect);
+  const showOutcome = closed && myAnswer !== null && (myAnswer.correct !== null || revealedCorrect !== undefined);
 
   return (
     <div className="toy-card col cb-phase-enter" style={{ gap: 12 }}>
-      <Confetti active={Boolean(showOutcome && myAnswer?.correct)} />
+      <Confetti active={Boolean(showOutcome && isCorrectAnswer)} />
       <div className="row-between">
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
           <span
@@ -197,7 +200,7 @@ export function QuizCard({
           let cls = 'quiz-opt';
           if (closed || myAnswer) {
             if (isCorrectOpt) cls += ' correct';
-            else if (showOutcome && isMine && !myAnswer?.correct) cls += ' wrong';
+            else if (showOutcome && isMine && !isCorrectAnswer) cls += ' wrong';
             else if (isMine && !showOutcome) cls += ' selected';
           }
           const disabled = busy || Boolean(myAnswer) || closed || expiredLocal;
@@ -232,7 +235,7 @@ export function QuizCard({
             border: '2.5px solid #0A1428',
             background: !showOutcome
               ? 'linear-gradient(180deg, #1d6fd6, #11438f)'
-              : myAnswer.correct
+              : isCorrectAnswer
                 ? 'linear-gradient(180deg, #42c97d, #1e5631)'
                 : 'linear-gradient(180deg, #ff5a69, #931624)',
             fontWeight: 700,
@@ -242,7 +245,7 @@ export function QuizCard({
             <span>
               ✓ {t('Risposta registrata!', 'Answer locked in!')} ({(myAnswer.elapsed_ms / 1000).toFixed(2)} s) — {t('Attendi la chiusura...', 'Waiting to close...')}
             </span>
-          ) : myAnswer.correct ? (
+          ) : isCorrectAnswer ? (
             <span>
               🎉 {t('ESATTO!', 'CORRECT!')} {(myAnswer.elapsed_ms / 1000).toFixed(2)} s
               {question.kind === 'normal'

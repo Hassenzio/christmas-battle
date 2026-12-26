@@ -598,6 +598,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
 
     const r1 = (await t.mutation(fn.submitMinigame, { p_token: p1.token, p_solved: true })) as any;
     expect(r1.solved).toBe(true);
+    // Verifica immediata mentre question_live: l'esito del mini-game NON viene mascherato a null/false!
+    const sMgLive = (await t.query(fn.getSnapshot, { game_id, token: p1.token })) as any;
+    expect(sMgLive.me.answer.correct).toBe(true);
+    expect(sMgLive.me.answer.minidoni).toBeGreaterThan(0);
     await t.mutation(fn.submitMinigame, { p_token: p2.token, p_solved: false });
     await t.mutation(fn.masterClose, { p_master_token: master_token });
 

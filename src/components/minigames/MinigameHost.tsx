@@ -218,11 +218,13 @@ export function MinigameHost({
     : null;
   const [rem, setRem] = useState(() => remainingMs(effectiveDeadlineIso));
   const [demoDone, setDemoDone] = useState(false);
+  const [localSolved, setLocalSolved] = useState<boolean | null>(null);
   const submittedRef = useRef(false);
   const lastSecRef = useRef(99);
 
   useEffect(() => {
     setDemoDone(false);
+    setLocalSolved(null);
   }, [minigameId]);
 
   const finishDemo = useCallback(() => setDemoDone(true), []);
@@ -235,6 +237,7 @@ export function MinigameHost({
     (solved: boolean) => {
       if (submittedRef.current || closed) return;
       submittedRef.current = true;
+      setLocalSolved(solved);
       if (solved) {
         sfx.correct();
         haptics.win();
@@ -273,7 +276,9 @@ export function MinigameHost({
   const pct = Math.max(0, Math.min(1, rem / Math.max(1, allowedMs)));
   const secsDisplay = Math.ceil(rem / 1000);
   const disabled = busy || Boolean(myAnswer) || closed;
-  const solved = Boolean(myAnswer?.correct);
+  const solved = myAnswer
+    ? myAnswer.correct === true || (myAnswer.correct === null && myAnswer.choice === 1)
+    : localSolved === true;
 
   return (
     <div className="toy-card col cb-phase-enter" style={{ gap: 10 }}>

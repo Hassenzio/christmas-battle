@@ -626,8 +626,9 @@ export const getSnapshot = queryGeneric({
     rawEvents.sort((a, b) => b.created_at - a.created_at || b._creationTime - a._creationTime);
     const recentEvents = rawEvents.slice(0, 30);
 
-    // FIX A1: nasconde correct e minidoni mentre la domanda è ancora aperta!
-    const revealAnswerOutcome = game.phase !== 'question_live';
+    // FIX A1: nasconde correct e minidoni per i quiz normal/shot mentre sono aperti;
+    // per i mini-game ogni giocatore gioca in autonomia, quindi vede subito il proprio esito!
+    const revealAnswerOutcome = game.phase !== 'question_live' || game.q_kind === 'minigame';
 
     return {
       server_time: new Date(now).toISOString(),
