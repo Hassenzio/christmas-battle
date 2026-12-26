@@ -53,10 +53,13 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
   const stage = locStage(game.stage, lang);
   const PHASE_LABEL = lang === 'en' ? PHASE_LABEL_EN : PHASE_LABEL_IT;
   const threshold = Math.max(6, game.mana_threshold ?? 10);
-  const grThreshold = Math.max(3, game.gift_reverse_threshold ?? 6);
+  const grT1 = Math.max(2, game.gift_reverse_threshold ?? 4);
+  const grT2 = Math.max(grT1 + 1, game.gift_reverse_t2 ?? Math.max(grT1 + 1, 8));
+  const grT3 = Math.max(grT2 + 1, game.gift_reverse_t3 ?? Math.max(grT2 + 1, 12));
   const grVal = me.gift_reverse ?? 0;
-  const grPct = Math.min(100, (grVal / grThreshold) * 100);
-  const grReady = grVal >= grThreshold;
+  const grPct = Math.min(100, (grVal / grT3) * 100);
+  const grTier = grVal >= grT3 ? 3 : grVal >= grT2 ? 2 : grVal >= grT1 ? 1 : 0;
+  const grReady = grTier >= 1;
   const manaPct = Math.min(100, (me.mana / threshold) * 100);
   const manaCharged = me.mana >= threshold;
   const manaReady = me.mana >= threshold;
@@ -127,10 +130,10 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
             <span aria-hidden="true">🎁</span>
             <strong>{me.premio}</strong>
           </span>
-          <span key={`mi-${popKey.mini}`} className={`hud-counter ${popKey.mini > 0 ? 'hud-pop' : ''}`} style={{ color: grReady ? '#FFE98A' : undefined }} title="GIFT REVERSE">
+          <span key={`mi-${popKey.mini}`} className={`hud-counter ${popKey.mini > 0 ? 'hud-pop' : ''}`} style={{ color: grReady ? '#FFE98A' : undefined }} title={`GIFT REVERSE (${grT1}/${grT2}/${grT3})`}>
             <span aria-hidden="true">🔄</span>
             <strong>{Number(grVal).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')}</strong>
-            <span style={{ fontSize: '0.62rem', opacity: 0.78 }}>/{grThreshold}</span>
+            <span style={{ fontSize: '0.6rem', opacity: 0.85 }}>/{grT3}{grTier > 0 ? ` S${grTier}` : ''}</span>
           </span>
           <span
             key={`ma-${popKey.mana}`}
@@ -152,21 +155,48 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
           </div>
           <div
             className={`mana-bar ${grReady ? 'ready' : ''}`}
-            style={{ flex: 1 }}
+            style={{ flex: 1, position: 'relative' }}
             role="progressbar"
-            aria-valuenow={Math.min(grThreshold, grVal)}
+            aria-valuenow={Math.min(grT3, grVal)}
             aria-valuemin={0}
-            aria-valuemax={grThreshold}
-            aria-label={`GIFT REVERSE (${grThreshold})`}
-            title={`GIFT REVERSE ${grVal}/${grThreshold}`}
+            aria-valuemax={grT3}
+            aria-label={`GIFT REVERSE (${grT1}/${grT2}/${grT3})`}
+            title={`GIFT REVERSE ${grVal} — ${grT1} / ${grT2} / ${grT3}`}
           >
             <div
               className="mana-bar-fill"
               style={{
                 inlineSize: `${grPct}%`,
                 background: grReady
-                  ? 'linear-gradient(90deg, #ff5a69, #FFE98A, #ff5a69)'
+                  ? 'linear-gradient(90deg, #ff5a69, #FFE98A, #42c97d)'
                   : 'linear-gradient(90deg, #2A9D5C, #FFE98A)',
+              }}
+            />
+            {/* Milestone ticks for Tier 1 & Tier 2 */}
+            <span
+              data-gr-tick="1"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                left: `${(grT1 / grT3) * 100}%`,
+                inlineSize: 2,
+                background: grTier >= 1 ? '#42c97d' : '#FFE98A',
+                boxShadow: '0 0 2px #0A1428',
+              }}
+            />
+            <span
+              data-gr-tick="2"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                left: `${(grT2 / grT3) * 100}%`,
+                inlineSize: 2,
+                background: grTier >= 2 ? '#42c97d' : '#FFE98A',
+                boxShadow: '0 0 2px #0A1428',
               }}
             />
           </div>

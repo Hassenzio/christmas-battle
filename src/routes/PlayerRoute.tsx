@@ -322,13 +322,37 @@ export function PlayerRoute({
     }
   };
 
-  const giftReverseThreshold = game.gift_reverse_threshold ?? 6;
+  const handleConfirmGrTargets = async (targets: string[]) => {
+    if (demoSnapshot || !session || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setBusy(true);
+    try {
+      await api.confirmGiftReverseTargets(session.token, targets);
+      sfx.giftReverse();
+      await refresh();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : t('Errore selezione scambio', 'Swap selection error'));
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const giftReverseT1 = game.gift_reverse_threshold ?? 4;
+  const giftReverseT2 = Math.max(giftReverseT1 + 1, game.gift_reverse_t2 ?? Math.max(giftReverseT1 + 1, 8));
+  const giftReverseT3 = Math.max(giftReverseT2 + 1, game.gift_reverse_t3 ?? Math.max(giftReverseT2 + 1, 12));
+  const myGrVal = me.gift_reverse ?? 0;
+  const myGrTier = myGrVal >= giftReverseT3 ? 3 : myGrVal >= giftReverseT2 ? 2 : myGrVal >= giftReverseT1 ? 1 : 0;
   const isRound2Plus = game.completed_rounds >= 1 || game.stage > 1 || game.round >= 2;
   const canLaunchGiftReverse =
     isRound2Plus &&
-    (me.gift_reverse ?? 0) >= giftReverseThreshold &&
+    myGrTier >= 1 &&
     !game.paused &&
     !['lobby', 'finished', 'gift_reverse'].includes(game.phase);
+  const grTargets = game.gift_reverse_targets ?? [];
+  const grPickingTargets = game.phase === 'gift_reverse' && grTargets.length === 0;
+  const grActiveTier = Math.max(1, Math.min(3, Math.floor(game.gift_reverse_tier ?? 1)));
+  const grRequiredCount = Math.min(grActiveTier, Math.max(1, players.length - 1));
 
   // Bottom HUD contextual center button — giocatore può lanciare il potere liberamente a manche ferma!
   const manaThreshold = game.mana_threshold ?? 10;
@@ -437,8 +461,35 @@ export function PlayerRoute({
               boxShadow: '0 0 18px rgba(255,215,0,0.65), 0 4px 0 #0A1428',
             }}
           >
-            {t('🎁 LANCIA GIFT REVERSE! (AZZERI TUTTI)', '🎁 LAUNCH GIFT REVERSE! (RESET ALL)')}
+            {t(
+              `🎁 LANCIA GIFT REVERSE! (Soglia ${myGrTier} · ${myGrTier} ${myGrTier === 1 ? 'regalo' : 'regali'})`,
+              `🎁 LAUNCH GIFT REVERSE! (Tier ${myGrTier} · ${myGrTier} ${myGrTier === 1 ? 'gift' : 'gifts'})`,
+            )}
           </button>
+        )}
+
+        {/* GIFT REVERSE Phase 1: On-track player swap selection */}
+        {grPickingTargets && (
+          <div className="col cb-phase-enter" style={{ gap: 8 }}>
+            <Board
+              players={players}
+              characters={characters}
+              completedRounds={game.completed_rounds}
+              totalRounds={totalRounds}
+              myPlayerId={me.id}
+              boostPlayerId={activeBoostId}
+              currentStage={game.stage}
+              pulseMeKey={pulseMeKey}
+              giftReversePick={{
+                casterId: game.gift_reverse_caster_id ?? null,
+                tier: grActiveTier,
+                requiredCount: grRequiredCount,
+                isMeCaster: game.gift_reverse_caster_id === me.id,
+                onConfirm: handleConfirmGrTargets,
+                busy,
+              }}
+            />
+          </div>
         )}
 
         {/* Central Track Winner Topic / Mini-Game Picker (3 seconds) */}
@@ -751,7 +802,9 @@ export function PlayerRoute({
         <RulesGuide
           characters={characters}
           manaThreshold={manaThreshold}
-          giftReverseThreshold={giftReverseThreshold}
+          giftReverseThreshold={giftReverseT1}
+          giftReverseT2={giftReverseT2}
+          giftReverseT3={giftReverseT3}
           roundTimeSec={game.round_time_sec ?? 10}
           quizzesPerRound={quizzesPerRound}
           includeMinigame={game.include_minigame ?? true}
@@ -759,9 +812,11 @@ export function PlayerRoute({
         />
       )}
 
-      {game.phase === 'gift_reverse' && (
+      {game.phase === 'gift_reverse' && !grPickingTargets && (
         <GiftReverseSequence
           casterId={game.gift_reverse_caster_id}
+          tier={grActiveTier}
+          targetIds={grTargets}
           players={players}
           characters={characters}
         />

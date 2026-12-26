@@ -7,6 +7,8 @@ import type { Character, Player } from '../lib/types';
 
 interface GiftReverseSequenceProps {
   casterId: string | null | undefined;
+  tier?: number | null;
+  targetIds?: string[];
   players: Player[];
   characters: Character[];
   isMaster?: boolean;
@@ -25,6 +27,8 @@ const FLAKES = Array.from({ length: 18 }, (_, i) => ({
 
 export function GiftReverseSequence({
   casterId,
+  tier = 1,
+  targetIds = [],
   players,
   characters,
   isMaster = false,
@@ -191,7 +195,7 @@ export function GiftReverseSequence({
         </span>
       </div>
 
-      {/* Reset notice */}
+      {/* Reset notice + Chosen Swap Pairs */}
       <div
         className="toy-card center col"
         style={{
@@ -200,12 +204,48 @@ export function GiftReverseSequence({
           maxInlineSize: 356,
           inlineSize: '100%',
           padding: '10px 12px',
-          gap: 4,
+          gap: 6,
           background: 'rgba(10,20,40,0.9)',
           borderColor: '#FFE98A',
         }}
       >
-        <strong style={{ color: '#ff9aa2', fontSize: '0.86rem' }}>
+        {targetIds.length > 0 && (
+          <div className="col" style={{ gap: 4, inlineSize: '100%' }}>
+            <span className="pill" style={{ background: '#2A9D5C', color: '#fff', alignSelf: 'center', fontSize: '0.68rem' }}>
+              {t(`SCAMBIO SOGLIA ${tier ?? targetIds.length} (1 regalo a testa)`, `TIER ${tier ?? targetIds.length} SWAP (1 gift each)`)}
+            </span>
+            <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
+              {targetIds.map((tid) => {
+                const tp = players.find((p) => p.id === tid);
+                const tch = tp ? characters.find((c) => c.id === tp.character_id) : null;
+                if (!tch) return null;
+                return (
+                  <div
+                    key={tid}
+                    className="row"
+                    style={{
+                      gap: 5,
+                      background: 'rgba(42,157,92,0.22)',
+                      border: '2px solid #42c97d',
+                      borderRadius: 99,
+                      padding: '3px 10px 3px 4px',
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
+                    }}
+                  >
+                    <img
+                      src={portraitUrl(tch.id)}
+                      alt={tch.short_name}
+                      style={{ inlineSize: 26, blockSize: 26, borderRadius: '50%', background: tch.color }}
+                    />
+                    <span>⇄ {tch.short_name}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <strong style={{ color: '#ff9aa2', fontSize: '0.84rem' }}>
           🔄 {t('Tutti i punti GIFT REVERSE azzerati!', 'All GIFT REVERSE points reset to 0!')}
         </strong>
         <span className="muted" style={{ fontSize: '0.76rem' }}>

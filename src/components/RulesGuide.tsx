@@ -9,6 +9,8 @@ interface RulesGuideProps {
   characters: Character[];
   manaThreshold?: number;
   giftReverseThreshold?: number;
+  giftReverseT2?: number;
+  giftReverseT3?: number;
   roundTimeSec?: number;
   quizzesPerRound?: number;
   includeMinigame?: boolean;
@@ -42,7 +44,9 @@ const MINIGAME_LIST_EN = [
 export function RulesGuide({
   characters,
   manaThreshold = 10,
-  giftReverseThreshold = 6,
+  giftReverseThreshold = 4,
+  giftReverseT2 = 8,
+  giftReverseT3 = 12,
   roundTimeSec = 10,
   quizzesPerRound = 5,
   includeMinigame = true,
@@ -157,8 +161,8 @@ export function RulesGuide({
                 </ul>
                 <p className="muted" style={{ fontSize: '0.76rem', marginTop: 4 }}>
                   {lang === 'en'
-                    ? `Fill your GIFT REVERSE bar to ${giftReverseThreshold} points: starting from Round 2, launch it at ANY moment to trigger Santa's gift swap! The whole game freezes until the Host resumes, and everyone's GIFT REVERSE points reset to 0.`
-                    : `Riempi la barra GIFT REVERSE fino a ${giftReverseThreshold} punti: dalla 2ª manche puoi lanciarlo IN QUALSIASI MOMENTO per far partire lo scambio regali di Babbo Natale! Il gioco si congela finché il Master riavvia e i punti GIFT REVERSE di tutti si azzerano.`}
+                    ? `Starting from Round 2, trigger GIFT REVERSE whenever you reach a milestone on your bar (Tier 1: ${giftReverseThreshold} = swap 1 gift · Tier 2: ${giftReverseT2} = swap with 2 players · Tier 3: ${giftReverseT3} = swap with 3 players, 1 gift each). You pick targets directly on the track; the game freezes until the Host resumes and everyone resets to 0.`
+                    : `Dalla 2ª manche puoi lanciare GIFT REVERSE raggiungendo una delle 3 tappe della barra (1ª soglia ${giftReverseThreshold}: scambi 1 regalo · 2ª soglia ${giftReverseT2}: 2 regali con 2 giocatori diversi · 3ª soglia ${giftReverseT3}: 3 regali con 3 giocatori diversi, 1 a testa). La scelta avviene direttamente sulla pista; il gioco resta congelato finché il Master riavvia e tutti ripartono da 0.`}
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>

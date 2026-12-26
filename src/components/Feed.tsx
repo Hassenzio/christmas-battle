@@ -84,9 +84,18 @@ function describeEvent(ev: EventLogItem, chars: Character[], lang: Lang): { icon
       return {
         icon: '🎁',
         text: en
-          ? `${cname(p.character_id)} launched GIFT REVERSE! Game frozen & all bars reset!`
-          : `${cname(p.character_id)} ha lanciato GIFT REVERSE! Gioco congelato e barre azzerate!`,
+          ? `${cname(p.character_id)} launched GIFT REVERSE (Tier ${String(p.tier ?? 1)})! Game frozen & all bars reset!`
+          : `${cname(p.character_id)} ha lanciato GIFT REVERSE (Soglia ${String(p.tier ?? 1)})! Gioco congelato e barre azzerate!`,
       };
+    case 'gift_reverse_targets_chosen': {
+      const targets = Array.isArray(p.target_characters) ? p.target_characters.map(cname).join(', ') : '';
+      return {
+        icon: '⇄',
+        text: en
+          ? `${cname(p.caster_character)} swaps 1 gift each with: ${targets}!`
+          : `${cname(p.caster_character)} scambia 1 regalo a testa con: ${targets}!`,
+      };
+    }
     case 'gift_reverse_resumed':
       return {
         icon: '▶️',

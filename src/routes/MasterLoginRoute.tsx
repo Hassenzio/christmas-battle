@@ -20,7 +20,9 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
   const [quizzes, setQuizzes] = useState(5);
   const [includeFinal, setIncludeFinal] = useState(true);
   const [manaThreshold, setManaThreshold] = useState(10);
-  const [giftReverseThreshold, setGiftReverseThreshold] = useState(6);
+  const [giftReverseThreshold, setGiftReverseThreshold] = useState(4);
+  const [giftReverseT2, setGiftReverseT2] = useState(8);
+  const [giftReverseT3, setGiftReverseT3] = useState(12);
   const [roundTimeSec, setRoundTimeSec] = useState(10);
   const [includeMinigame, setIncludeMinigame] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -47,6 +49,8 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               roundTimeSec,
               includeMinigame,
               giftReverseThreshold,
+              giftReverseT2,
+              giftReverseT3,
             })
           : await api.masterLogin(code, pin);
       sessionStore.setMaster({
@@ -181,15 +185,35 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
                 </div>
               </div>
 
-              <div className="stepper-row">
+              <div className="stepper-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{t('🎁 Soglia GIFT REVERSE', '🎁 GIFT REVERSE Threshold')}</div>
-                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Da 3 a 30 (attivabile dalla 2ª manche)', '3 to 30 (active from Round 2)')}</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{t('🎁 Soglie GIFT REVERSE (3 tappe)', '🎁 GIFT REVERSE Tiers (3 milestones)')}</div>
+                  <div className="muted" style={{ fontSize: '0.68rem' }}>{t('1 regalo · 2 regali · 3 regali (dalla 2ª manche)', '1 gift · 2 gifts · 3 gifts (from Round 2)')}</div>
                 </div>
-                <div className="stepper-ctrl">
-                  <button type="button" className="stepper-btn" disabled={giftReverseThreshold <= 3} onClick={() => setGiftReverseThreshold((g) => Math.max(3, g - 1))} aria-label={t('Riduci soglia GIFT REVERSE', 'Decrease GIFT REVERSE threshold')}>−</button>
-                  <strong className="txt-outline" style={{ minInlineSize: 28, textAlign: 'center', fontSize: '1.15rem', color: '#FFE98A' }}>{giftReverseThreshold}</strong>
-                  <button type="button" className="stepper-btn" disabled={giftReverseThreshold >= 30} onClick={() => setGiftReverseThreshold((g) => Math.min(30, g + 1))} aria-label={t('Aumenta soglia GIFT REVERSE', 'Increase GIFT REVERSE threshold')}>+</button>
+                <div className="grid-3" style={{ gap: 6 }}>
+                  {([
+                    ['S1', giftReverseThreshold, (v: number) => {
+                      const n = Math.max(2, Math.min(30, v));
+                      setGiftReverseThreshold(n);
+                      if (giftReverseT2 <= n) setGiftReverseT2(n + 1);
+                      if (giftReverseT3 <= Math.max(giftReverseT2, n + 1)) setGiftReverseT3(Math.max(giftReverseT2, n + 1) + 1);
+                    }],
+                    ['S2', giftReverseT2, (v: number) => {
+                      const n = Math.max(giftReverseThreshold + 1, Math.min(35, v));
+                      setGiftReverseT2(n);
+                      if (giftReverseT3 <= n) setGiftReverseT3(n + 1);
+                    }],
+                    ['S3', giftReverseT3, (v: number) => setGiftReverseT3(Math.max(giftReverseT2 + 1, Math.min(40, v)))],
+                  ] as const).map(([lbl, val, setVal]) => (
+                    <div key={lbl} className="col center" style={{ gap: 3, background: 'rgba(6,15,34,0.65)', borderRadius: 10, padding: '5px 4px' }}>
+                      <span style={{ fontSize: '0.66rem', fontWeight: 800, color: '#FFE98A' }}>{lbl}</span>
+                      <div className="row" style={{ gap: 3, alignItems: 'center' }}>
+                        <button type="button" className="stepper-btn" style={{ inlineSize: 28, blockSize: 28, minInlineSize: 28, minBlockSize: 28, fontSize: '0.9rem' }} onClick={() => setVal(val - 1)} aria-label={t(`Riduci ${lbl}`, `Decrease ${lbl}`)}>−</button>
+                        <strong style={{ minInlineSize: 18, textAlign: 'center', fontSize: '0.9rem', color: '#fff' }}>{val}</strong>
+                        <button type="button" className="stepper-btn" style={{ inlineSize: 28, blockSize: 28, minInlineSize: 28, minBlockSize: 28, fontSize: '0.9rem' }} onClick={() => setVal(val + 1)} aria-label={t(`Aumenta ${lbl}`, `Increase ${lbl}`)}>+</button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { computeBoardPositions, lanePathD, TOTAL_ROUNDS, TOTAL_TILES, trackPoint } from '../lib/board';
 import { remainingMs } from '../lib/clock';
-import { portraitUrl, STAGES, THEME_META } from '../lib/constants';
+import { assetUrl, portraitUrl, STAGES, THEME_META } from '../lib/constants';
 import { haptics } from '../lib/haptics';
 import { locStage, locTheme, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
@@ -14,6 +14,15 @@ export interface TopicPickConfig {
   deadline: string | null;
   isMePicker: boolean;
   onPick?: (key: string) => void;
+  busy?: boolean;
+}
+
+export interface GiftReversePickConfig {
+  casterId: string | null;
+  tier: number;
+  requiredCount: number;
+  isMeCaster: boolean;
+  onConfirm?: (targets: string[]) => void;
   busy?: boolean;
 }
 
@@ -48,6 +57,7 @@ interface BoardProps {
   pulseMeKey?: number;
   onClose?: () => void;
   topicPick?: TopicPickConfig | null;
+  giftReversePick?: GiftReversePickConfig | null;
 }
 
 const LANE_COLORS = ['#FF4D5A', '#D08CFF', '#4E73FF', '#00C4A7', '#00B4F0', '#FFA01C', '#34D399'];
@@ -133,6 +143,7 @@ export function Board({
   pulseMeKey = 0,
   onClose,
   topicPick = null,
+  giftReversePick = null,
 }: BoardProps) {
   const positions = useMemo(
     () => computeBoardPositions(players, completedRounds, totalRounds),
@@ -140,6 +151,23 @@ export function Board({
   );
   const { lang, t } = useLang();
   const [pickRem, setPickRem] = useState(0);
+  const [selectedGrTargets, setSelectedGrTargets] = useState<string[]>([]);
+  useEffect(() => {
+    setSelectedGrTargets([]);
+  }, [giftReversePick?.casterId, giftReversePick?.tier]);
+
+  const toggleGrTarget = (pid: string) => {
+    if (!giftReversePick?.isMeCaster || giftReversePick.busy) return;
+    haptics.light();
+    sfx.tap();
+    setSelectedGrTargets((prev) => {
+      if (prev.includes(pid)) return prev.filter((id) => id !== pid);
+      if (prev.length >= giftReversePick.requiredCount) {
+        return [...prev.slice(1), pid];
+      }
+      return [...prev, pid];
+    });
+  };
   useEffect(() => {
     if (!topicPick?.deadline) {
       setPickRem(0);
@@ -183,6 +211,29 @@ export function Board({
   );
 
   const startPt = useMemo(() => trackPoint(0, 3), []);
+
+  // 24 twinkling Christmas fairy-light bulbs evenly distributed around the raised outer curb
+  const fairyBulbs = useMemo(() => {
+    const colors = ['#FFE98A', '#FF4D5A', '#42C97D', '#7BDFF2'];
+    return Array.from({ length: 24 }, (_, idx) => {
+      const tile = (idx / 24) * TOTAL_TILES;
+      const pt = trackPoint(tile, 6.95);
+      return { idx, x: pt.x, y: pt.y, color: colors[idx % colors.length] };
+    });
+  }, []);
+
+  // 8 subtle drifting snowflakes inside the stadium diorama
+  const boardFlakes = useMemo(
+    () =>
+      Array.from({ length: 8 }, (_, i) => ({
+        i,
+        left: `${(i * 13 + 7) % 94}%`,
+        delay: `${(i * 0.7) % 4}s`,
+        dur: `${5.5 + (i % 3) * 1.4}s`,
+        size: i % 2 === 0 ? 11 : 8,
+      })),
+    [],
+  );
 
   // Animate pawn hops with elastic squash & stretch whenever tile position changes
   useEffect(() => {
@@ -297,37 +348,82 @@ export function Board({
       </div>
 
       <div className="board-svg-stage" style={{ aspectRatio: '380 / 540' }}>
-        <svg viewBox="0 0 380 540" style={{ inlineSize: '100%', blockSize: '100%' }} aria-hidden="true">
+        {/* Rich 3D Miniature Christmas Stadium Diorama Backdrop */}
+        <img
+          src={assetUrl('board-3d-stadium.webp')}
+          alt=""
+          className="board-diorama-bg"
+          aria-hidden="true"
+        />
+        <div className="board-diorama-vignette" aria-hidden="true" />
+
+        <svg viewBox="0 0 380 540" style={{ position: 'relative', zIndex: 2, inlineSize: '100%', blockSize: '100%' }} aria-hidden="true">
           <defs>
-            <radialGradient id="cb-field-grad" cx="50%" cy="48%" r="55%">
-              <stop offset="0%" stopColor="#2f9e5d" />
-              <stop offset="68%" stopColor="#165734" />
-              <stop offset="100%" stopColor="#0b2e1d" />
+            <radialGradient id="cb-field-grad" cx="50%" cy="46%" r="58%">
+              <stop offset="0%" stopColor="rgba(47,158,93,0.42)" />
+              <stop offset="65%" stopColor="rgba(16,66,40,0.68)" />
+              <stop offset="100%" stopColor="rgba(6,24,18,0.88)" />
+            </radialGradient>
+            <linearGradient id="cb-rim-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FFF4B8" />
+              <stop offset="50%" stopColor="#F4C430" />
+              <stop offset="100%" stopColor="#A66B00" />
+            </linearGradient>
+            <linearGradient id="cb-curb-snow" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="60%" stopColor="#DCEEFF" />
+              <stop offset="100%" stopColor="#8DB3D9" />
+            </linearGradient>
+            <linearGradient id="cb-track-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+              <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="100%" stopColor="#000000" stopOpacity="0.2" />
+            </linearGradient>
+            <radialGradient id="cb-dome-gloss" cx="32%" cy="24%" r="60%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
             </radialGradient>
             <filter id="cb-track-shadow">
-              <feDropShadow dx="0" dy="5" stdDeviation="5" floodColor="#040a18" floodOpacity="0.72" />
+              <feDropShadow dx="0" dy="9" stdDeviation="6" floodColor="#020812" floodOpacity="0.82" />
+            </filter>
+            <filter id="cb-medallion-shadow">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#020812" floodOpacity="0.75" />
+            </filter>
+            <filter id="cb-bulb-glow">
+              <feGaussianBlur stdDeviation="2.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
             </filter>
           </defs>
 
-          {/* Brighter outer snowy glow ring */}
-          <path d={lanePathD(6.65, 96)} fill="none" stroke="#e9f7ff" strokeWidth="18" opacity="0.34" />
+          {/* 3D Extruded Tabletop Base Wall (depth under the raised track!) */}
+          <g transform="translate(0, 9)">
+            <path d={lanePathD(3, 96)} fill="none" stroke="#060f1f" strokeWidth="112" opacity="0.92" />
+            <path d={lanePathD(3, 96)} fill="none" stroke="#5a0d1b" strokeWidth="104" />
+          </g>
 
-          {/* Bold vivid track base */}
-          <path d={lanePathD(3, 96)} fill="none" stroke="#081224" strokeWidth="108" filter="url(#cb-track-shadow)" />
-          <path d={lanePathD(3, 96)} fill="none" stroke="#b02236" strokeWidth="96" />
+          {/* Snow-frosted outer raised curb */}
+          <path d={lanePathD(3, 96)} fill="none" stroke="url(#cb-curb-snow)" strokeWidth="112" filter="url(#cb-track-shadow)" />
+          <path d={lanePathD(3, 96)} fill="none" stroke="#0A1428" strokeWidth="103" />
 
-          {/* Inner snowy field */}
-          <ellipse cx="190" cy="272" rx="79" ry="152" fill="url(#cb-field-grad)" stroke="#ffffff" strokeWidth="4.5" />
+          {/* Bold 3D track base */}
+          <path d={lanePathD(3, 96)} fill="none" stroke="#8E1928" strokeWidth="96" />
 
-          {/* 7 High-visibility Athletics Lanes */}
+          {/* Recessed dark-emerald winter stadium infield with golden trim */}
+          <ellipse cx="190" cy="272" rx="79" ry="152" fill="url(#cb-field-grad)" stroke="url(#cb-rim-gold)" strokeWidth="5.5" />
+          <ellipse cx="190" cy="272" rx="72" ry="145" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="1.5" strokeDasharray="5 5" />
+
+          {/* 7 Glossy Athletics Lanes */}
           {lanePaths.map((d, i) => (
             <path
               key={i}
               d={d}
               fill="none"
               stroke={LANE_COLORS[i]}
-              strokeWidth="10.6"
-              opacity="0.88"
+              strokeWidth="10.8"
+              opacity="0.9"
             />
           ))}
           {lanePaths.map((d, i) => (
@@ -335,13 +431,16 @@ export function Board({
               key={`line-${i}`}
               d={d}
               fill="none"
-              stroke="rgba(255,255,255,0.62)"
+              stroke="rgba(255,255,255,0.68)"
               strokeWidth="1.2"
               strokeDasharray="6 6"
             />
           ))}
 
-          {/* Monopoly-style tile ticks across track */}
+          {/* Metallic specular sheen across top of the 3D track */}
+          <path d={lanePathD(3, 96)} fill="none" stroke="url(#cb-track-sheen)" strokeWidth="94" style={{ mixBlendMode: 'screen' }} />
+
+          {/* Gold-beveled Monopoly tile dividers across track */}
           {tileTicks.map((t) => (
             <line
               key={t.i}
@@ -349,75 +448,132 @@ export function Board({
               y1={t.y1}
               x2={t.x2}
               y2={t.y2}
-              stroke={t.major ? '#FFE98A' : 'rgba(255,255,255,0.48)'}
-              strokeWidth={t.major ? 4.5 : 1.2}
+              stroke={t.major ? 'url(#cb-rim-gold)' : 'rgba(255,255,255,0.46)'}
+              strokeWidth={t.major ? 5.2 : 1.2}
+              strokeLinecap="round"
             />
           ))}
 
-          {/* Glowing start / finish gate marker */}
-          <g transform={`translate(${startPt.x}, ${startPt.y})`}>
-            <circle r="13" fill="#0A1428" stroke="#FFE98A" strokeWidth="2.5" />
-            <text textAnchor="middle" dominantBaseline="central" fontSize="13">🏁</text>
+          {/* 24 Twinkling Christmas Fairy-Light Bulbs along raised outer rim */}
+          <g filter="url(#cb-bulb-glow)">
+            {fairyBulbs.map((b) => (
+              <circle
+                key={b.idx}
+                cx={b.x}
+                cy={b.y}
+                r={3.2}
+                fill={b.color}
+                className="cb-bulb-twinkle"
+                style={{ transformOrigin: `${b.x}px ${b.y}px`, animationDelay: `${(b.idx * 0.14) % 1.6}s` }}
+              />
+            ))}
           </g>
 
-          {/* Center crest */}
-          <circle cx="190" cy="272" r="49" fill="#0b1d3a" stroke="#FFE98A" strokeWidth="4.5" />
-          <text x="190" y="263" textAnchor="middle" fontSize="28">🎄</text>
-          <text
-            x="190"
-            y="286"
-            textAnchor="middle"
-            fontFamily="Lilita One, sans-serif"
-            fontSize="12"
-            fill="#FFE98A"
-            stroke="#0A1428"
-            strokeWidth="2.5"
-            paintOrder="stroke fill"
-          >
-            CHRISTMAS
-          </text>
-          <text
-            x="190"
-            y="300"
-            textAnchor="middle"
-            fontFamily="Lilita One, sans-serif"
-            fontSize="13"
-            fill="#FFFFFF"
-            stroke="#0A1428"
-            strokeWidth="2.5"
-            paintOrder="stroke fill"
-          >
-            BATTLE
-          </text>
+          {/* 3D Candy-Cane Checkered Start/Finish Arch */}
+          <g transform={`translate(${startPt.x}, ${startPt.y})`} filter="url(#cb-medallion-shadow)">
+            <circle r="15.5" fill="#D62839" stroke="url(#cb-rim-gold)" strokeWidth="3" />
+            <circle r="12" fill="#0A1428" />
+            <text textAnchor="middle" dominantBaseline="central" fontSize="13.5">🏁</text>
+          </g>
 
-          {/* Monopoly stage corner medallions */}
-          {cornerHubs.map((hub) => (
-            <g key={hub.stage} transform={`translate(${hub.x}, ${hub.y - 4})`}>
-              <circle
-                r={hub.stage === currentStage ? 16 : 12.5}
-                fill={hub.color}
-                stroke={hub.stage === currentStage ? '#FFE98A' : '#0A1428'}
-                strokeWidth={hub.stage === currentStage ? 3.5 : 2.5}
-              />
-              <text textAnchor="middle" dominantBaseline="central" fontSize={hub.stage === currentStage ? 15 : 11.5}>
-                {hub.emoji}
-              </text>
-            </g>
-          ))}
+          {/* Embossed 3D Center Stadium Crest */}
+          <g filter="url(#cb-medallion-shadow)">
+            <circle cx="190" cy="272" r="54" fill="url(#cb-rim-gold)" />
+            <circle cx="190" cy="272" r="49" fill="#091832" stroke="#FFE98A" strokeWidth="1.5" />
+            <circle cx="190" cy="272" r="43" fill="none" stroke="rgba(255,233,138,0.35)" strokeWidth="1.5" strokeDasharray="3 4" />
+            <ellipse cx="190" cy="252" rx="34" ry="18" fill="url(#cb-dome-gloss)" />
+            <text x="190" y="261" textAnchor="middle" fontSize="29">🎄</text>
+            <text
+              x="190"
+              y="286"
+              textAnchor="middle"
+              fontFamily="Lilita One, sans-serif"
+              fontSize="12.5"
+              fill="#FFE98A"
+              stroke="#0A1428"
+              strokeWidth="2.8"
+              paintOrder="stroke fill"
+            >
+              CHRISTMAS
+            </text>
+            <text
+              x="190"
+              y="301"
+              textAnchor="middle"
+              fontFamily="Lilita One, sans-serif"
+              fontSize="13.5"
+              fill="#FFFFFF"
+              stroke="#0A1428"
+              strokeWidth="2.8"
+              paintOrder="stroke fill"
+            >
+              BATTLE
+            </text>
+          </g>
+
+          {/* 3D Glossy Monopoly Stage Medallions */}
+          {cornerHubs.map((hub) => {
+            const active = hub.stage === currentStage;
+            const r = active ? 16.5 : 13;
+            return (
+              <g key={hub.stage} transform={`translate(${hub.x}, ${hub.y - 4})`} filter="url(#cb-medallion-shadow)">
+                {active && (
+                  <circle r={r + 5} fill="none" stroke="#FFE98A" strokeWidth="2.5" className="cb-stage-halo" />
+                )}
+                <circle
+                  r={r}
+                  fill={hub.color}
+                  stroke={active ? 'url(#cb-rim-gold)' : '#0A1428'}
+                  strokeWidth={active ? 3.5 : 2.5}
+                />
+                <ellipse cx={0} cy={-r * 0.34} rx={r * 0.62} ry={r * 0.32} fill="url(#cb-dome-gloss)" />
+                <text textAnchor="middle" dominantBaseline="central" fontSize={active ? 15.5 : 11.5}>
+                  {hub.emoji}
+                </text>
+              </g>
+            );
+          })}
         </svg>
+
+        {/* Lightweight drifting snowflakes across diorama */}
+        <div
+          aria-hidden="true"
+          style={{ position: 'absolute', inset: 0, zIndex: 5, pointerEvents: 'none', overflow: 'clip' }}
+        >
+          {boardFlakes.map((f) => (
+            <span
+              key={f.i}
+              className="cb-board-flake"
+              style={{
+                position: 'absolute',
+                top: '-6%',
+                left: f.left,
+                fontSize: f.size,
+                opacity: 0.72,
+                animationDuration: f.dur,
+                animationDelay: f.delay,
+              }}
+            >
+              ❄️
+            </span>
+          ))}
+        </div>
 
         {/* Larger, animated Funko Pop Vinyl Pawn Markers */}
         {sortedPlayers.map((p, laneIdx) => {
           const ch = characters.find((c) => c.id === p.character_id);
           const isMe = p.id === myPlayerId;
           const isBoost = p.id === boostPlayerId;
-          const sz = isMe ? 44 : 34;
+          const isGrSelectable = Boolean(giftReversePick?.isMeCaster && p.id !== giftReversePick.casterId);
+          const isGrSelected = Boolean(giftReversePick && selectedGrTargets.includes(p.id));
+          const sz = isMe || isGrSelected ? 44 : 34;
           return (
             <div
               key={p.id}
               ref={(el) => {
                 pawnElsRef.current[p.id] = el;
               }}
+              onClick={isGrSelectable ? () => toggleGrTarget(p.id) : undefined}
               style={{
                 position: 'absolute',
                 left: '50%',
@@ -425,23 +581,27 @@ export function Board({
                 inlineSize: sz,
                 blockSize: sz,
                 marginLeft: -sz / 2,
-                zIndex: isMe ? 25 : 10 + laneIdx,
-                pointerEvents: 'none',
+                zIndex: isGrSelected ? 35 : isMe ? 25 : 10 + laneIdx,
+                pointerEvents: isGrSelectable ? 'auto' : 'none',
+                cursor: isGrSelectable ? 'pointer' : 'default',
                 transformOrigin: 'center bottom',
               }}
               title={`${ch?.short_name ?? p.character_id}: ${p.premio} ${t('PREMIO', 'PRIZE')}`}
             >
               <div
-                className={`hop-idle ${isMe ? 'pawn-me-ring' : ''}`}
+                className={`hop-idle ${isMe || isGrSelected ? 'pawn-me-ring' : ''}`}
                 style={{
+                  position: 'relative',
                   inlineSize: '100%',
                   blockSize: '100%',
                   borderRadius: '50%',
-                  border: `${isMe ? 3.5 : 3}px solid ${isMe ? '#FFE98A' : isBoost ? '#FFB300' : '#0A1428'}`,
+                  border: `${isGrSelected ? 4 : isMe ? 3.5 : 3}px solid ${isGrSelected ? '#42c97d' : isMe ? '#FFE98A' : isBoost ? '#FFB300' : '#0A1428'}`,
                   background: `radial-gradient(circle at 30% 25%, #fff, ${ch?.color ?? '#D62839'})`,
-                  boxShadow: isMe
-                    ? '0 0 14px #FFE98A, 0 4px 0 #0A1428'
-                    : '0 3px 0 #0A1428',
+                  boxShadow: isGrSelected
+                    ? '0 0 18px #42c97d, 0 5px 0 #0A1428'
+                    : isMe
+                      ? '0 0 14px #FFE98A, 0 5px 0 #0A1428'
+                      : '0 4px 0 #0A1428',
                   overflow: 'clip',
                   animationDelay: `${laneIdx * 0.18}s`,
                 }}
@@ -451,8 +611,30 @@ export function Board({
                   alt={ch?.short_name ?? p.character_id}
                   style={{ inlineSize: '100%', blockSize: '100%', objectFit: 'cover' }}
                 />
+                <span className="pawn-3d-gloss" aria-hidden="true" />
               </div>
-              {isMe && (
+              <span className="pawn-3d-shadow" aria-hidden="true" />
+              {isGrSelected && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: -12,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    fontSize: '0.6rem',
+                    fontWeight: 900,
+                    background: '#42c97d',
+                    color: '#0A1428',
+                    padding: '0 5px',
+                    borderRadius: 6,
+                    border: '1.5px solid #0A1428',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  🎁✓
+                </span>
+              )}
+              {isMe && !isGrSelected && (
                 <span
                   style={{
                     position: 'absolute',
@@ -494,7 +676,7 @@ export function Board({
           );
         })}
 
-        {/* Central Track Topic / Mini-Game Picker Board (all 16 themes or 8 mini-game types visible!) */}
+        {/* Central Track Topic / Mini-Game Picker Board (FIX: non-transformed outer centering shell so .cb-phase-enter never clips it!) */}
         {topicPick && (() => {
           const pickerPlayer = players.find((p) => p.id === topicPick.pickerPlayerId);
           const pickerChar = pickerPlayer ? characters.find((c) => c.id === pickerPlayer.character_id) : undefined;
@@ -503,155 +685,298 @@ export function Board({
           const isMg = topicPick.kind === 'minigame';
           return (
             <div
-              className="cb-phase-enter"
               style={{
                 position: 'absolute',
-                left: '50%',
-                top: '50%',
-                transform: 'translate(-50%, -50%)',
-                inlineSize: '91%',
-                maxBlockSize: '86%',
+                inset: 0,
                 zIndex: 40,
-                background: 'linear-gradient(180deg, rgba(10, 24, 52, 0.96), rgba(6, 15, 34, 0.98))',
-                border: `3.5px solid ${topicPick.isMePicker ? '#FFE98A' : '#7BDFF2'}`,
-                borderRadius: 18,
-                padding: '8px 7px',
-                boxShadow: '0 0 28px rgba(0,0,0,0.75), 0 0 18px rgba(255,233,138,0.4)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
+                display: 'grid',
+                placeItems: 'center',
+                padding: 6,
+                pointerEvents: 'none',
               }}
-              role="region"
-              aria-label={isMg ? t('Scelta mini-game', 'Mini-game pick') : t('Scelta argomento quiz', 'Quiz topic pick')}
             >
-              <div className="row-between" style={{ gap: 6, paddingInline: 2 }}>
-                <span
-                  className="txt-outline"
-                  style={{ fontSize: '0.76rem', color: topicPick.isMePicker ? '#FFE98A' : '#7BDFF2', lineHeight: 1.1 }}
-                >
-                  {topicPick.isMePicker
-                    ? isMg
-                      ? t('🎯 TOCCA A TE! SCEGLI MINI-GAME', '🎯 YOUR PICK! CHOOSE MINI-GAME')
-                      : t('🎯 TOCCA A TE! SCEGLI ARGOMENTO', '🎯 YOUR PICK! CHOOSE TOPIC')
-                    : isMg
-                      ? t(`🎯 ${pickerChar?.short_name ?? 'Winner'} sceglie il mini-game...`, `🎯 ${pickerChar?.short_name ?? 'Winner'} picks mini-game...`)
-                      : t(`🎯 ${pickerChar?.short_name ?? 'Winner'} sceglie l'argomento...`, `🎯 ${pickerChar?.short_name ?? 'Winner'} picks topic...`)}
-                </span>
-                <span
-                  className={`pill ${secs <= 1 ? 'cb-countdown-urgent' : ''}`}
-                  style={{
-                    background: secs <= 1 ? '#D62839' : '#F4C430',
-                    color: secs <= 1 ? '#fff' : '#0A1428',
-                    fontSize: '0.78rem',
-                    padding: '2px 8px',
-                    flexShrink: 0,
-                  }}
-                >
-                  ⏱️ {secs}s
-                </span>
-              </div>
-
-              <div className="cb-countdown-bar" style={{ blockSize: 10 }}>
-                <div
-                  className={`cb-countdown-fill ${secs <= 1 ? 'urgent' : secs <= 2 ? 'warn' : ''}`}
-                  style={{ inlineSize: `${pct}%` }}
-                />
-              </div>
-
-              {isMg ? (
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(2, 1fr)',
-                    gap: 5,
-                  }}
-                >
-                  {MINIGAME_PICK_ITEMS.map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      disabled={!topicPick.isMePicker || topicPick.busy}
-                      onClick={() => {
-                        haptics.medium();
-                        sfx.tap();
-                        topicPick.onPick?.(item.key);
-                      }}
-                      style={{
-                        minBlockSize: 48,
-                        borderRadius: 10,
-                        border: '2px solid #0A1428',
-                        background: topicPick.isMePicker
-                          ? 'linear-gradient(180deg, #9D4EDD, #6B21A8)'
-                          : 'rgba(30, 58, 104, 0.72)',
-                        color: '#fff',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 5,
-                        padding: '4px 6px',
-                        fontWeight: 800,
-                        fontSize: '0.74rem',
-                        cursor: topicPick.isMePicker ? 'pointer' : 'default',
-                      }}
-                    >
-                      <span style={{ fontSize: '1.15rem' }}>{item.emoji}</span>
-                      <span>{lang === 'en' ? item.en : item.it}</span>
-                    </button>
-                  ))}
+              <div
+                className="cb-phase-enter"
+                style={{
+                  inlineSize: '96%',
+                  maxBlockSize: '96%',
+                  overflowY: 'auto',
+                  pointerEvents: 'auto',
+                  background: 'linear-gradient(180deg, rgba(10, 24, 52, 0.96), rgba(6, 15, 34, 0.98))',
+                  border: `3.5px solid ${topicPick.isMePicker ? '#FFE98A' : '#7BDFF2'}`,
+                  borderRadius: 18,
+                  padding: '8px 7px',
+                  boxShadow: '0 0 28px rgba(0,0,0,0.75), 0 0 18px rgba(255,233,138,0.4)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                }}
+                role="region"
+                aria-label={isMg ? t('Scelta mini-game', 'Mini-game pick') : t('Scelta argomento quiz', 'Quiz topic pick')}
+              >
+                <div className="row-between" style={{ gap: 6, paddingInline: 2 }}>
+                  <span
+                    className="txt-outline"
+                    style={{ fontSize: '0.76rem', color: topicPick.isMePicker ? '#FFE98A' : '#7BDFF2', lineHeight: 1.1 }}
+                  >
+                    {topicPick.isMePicker
+                      ? isMg
+                        ? t('🎯 TOCCA A TE! SCEGLI MINI-GAME', '🎯 YOUR PICK! CHOOSE MINI-GAME')
+                        : t('🎯 TOCCA A TE! SCEGLI ARGOMENTO', '🎯 YOUR PICK! CHOOSE TOPIC')
+                      : isMg
+                        ? t(`🎯 ${pickerChar?.short_name ?? 'Winner'} sceglie il mini-game...`, `🎯 ${pickerChar?.short_name ?? 'Winner'} picks mini-game...`)
+                        : t(`🎯 ${pickerChar?.short_name ?? 'Winner'} sceglie l'argomento...`, `🎯 ${pickerChar?.short_name ?? 'Winner'} picks topic...`)}
+                  </span>
+                  <span
+                    className={`pill ${secs <= 1 ? 'cb-countdown-urgent' : ''}`}
+                    style={{
+                      background: secs <= 1 ? '#D62839' : '#F4C430',
+                      color: secs <= 1 ? '#fff' : '#0A1428',
+                      fontSize: '0.78rem',
+                      padding: '2px 8px',
+                      flexShrink: 0,
+                    }}
+                  >
+                    ⏱️ {secs}s
+                  </span>
                 </div>
-              ) : (
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(4, 1fr)',
-                    gap: 4,
-                  }}
-                >
-                  {TOPIC_KEYS.map((key) => {
-                    const meta = locTheme(key, lang);
-                    return (
+
+                <div className="cb-countdown-bar" style={{ blockSize: 10 }}>
+                  <div
+                    className={`cb-countdown-fill ${secs <= 1 ? 'urgent' : secs <= 2 ? 'warn' : ''}`}
+                    style={{ inlineSize: `${pct}%` }}
+                  />
+                </div>
+
+                {isMg ? (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, 1fr)',
+                      gap: 5,
+                    }}
+                  >
+                    {MINIGAME_PICK_ITEMS.map((item) => (
                       <button
-                        key={key}
+                        key={item.key}
                         type="button"
                         disabled={!topicPick.isMePicker || topicPick.busy}
                         onClick={() => {
                           haptics.medium();
                           sfx.tap();
-                          topicPick.onPick?.(key);
+                          topicPick.onPick?.(item.key);
                         }}
-                        title={meta.label}
                         style={{
-                          minBlockSize: 46,
-                          borderRadius: 9,
+                          minBlockSize: 48,
+                          borderRadius: 10,
                           border: '2px solid #0A1428',
                           background: topicPick.isMePicker
-                            ? meta.color
+                            ? 'linear-gradient(180deg, #9D4EDD, #6B21A8)'
                             : 'rgba(30, 58, 104, 0.72)',
+                          color: '#fff',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 5,
+                          padding: '4px 6px',
+                          fontWeight: 800,
+                          fontSize: '0.74rem',
+                          cursor: topicPick.isMePicker ? 'pointer' : 'default',
+                        }}
+                      >
+                        <span style={{ fontSize: '1.15rem' }}>{item.emoji}</span>
+                        <span>{lang === 'en' ? item.en : item.it}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(4, 1fr)',
+                      gap: 4,
+                    }}
+                  >
+                    {TOPIC_KEYS.map((key) => {
+                      const meta = locTheme(key, lang);
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          disabled={!topicPick.isMePicker || topicPick.busy}
+                          onClick={() => {
+                            haptics.medium();
+                            sfx.tap();
+                            topicPick.onPick?.(key);
+                          }}
+                          title={meta.label}
+                          style={{
+                            minBlockSize: 46,
+                            borderRadius: 9,
+                            border: '2px solid #0A1428',
+                            background: topicPick.isMePicker
+                              ? meta.color
+                              : 'rgba(30, 58, 104, 0.72)',
+                            color: '#fff',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '2px 2px',
+                            gap: 1,
+                            lineHeight: 1.05,
+                            cursor: topicPick.isMePicker ? 'pointer' : 'default',
+                            boxShadow: topicPick.isMePicker ? '0 2px 0 #0A1428' : undefined,
+                            overflow: 'clip',
+                          }}
+                        >
+                          <span style={{ fontSize: '1.05rem' }}>{meta.emoji}</span>
+                          <span style={{ fontSize: '0.52rem', fontWeight: 800, textAlign: 'center', textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
+                            {shortTopicLabel(meta.label)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="center" style={{ fontSize: '0.62rem', color: '#BDD2EE', fontWeight: 700 }}>
+                  {t('Se scade il tempo: scelta casuale!', 'If time expires: random pick!')}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* On-Track GIFT REVERSE Target Selection Overlay (synced with opponent pawns on the track!) */}
+        {giftReversePick && (() => {
+          const casterPlayer = players.find((p) => p.id === giftReversePick.casterId);
+          const casterChar = casterPlayer ? characters.find((c) => c.id === casterPlayer.character_id) : undefined;
+          const opponents = players.filter((p) => p.id !== giftReversePick.casterId);
+          const need = giftReversePick.requiredCount;
+          const ready = selectedGrTargets.length === need;
+          return (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 42,
+                display: 'grid',
+                placeItems: 'center',
+                padding: 8,
+                pointerEvents: 'none',
+              }}
+            >
+              <div
+                className="cb-phase-enter"
+                style={{
+                  inlineSize: '94%',
+                  maxBlockSize: '94%',
+                  overflowY: 'auto',
+                  pointerEvents: 'auto',
+                  background: 'linear-gradient(180deg, rgba(120, 18, 34, 0.96), rgba(12, 24, 52, 0.98))',
+                  border: '3.5px solid #FFE98A',
+                  borderRadius: 18,
+                  padding: '10px 9px',
+                  boxShadow: '0 0 30px rgba(255,215,0,0.55)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 7,
+                }}
+                role="region"
+                aria-label="GIFT REVERSE target selection"
+              >
+                <div className="center col" style={{ gap: 2 }}>
+                  <span className="pill" style={{ background: '#FFE98A', color: '#0A1428', fontSize: '0.7rem', alignSelf: 'center' }}>
+                    {t(
+                      `🎁 GIFT REVERSE · ${giftReversePick.tier}ª SOGLIA`,
+                      `🎁 GIFT REVERSE · TIER ${giftReversePick.tier}`,
+                    )}
+                  </span>
+                  <strong className="txt-outline" style={{ fontSize: '0.92rem', color: '#fff', lineHeight: 1.15 }}>
+                    {giftReversePick.isMeCaster
+                      ? need === 1
+                        ? t('Scegli 1 giocatore con cui scambiare 1 regalo!', 'Pick 1 player to swap 1 gift with!')
+                        : t(`Scegli ${need} giocatori diversi (1 regalo a testa)!`, `Pick ${need} different players (1 gift each)!`)
+                      : t(
+                          `${casterChar?.short_name ?? 'Player'} sta scegliendo ${need} ${need === 1 ? 'giocatore' : 'giocatori'} sulla pista...`,
+                          `${casterChar?.short_name ?? 'Player'} is picking ${need} ${need === 1 ? 'player' : 'players'} on the track...`,
+                        )}
+                  </strong>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: opponents.length <= 2 ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)',
+                    gap: 6,
+                  }}
+                >
+                  {opponents.map((op) => {
+                    const ch = characters.find((c) => c.id === op.character_id);
+                    const sel = selectedGrTargets.includes(op.id);
+                    return (
+                      <button
+                        key={op.id}
+                        type="button"
+                        disabled={!giftReversePick.isMeCaster || giftReversePick.busy}
+                        onClick={() => toggleGrTarget(op.id)}
+                        aria-pressed={sel}
+                        style={{
+                          minBlockSize: 66,
+                          borderRadius: 12,
+                          border: `3px solid ${sel ? '#42c97d' : '#0A1428'}`,
+                          background: sel
+                            ? 'linear-gradient(180deg, #1e5631, #0f2e1a)'
+                            : 'rgba(10, 20, 40, 0.85)',
                           color: '#fff',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          padding: '2px 2px',
-                          gap: 1,
-                          lineHeight: 1.05,
-                          cursor: topicPick.isMePicker ? 'pointer' : 'default',
-                          boxShadow: topicPick.isMePicker ? '0 2px 0 #0A1428' : undefined,
-                          overflow: 'clip',
+                          padding: '5px 4px',
+                          gap: 3,
+                          cursor: giftReversePick.isMeCaster ? 'pointer' : 'default',
+                          boxShadow: sel ? '0 0 12px rgba(66,201,125,0.75)' : undefined,
                         }}
                       >
-                        <span style={{ fontSize: '1.05rem' }}>{meta.emoji}</span>
-                        <span style={{ fontSize: '0.52rem', fontWeight: 800, textAlign: 'center', textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
-                          {shortTopicLabel(meta.label)}
+                        <img
+                          src={portraitUrl(op.character_id)}
+                          alt={ch?.short_name ?? op.character_id}
+                          style={{
+                            inlineSize: 34,
+                            blockSize: 34,
+                            borderRadius: '50%',
+                            background: ch?.color,
+                            border: '2px solid #FFE98A',
+                          }}
+                        />
+                        <span style={{ fontSize: '0.68rem', fontWeight: 800 }}>
+                          {sel ? '🎁 ' : ''}{ch?.short_name}
                         </span>
                       </button>
                     );
                   })}
                 </div>
-              )}
 
-              <div className="center" style={{ fontSize: '0.62rem', color: '#BDD2EE', fontWeight: 700 }}>
-                {t('Se scade il tempo: scelta casuale!', 'If time expires: random pick!')}
+                {giftReversePick.isMeCaster && (
+                  <button
+                    type="button"
+                    disabled={!ready || giftReversePick.busy}
+                    onClick={() => {
+                      haptics.win();
+                      sfx.giftReverse();
+                      giftReversePick.onConfirm?.(selectedGrTargets);
+                    }}
+                    className={`toy-btn ${ready ? 'toy-btn-gold pulse-ready' : 'toy-btn-dark'}`}
+                    style={{ inlineSize: '100%', minBlockSize: 48, fontSize: '0.88rem' }}
+                  >
+                    {t(
+                      `🎁 CONFERMA SCAMBIO (${selectedGrTargets.length}/${need})`,
+                      `🎁 CONFIRM SWAP (${selectedGrTargets.length}/${need})`,
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           );

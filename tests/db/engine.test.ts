@@ -36,7 +36,9 @@ const fn = {
   masterCloseOverall: makeFunctionReference<'mutation'>('game:masterCloseOverall'),
   masterSetManaThreshold: makeFunctionReference<'mutation'>('game:masterSetManaThreshold'),
   masterSetGiftReverseThreshold: makeFunctionReference<'mutation'>('game:masterSetGiftReverseThreshold'),
+  masterSetGiftReverseThresholds: makeFunctionReference<'mutation'>('game:masterSetGiftReverseThresholds'),
   launchGiftReverse: makeFunctionReference<'mutation'>('game:launchGiftReverse'),
+  confirmGiftReverseTargets: makeFunctionReference<'mutation'>('game:confirmGiftReverseTargets'),
   masterResumeGiftReverse: makeFunctionReference<'mutation'>('game:masterResumeGiftReverse'),
   masterOpenMana: makeFunctionReference<'mutation'>('game:masterOpenMana'),
   usePower: makeFunctionReference<'mutation'>('game:usePower'),
@@ -777,10 +779,13 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     // Passa alla 2ª manche!
     await t.mutation(fn.masterNext, { p_master_token: master_token });
 
-    // Master modifica soglia GIFT REVERSE a 4; Giovanni ha 4 (3+0.5+0.5) -> può lanciare!
-    await t.mutation(fn.masterSetGiftReverseThreshold, { p_master_token: master_token, p_threshold: 4 });
+    // Master imposta le 3 soglie GIFT REVERSE (3 / 4 / 6); Giovanni ha 4 -> Soglia 2!
+    await t.mutation(fn.masterSetGiftReverseThresholds, { p_master_token: master_token, p_t1: 3, p_t2: 4, p_t3: 6 });
     const p1SnapBefore = (await t.query(fn.getSnapshot, { game_id, token: p1.token })) as any;
     expect(p1SnapBefore.me.gift_reverse).toBe(4);
+    expect(p1SnapBefore.game.gift_reverse_threshold).toBe(3);
+    expect(p1SnapBefore.game.gift_reverse_t2).toBe(4);
+    expect(p1SnapBefore.game.gift_reverse_t3).toBe(6);
 
     // Avvia Q1 di manche 2 e congela a metà domanda con GIFT REVERSE!
     const r2q1 = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
@@ -794,18 +799,31 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const launched = (await t.mutation(fn.launchGiftReverse, { p_token: p1.token })) as any;
     expect(launched.ok).toBe(true);
     expect(launched.return_phase).toBe('question_live');
+    expect(launched.tier).toBe(2);
 
     const frozenSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     expect(frozenSnap.game.phase).toBe('gift_reverse');
+    expect(frozenSnap.game.gift_reverse_tier).toBe(2);
+    expect(frozenSnap.game.gift_reverse_targets).toEqual([]);
     // TUTTI i giocatori azzerati a 0!
     for (const pl of frozenSnap.players) {
       expect(pl.gift_reverse).toBe(0);
     }
 
-    // Master riavvia -> torna esattamente a question_live con deadline traslata in avanti!
+    // Conferma bersagli sulla pista (con 2 giocatori totali, required = min(2, 1) = 1 avversario!)
+    await expect(
+      t.mutation(fn.confirmGiftReverseTargets, { p_token: p2.token, p_targets: [p1.player_id] }),
+    ).rejects.toThrow(/Solo chi ha lanciato/);
+    const conf = (await t.mutation(fn.confirmGiftReverseTargets, { p_token: p1.token, p_targets: [p2.player_id] })) as any;
+    expect(conf.ok).toBe(true);
+    expect(conf.targets).toEqual([p2.player_id]);
+
+    // Master riavvia -> torna esattamente a question_live con deadline traslata in avanti e stato GR pulito!
     await t.mutation(fn.masterResumeGiftReverse, { p_master_token: master_token });
     const resumedSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     expect(resumedSnap.game.phase).toBe('question_live');
+    expect(resumedSnap.game.gift_reverse_tier).toBeNull();
+    expect(resumedSnap.game.gift_reverse_targets).toEqual([]);
     expect(new Date(resumedSnap.game.q_deadline).getTime()).toBeGreaterThanOrEqual(deadlineBefore);
   });
 });

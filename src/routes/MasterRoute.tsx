@@ -311,7 +311,13 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const includeMinigame = game.include_minigame ?? true;
   const totalRounds = game.total_rounds ?? 26;
   const manaThreshold = game.mana_threshold ?? 10;
-  const giftReverseThreshold = game.gift_reverse_threshold ?? 6;
+  const giftReverseT1 = game.gift_reverse_threshold ?? 4;
+  const giftReverseT2 = Math.max(giftReverseT1 + 1, game.gift_reverse_t2 ?? Math.max(giftReverseT1 + 1, 8));
+  const giftReverseT3 = Math.max(giftReverseT2 + 1, game.gift_reverse_t3 ?? Math.max(giftReverseT2 + 1, 12));
+  const grTargets = game.gift_reverse_targets ?? [];
+  const grPickingTargets = game.phase === 'gift_reverse' && grTargets.length === 0;
+  const grActiveTier = Math.max(1, Math.min(3, Math.floor(game.gift_reverse_tier ?? 1)));
+  const grRequiredCount = Math.min(grActiveTier, Math.max(1, players.length - 1));
   const queuedPowers = power_events.filter((e) => e.status === 'queued');
   const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
   const playingPower =
@@ -583,60 +589,75 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
             <div className="toy-card col" style={{ gap: 8 }}>
               <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#FFE98A' }}>
-                {t('🎁 Soglia GIFT REVERSE', '🎁 GIFT REVERSE Threshold')}
+                {t('🎁 Soglie GIFT REVERSE (3 tappe)', '🎁 GIFT REVERSE Tiers (3 milestones)')}
               </h2>
               <div className="muted" style={{ fontSize: '0.76rem' }}>
                 {t(
-                  'Quanti punti GIFT REVERSE servono per congelare la partita (dalla 2ª manche). Il lancio azzera tutti i giocatori.',
-                  'GIFT REVERSE points required to trigger Santa swap & freeze the game (from Round 2). Resets all players to 0.',
+                  '1ª soglia: scambia 1 regalo · 2ª soglia: 2 regali (2 giocatori) · 3ª soglia: 3 regali (3 giocatori). Il lancio azzera tutte le barre.',
+                  'Tier 1: swap 1 gift · Tier 2: 2 gifts (2 players) · Tier 3: 3 gifts (3 players). Launching resets all bars to 0.',
                 )}
               </div>
-              <div className="stepper-row">
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{t('Soglia attuale', 'Current threshold')}</div>
-                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Da 3 a 30 punti', '3 to 30 points')}</div>
+              {([
+                [t('Soglia 1 (1 regalo)', 'Tier 1 (1 gift)'), giftReverseT1, (v: number) => {
+                  const t1 = Math.max(2, Math.min(30, v));
+                  const t2 = Math.max(t1 + 1, giftReverseT2);
+                  const t3 = Math.max(t2 + 1, giftReverseT3);
+                  void run((tok) => api.masterSetGiftReverseThresholds(tok, t1, t2, t3));
+                }, giftReverseT1 <= 2, giftReverseT1 >= 30],
+                [t('Soglia 2 (2 regali)', 'Tier 2 (2 gifts)'), giftReverseT2, (v: number) => {
+                  const t2 = Math.max(giftReverseT1 + 1, Math.min(35, v));
+                  const t3 = Math.max(t2 + 1, giftReverseT3);
+                  void run((tok) => api.masterSetGiftReverseThresholds(tok, giftReverseT1, t2, t3));
+                }, giftReverseT2 <= giftReverseT1 + 1, giftReverseT2 >= 35],
+                [t('Soglia 3 (3 regali)', 'Tier 3 (3 gifts)'), giftReverseT3, (v: number) => {
+                  const t3 = Math.max(giftReverseT2 + 1, Math.min(40, v));
+                  void run((tok) => api.masterSetGiftReverseThresholds(tok, giftReverseT1, giftReverseT2, t3));
+                }, giftReverseT3 <= giftReverseT2 + 1, giftReverseT3 >= 40],
+              ] as const).map(([label, val, applyFn, disDec, disInc]) => (
+                <div key={label} className="stepper-row">
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{label}</div>
+                  <div className="stepper-ctrl">
+                    <button
+                      type="button"
+                      className="stepper-btn"
+                      disabled={busy || disDec}
+                      onClick={() => applyFn(val - 1)}
+                      aria-label={`Riduci ${label}`}
+                    >
+                      −
+                    </button>
+                    <strong className="txt-outline" style={{ minInlineSize: 28, textAlign: 'center', fontSize: '1.15rem', color: '#FFE98A' }}>
+                      {val}
+                    </strong>
+                    <button
+                      type="button"
+                      className="stepper-btn"
+                      disabled={busy || disInc}
+                      onClick={() => applyFn(val + 1)}
+                      aria-label={`Aumenta ${label}`}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
-                <div className="stepper-ctrl">
-                  <button
-                    type="button"
-                    className="stepper-btn"
-                    disabled={busy || giftReverseThreshold <= 3}
-                    onClick={() => run((tok) => api.masterSetGiftReverseThreshold(tok, giftReverseThreshold - 1))}
-                    aria-label={t('Riduci soglia GIFT REVERSE', 'Decrease GIFT REVERSE threshold')}
-                  >
-                    −
-                  </button>
-                  <strong className="txt-outline" style={{ minInlineSize: 30, textAlign: 'center', fontSize: '1.25rem', color: '#FFE98A' }}>
-                    {giftReverseThreshold}
-                  </strong>
-                  <button
-                    type="button"
-                    className="stepper-btn"
-                    disabled={busy || giftReverseThreshold >= 30}
-                    onClick={() => run((tok) => api.masterSetGiftReverseThreshold(tok, giftReverseThreshold + 1))}
-                    aria-label={t('Aumenta soglia GIFT REVERSE', 'Increase GIFT REVERSE threshold')}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
+              ))}
               <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                {[5, 6, 8, 10, 15].map((preset) => (
+                {([[3, 6, 9], [4, 8, 12], [6, 12, 18]] as const).map(([a, b, c]) => (
                   <button
-                    key={preset}
+                    key={`${a}-${b}-${c}`}
                     type="button"
                     disabled={busy}
                     className="pill"
                     style={{
                       minBlockSize: 40,
                       paddingInline: 12,
-                      background: giftReverseThreshold === preset ? '#F4C430' : 'rgba(255,255,255,0.1)',
-                      color: giftReverseThreshold === preset ? '#0A1428' : '#fff',
+                      background: giftReverseT1 === a && giftReverseT2 === b && giftReverseT3 === c ? '#F4C430' : 'rgba(255,255,255,0.1)',
+                      color: giftReverseT1 === a && giftReverseT2 === b && giftReverseT3 === c ? '#0A1428' : '#fff',
                       fontSize: '0.78rem',
                     }}
-                    onClick={() => run((tok) => api.masterSetGiftReverseThreshold(tok, preset))}
+                    onClick={() => run((tok) => api.masterSetGiftReverseThresholds(tok, a, b, c))}
                   >
-                    {preset} GR
+                    {a} / {b} / {c}
                   </button>
                 ))}
               </div>
@@ -813,6 +834,26 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 >
                   {t('📊 MOSTRA CLASSIFICA GENERALE', '📊 SHOW OVERALL STANDINGS')}
                 </button>
+              </div>
+            )}
+
+            {/* GIFT REVERSE Phase 1: On-track player swap selection live view for Master */}
+            {grPickingTargets && (
+              <div className="col cb-phase-enter" style={{ gap: 10 }}>
+                <Board
+                  players={players}
+                  characters={characters}
+                  completedRounds={game.completed_rounds}
+                  totalRounds={totalRounds}
+                  boostPlayerId={activeBoostId}
+                  currentStage={game.stage}
+                  giftReversePick={{
+                    casterId: game.gift_reverse_caster_id ?? null,
+                    tier: grActiveTier,
+                    requiredCount: grRequiredCount,
+                    isMeCaster: false,
+                  }}
+                />
               </div>
             )}
 
@@ -1297,9 +1338,11 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
         />
       )}
 
-      {game.phase === 'gift_reverse' && (
+      {game.phase === 'gift_reverse' && !grPickingTargets && (
         <GiftReverseSequence
           casterId={game.gift_reverse_caster_id}
+          tier={grActiveTier}
+          targetIds={grTargets}
           players={players}
           characters={characters}
           isMaster

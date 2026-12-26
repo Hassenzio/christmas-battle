@@ -75,6 +75,10 @@ export interface Game {
   topic_pick_deadline?: string | null;
   topic_pick_kind?: 'normal' | 'minigame' | null;
   gift_reverse_threshold?: number;
+  gift_reverse_t2?: number;
+  gift_reverse_t3?: number;
+  gift_reverse_tier?: number | null;
+  gift_reverse_targets?: string[];
   gift_reverse_caster_id?: string | null;
   gift_reverse_started_at?: string | null;
   slots_per_round?: number;

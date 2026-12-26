@@ -504,13 +504,16 @@ p {
   }
 }
 
-/* Board 3D slight stadium perspective */
+/* Board 3D tabletop Christmas Stadium & Monopoly Diorama */
 .board-wrap {
   position: relative;
   border-radius: var(--cb-radius-lg);
-  border: 3px solid var(--cb-ink);
-  background: radial-gradient(circle at 50% 42%, #1d5e3a 0%, #103824 52%, #0a1f34 100%);
-  box-shadow: var(--cb-shadow), inset 0 2px 12px rgba(255, 255, 255, 0.12);
+  border: 3.5px solid #FFE98A;
+  background: linear-gradient(180deg, #1b3a63 0%, #0d2240 50%, #071428 100%);
+  box-shadow:
+    0 8px 0 #0A1428,
+    0 14px 28px rgba(0, 0, 0, 0.65),
+    inset 0 2px 10px rgba(255, 233, 138, 0.25);
   padding: 6px;
   overflow: clip;
 }
@@ -518,7 +521,86 @@ p {
 .board-svg-stage {
   position: relative;
   inline-size: 100%;
-  aspect-ratio: 380 / 500;
+  aspect-ratio: 380 / 540;
+  border-radius: 16px;
+  overflow: clip;
+  border: 2.5px solid #0A1428;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.55);
+}
+
+.board-diorama-bg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: saturate(1.12) brightness(0.88);
+  pointer-events: none;
+}
+
+.board-diorama-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(6, 18, 36, 0.14) 0%, rgba(4, 12, 26, 0.45) 100%);
+  pointer-events: none;
+}
+
+.pawn-3d-shadow {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  inline-size: 78%;
+  block-size: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+}
+
+.pawn-3d-gloss {
+  position: absolute;
+  top: 7%;
+  left: 12%;
+  inline-size: 42%;
+  block-size: 26%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cb-bulb-twinkle {
+    animation: cb-bulb-glow 1.6s ease-in-out infinite alternate;
+  }
+  .cb-stage-halo {
+    animation: cb-stage-pulse 1.4s ease-in-out infinite alternate;
+  }
+  .cb-board-flake {
+    animation: snow-fall linear infinite;
+  }
+}
+
+@keyframes cb-bulb-glow {
+  from {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes cb-stage-pulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
 }
 
 /* Modal / sheet overlay */

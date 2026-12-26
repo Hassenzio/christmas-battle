@@ -89,7 +89,9 @@ function getGameConfig(g: Doc<'games'>) {
   const manaThreshold = Math.max(6, Math.min(20, Math.floor(g.mana_threshold ?? 10)));
   const roundTimeSec = Math.max(5, Math.min(60, Math.floor(g.round_time_sec ?? 10)));
   const includeMinigame = g.include_minigame ?? true;
-  const giftReverseThreshold = Math.max(3, Math.min(30, Math.floor(g.gift_reverse_threshold ?? 6)));
+  const giftReverseT1 = Math.max(2, Math.min(30, Math.floor(g.gift_reverse_threshold ?? 4)));
+  const giftReverseT2 = Math.max(giftReverseT1 + 1, Math.min(35, Math.floor(g.gift_reverse_t2 ?? Math.max(giftReverseT1 + 1, 8))));
+  const giftReverseT3 = Math.max(giftReverseT2 + 1, Math.min(40, Math.floor(g.gift_reverse_t3 ?? Math.max(giftReverseT2 + 1, 12))));
   return {
     stagesCount,
     roundsPerStage,
@@ -98,7 +100,10 @@ function getGameConfig(g: Doc<'games'>) {
     manaThreshold,
     roundTimeSec,
     includeMinigame,
-    giftReverseThreshold,
+    giftReverseThreshold: giftReverseT1,
+    giftReverseT1,
+    giftReverseT2,
+    giftReverseT3,
     slotsPerRound: quizzesPerRound + (includeMinigame ? 1 : 0),
     totalRounds: stagesCount * roundsPerStage + (includeFinal ? 1 : 0),
   };
@@ -192,7 +197,11 @@ function sanitizeGame(g: Doc<'games'>) {
     topic_picker_player_id: g.topic_picker_player_id ?? null,
     topic_pick_deadline: g.topic_pick_deadline ? new Date(g.topic_pick_deadline).toISOString() : null,
     topic_pick_kind: g.topic_pick_kind ?? null,
-    gift_reverse_threshold: cfg.giftReverseThreshold,
+    gift_reverse_threshold: cfg.giftReverseT1,
+    gift_reverse_t2: cfg.giftReverseT2,
+    gift_reverse_t3: cfg.giftReverseT3,
+    gift_reverse_tier: g.gift_reverse_tier ?? null,
+    gift_reverse_targets: g.gift_reverse_targets ?? [],
     gift_reverse_caster_id: g.gift_reverse_caster_id ?? null,
     gift_reverse_started_at: g.gift_reverse_started_at ? new Date(g.gift_reverse_started_at).toISOString() : null,
     slots_per_round: cfg.slotsPerRound,
@@ -714,6 +723,8 @@ export const createGame = mutationGeneric({
     p_round_time_sec: v.optional(v.number()),
     p_include_minigame: v.optional(v.boolean()),
     p_gift_reverse_threshold: v.optional(v.number()),
+    p_gift_reverse_t2: v.optional(v.number()),
+    p_gift_reverse_t3: v.optional(v.number()),
   },
   handler: async (
     ctx,
@@ -727,6 +738,8 @@ export const createGame = mutationGeneric({
       p_round_time_sec,
       p_include_minigame,
       p_gift_reverse_threshold,
+      p_gift_reverse_t2,
+      p_gift_reverse_t3,
     },
   ) => {
     const cleanPin = p_pin.trim();
@@ -739,7 +752,9 @@ export const createGame = mutationGeneric({
     const manaThreshold = Math.max(6, Math.min(20, Math.floor(p_mana_threshold ?? 10)));
     const roundTimeSec = Math.max(5, Math.min(60, Math.floor(p_round_time_sec ?? 10)));
     const includeMinigame = p_include_minigame ?? true;
-    const giftReverseThreshold = Math.max(3, Math.min(30, Math.floor(p_gift_reverse_threshold ?? 6)));
+    const giftReverseT1 = Math.max(2, Math.min(30, Math.floor(p_gift_reverse_threshold ?? 4)));
+    const giftReverseT2 = Math.max(giftReverseT1 + 1, Math.min(35, Math.floor(p_gift_reverse_t2 ?? Math.max(giftReverseT1 + 1, 8))));
+    const giftReverseT3 = Math.max(giftReverseT2 + 1, Math.min(40, Math.floor(p_gift_reverse_t3 ?? Math.max(giftReverseT2 + 1, 12))));
 
     let code = '';
     for (let i = 0; i < 30; i++) {
@@ -794,7 +809,11 @@ export const createGame = mutationGeneric({
       topic_picker_player_id: null,
       topic_pick_deadline: null,
       topic_pick_kind: null,
-      gift_reverse_threshold: giftReverseThreshold,
+      gift_reverse_threshold: giftReverseT1,
+      gift_reverse_t2: giftReverseT2,
+      gift_reverse_t3: giftReverseT3,
+      gift_reverse_tier: null,
+      gift_reverse_targets: [],
       gift_reverse_caster_id: null,
       gift_reverse_started_at: null,
       gift_reverse_return_phase: null,
@@ -1887,10 +1906,40 @@ export const masterSetGiftReverseThreshold = mutationGeneric({
   args: { p_master_token: v.string(), p_threshold: v.number() },
   handler: async (ctx, { p_master_token, p_threshold }) => {
     const game = await assertMaster(ctx, p_master_token);
-    const val = Math.max(3, Math.min(30, Math.floor(p_threshold)));
-    await ctx.db.patch(game._id, { gift_reverse_threshold: val, updated_at: Date.now() });
-    await logEvent(ctx, game._id, 'gift_reverse_threshold_changed', { gift_reverse_threshold: val });
-    return { ok: true, gift_reverse_threshold: val };
+    const t1 = Math.max(2, Math.min(30, Math.floor(p_threshold)));
+    const t2 = Math.max(t1 + 1, Math.min(35, Math.floor(game.gift_reverse_t2 ?? 8)));
+    const t3 = Math.max(t2 + 1, Math.min(40, Math.floor(game.gift_reverse_t3 ?? 12)));
+    await ctx.db.patch(game._id, {
+      gift_reverse_threshold: t1,
+      gift_reverse_t2: t2,
+      gift_reverse_t3: t3,
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'gift_reverse_threshold_changed', { gift_reverse_threshold: t1, t2, t3 });
+    return { ok: true, gift_reverse_threshold: t1, gift_reverse_t2: t2, gift_reverse_t3: t3 };
+  },
+});
+
+export const masterSetGiftReverseThresholds = mutationGeneric({
+  args: {
+    p_master_token: v.string(),
+    p_t1: v.number(),
+    p_t2: v.number(),
+    p_t3: v.number(),
+  },
+  handler: async (ctx, { p_master_token, p_t1, p_t2, p_t3 }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const t1 = Math.max(2, Math.min(30, Math.floor(p_t1)));
+    const t2 = Math.max(t1 + 1, Math.min(35, Math.floor(p_t2)));
+    const t3 = Math.max(t2 + 1, Math.min(40, Math.floor(p_t3)));
+    await ctx.db.patch(game._id, {
+      gift_reverse_threshold: t1,
+      gift_reverse_t2: t2,
+      gift_reverse_t3: t3,
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'gift_reverse_threshold_changed', { gift_reverse_threshold: t1, t2, t3 });
+    return { ok: true, t1, t2, t3 };
   },
 });
 
@@ -1908,10 +1957,12 @@ export const launchGiftReverse = mutationGeneric({
     if (!isRound2OrLater) {
       throw new Error('GIFT REVERSE è disponibile solo a partire dalla 2ª manche!');
     }
-    const threshold = getGameConfig(game).giftReverseThreshold;
-    if ((player.gift_reverse ?? 0) < threshold) {
-      throw new Error(`Servono almeno ${threshold} punti GIFT REVERSE per lanciare la presa!`);
+    const cfg = getGameConfig(game);
+    const val = player.gift_reverse ?? 0;
+    if (val < cfg.giftReverseT1) {
+      throw new Error(`Servono almeno ${cfg.giftReverseT1} punti GIFT REVERSE per lanciare la 1ª soglia!`);
     }
+    const tier = val >= cfg.giftReverseT3 ? 3 : val >= cfg.giftReverseT2 ? 2 : 1;
 
     const now = Date.now();
     const returnPhase = game.phase;
@@ -1920,6 +1971,8 @@ export const launchGiftReverse = mutationGeneric({
       gift_reverse_return_phase: returnPhase,
       gift_reverse_caster_id: player._id,
       gift_reverse_started_at: now,
+      gift_reverse_tier: tier,
+      gift_reverse_targets: [],
       updated_at: now,
     });
 
@@ -1933,8 +1986,53 @@ export const launchGiftReverse = mutationGeneric({
       caster_id: player._id,
       character_id: player.character_id,
       return_phase: returnPhase,
+      tier,
     });
-    return { ok: true, return_phase: returnPhase };
+    return { ok: true, return_phase: returnPhase, tier };
+  },
+});
+
+export const confirmGiftReverseTargets = mutationGeneric({
+  args: { p_token: v.string(), p_targets: v.array(v.string()) },
+  handler: async (ctx, { p_token, p_targets }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game) throw new Error('Partita non trovata');
+    if (game.phase !== 'gift_reverse') throw new Error('Nessun GIFT REVERSE attivo');
+    if (game.gift_reverse_caster_id !== player._id) {
+      throw new Error('Solo chi ha lanciato il GIFT REVERSE può scegliere con chi scambiare');
+    }
+    if ((game.gift_reverse_targets ?? []).length > 0) {
+      throw new Error('Bersagli dello scambio già confermati');
+    }
+
+    const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const opponents = allPlayers.filter((p: Doc<'players'>) => p._id !== player._id);
+    const opponentIds = new Set(opponents.map((p: Doc<'players'>) => p._id as string));
+    const tier = Math.max(1, Math.min(3, Math.floor(game.gift_reverse_tier ?? 1)));
+    const required = Math.min(tier, opponents.length);
+
+    if (new Set(p_targets).size !== p_targets.length) {
+      throw new Error('Devi scegliere giocatori tutti diversi tra loro');
+    }
+    if (p_targets.length !== required) {
+      throw new Error(`Devi scegliere esattamente ${required} giocatori per lo scambio`);
+    }
+    for (const tid of p_targets) {
+      if (!opponentIds.has(tid)) throw new Error('Uno o più giocatori selezionati non sono validi');
+    }
+
+    await ctx.db.patch(game._id, {
+      gift_reverse_targets: p_targets,
+      updated_at: Date.now(),
+    });
+    const targetChars = p_targets.map((tid) => opponents.find((o: Doc<'players'>) => o._id === tid)?.character_id ?? tid);
+    await logEvent(ctx, game._id, 'gift_reverse_targets_chosen', {
+      caster_character: player.character_id,
+      tier,
+      target_characters: targetChars,
+    });
+    return { ok: true, tier, targets: p_targets };
   },
 });
 
@@ -1964,6 +2062,8 @@ export const masterResumeGiftReverse = mutationGeneric({
       gift_reverse_caster_id: null,
       gift_reverse_started_at: null,
       gift_reverse_return_phase: null,
+      gift_reverse_tier: null,
+      gift_reverse_targets: [],
       updated_at: now,
     });
     await logEvent(ctx, game._id, 'gift_reverse_resumed', { return_phase: returnPhase, frozen_ms: frozenMs });

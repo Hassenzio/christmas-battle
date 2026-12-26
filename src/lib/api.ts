@@ -36,6 +36,8 @@ export const api = {
       roundTimeSec?: number;
       includeMinigame?: boolean;
       giftReverseThreshold?: number;
+      giftReverseT2?: number;
+      giftReverseT3?: number;
     },
   ) =>
     callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, {
@@ -48,6 +50,8 @@ export const api = {
       p_round_time_sec: config?.roundTimeSec,
       p_include_minigame: config?.includeMinigame,
       p_gift_reverse_threshold: config?.giftReverseThreshold,
+      p_gift_reverse_t2: config?.giftReverseT2,
+      p_gift_reverse_t3: config?.giftReverseT3,
     }),
   masterLogin: async (code: string, pin: string) => {
     const res = await callMutation<
@@ -161,12 +165,24 @@ export const api = {
       p_threshold: threshold,
     }),
   masterSetGiftReverseThreshold: (masterToken: string, threshold: number) =>
-    callMutation<{ ok: boolean; gift_reverse_threshold: number }>(fnRef.masterSetGiftReverseThreshold, {
+    callMutation<{ ok: boolean; gift_reverse_threshold: number; gift_reverse_t2: number; gift_reverse_t3: number }>(
+      fnRef.masterSetGiftReverseThreshold,
+      { p_master_token: masterToken, p_threshold: threshold },
+    ),
+  masterSetGiftReverseThresholds: (masterToken: string, t1: number, t2: number, t3: number) =>
+    callMutation<{ ok: boolean; t1: number; t2: number; t3: number }>(fnRef.masterSetGiftReverseThresholds, {
       p_master_token: masterToken,
-      p_threshold: threshold,
+      p_t1: t1,
+      p_t2: t2,
+      p_t3: t3,
     }),
   launchGiftReverse: (token: string) =>
-    callMutation<{ ok: boolean; return_phase: string }>(fnRef.launchGiftReverse, { p_token: token }),
+    callMutation<{ ok: boolean; return_phase: string; tier: number }>(fnRef.launchGiftReverse, { p_token: token }),
+  confirmGiftReverseTargets: (token: string, targets: string[]) =>
+    callMutation<{ ok: boolean; tier: number; targets: string[] }>(fnRef.confirmGiftReverseTargets, {
+      p_token: token,
+      p_targets: targets,
+    }),
   masterResumeGiftReverse: (masterToken: string) =>
     callMutation<{ ok: boolean; phase: string; frozen_ms: number }>(fnRef.masterResumeGiftReverse, {
       p_master_token: masterToken,
