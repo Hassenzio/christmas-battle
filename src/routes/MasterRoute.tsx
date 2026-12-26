@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../components/Board';
 import { Feed } from '../components/Feed';
+import { GiftReverseSequence } from '../components/GiftReverseSequence';
 import { Leaderboard } from '../components/Leaderboard';
 import { MangaSequence } from '../components/MangaSequence';
 import { QrPanel } from '../components/QrPanel';
@@ -180,13 +181,15 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   // Live countdown ticker
   useEffect(() => {
     const deadline =
-      snapshot?.game.phase === 'question_prep'
-        ? snapshot.game.q_prep_deadline
-        : snapshot?.game.phase === 'question_live'
-          ? snapshot.game.q_deadline
-          : snapshot?.game.phase === 'mana_window'
-            ? snapshot.game.mana_window_until
-            : null;
+      snapshot?.game.phase === 'topic_pick'
+        ? snapshot.game.topic_pick_deadline
+        : snapshot?.game.phase === 'question_prep'
+          ? snapshot.game.q_prep_deadline
+          : snapshot?.game.phase === 'question_live'
+            ? snapshot.game.q_deadline
+            : snapshot?.game.phase === 'mana_window'
+              ? snapshot.game.mana_window_until
+              : null;
     if (!deadline) {
       setRem(0);
       return;
@@ -195,6 +198,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     return () => window.clearInterval(id);
   }, [
     snapshot?.game.phase,
+    snapshot?.game.topic_pick_deadline,
     snapshot?.game.q_prep_deadline,
     snapshot?.game.q_deadline,
     snapshot?.game.mana_window_until,
@@ -219,6 +223,12 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     // Reset guard when leaving a phase/question
     if (autoKeyRef.current && autoKeyRef.current !== stepKey) {
       autoKeyRef.current = null;
+    }
+
+    if (game.phase === 'topic_pick') {
+      const delay = Math.max(150, remainingMs(game.topic_pick_deadline) + 250);
+      const id = window.setTimeout(() => fireOnce((tok) => api.masterResolveTopic(tok)), delay);
+      return () => window.clearTimeout(id);
     }
 
     if (game.phase === 'question_prep') {
@@ -251,6 +261,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     snapshot?.game.qkey,
     snapshot?.game.q_index,
     snapshot?.game.q_kind,
+    snapshot?.game.topic_pick_deadline,
     snapshot?.game.q_prep_deadline,
     snapshot?.game.q_deadline,
     snapshot?.game.paused,
@@ -300,6 +311,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const includeMinigame = game.include_minigame ?? true;
   const totalRounds = game.total_rounds ?? 26;
   const manaThreshold = game.mana_threshold ?? 10;
+  const giftReverseThreshold = game.gift_reverse_threshold ?? 6;
   const queuedPowers = power_events.filter((e) => e.status === 'queued');
   const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
   const playingPower =
@@ -455,6 +467,34 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
           </div>
         )}
 
+        {game.phase === 'gift_reverse' && (
+          <div
+            className="toy-card col center"
+            style={{
+              position: 'sticky',
+              top: 6,
+              zIndex: 25,
+              borderColor: '#FFE98A',
+              background: 'linear-gradient(180deg, #b91c1c, #7f1d1d)',
+              padding: 10,
+              gap: 8,
+            }}
+          >
+            <strong style={{ fontSize: '0.84rem', color: '#FFE98A' }}>
+              {t('🎁 GIFT REVERSE IN CORSO · GIOCO CONGELATO', '🎁 GIFT REVERSE ACTIVE · GAME FROZEN')}
+            </strong>
+            <button
+              type="button"
+              className="toy-btn toy-btn-gold"
+              disabled={busy}
+              style={{ inlineSize: '100%', minBlockSize: 46, fontSize: '0.9rem' }}
+              onClick={() => run(api.masterResumeGiftReverse)}
+            >
+              {t('▶️ RIAVVIA GIOCO (CHIUDI GIFT REVERSE)', '▶️ RESUME GAME (CLOSE GIFT REVERSE)')}
+            </button>
+          </div>
+        )}
+
         {err && (
           <div className="toy-card" style={{ background: '#7f1d1d', borderColor: '#ff5a69', padding: 10, fontSize: '0.86rem' }} role="alert">
             {err}
@@ -536,6 +576,67 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     onClick={() => run((tok) => api.masterSetManaThreshold(tok, preset))}
                   >
                     {preset} MANA
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="toy-card col" style={{ gap: 8 }}>
+              <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#FFE98A' }}>
+                {t('🎁 Soglia GIFT REVERSE', '🎁 GIFT REVERSE Threshold')}
+              </h2>
+              <div className="muted" style={{ fontSize: '0.76rem' }}>
+                {t(
+                  'Quanti punti GIFT REVERSE servono per congelare la partita (dalla 2ª manche). Il lancio azzera tutti i giocatori.',
+                  'GIFT REVERSE points required to trigger Santa swap & freeze the game (from Round 2). Resets all players to 0.',
+                )}
+              </div>
+              <div className="stepper-row">
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{t('Soglia attuale', 'Current threshold')}</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Da 3 a 30 punti', '3 to 30 points')}</div>
+                </div>
+                <div className="stepper-ctrl">
+                  <button
+                    type="button"
+                    className="stepper-btn"
+                    disabled={busy || giftReverseThreshold <= 3}
+                    onClick={() => run((tok) => api.masterSetGiftReverseThreshold(tok, giftReverseThreshold - 1))}
+                    aria-label={t('Riduci soglia GIFT REVERSE', 'Decrease GIFT REVERSE threshold')}
+                  >
+                    −
+                  </button>
+                  <strong className="txt-outline" style={{ minInlineSize: 30, textAlign: 'center', fontSize: '1.25rem', color: '#FFE98A' }}>
+                    {giftReverseThreshold}
+                  </strong>
+                  <button
+                    type="button"
+                    className="stepper-btn"
+                    disabled={busy || giftReverseThreshold >= 30}
+                    onClick={() => run((tok) => api.masterSetGiftReverseThreshold(tok, giftReverseThreshold + 1))}
+                    aria-label={t('Aumenta soglia GIFT REVERSE', 'Increase GIFT REVERSE threshold')}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                {[5, 6, 8, 10, 15].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    disabled={busy}
+                    className="pill"
+                    style={{
+                      minBlockSize: 40,
+                      paddingInline: 12,
+                      background: giftReverseThreshold === preset ? '#F4C430' : 'rgba(255,255,255,0.1)',
+                      color: giftReverseThreshold === preset ? '#0A1428' : '#fff',
+                      fontSize: '0.78rem',
+                    }}
+                    onClick={() => run((tok) => api.masterSetGiftReverseThreshold(tok, preset))}
+                  >
+                    {preset} GR
                   </button>
                 ))}
               </div>
@@ -711,6 +812,35 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   style={{ inlineSize: '100%' }}
                 >
                   {t('📊 MOSTRA CLASSIFICA GENERALE', '📊 SHOW OVERALL STANDINGS')}
+                </button>
+              </div>
+            )}
+
+            {/* TOPIC / MINI-GAME PICK (3 seconds inside central track) */}
+            {game.phase === 'topic_pick' && (
+              <div className="col cb-phase-enter" style={{ gap: 10 }}>
+                <Board
+                  players={players}
+                  characters={characters}
+                  completedRounds={game.completed_rounds}
+                  totalRounds={totalRounds}
+                  boostPlayerId={activeBoostId}
+                  currentStage={game.stage}
+                  topicPick={{
+                    kind: game.topic_pick_kind === 'minigame' ? 'minigame' : 'normal',
+                    pickerPlayerId: game.topic_picker_player_id ?? null,
+                    deadline: game.topic_pick_deadline ?? null,
+                    isMePicker: false,
+                  }}
+                />
+                <button
+                  type="button"
+                  className="toy-btn toy-btn-gold"
+                  disabled={busy}
+                  onClick={() => run((tok) => api.masterResolveTopic(tok))}
+                  style={{ inlineSize: '100%' }}
+                >
+                  {t('🎲 SCEGLI CASUALE ORA', '🎲 PICK RANDOM NOW')}
                 </button>
               </div>
             )}
@@ -1164,6 +1294,17 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
           isMaster
           onFinish={handlePowerDone}
           onMasterExit={forceClosePower}
+        />
+      )}
+
+      {game.phase === 'gift_reverse' && (
+        <GiftReverseSequence
+          casterId={game.gift_reverse_caster_id}
+          players={players}
+          characters={characters}
+          isMaster
+          busy={busy}
+          onMasterResume={() => run(api.masterResumeGiftReverse)}
         />
       )}
     </>

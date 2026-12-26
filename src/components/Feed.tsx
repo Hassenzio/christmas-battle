@@ -69,6 +69,36 @@ function describeEvent(ev: EventLogItem, chars: Character[], lang: Lang): { icon
       };
     case 'final_ceremony_started':
       return { icon: '🏆', text: en ? 'Final Ceremony started!' : 'Cerimonia Finale iniziata!' };
+    case 'topic_chosen':
+      return {
+        icon: '🎯',
+        text: p.random
+          ? en
+            ? `Random ${p.kind === 'minigame' ? 'mini-game' : 'topic'} picked: ${String(p.choice ?? '').replaceAll('_', ' ')}`
+            : `${p.kind === 'minigame' ? 'Mini-game' : 'Argomento'} casuale scelto: ${String(p.choice ?? '').replaceAll('_', ' ')}`
+          : en
+            ? `${cname(p.character_id)} chose ${String(p.choice ?? '').replaceAll('_', ' ')}!`
+            : `${cname(p.character_id)} ha scelto ${String(p.choice ?? '').replaceAll('_', ' ')}!`,
+      };
+    case 'gift_reverse_launched':
+      return {
+        icon: '🎁',
+        text: en
+          ? `${cname(p.character_id)} launched GIFT REVERSE! Game frozen & all bars reset!`
+          : `${cname(p.character_id)} ha lanciato GIFT REVERSE! Gioco congelato e barre azzerate!`,
+      };
+    case 'gift_reverse_resumed':
+      return {
+        icon: '▶️',
+        text: en ? 'Host resumed the game after GIFT REVERSE!' : 'Il Master ha riavviato il gioco dopo GIFT REVERSE!',
+      };
+    case 'gift_reverse_threshold_changed':
+      return {
+        icon: '🎁',
+        text: en
+          ? `GIFT REVERSE threshold set to ${String(p.gift_reverse_threshold ?? 6)}`
+          : `Soglia GIFT REVERSE impostata a ${String(p.gift_reverse_threshold ?? 6)}`,
+      };
     case 'game_finished':
       return { icon: '🎉', text: en ? 'Christmas Battle complete!' : 'Christmas Battle conclusa!' };
     default:

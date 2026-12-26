@@ -10,12 +10,14 @@ export type CharacterId =
 export type GamePhase =
   | 'lobby'
   | 'round_intro'
+  | 'topic_pick'
   | 'question_prep'
   | 'question_live'
   | 'question_closed'
   | 'round_results'
   | 'mana_window'
   | 'power_playing'
+  | 'gift_reverse'
   | 'overall_reveal'
   | 'final_ceremony'
   | 'finished';
@@ -68,6 +70,13 @@ export interface Game {
   mana_threshold?: number;
   round_time_sec?: number;
   include_minigame?: boolean;
+  last_question_winner_id?: string | null;
+  topic_picker_player_id?: string | null;
+  topic_pick_deadline?: string | null;
+  topic_pick_kind?: 'normal' | 'minigame' | null;
+  gift_reverse_threshold?: number;
+  gift_reverse_caster_id?: string | null;
+  gift_reverse_started_at?: string | null;
   slots_per_round?: number;
   total_rounds?: number;
   created_at: string;
@@ -80,6 +89,7 @@ export interface Player {
   character_id: CharacterId;
   premio: number;
   mana: number;
+  gift_reverse?: number;
   connected: boolean;
   last_seen: string;
   power_used_window: number | null;
@@ -165,6 +175,7 @@ export interface MeInfo {
   character_id: CharacterId;
   premio: number;
   mana: number;
+  gift_reverse?: number;
   allowed_ms: number;
   chosen_level: QuizLevel | null;
   answer: MyAnswer | null;

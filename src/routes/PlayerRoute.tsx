@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, MiniTrack } from '../components/Board';
 import { BottomHUD } from '../components/BottomHUD';
 import { Feed } from '../components/Feed';
+import { GiftReverseSequence } from '../components/GiftReverseSequence';
 import { LevelPicker } from '../components/LevelPicker';
 import { MangaSequence } from '../components/MangaSequence';
 import { MinigameHost } from '../components/minigames/MinigameHost';
@@ -287,6 +288,48 @@ export function PlayerRoute({
     await refresh();
   };
 
+  const handleChooseTopic = async (choiceKey: string) => {
+    if (demoSnapshot || !session || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setBusy(true);
+    try {
+      await api.chooseTopic(session.token, choiceKey);
+      sfx.tap();
+      await refresh();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : t('Errore scelta argomento', 'Topic pick error'));
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const handleLaunchGiftReverse = async () => {
+    if (demoSnapshot || !session || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setBusy(true);
+    try {
+      await api.launchGiftReverse(session.token);
+      sfx.giftReverse();
+      setBoardSheetOpen(false);
+      setTab('board');
+      await refresh();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : t('GIFT REVERSE non disponibile', 'GIFT REVERSE unavailable'));
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const giftReverseThreshold = game.gift_reverse_threshold ?? 6;
+  const isRound2Plus = game.completed_rounds >= 1 || game.stage > 1 || game.round >= 2;
+  const canLaunchGiftReverse =
+    isRound2Plus &&
+    (me.gift_reverse ?? 0) >= giftReverseThreshold &&
+    !game.paused &&
+    !['lobby', 'finished', 'gift_reverse'].includes(game.phase);
+
   // Bottom HUD contextual center button — giocatore può lanciare il potere liberamente a manche ferma!
   const manaThreshold = game.mana_threshold ?? 10;
   const isFreeManaPhase =
@@ -376,6 +419,49 @@ export function PlayerRoute({
             }}
           >
             {toast}
+          </div>
+        )}
+
+        {/* GIFT REVERSE instant launch banner (available ANY time from Round 2 onward when bar is full!) */}
+        {canLaunchGiftReverse && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleLaunchGiftReverse}
+            className="toy-btn toy-btn-red pulse-ready"
+            style={{
+              inlineSize: '100%',
+              minBlockSize: 48,
+              border: '3px solid #FFE98A',
+              fontSize: '0.94rem',
+              boxShadow: '0 0 18px rgba(255,215,0,0.65), 0 4px 0 #0A1428',
+            }}
+          >
+            {t('🎁 LANCIA GIFT REVERSE! (AZZERI TUTTI)', '🎁 LAUNCH GIFT REVERSE! (RESET ALL)')}
+          </button>
+        )}
+
+        {/* Central Track Winner Topic / Mini-Game Picker (3 seconds) */}
+        {game.phase === 'topic_pick' && (
+          <div className="col cb-phase-enter" style={{ gap: 8 }}>
+            <Board
+              players={players}
+              characters={characters}
+              completedRounds={game.completed_rounds}
+              totalRounds={totalRounds}
+              myPlayerId={me.id}
+              boostPlayerId={activeBoostId}
+              currentStage={game.stage}
+              pulseMeKey={pulseMeKey}
+              topicPick={{
+                kind: game.topic_pick_kind === 'minigame' ? 'minigame' : 'normal',
+                pickerPlayerId: game.topic_picker_player_id ?? null,
+                deadline: game.topic_pick_deadline ?? null,
+                isMePicker: game.topic_picker_player_id === me.id,
+                onPick: handleChooseTopic,
+                busy,
+              }}
+            />
           </div>
         )}
 
@@ -665,10 +751,19 @@ export function PlayerRoute({
         <RulesGuide
           characters={characters}
           manaThreshold={manaThreshold}
+          giftReverseThreshold={giftReverseThreshold}
           roundTimeSec={game.round_time_sec ?? 10}
           quizzesPerRound={quizzesPerRound}
           includeMinigame={game.include_minigame ?? true}
           onClose={() => setRulesOpen(false)}
+        />
+      )}
+
+      {game.phase === 'gift_reverse' && (
+        <GiftReverseSequence
+          casterId={game.gift_reverse_caster_id}
+          players={players}
+          characters={characters}
         />
       )}
 

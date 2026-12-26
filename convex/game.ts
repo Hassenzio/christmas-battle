@@ -89,6 +89,7 @@ function getGameConfig(g: Doc<'games'>) {
   const manaThreshold = Math.max(6, Math.min(20, Math.floor(g.mana_threshold ?? 10)));
   const roundTimeSec = Math.max(5, Math.min(60, Math.floor(g.round_time_sec ?? 10)));
   const includeMinigame = g.include_minigame ?? true;
+  const giftReverseThreshold = Math.max(3, Math.min(30, Math.floor(g.gift_reverse_threshold ?? 6)));
   return {
     stagesCount,
     roundsPerStage,
@@ -97,6 +98,7 @@ function getGameConfig(g: Doc<'games'>) {
     manaThreshold,
     roundTimeSec,
     includeMinigame,
+    giftReverseThreshold,
     slotsPerRound: quizzesPerRound + (includeMinigame ? 1 : 0),
     totalRounds: stagesCount * roundsPerStage + (includeFinal ? 1 : 0),
   };
@@ -186,6 +188,13 @@ function sanitizeGame(g: Doc<'games'>) {
     mana_threshold: cfg.manaThreshold,
     round_time_sec: cfg.roundTimeSec,
     include_minigame: cfg.includeMinigame,
+    last_question_winner_id: g.last_question_winner_id ?? null,
+    topic_picker_player_id: g.topic_picker_player_id ?? null,
+    topic_pick_deadline: g.topic_pick_deadline ? new Date(g.topic_pick_deadline).toISOString() : null,
+    topic_pick_kind: g.topic_pick_kind ?? null,
+    gift_reverse_threshold: cfg.giftReverseThreshold,
+    gift_reverse_caster_id: g.gift_reverse_caster_id ?? null,
+    gift_reverse_started_at: g.gift_reverse_started_at ? new Date(g.gift_reverse_started_at).toISOString() : null,
     slots_per_round: cfg.slotsPerRound,
     total_rounds: cfg.totalRounds,
     created_at: new Date(g.created_at).toISOString(),
@@ -200,6 +209,7 @@ function sanitizePlayer(p: Doc<'players'>, now: number) {
     character_id: p.character_id,
     premio: p.premio,
     mana: p.mana,
+    gift_reverse: p.gift_reverse ?? 0,
     connected: p.connected && p.last_seen > now - 60000,
     last_seen: new Date(p.last_seen).toISOString(),
     power_used_window: p.power_used_window,
@@ -666,6 +676,7 @@ export const getSnapshot = queryGeneric({
             character_id: me.character_id,
             premio: me.premio,
             mana: me.mana,
+            gift_reverse: me.gift_reverse ?? 0,
             allowed_ms: allowedMsFor(
               game,
               me._id,
@@ -702,6 +713,7 @@ export const createGame = mutationGeneric({
     p_mana_threshold: v.optional(v.number()),
     p_round_time_sec: v.optional(v.number()),
     p_include_minigame: v.optional(v.boolean()),
+    p_gift_reverse_threshold: v.optional(v.number()),
   },
   handler: async (
     ctx,
@@ -714,6 +726,7 @@ export const createGame = mutationGeneric({
       p_mana_threshold,
       p_round_time_sec,
       p_include_minigame,
+      p_gift_reverse_threshold,
     },
   ) => {
     const cleanPin = p_pin.trim();
@@ -726,6 +739,7 @@ export const createGame = mutationGeneric({
     const manaThreshold = Math.max(6, Math.min(20, Math.floor(p_mana_threshold ?? 10)));
     const roundTimeSec = Math.max(5, Math.min(60, Math.floor(p_round_time_sec ?? 10)));
     const includeMinigame = p_include_minigame ?? true;
+    const giftReverseThreshold = Math.max(3, Math.min(30, Math.floor(p_gift_reverse_threshold ?? 6)));
 
     let code = '';
     for (let i = 0; i < 30; i++) {
@@ -776,6 +790,14 @@ export const createGame = mutationGeneric({
       mana_threshold: manaThreshold,
       round_time_sec: roundTimeSec,
       include_minigame: includeMinigame,
+      last_question_winner_id: null,
+      topic_picker_player_id: null,
+      topic_pick_deadline: null,
+      topic_pick_kind: null,
+      gift_reverse_threshold: giftReverseThreshold,
+      gift_reverse_caster_id: null,
+      gift_reverse_started_at: null,
+      gift_reverse_return_phase: null,
       created_at: now,
       updated_at: now,
       master_token: masterToken,
@@ -871,6 +893,7 @@ export const joinGame = mutationGeneric({
       character_id: p_character_id,
       premio: 0,
       mana: 0,
+      gift_reverse: 0,
       connected: true,
       last_seen: now,
       power_used_window: null,
@@ -975,6 +998,136 @@ export const masterSetRoundTime = mutationGeneric({
   },
 });
 
+async function finalizeTopicAndEnterPrep(
+  ctx: MCtx,
+  game: Doc<'games'>,
+  chosenKey: string | null | undefined,
+) {
+  const now = Date.now();
+  const isMg = game.q_kind === 'minigame' || game.topic_pick_kind === 'minigame';
+
+  if (isMg) {
+    const validType = chosenKey && MINIGAME_TYPES.includes(chosenKey as (typeof MINIGAME_TYPES)[number])
+      ? (chosenKey as (typeof MINIGAME_TYPES)[number])
+      : MINIGAME_TYPES[Math.floor(Math.random() * MINIGAME_TYPES.length)];
+
+    const allMgPlans = await ctx.db
+      .query('minigame_plan')
+      .withIndex('by_game', (q: any) => q.eq('game_id', game._id))
+      .collect();
+    const usedIds = new Set(
+      allMgPlans
+        .filter((m: Doc<'minigame_plan'>) => !(m.stage === game.stage && m.round === game.round))
+        .map((m: Doc<'minigame_plan'>) => m.minigame_id),
+    );
+    const unused = MINIGAME_CATALOG.filter((m) => m.type === validType && !usedIds.has(m.id));
+    const pool = unused.length > 0 ? unused : MINIGAME_CATALOG.filter((m) => m.type === validType);
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+    const existingMg = allMgPlans.find(
+      (m: Doc<'minigame_plan'>) => m.stage === game.stage && m.round === game.round,
+    );
+    if (existingMg) {
+      await ctx.db.patch(existingMg._id, { minigame_id: chosen.id, minigame_type: chosen.type });
+    } else {
+      await ctx.db.insert('minigame_plan', {
+        game_id: game._id,
+        stage: game.stage,
+        round: game.round,
+        minigame_id: chosen.id,
+        minigame_type: chosen.type,
+      });
+    }
+
+    const qkey = game.qkey ?? `${game.stage}-${game.round}-mg`;
+    await upsertLiveQuestion(ctx, game._id, {
+      qkey,
+      kind: 'minigame',
+      theme: chosen.type,
+      variants: {
+        minigame_id: chosen.id,
+        minigame_type: chosen.type,
+        title: chosen.title,
+        emoji: chosen.emoji,
+        durations: chosen.durations,
+      },
+      correct_reveal: null,
+    });
+    await ctx.db.patch(game._id, {
+      phase: 'question_prep',
+      q_kind: 'minigame',
+      qkey,
+      q_prep_deadline: now + 6000,
+      q_opened_at: null,
+      q_deadline: null,
+      q_duration_ms: chosen.durations.advanced * 1000,
+      topic_picker_player_id: null,
+      topic_pick_deadline: null,
+      topic_pick_kind: null,
+      updated_at: now,
+    });
+    return { ok: true, qkey, theme: chosen.type, kind: 'minigame' as const, chosen: validType };
+  }
+
+  // Normal quiz slot
+  const validTheme = chosenKey && THEMES.includes(chosenKey)
+    ? chosenKey
+    : THEMES[Math.floor(Math.random() * THEMES.length)];
+
+  const allPlans = await ctx.db
+    .query('round_plan')
+    .withIndex('by_game', (q: any) => q.eq('game_id', game._id))
+    .collect();
+  const curPlan = allPlans.find(
+    (p: Doc<'round_plan'>) =>
+      p.stage === game.stage && p.round === game.round && p.q_index === game.q_index,
+  );
+  if (!curPlan) throw new Error('Piano domande mancante');
+
+  const used = new Set<string>();
+  for (const p of allPlans) {
+    if (p._id === curPlan._id) continue;
+    used.add(p.q_basic);
+    used.add(p.q_medium);
+    used.add(p.q_advanced);
+  }
+  const qb = pickQuestion(validTheme, 'basic', used);
+  const qm = pickQuestion(validTheme, 'medium', used);
+  const qa = pickQuestion(validTheme, 'advanced', used);
+
+  await ctx.db.patch(curPlan._id, {
+    theme: validTheme,
+    q_basic: qb.id,
+    q_medium: qm.id,
+    q_advanced: qa.id,
+    opt_order_basic: shuffle4(),
+    opt_order_medium: shuffle4(),
+    opt_order_advanced: shuffle4(),
+  });
+
+  const qkey = game.qkey ?? `${game.stage}-${game.round}-${game.q_index}`;
+  await upsertLiveQuestion(ctx, game._id, {
+    qkey,
+    kind: 'normal',
+    theme: validTheme,
+    variants: null,
+    correct_reveal: null,
+  });
+  await ctx.db.patch(game._id, {
+    phase: 'question_prep',
+    q_kind: 'normal',
+    qkey,
+    q_prep_deadline: now + 5000,
+    q_opened_at: null,
+    q_deadline: null,
+    topic_picker_player_id: null,
+    topic_pick_deadline: null,
+    topic_pick_kind: null,
+    updated_at: now,
+  });
+  return { ok: true, qkey, theme: validTheme, kind: 'normal' as const, chosen: validTheme };
+}
+
 export const masterPrepare = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
@@ -990,8 +1143,39 @@ export const masterPrepare = mutationGeneric({
     }
 
     const now = Date.now();
-    // Slot finale = Mini-Game logico/manuale (se abilitato)!
-    if (cfg.includeMinigame && nextQ === cfg.quizzesPerRound + 1) {
+    const isMg = cfg.includeMinigame && nextQ === cfg.quizzesPerRound + 1;
+    const isFirstEverQuestion = game.stage === 1 && game.round === 1 && nextQ === 1;
+    const pickerId = !isFirstEverQuestion ? (game.last_question_winner_id ?? null) : null;
+
+    // Se c'è un vincitore della domanda precedente (e non è la prima domanda assoluta),
+    // apre la finestra di 3 secondi "topic_pick" al centro della pista!
+    if (pickerId) {
+      const qkey = isMg ? `${game.stage}-${game.round}-mg` : `${game.stage}-${game.round}-${nextQ}`;
+      await ctx.db.patch(game._id, {
+        phase: 'topic_pick',
+        q_kind: isMg ? 'minigame' : 'normal',
+        q_index: nextQ,
+        qkey,
+        q_prep_deadline: null,
+        q_opened_at: null,
+        q_deadline: null,
+        topic_picker_player_id: pickerId,
+        topic_pick_kind: isMg ? 'minigame' : 'normal',
+        topic_pick_deadline: now + 3000,
+        updated_at: now,
+      });
+      return {
+        ok: true,
+        phase: 'topic_pick',
+        qkey,
+        theme: isMg ? 'minigame' : 'pick',
+        kind: isMg ? 'minigame' : 'normal',
+        picker_id: pickerId,
+      };
+    }
+
+    // Slot finale = Mini-Game casuale (se abilitato e nessun picker)!
+    if (isMg) {
       const meta = await getCurrentMinigameMeta(ctx, game);
       if (!meta) throw new Error('Piano mini-game mancante per questa manche');
       const qkey = `${game.stage}-${game.round}-mg`;
@@ -1017,6 +1201,9 @@ export const masterPrepare = mutationGeneric({
         q_opened_at: null,
         q_deadline: null,
         q_duration_ms: meta.durations.advanced * 1000,
+        topic_picker_player_id: null,
+        topic_pick_deadline: null,
+        topic_pick_kind: null,
         updated_at: now,
       });
       return { ok: true, qkey, theme: meta.type, kind: 'minigame' };
@@ -1046,9 +1233,54 @@ export const masterPrepare = mutationGeneric({
       q_prep_deadline: now + 5000,
       q_opened_at: null,
       q_deadline: null,
+      topic_picker_player_id: null,
+      topic_pick_deadline: null,
+      topic_pick_kind: null,
       updated_at: now,
     });
     return { ok: true, qkey, theme: plan.theme, kind: 'normal' };
+  },
+});
+
+export const chooseTopic = mutationGeneric({
+  args: { p_token: v.string(), p_choice: v.string() },
+  handler: async (ctx, { p_token, p_choice }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game) throw new Error('Partita non trovata');
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'topic_pick') throw new Error('La scelta argomento non è attiva');
+    if (game.topic_picker_player_id !== player._id) {
+      throw new Error('Non hai la mano di gioco per scegliere l\'argomento');
+    }
+    const res = await finalizeTopicAndEnterPrep(ctx, game, p_choice);
+    await logEvent(ctx, game._id, 'topic_chosen', {
+      character_id: player.character_id,
+      kind: res.kind,
+      choice: res.chosen,
+      random: false,
+    });
+    return res;
+  },
+});
+
+export const masterResolveTopic = mutationGeneric({
+  args: {
+    p_master_token: v.string(),
+    p_choice: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, { p_master_token, p_choice }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (game.phase !== 'topic_pick') return { ok: true, skipped: true };
+    const res = await finalizeTopicAndEnterPrep(ctx, game, p_choice ?? null);
+    await logEvent(ctx, game._id, 'topic_chosen', {
+      character_id: null,
+      kind: res.kind,
+      choice: res.chosen,
+      random: !p_choice,
+    });
+    return res;
   },
 });
 
@@ -1189,7 +1421,11 @@ export const submitMinigame = mutationGeneric({
       minidoni,
       answered_at: now,
     });
-    await ctx.db.patch(player._id, { answered_qkey: game.qkey, last_seen: now });
+    await ctx.db.patch(player._id, {
+      answered_qkey: game.qkey,
+      gift_reverse: (player.gift_reverse ?? 0) + minidoni,
+      last_seen: now,
+    });
     return { ok: true, level, elapsed_ms: elapsedMs, solved: p_solved };
   },
 });
@@ -1278,7 +1514,11 @@ export const submitAnswer = mutationGeneric({
       minidoni,
       answered_at: now,
     });
-    await ctx.db.patch(player._id, { answered_qkey: game.qkey, last_seen: now });
+    await ctx.db.patch(player._id, {
+      answered_qkey: game.qkey,
+      gift_reverse: (player.gift_reverse ?? 0) + minidoni,
+      last_seen: now,
+    });
 
     // FIX A1: NON restituire correct/correct_index/minidoni finché la domanda è ancora aperta!
     return { ok: true, level, elapsed_ms: elapsedMs };
@@ -1329,10 +1569,24 @@ export const masterClose = mutationGeneric({
       }
     }
 
+    // Determina il vincitore della domanda appena chiusa (risposta corretta + più veloce)
+    const closedAnswers = await ctx.db
+      .query('answers')
+      .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
+      .collect();
+    const correctSorted = closedAnswers
+      .filter((a: Doc<'answers'>) => a.correct)
+      .sort((a: Doc<'answers'>, b: Doc<'answers'>) => a.elapsed_ms - b.elapsed_ms || a.answered_at - b.answered_at);
+    const winnerPlayerId = correctSorted[0]?.player_id ?? null;
+
     if (game.q_kind === 'minigame') {
       await recomputeRoundStats(ctx, game._id, game.stage, game.round);
-      await ctx.db.patch(game._id, { phase: 'question_closed', updated_at: now });
-      return { ok: true, correct_reveal: {} };
+      await ctx.db.patch(game._id, {
+        phase: 'question_closed',
+        last_question_winner_id: winnerPlayerId,
+        updated_at: now,
+      });
+      return { ok: true, correct_reveal: {}, winner_player_id: winnerPlayerId };
     }
 
     const built = await buildNormalVariants(ctx, game._id, game.stage, game.round, game.q_index);
@@ -1344,8 +1598,12 @@ export const masterClose = mutationGeneric({
       correct_reveal: built.correct,
     });
     await recomputeRoundStats(ctx, game._id, game.stage, game.round);
-    await ctx.db.patch(game._id, { phase: 'question_closed', updated_at: now });
-    return { ok: true, correct_reveal: built.correct };
+    await ctx.db.patch(game._id, {
+      phase: 'question_closed',
+      last_question_winner_id: winnerPlayerId,
+      updated_at: now,
+    });
+    return { ok: true, correct_reveal: built.correct, winner_player_id: winnerPlayerId };
   },
 });
 
@@ -1366,7 +1624,13 @@ export const masterRedoQuestion = mutationGeneric({
       .query('answers')
       .withIndex('by_game_qkey', (q: any) => q.eq('game_id', game._id).eq('qkey', game.qkey!))
       .collect();
-    for (const a of oldAnswers) await ctx.db.delete(a._id);
+    const refundByPlayer = new Map<string, number>();
+    for (const a of oldAnswers) {
+      if (a.minidoni > 0) {
+        refundByPlayer.set(a.player_id as string, (refundByPlayer.get(a.player_id as string) ?? 0) + a.minidoni);
+      }
+      await ctx.db.delete(a._id);
+    }
 
     const oldChoices = await ctx.db
       .query('question_choices')
@@ -1379,6 +1643,8 @@ export const masterRedoQuestion = mutationGeneric({
       const patch: Partial<Doc<'players'>> = {};
       if (p.answered_qkey === game.qkey) patch.answered_qkey = null;
       if (p.chosen_level_qkey === game.qkey) patch.chosen_level_qkey = null;
+      const refund = refundByPlayer.get(p._id as string) ?? 0;
+      if (refund > 0) patch.gift_reverse = Math.max(0, (p.gift_reverse ?? 0) - refund);
       if (Object.keys(patch).length > 0) await ctx.db.patch(p._id, patch);
     }
 
@@ -1612,6 +1878,96 @@ export const masterSetManaThreshold = mutationGeneric({
     await ctx.db.patch(game._id, { mana_threshold: val, updated_at: Date.now() });
     await logEvent(ctx, game._id, 'mana_threshold_changed', { mana_threshold: val });
     return { ok: true, mana_threshold: val };
+  },
+});
+
+// ===================== GIFT REVERSE =====================
+
+export const masterSetGiftReverseThreshold = mutationGeneric({
+  args: { p_master_token: v.string(), p_threshold: v.number() },
+  handler: async (ctx, { p_master_token, p_threshold }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const val = Math.max(3, Math.min(30, Math.floor(p_threshold)));
+    await ctx.db.patch(game._id, { gift_reverse_threshold: val, updated_at: Date.now() });
+    await logEvent(ctx, game._id, 'gift_reverse_threshold_changed', { gift_reverse_threshold: val });
+    return { ok: true, gift_reverse_threshold: val };
+  },
+});
+
+export const launchGiftReverse = mutationGeneric({
+  args: { p_token: v.string() },
+  handler: async (ctx, { p_token }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game) throw new Error('Partita non trovata');
+    if (game.paused) throw new Error('La partita è in pausa');
+    if (['lobby', 'finished', 'gift_reverse'].includes(game.phase)) {
+      throw new Error('GIFT REVERSE non attivabile in questa fase');
+    }
+    const isRound2OrLater = game.completed_rounds >= 1 || game.stage > 1 || game.round >= 2;
+    if (!isRound2OrLater) {
+      throw new Error('GIFT REVERSE è disponibile solo a partire dalla 2ª manche!');
+    }
+    const threshold = getGameConfig(game).giftReverseThreshold;
+    if ((player.gift_reverse ?? 0) < threshold) {
+      throw new Error(`Servono almeno ${threshold} punti GIFT REVERSE per lanciare la presa!`);
+    }
+
+    const now = Date.now();
+    const returnPhase = game.phase;
+    await ctx.db.patch(game._id, {
+      phase: 'gift_reverse',
+      gift_reverse_return_phase: returnPhase,
+      gift_reverse_caster_id: player._id,
+      gift_reverse_started_at: now,
+      updated_at: now,
+    });
+
+    // Azzera i punti GIFT REVERSE di TUTTI i giocatori!
+    const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    for (const p of allPlayers) {
+      await ctx.db.patch(p._id, { gift_reverse: 0 });
+    }
+
+    await logEvent(ctx, game._id, 'gift_reverse_launched', {
+      caster_id: player._id,
+      character_id: player.character_id,
+      return_phase: returnPhase,
+    });
+    return { ok: true, return_phase: returnPhase };
+  },
+});
+
+export const masterResumeGiftReverse = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase !== 'gift_reverse') {
+      throw new Error('Nessun GIFT REVERSE in corso');
+    }
+    const now = Date.now();
+    const frozenMs = Math.max(0, now - (game.gift_reverse_started_at ?? now));
+    const returnPhase = (game.gift_reverse_return_phase ?? 'round_intro') as Doc<'games'>['phase'];
+
+    await ctx.db.patch(game._id, {
+      phase: returnPhase,
+      q_prep_deadline:
+        returnPhase === 'question_prep' && game.q_prep_deadline ? game.q_prep_deadline + frozenMs : game.q_prep_deadline,
+      q_opened_at:
+        returnPhase === 'question_live' && game.q_opened_at ? game.q_opened_at + frozenMs : game.q_opened_at,
+      q_deadline:
+        returnPhase === 'question_live' && game.q_deadline ? game.q_deadline + frozenMs : game.q_deadline,
+      topic_pick_deadline:
+        returnPhase === 'topic_pick' && game.topic_pick_deadline ? game.topic_pick_deadline + frozenMs : game.topic_pick_deadline,
+      mana_window_until:
+        returnPhase === 'mana_window' && game.mana_window_until ? game.mana_window_until + frozenMs : game.mana_window_until,
+      gift_reverse_caster_id: null,
+      gift_reverse_started_at: null,
+      gift_reverse_return_phase: null,
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'gift_reverse_resumed', { return_phase: returnPhase, frozen_ms: frozenMs });
+    return { ok: true, phase: returnPhase, frozen_ms: frozenMs };
   },
 });
 
@@ -2219,7 +2575,8 @@ export const masterTogglePause = mutationGeneric({
     await ctx.db.patch(game._id, {
       paused: false,
       paused_at: null,
-      // FIX M4: sposta anche q_prep_deadline alla ripresa
+      // FIX M4: sposta anche q_prep_deadline e topic_pick_deadline alla ripresa
+      topic_pick_deadline: game.phase === 'topic_pick' && game.topic_pick_deadline ? game.topic_pick_deadline + dur : game.topic_pick_deadline,
       q_prep_deadline: game.phase === 'question_prep' && game.q_prep_deadline ? game.q_prep_deadline + dur : game.q_prep_deadline,
       q_opened_at: game.phase === 'question_live' && game.q_opened_at ? game.q_opened_at + dur : game.q_opened_at,
       q_deadline: game.phase === 'question_live' && game.q_deadline ? game.q_deadline + dur : game.q_deadline,

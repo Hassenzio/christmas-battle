@@ -246,13 +246,13 @@ export function QuizCard({
             <span>
               🎉 {t('ESATTO!', 'CORRECT!')} {(myAnswer.elapsed_ms / 1000).toFixed(2)} s
               {question.kind === 'normal'
-                ? ` · +${Number(myAnswer.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} ${t('minidoni', 'mini-gifts')}`
+                ? ` · +${Number(myAnswer.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} GIFT REVERSE`
                 : t(' · +1 MANA donato al caster', ' · +1 MANA gifted to caster')}
             </span>
           ) : (
             <span>
               😅 {myAnswer.choice === null ? t('Tempo scaduto!', "Time's up!") : t('Risposta errata!', 'Wrong answer!')}{' '}
-              {question.kind === 'normal' ? t('0 minidoni', '0 mini-gifts') : t('Perdi fino a 3 PREMIO', 'Lose up to 3 PRIZE')}
+              {question.kind === 'normal' ? '0 GIFT REVERSE' : t('Perdi fino a 3 PREMIO', 'Lose up to 3 PRIZE')}
             </span>
           )}
         </div>

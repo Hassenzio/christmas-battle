@@ -371,7 +371,7 @@ export function MinigameHost({
           </strong>
           {solved && myAnswer?.minidoni !== null && (
             <span className="pill" style={{ background: '#0A1428', color: '#FFE98A' }}>
-              +{Number(myAnswer?.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} {t('minidoni', 'mini-gifts')}
+              +{Number(myAnswer?.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} GIFT REVERSE
             </span>
           )}
           {closed ? (

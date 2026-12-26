@@ -63,7 +63,7 @@ export function Leaderboard({
     <div className="toy-card col" style={{ gap: 10 }}>
       <div className="row-between">
         <h2 className="txt-outline" style={{ fontSize: '1.25rem', color: '#FFE98A' }}>
-          {mode === 'overall' ? t('🏆 Classifica Generale', '🏆 Overall Standings') : t('🍬 Classifica Manche', '🍬 Round Standings')}
+          {mode === 'overall' ? t('🏆 Classifica Generale', '🏆 Overall Standings') : t('🎁 GIFT REVERSE Manche', '🎁 Round GIFT REVERSE')}
         </h2>
         {onClose && (
           <button type="button" className="pill" onClick={onClose} aria-label={t('Chiudi classifica', 'Close standings')}>

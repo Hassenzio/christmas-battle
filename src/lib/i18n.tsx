@@ -184,9 +184,9 @@ export function locStage(stage: number, lang: Lang) {
 }
 
 const LEVEL_EN: Record<QuizLevel, { points: string; desc: string }> = {
-  basic: { points: '0.5', desc: '0.5 mini-gifts' },
-  medium: { points: '1', desc: '1 mini-gift' },
-  advanced: { points: '3', desc: '3 mini-gifts' },
+  basic: { points: '0.5', desc: '0.5 GIFT REVERSE' },
+  medium: { points: '1', desc: '1 GIFT REVERSE' },
+  advanced: { points: '3', desc: '3 GIFT REVERSE' },
 };
 
 export function locLevel(lvl: QuizLevel, lang: Lang) {

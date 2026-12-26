@@ -97,9 +97,9 @@ export const getThemeMeta = (theme: string) =>
   THEME_META[theme] ?? { label: theme.replaceAll('_', ' '), emoji: '❓', color: '#3A56D4' };
 
 export const LEVEL_META: Record<QuizLevel, { label: string; points: string; color: string; desc: string }> = {
-  basic: { label: 'BASIC', points: '0,5', color: '#2A9D8F', desc: '0,5 minidoni' },
-  medium: { label: 'MEDIUM', points: '1', color: '#F4A261', desc: '1 minidone' },
-  advanced: { label: 'ADVANCED', points: '3', color: '#E63946', desc: '3 minidoni' },
+  basic: { label: 'BASIC', points: '0,5', color: '#2A9D8F', desc: '0,5 GIFT REVERSE' },
+  medium: { label: 'MEDIUM', points: '1', color: '#F4A261', desc: '1 GIFT REVERSE' },
+  advanced: { label: 'ADVANCED', points: '3', color: '#E63946', desc: '3 GIFT REVERSE' },
 };
 
 export const CHARACTER_ORDER: CharacterId[] = [

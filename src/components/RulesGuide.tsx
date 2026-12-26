@@ -8,6 +8,7 @@ import type { Character } from '../lib/types';
 interface RulesGuideProps {
   characters: Character[];
   manaThreshold?: number;
+  giftReverseThreshold?: number;
   roundTimeSec?: number;
   quizzesPerRound?: number;
   includeMinigame?: boolean;
@@ -41,6 +42,7 @@ const MINIGAME_LIST_EN = [
 export function RulesGuide({
   characters,
   manaThreshold = 10,
+  giftReverseThreshold = 6,
   roundTimeSec = 10,
   quizzesPerRound = 5,
   includeMinigame = true,
@@ -119,8 +121,8 @@ export function RulesGuide({
                 <strong style={{ color: '#FFE98A' }}>{t('🔁 Come funziona una manche', '🔁 How a round works')}</strong>
                 <p>
                   {lang === 'en'
-                    ? `Each round has ${quizzesPerRound} consecutive quizzes (base timer: ${roundTimeSec}s, adjustable by the host)${includeMinigame ? ' plus 1 logic mini-game (30s+ with quick auto-demo!).' : '.'}`
-                    : `Ogni manche prevede ${quizzesPerRound} quiz consecutivi (timer base attuale: ${roundTimeSec} s, modificabile dal Master)${includeMinigame ? ' più 1 Mini-Game logico finale (da 30 s in su con mini-demo!).' : '.'}`}
+                    ? `Each round has ${quizzesPerRound} consecutive quizzes (base timer: ${roundTimeSec}s, adjustable by the host)${includeMinigame ? ' plus 1 logic mini-game (30s+ with quick auto-demo!).' : '.'} Starting from Question 2, the fastest correct player from the previous turn gets 3 seconds to pick the next topic (or mini-game) right from the center of the track — otherwise it is picked at random!`
+                    : `Ogni manche prevede ${quizzesPerRound} quiz consecutivi (timer base attuale: ${roundTimeSec} s, modificabile dal Master)${includeMinigame ? ' più 1 Mini-Game logico finale (da 30 s in su con mini-demo!).' : '.'} Solo la 1ª domanda è casuale: poi chi risponde correttamente più velocemente ha 3 secondi per scegliere argomento (o mini-game) dal tabellone al centro della pista, altrimenti è casuale!`}
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
@@ -147,22 +149,24 @@ export function RulesGuide({
           {tab === 'punti' && (
             <div className="col" style={{ gap: 8, fontSize: '0.84rem', lineHeight: 1.4 }}>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#42c97d' }}>{t('🍬 Minidoni (valgono per la manche)', '🍬 Mini-Gifts (round score)')}</strong>
+                <strong style={{ color: '#42c97d' }}>{t('🎁 GIFT REVERSE (sostituisce i minidoni)', '🎁 GIFT REVERSE (round & bar points)')}</strong>
                 <ul style={{ margin: '6px 0 0 18px', display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <li><strong>BASIC:</strong> {t('+0,5 minidono', '+0.5 mini-gift')}</li>
-                  <li><strong>MEDIUM:</strong> {t('+1 minidono', '+1 mini-gift')}</li>
-                  <li><strong>ADVANCED:</strong> {t('+3 minidoni', '+3 mini-gifts')}</li>
+                  <li><strong>BASIC:</strong> {t('+0,5 GIFT REVERSE', '+0.5 GIFT REVERSE')}</li>
+                  <li><strong>MEDIUM:</strong> {t('+1 GIFT REVERSE', '+1 GIFT REVERSE')}</li>
+                  <li><strong>ADVANCED:</strong> {t('+3 GIFT REVERSE', '+3 GIFT REVERSE')}</li>
                 </ul>
                 <p className="muted" style={{ fontSize: '0.76rem', marginTop: 4 }}>
-                  {t('Se non scegli difficoltà in tempo, giochi automaticamente BASIC.', 'If you do not pick in time, you play BASIC.')}
+                  {lang === 'en'
+                    ? `Fill your GIFT REVERSE bar to ${giftReverseThreshold} points: starting from Round 2, launch it at ANY moment to trigger Santa's gift swap! The whole game freezes until the Host resumes, and everyone's GIFT REVERSE points reset to 0.`
+                    : `Riempi la barra GIFT REVERSE fino a ${giftReverseThreshold} punti: dalla 2ª manche puoi lanciarlo IN QUALSIASI MOMENTO per far partire lo scambio regali di Babbo Natale! Il gioco si congela finché il Master riavvia e i punti GIFT REVERSE di tutti si azzerano.`}
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
                 <strong style={{ color: '#FFE98A' }}>{t('🎁 Punti PREMIO (classifica generale)', '🎁 PRIZE Points (overall score)')}</strong>
                 <p>
                   {t(
-                    "A fine manche i minidoni determinano l'ordine di arrivo (parità: tempo totale più veloce). Si assegnano 7 pt al 1° a scalare fino a 1 pt all'ultimo.",
-                    'Mini-gifts rank each round (tiebreaker: faster total time). 1st place earns 7 PRIZE down to 1 PRIZE for last.',
+                    "A fine manche i punti GIFT REVERSE di manche determinano l'ordine di arrivo (parità: tempo totale più veloce). Si assegnano 7 pt al 1° a scalare fino a 1 pt all'ultimo.",
+                    'Round GIFT REVERSE points rank each round (tiebreaker: faster total time). 1st place earns 7 PRIZE down to 1 PRIZE for last.',
                   )}
                 </p>
               </div>
@@ -170,8 +174,8 @@ export function RulesGuide({
                 <strong style={{ color: '#c084fc' }}>{t('⚡ Punti MANA POWER (merito velocità)', '⚡ MANA POWER (speed bonus)')}</strong>
                 <p>
                   {t(
-                    'Chi completa la manche più rapidamente guadagna da 7 a 3 MANA. Gli ultimi 2 per minidoni non ricevono MANA.',
-                    'Fastest finishers earn 7 down to 3 MANA. The bottom 2 by mini-gifts earn no MANA.',
+                    'Chi completa la manche più rapidamente guadagna da 7 a 3 MANA. Gli ultimi 2 per GIFT REVERSE non ricevono MANA.',
+                    'Fastest finishers earn 7 down to 3 MANA. The bottom 2 by GIFT REVERSE earn no MANA.',
                   )}
                 </p>
               </div>

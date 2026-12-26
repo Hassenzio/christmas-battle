@@ -35,6 +35,7 @@ export const api = {
       manaThreshold?: number;
       roundTimeSec?: number;
       includeMinigame?: boolean;
+      giftReverseThreshold?: number;
     },
   ) =>
     callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, {
@@ -46,6 +47,7 @@ export const api = {
       p_mana_threshold: config?.manaThreshold,
       p_round_time_sec: config?.roundTimeSec,
       p_include_minigame: config?.includeMinigame,
+      p_gift_reverse_threshold: config?.giftReverseThreshold,
     }),
   masterLogin: async (code: string, pin: string) => {
     const res = await callMutation<
@@ -113,7 +115,17 @@ export const api = {
       p_seconds: seconds,
     }),
   masterPrepare: (masterToken: string) =>
-    callMutation<{ ok: boolean; qkey: string; theme: string; kind?: string }>(fnRef.masterPrepare, { p_master_token: masterToken }),
+    callMutation<{ ok: boolean; phase?: string; qkey: string; theme: string; kind?: string; picker_id?: string }>(fnRef.masterPrepare, { p_master_token: masterToken }),
+  chooseTopic: (token: string, choice: string) =>
+    callMutation<{ ok: boolean; qkey: string; theme: string; kind: 'normal' | 'minigame'; chosen: string }>(fnRef.chooseTopic, {
+      p_token: token,
+      p_choice: choice,
+    }),
+  masterResolveTopic: (masterToken: string, choice?: string | null) =>
+    callMutation<{ ok: boolean; skipped?: boolean; qkey?: string; theme?: string; kind?: string; chosen?: string }>(fnRef.masterResolveTopic, {
+      p_master_token: masterToken,
+      p_choice: choice ?? null,
+    }),
   masterGo: (masterToken: string) =>
     callMutation<{ ok: boolean; duration_sec: number }>(fnRef.masterGo, { p_master_token: masterToken }),
   submitMinigame: (token: string, solved: boolean) =>
@@ -147,6 +159,17 @@ export const api = {
     callMutation<{ ok: boolean; mana_threshold: number }>(fnRef.masterSetManaThreshold, {
       p_master_token: masterToken,
       p_threshold: threshold,
+    }),
+  masterSetGiftReverseThreshold: (masterToken: string, threshold: number) =>
+    callMutation<{ ok: boolean; gift_reverse_threshold: number }>(fnRef.masterSetGiftReverseThreshold, {
+      p_master_token: masterToken,
+      p_threshold: threshold,
+    }),
+  launchGiftReverse: (token: string) =>
+    callMutation<{ ok: boolean; return_phase: string }>(fnRef.launchGiftReverse, { p_token: token }),
+  masterResumeGiftReverse: (masterToken: string) =>
+    callMutation<{ ok: boolean; phase: string; frozen_ms: number }>(fnRef.masterResumeGiftReverse, {
+      p_master_token: masterToken,
     }),
   masterOpenMana: (masterToken: string, seconds = 60) =>
     callMutation<{ ok: boolean; seconds: number }>(fnRef.masterOpenMana, {

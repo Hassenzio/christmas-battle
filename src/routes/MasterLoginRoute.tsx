@@ -20,6 +20,7 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
   const [quizzes, setQuizzes] = useState(5);
   const [includeFinal, setIncludeFinal] = useState(true);
   const [manaThreshold, setManaThreshold] = useState(10);
+  const [giftReverseThreshold, setGiftReverseThreshold] = useState(6);
   const [roundTimeSec, setRoundTimeSec] = useState(10);
   const [includeMinigame, setIncludeMinigame] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -45,6 +46,7 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               manaThreshold,
               roundTimeSec,
               includeMinigame,
+              giftReverseThreshold,
             })
           : await api.masterLogin(code, pin);
       sessionStore.setMaster({
@@ -176,6 +178,18 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
                   <button type="button" className="stepper-btn" disabled={manaThreshold <= 6} onClick={() => setManaThreshold((m) => Math.max(6, m - 1))} aria-label={t('Riduci soglia MANA', 'Decrease MANA threshold')}>−</button>
                   <strong className="txt-outline" style={{ minInlineSize: 28, textAlign: 'center', fontSize: '1.15rem', color: '#7BDFF2' }}>{manaThreshold}</strong>
                   <button type="button" className="stepper-btn" disabled={manaThreshold >= 20} onClick={() => setManaThreshold((m) => Math.min(20, m + 1))} aria-label={t('Aumenta soglia MANA', 'Increase MANA threshold')}>+</button>
+                </div>
+              </div>
+
+              <div className="stepper-row">
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{t('🎁 Soglia GIFT REVERSE', '🎁 GIFT REVERSE Threshold')}</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Da 3 a 30 (attivabile dalla 2ª manche)', '3 to 30 (active from Round 2)')}</div>
+                </div>
+                <div className="stepper-ctrl">
+                  <button type="button" className="stepper-btn" disabled={giftReverseThreshold <= 3} onClick={() => setGiftReverseThreshold((g) => Math.max(3, g - 1))} aria-label={t('Riduci soglia GIFT REVERSE', 'Decrease GIFT REVERSE threshold')}>−</button>
+                  <strong className="txt-outline" style={{ minInlineSize: 28, textAlign: 'center', fontSize: '1.15rem', color: '#FFE98A' }}>{giftReverseThreshold}</strong>
+                  <button type="button" className="stepper-btn" disabled={giftReverseThreshold >= 30} onClick={() => setGiftReverseThreshold((g) => Math.min(30, g + 1))} aria-label={t('Aumenta soglia GIFT REVERSE', 'Increase GIFT REVERSE threshold')}>+</button>
                 </div>
               </div>
 

@@ -87,7 +87,7 @@ export function LevelPicker({
           style={{ inlineSize: '100%', cursor: 'default', flexDirection: 'column', gap: 2, paddingBlock: 16 }}
         >
           <span style={{ fontSize: '1.2rem' }}>
-            🔥 ADVANCED · 3 {t('MINIDONI', 'MINI-GIFTS')}{isMinigame && minigameDurations ? ` · ${minigameDurations.advanced}s` : ''}
+            🔥 ADVANCED · 3 GIFT REVERSE{isMinigame && minigameDurations ? ` · ${minigameDurations.advanced}s` : ''}
           </span>
           <span style={{ fontSize: '0.82rem', fontFamily: 'var(--cb-font-body)' }}>
             {t('Attendi il VIA del Master!', 'Wait for the host to start!')}

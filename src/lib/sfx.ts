@@ -222,6 +222,17 @@ export const sfx = {
     tone(95, 0.42, 'sine', 0.32, 0.02, 28);
   },
   whoosh: () => tone(240, 0.24, 'triangle', 0.2, 0, 960),
+  giftReverse: () => {
+    // Festive Christmas bell fanfare + magic reverse swoosh
+    tone(523.25, 0.12, 'triangle', 0.28, 0);
+    tone(659.25, 0.12, 'triangle', 0.28, 0.08);
+    tone(783.99, 0.14, 'triangle', 0.3, 0.16);
+    tone(1046.5, 0.22, 'sine', 0.32, 0.24);
+    tone(1318.5, 0.36, 'sine', 0.28, 0.34, 987.77);
+    tone(880, 0.22, 'triangle', 0.24, 0.44, 1567.98);
+    tone(1046.5, 0.48, 'triangle', 0.34, 0.56);
+    tone(659.25, 0.45, 'sine', 0.22, 0.56);
+  },
   powerSignature: (motif: 'fire' | 'koala' | 'arrow' | 'ribbon' | 'digital' | 'sun' | 'tropical') => {
     if (motif === 'fire') {
       tone(110, 0.55, 'sawtooth', 0.26, 0, 420);

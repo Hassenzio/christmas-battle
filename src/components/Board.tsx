@@ -1,10 +1,41 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { computeBoardPositions, lanePathD, TOTAL_ROUNDS, TOTAL_TILES, trackPoint } from '../lib/board';
-import { portraitUrl, STAGES } from '../lib/constants';
-import { locStage, useLang } from '../lib/i18n';
+import { remainingMs } from '../lib/clock';
+import { portraitUrl, STAGES, THEME_META } from '../lib/constants';
+import { haptics } from '../lib/haptics';
+import { locStage, locTheme, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
 import type { Character, Player } from '../lib/types';
+
+export interface TopicPickConfig {
+  kind: 'normal' | 'minigame';
+  pickerPlayerId: string | null;
+  deadline: string | null;
+  isMePicker: boolean;
+  onPick?: (key: string) => void;
+  busy?: boolean;
+}
+
+const MINIGAME_PICK_ITEMS: Array<{ key: string; emoji: string; it: string; en: string }> = [
+  { key: 'trova_differenza', emoji: '🔎', it: 'Differenze', en: 'Differences' },
+  { key: 'sudoku', emoji: '🔢', it: 'Sudoku', en: 'Sudoku' },
+  { key: 'sequenza', emoji: '🧩', it: 'Sequenza', en: 'Sequence' },
+  { key: 'indovina_chi', emoji: '🕵️', it: 'Indovina Chi', en: 'Guess Who' },
+  { key: 'uno', emoji: '🃏', it: 'UNO', en: 'UNO' },
+  { key: 'puzzle', emoji: '🖼️', it: 'Puzzle', en: 'Puzzle' },
+  { key: 'impiccato', emoji: '🪢', it: 'Impiccato', en: 'Hangman' },
+  { key: 'crucipuzzle', emoji: '🔤', it: 'Crucipuzzle', en: 'Word Search' },
+];
+
+const TOPIC_KEYS = Object.keys(THEME_META);
+
+function shortTopicLabel(label: string): string {
+  const clean = label
+    .replace('Cuccarini · Parisi · Carrà', 'Cuccarini+')
+    .replace('The Big Bang Theory', 'Big Bang');
+  return clean.length > 13 ? `${clean.slice(0, 12)}…` : clean;
+}
 
 interface BoardProps {
   players: Player[];
@@ -16,6 +47,7 @@ interface BoardProps {
   currentStage: number;
   pulseMeKey?: number;
   onClose?: () => void;
+  topicPick?: TopicPickConfig | null;
 }
 
 const LANE_COLORS = ['#FF4D5A', '#D08CFF', '#4E73FF', '#00C4A7', '#00B4F0', '#FFA01C', '#34D399'];
@@ -100,12 +132,24 @@ export function Board({
   currentStage,
   pulseMeKey = 0,
   onClose,
+  topicPick = null,
 }: BoardProps) {
   const positions = useMemo(
     () => computeBoardPositions(players, completedRounds, totalRounds),
     [players, completedRounds, totalRounds],
   );
   const { lang, t } = useLang();
+  const [pickRem, setPickRem] = useState(0);
+  useEffect(() => {
+    if (!topicPick?.deadline) {
+      setPickRem(0);
+      return;
+    }
+    const tick = () => setPickRem(remainingMs(topicPick.deadline));
+    tick();
+    const id = window.setInterval(tick, 80);
+    return () => window.clearInterval(id);
+  }, [topicPick?.deadline]);
   const prevPosRef = useRef<Record<string, number>>({});
   const pawnElsRef = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -449,6 +493,169 @@ export function Board({
             </div>
           );
         })}
+
+        {/* Central Track Topic / Mini-Game Picker Board (all 16 themes or 8 mini-game types visible!) */}
+        {topicPick && (() => {
+          const pickerPlayer = players.find((p) => p.id === topicPick.pickerPlayerId);
+          const pickerChar = pickerPlayer ? characters.find((c) => c.id === pickerPlayer.character_id) : undefined;
+          const secs = Math.ceil(pickRem / 1000);
+          const pct = Math.max(0, Math.min(100, Math.round((pickRem / 3000) * 100)));
+          const isMg = topicPick.kind === 'minigame';
+          return (
+            <div
+              className="cb-phase-enter"
+              style={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                transform: 'translate(-50%, -50%)',
+                inlineSize: '91%',
+                maxBlockSize: '86%',
+                zIndex: 40,
+                background: 'linear-gradient(180deg, rgba(10, 24, 52, 0.96), rgba(6, 15, 34, 0.98))',
+                border: `3.5px solid ${topicPick.isMePicker ? '#FFE98A' : '#7BDFF2'}`,
+                borderRadius: 18,
+                padding: '8px 7px',
+                boxShadow: '0 0 28px rgba(0,0,0,0.75), 0 0 18px rgba(255,233,138,0.4)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+              role="region"
+              aria-label={isMg ? t('Scelta mini-game', 'Mini-game pick') : t('Scelta argomento quiz', 'Quiz topic pick')}
+            >
+              <div className="row-between" style={{ gap: 6, paddingInline: 2 }}>
+                <span
+                  className="txt-outline"
+                  style={{ fontSize: '0.76rem', color: topicPick.isMePicker ? '#FFE98A' : '#7BDFF2', lineHeight: 1.1 }}
+                >
+                  {topicPick.isMePicker
+                    ? isMg
+                      ? t('🎯 TOCCA A TE! SCEGLI MINI-GAME', '🎯 YOUR PICK! CHOOSE MINI-GAME')
+                      : t('🎯 TOCCA A TE! SCEGLI ARGOMENTO', '🎯 YOUR PICK! CHOOSE TOPIC')
+                    : isMg
+                      ? t(`🎯 ${pickerChar?.short_name ?? 'Winner'} sceglie il mini-game...`, `🎯 ${pickerChar?.short_name ?? 'Winner'} picks mini-game...`)
+                      : t(`🎯 ${pickerChar?.short_name ?? 'Winner'} sceglie l'argomento...`, `🎯 ${pickerChar?.short_name ?? 'Winner'} picks topic...`)}
+                </span>
+                <span
+                  className={`pill ${secs <= 1 ? 'cb-countdown-urgent' : ''}`}
+                  style={{
+                    background: secs <= 1 ? '#D62839' : '#F4C430',
+                    color: secs <= 1 ? '#fff' : '#0A1428',
+                    fontSize: '0.78rem',
+                    padding: '2px 8px',
+                    flexShrink: 0,
+                  }}
+                >
+                  ⏱️ {secs}s
+                </span>
+              </div>
+
+              <div className="cb-countdown-bar" style={{ blockSize: 10 }}>
+                <div
+                  className={`cb-countdown-fill ${secs <= 1 ? 'urgent' : secs <= 2 ? 'warn' : ''}`}
+                  style={{ inlineSize: `${pct}%` }}
+                />
+              </div>
+
+              {isMg ? (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, 1fr)',
+                    gap: 5,
+                  }}
+                >
+                  {MINIGAME_PICK_ITEMS.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      disabled={!topicPick.isMePicker || topicPick.busy}
+                      onClick={() => {
+                        haptics.medium();
+                        sfx.tap();
+                        topicPick.onPick?.(item.key);
+                      }}
+                      style={{
+                        minBlockSize: 48,
+                        borderRadius: 10,
+                        border: '2px solid #0A1428',
+                        background: topicPick.isMePicker
+                          ? 'linear-gradient(180deg, #9D4EDD, #6B21A8)'
+                          : 'rgba(30, 58, 104, 0.72)',
+                        color: '#fff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 5,
+                        padding: '4px 6px',
+                        fontWeight: 800,
+                        fontSize: '0.74rem',
+                        cursor: topicPick.isMePicker ? 'pointer' : 'default',
+                      }}
+                    >
+                      <span style={{ fontSize: '1.15rem' }}>{item.emoji}</span>
+                      <span>{lang === 'en' ? item.en : item.it}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, 1fr)',
+                    gap: 4,
+                  }}
+                >
+                  {TOPIC_KEYS.map((key) => {
+                    const meta = locTheme(key, lang);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        disabled={!topicPick.isMePicker || topicPick.busy}
+                        onClick={() => {
+                          haptics.medium();
+                          sfx.tap();
+                          topicPick.onPick?.(key);
+                        }}
+                        title={meta.label}
+                        style={{
+                          minBlockSize: 46,
+                          borderRadius: 9,
+                          border: '2px solid #0A1428',
+                          background: topicPick.isMePicker
+                            ? meta.color
+                            : 'rgba(30, 58, 104, 0.72)',
+                          color: '#fff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '2px 2px',
+                          gap: 1,
+                          lineHeight: 1.05,
+                          cursor: topicPick.isMePicker ? 'pointer' : 'default',
+                          boxShadow: topicPick.isMePicker ? '0 2px 0 #0A1428' : undefined,
+                          overflow: 'clip',
+                        }}
+                      >
+                        <span style={{ fontSize: '1.05rem' }}>{meta.emoji}</span>
+                        <span style={{ fontSize: '0.52rem', fontWeight: 800, textAlign: 'center', textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
+                          {shortTopicLabel(meta.label)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="center" style={{ fontSize: '0.62rem', color: '#BDD2EE', fontWeight: 700 }}>
+                {t('Se scade il tempo: scelta casuale!', 'If time expires: random pick!')}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

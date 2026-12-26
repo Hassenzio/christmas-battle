@@ -16,12 +16,14 @@ interface TopHUDProps {
 const PHASE_LABEL_IT: Record<Game['phase'], string> = {
   lobby: 'IN ATTESA',
   round_intro: 'PRONTI',
+  topic_pick: 'TEMA!',
   question_prep: 'SCEGLI!',
   question_live: 'IN CORSO',
   question_closed: 'CHIUSA',
   round_results: 'CLASSIFICA',
   mana_window: 'MANA!',
   power_playing: 'POTERE!',
+  gift_reverse: 'GIFT REV!',
   overall_reveal: 'GENERALE',
   final_ceremony: 'PODIO!',
   finished: 'FINALE',
@@ -30,12 +32,14 @@ const PHASE_LABEL_IT: Record<Game['phase'], string> = {
 const PHASE_LABEL_EN: Record<Game['phase'], string> = {
   lobby: 'WAITING',
   round_intro: 'READY',
+  topic_pick: 'TOPIC!',
   question_prep: 'PICK!',
   question_live: 'LIVE',
   question_closed: 'CLOSED',
   round_results: 'RESULTS',
   mana_window: 'MANA!',
   power_playing: 'POWER!',
+  gift_reverse: 'GIFT REV!',
   overall_reveal: 'OVERALL',
   final_ceremony: 'PODIUM!',
   finished: 'FINAL',
@@ -49,6 +53,10 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
   const stage = locStage(game.stage, lang);
   const PHASE_LABEL = lang === 'en' ? PHASE_LABEL_EN : PHASE_LABEL_IT;
   const threshold = Math.max(6, game.mana_threshold ?? 10);
+  const grThreshold = Math.max(3, game.gift_reverse_threshold ?? 6);
+  const grVal = me.gift_reverse ?? 0;
+  const grPct = Math.min(100, (grVal / grThreshold) * 100);
+  const grReady = grVal >= grThreshold;
   const manaPct = Math.min(100, (me.mana / threshold) * 100);
   const manaCharged = me.mana >= threshold;
   const manaReady = me.mana >= threshold;
@@ -119,9 +127,10 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
             <span aria-hidden="true">🎁</span>
             <strong>{me.premio}</strong>
           </span>
-          <span key={`mi-${popKey.mini}`} className={`hud-counter ${popKey.mini > 0 ? 'hud-pop' : ''}`} title="Minidoni manche corrente">
-            <span aria-hidden="true">🍬</span>
-            <strong>{myRoundStat ? Number(myRoundStat.minidoni).toLocaleString('it-IT') : '0'}</strong>
+          <span key={`mi-${popKey.mini}`} className={`hud-counter ${popKey.mini > 0 ? 'hud-pop' : ''}`} style={{ color: grReady ? '#FFE98A' : undefined }} title="GIFT REVERSE">
+            <span aria-hidden="true">🔄</span>
+            <strong>{Number(grVal).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')}</strong>
+            <span style={{ fontSize: '0.62rem', opacity: 0.78 }}>/{grThreshold}</span>
           </span>
           <span
             key={`ma-${popKey.mana}`}
@@ -137,8 +146,30 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
           </span>
         </div>
 
-        <div className={`mana-bar ${manaReady ? 'ready' : ''}`} role="progressbar" aria-valuenow={Math.min(threshold, me.mana)} aria-valuemin={0} aria-valuemax={threshold} aria-label={`Barra MANA POWER (soglia ${threshold})`}>
-          <div className={`mana-bar-fill ${manaCharged ? 'charged' : ''}`} style={{ inlineSize: `${manaPct}%` }} />
+        <div className="row" style={{ gap: 4 }}>
+          <div className={`mana-bar ${manaReady ? 'ready' : ''}`} style={{ flex: 1 }} role="progressbar" aria-valuenow={Math.min(threshold, me.mana)} aria-valuemin={0} aria-valuemax={threshold} aria-label={`MANA (${threshold})`}>
+            <div className={`mana-bar-fill ${manaCharged ? 'charged' : ''}`} style={{ inlineSize: `${manaPct}%` }} />
+          </div>
+          <div
+            className={`mana-bar ${grReady ? 'ready' : ''}`}
+            style={{ flex: 1 }}
+            role="progressbar"
+            aria-valuenow={Math.min(grThreshold, grVal)}
+            aria-valuemin={0}
+            aria-valuemax={grThreshold}
+            aria-label={`GIFT REVERSE (${grThreshold})`}
+            title={`GIFT REVERSE ${grVal}/${grThreshold}`}
+          >
+            <div
+              className="mana-bar-fill"
+              style={{
+                inlineSize: `${grPct}%`,
+                background: grReady
+                  ? 'linear-gradient(90deg, #ff5a69, #FFE98A, #ff5a69)'
+                  : 'linear-gradient(90deg, #2A9D5C, #FFE98A)',
+              }}
+            />
+          </div>
         </div>
       </div>
 
