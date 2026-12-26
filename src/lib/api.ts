@@ -8,14 +8,32 @@ function requireClient() {
   return convexHttpClient;
 }
 
+function unwrapConvexError(err: unknown): Error {
+  if (err && typeof err === 'object' && 'data' in err) {
+    const data = (err as { data?: unknown }).data;
+    if (typeof data === 'string' && data.trim().length > 0) {
+      return new Error(data);
+    }
+  }
+  return err instanceof Error ? err : new Error(String(err));
+}
+
 async function callMutation<T>(ref: typeof fnRef.createGame, args: Record<string, unknown> = {}): Promise<T> {
   const client = requireClient();
-  return (await client.mutation(ref, args)) as T;
+  try {
+    return (await client.mutation(ref, args)) as T;
+  } catch (err) {
+    throw unwrapConvexError(err);
+  }
 }
 
 async function callQuery<T>(ref: typeof fnRef.serverTime, args: Record<string, unknown> = {}): Promise<T> {
   const client = requireClient();
-  return (await client.query(ref, args)) as T;
+  try {
+    return (await client.query(ref, args)) as T;
+  } catch (err) {
+    throw unwrapConvexError(err);
+  }
 }
 
 export const api = {

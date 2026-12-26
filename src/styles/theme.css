@@ -514,14 +514,14 @@ p {
     0 8px 0 #0A1428,
     0 14px 28px rgba(0, 0, 0, 0.65),
     inset 0 2px 10px rgba(255, 233, 138, 0.25);
-  padding: 6px;
+  padding: 3px;
   overflow: clip;
 }
 
 .board-svg-stage {
   position: relative;
   inline-size: 100%;
-  aspect-ratio: 380 / 540;
+  aspect-ratio: 380 / 600;
   border-radius: 16px;
   overflow: clip;
   border: 2.5px solid #0A1428;

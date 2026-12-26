@@ -38,13 +38,13 @@ export function computeBoardPositions(
  */
 export function trackPoint(tileIndex: number, laneIndex: number): { x: number; y: number; angle: number } {
   const cx = 190;
-  const cy = 274;
-  // Slender oval calibrated to sit cleanly inside the 3D diorama corridor
-  // leaving all 4 miniature corner worlds 100% uncovered and visible!
+  const cy = 302;
+  // Slender oval calibrated to maximize vertical display height (380x600)
+  // while leaving all 4 miniature corner worlds 100% uncovered and visible!
   const laneSpacing = 5.4;
   const laneOffset = (laneIndex - 3) * laneSpacing;
   const rx = 114 + laneOffset;
-  const ry = 172 + laneOffset * 1.05;
+  const ry = 196 + laneOffset * 1.05;
   // Start at bottom-left, go clockwise around the stadium track
   const t = (Math.max(0, Math.min(TOTAL_TILES - 1, tileIndex)) / TOTAL_TILES) * Math.PI * 2;
   const theta = Math.PI * 0.65 + t;

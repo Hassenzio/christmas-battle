@@ -24,6 +24,7 @@ interface MinigameHostProps {
   allowedMs: number;
   myAnswer: MyAnswer | null;
   closed: boolean;
+  paused?: boolean;
   characters: Character[];
   onSubmit: (solved: boolean) => void;
   busy?: boolean;
@@ -204,6 +205,7 @@ export function MinigameHost({
   allowedMs,
   myAnswer,
   closed,
+  paused = false,
   characters,
   onSubmit,
   busy = false,
@@ -246,7 +248,7 @@ export function MinigameHost({
   );
 
   useEffect(() => {
-    if (closed || !effectiveDeadlineIso) return;
+    if (closed || paused || !effectiveDeadlineIso) return;
     const tick = () => {
       const r = remainingMs(effectiveDeadlineIso);
       setRem(r);
@@ -262,7 +264,7 @@ export function MinigameHost({
     tick();
     const id = window.setInterval(tick, 120);
     return () => window.clearInterval(id);
-  }, [effectiveDeadlineIso, closed, myAnswer, finishOnce]);
+  }, [effectiveDeadlineIso, closed, paused, myAnswer, finishOnce]);
 
   if (!def) {
     return <div className="toy-card center">{t('Mini-game non trovato', 'Mini-game not found')} ({minigameId})</div>;

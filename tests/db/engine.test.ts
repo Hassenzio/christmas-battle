@@ -826,4 +826,41 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(resumedSnap.game.gift_reverse_targets).toEqual([]);
     expect(new Date(resumedSnap.game.q_deadline).getTime()).toBeGreaterThanOrEqual(deadlineBefore);
   });
+
+  it('Regressione a2363cbca760862d: chiusura mini-game mentre in pausa auto-riprende e non va in Server Error', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 1,
+      p_rounds_per_stage: 1,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: true,
+    })) as any;
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+    await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: 0 });
+    await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: 0 });
+    await t.mutation(fn.masterClose, { p_master_token: master_token });
+
+    // Mini-game
+    const mg = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    if (mg.phase === 'topic_pick') await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+
+    // Metti in pausa durante mini-game
+    await t.mutation(fn.masterTogglePause, { p_master_token: master_token });
+    await expect(
+      t.mutation(fn.submitMinigame, { p_token: p1.token, p_solved: false }),
+    ).rejects.toThrow(/in pausa/);
+
+    // Master chiude esplicitamente il mini-game mentre è in pausa -> auto-riprende e chiude pulito!
+    const closed = (await t.mutation(fn.masterClose, { p_master_token: master_token })) as any;
+    expect(closed.ok).toBe(true);
+    const snap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(snap.game.paused).toBe(false);
+    expect(snap.game.phase).toBe('question_closed');
+  });
 });

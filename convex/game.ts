@@ -1,5 +1,5 @@
 import { mutationGeneric, queryGeneric, type GenericMutationCtx, type GenericQueryCtx } from 'convex/server';
-import { v, type GenericId } from 'convex/values';
+import { ConvexError, v, type GenericId } from 'convex/values';
 import { CHARACTERS, CHARACTER_MAP } from './characters';
 import { MINIGAME_BY_ID, MINIGAME_CATALOG, MINIGAME_TYPES } from './minigameCatalog';
 import { QUIZ_BANK, QUIZ_BY_ID, type QuizQuestion } from './quizBank';
@@ -1401,16 +1401,16 @@ export const submitMinigame = mutationGeneric({
   handler: async (ctx, { p_token, p_solved }) => {
     const player = await assertPlayer(ctx, p_token);
     const game = await ctx.db.get(player.game_id);
-    if (!game) throw new Error('Partita non trovata');
-    if (game.paused) throw new Error('La partita è in pausa');
+    if (!game) throw new ConvexError('Partita non trovata');
+    if (game.paused) throw new ConvexError('La partita è in pausa');
     if (game.phase !== 'question_live' || game.q_kind !== 'minigame' || !game.qkey || game.q_opened_at === null) {
-      throw new Error('Tempo scaduto o mini-game non attivo');
+      throw new ConvexError('Tempo scaduto o mini-game non attivo');
     }
     const dup = await ctx.db
       .query('answers')
       .withIndex('by_player_qkey', (q: any) => q.eq('game_id', game._id).eq('player_id', player._id).eq('qkey', game.qkey!))
       .unique();
-    if (dup) throw new Error('Hai già concluso questo mini-game');
+    if (dup) throw new ConvexError('Hai già concluso questo mini-game');
 
     const ch = await ctx.db
       .query('question_choices')
@@ -1548,9 +1548,12 @@ export const masterClose = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
     if (game.phase !== 'question_live' || game.q_kind === 'shot' || !game.qkey) {
-      throw new Error('Nessun quiz o mini-game attivo da chiudere');
+      throw new ConvexError('Nessun quiz o mini-game attivo da chiudere');
+    }
+    // Se il Master chiude esplicitamente durante una pausa, sblocca automaticamente la pausa e chiude pulito
+    if (game.paused) {
+      await ctx.db.patch(game._id, { paused: false, paused_at: null, updated_at: Date.now() });
     }
 
     const mgMeta = game.q_kind === 'minigame' ? await getCurrentMinigameMeta(ctx, game) : null;
@@ -2440,9 +2443,11 @@ export const masterCloseShot = mutationGeneric({
   args: { p_master_token: v.string() },
   handler: async (ctx, { p_master_token }) => {
     const game = await assertMaster(ctx, p_master_token);
-    if (game.paused) throw new Error('La partita è in pausa');
     if (game.phase !== 'question_live' || game.q_kind !== 'shot' || !game.qkey || !game.current_power_event_id) {
-      throw new Error('Nessun quiz single-shot attivo');
+      throw new ConvexError('Nessun quiz single-shot attivo');
+    }
+    if (game.paused) {
+      await ctx.db.patch(game._id, { paused: false, paused_at: null, updated_at: Date.now() });
     }
 
     const ev = await ctx.db.get(game.current_power_event_id as Id<'power_events'>);
@@ -2556,16 +2561,16 @@ export const masterNext = mutationGeneric({
 
     // FIX A2: non permettere di saltare la manche da overall_reveal aperto durante round_intro
     if (game.phase === 'overall_reveal' && game.prev_phase === 'round_intro') {
-      throw new Error('Chiudi prima la classifica generale per iniziare la manche');
+      throw new ConvexError('Chiudi prima la classifica generale per iniziare la manche');
     }
 
     if (!['round_results', 'overall_reveal', 'mana_window'].includes(game.phase)) {
-      throw new Error('Completa prima la fase corrente');
+      throw new ConvexError('Completa prima la fase corrente');
     }
 
     const evs = await ctx.db.query('power_events').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
     if (evs.some((e) => e.status === 'queued' || e.status === 'playing')) {
-      throw new Error('Ci sono ancora poteri in coda da riprodurre');
+      throw new ConvexError('Ci sono ancora poteri in coda da riprodurre');
     }
 
     if (game.stage === 6) {

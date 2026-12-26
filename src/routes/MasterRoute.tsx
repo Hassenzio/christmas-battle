@@ -446,6 +446,33 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
       </header>
 
       <main className="cb-content" style={{ paddingBottom: 32, gap: 10 }}>
+        {game.paused && (
+          <div
+            className="toy-card col center"
+            style={{
+              position: 'sticky',
+              top: 6,
+              zIndex: 28,
+              borderColor: '#FFE98A',
+              background: 'linear-gradient(180deg, #b38300, #5e4300)',
+              padding: 10,
+              gap: 8,
+            }}
+          >
+            <strong style={{ fontSize: '0.88rem', color: '#FFE98A' }}>
+              {t('⏸️ PARTITA IN PAUSA', '⏸️ GAME PAUSED')}
+            </strong>
+            <button
+              type="button"
+              className="toy-btn toy-btn-gold"
+              disabled={busy}
+              style={{ inlineSize: '100%', minBlockSize: 44, fontSize: '0.9rem' }}
+              onClick={() => run(api.masterTogglePause)}
+            >
+              {t('▶ RIPRENDI PARTITA', '▶ RESUME GAME')}
+            </button>
+          </div>
+        )}
         {(game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot')) && (
           <div
             className="toy-card col center"

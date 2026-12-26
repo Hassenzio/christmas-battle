@@ -252,7 +252,7 @@ export function Board({
       const prevTile = prevPosRef.current[p.id];
       const pt = trackPoint(targetTile, laneIdx);
       const xPct = (pt.x / 380) * 100;
-      const yPct = (pt.y / 540) * 100;
+      const yPct = (pt.y / 600) * 100;
 
       if (prevTile === undefined || prevTile === targetTile || reduce) {
         gsap.set(el, { left: `${xPct}%`, top: `${yPct}%`, scaleX: 1, scaleY: 1, yPercent: -55 });
@@ -271,7 +271,7 @@ export function Board({
             ease: 'power1.in',
           }).to(el, {
             left: `${(spt.x / 380) * 100}%`,
-            top: `${(spt.y / 540) * 100}%`,
+            top: `${(spt.y / 600) * 100}%`,
             yPercent: -90,
             scaleX: 0.82,
             scaleY: 1.26,
@@ -326,28 +326,55 @@ export function Board({
 
   return (
     <div className="board-wrap" aria-label={t('Tabellone pista natalizia a 7 corsie', '7-lane holiday game track')}>
-      <div className="row-between" style={{ paddingInline: 4, paddingBottom: 6 }}>
-        <span className="pill" style={{ background: stageMeta.color, fontSize: '0.72rem' }}>
-          {stageMeta.emoji} {stageMeta.name}
-        </span>
-        <div className="row" style={{ gap: 6 }}>
-          <span className="pill" style={{ fontSize: '0.72rem', color: '#FFE98A' }}>
-            {completedRounds}/{totalRounds} {t('manche', 'rounds')}
+      <div className="board-svg-stage" style={{ aspectRatio: '380 / 600' }}>
+        {/* Floating translucent glass header bar inside board to maximize vertical track height */}
+        <div
+          className="row-between"
+          style={{
+            position: 'absolute',
+            top: 7,
+            left: 7,
+            right: 7,
+            zIndex: 15,
+            pointerEvents: 'none',
+          }}
+        >
+          <span
+            className="pill"
+            style={{
+              background: stageMeta.color,
+              fontSize: '0.7rem',
+              opacity: 0.94,
+              backdropFilter: 'blur(4px)',
+            }}
+          >
+            {stageMeta.emoji} {stageMeta.name}
           </span>
-          {onClose && (
-            <button
-              type="button"
+          <div className="row" style={{ gap: 5, pointerEvents: 'auto' }}>
+            <span
               className="pill"
-              style={{ background: '#D62839', color: '#fff', minBlockSize: 36, paddingInline: 10, fontSize: '0.72rem' }}
-              onClick={onClose}
+              style={{
+                background: 'rgba(10, 20, 40, 0.84)',
+                fontSize: '0.7rem',
+                color: '#FFE98A',
+                backdropFilter: 'blur(4px)',
+              }}
             >
-              {t('✕ Chiudi', '✕ Close')}
-            </button>
-          )}
+              {completedRounds}/{totalRounds} {t('manche', 'rounds')}
+            </span>
+            {onClose && (
+              <button
+                type="button"
+                className="pill"
+                style={{ background: '#D62839', color: '#fff', minBlockSize: 34, paddingInline: 9, fontSize: '0.7rem' }}
+                onClick={onClose}
+              >
+                {t('✕ Chiudi', '✕ Close')}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="board-svg-stage" style={{ aspectRatio: '380 / 540' }}>
         {/* Rich 3D Miniature Christmas Stadium Diorama Backdrop */}
         <img
           src={assetUrl('board-3d-stadium.webp')}
@@ -357,7 +384,7 @@ export function Board({
         />
         <div className="board-diorama-vignette" aria-hidden="true" />
 
-        <svg viewBox="0 0 380 540" style={{ position: 'relative', zIndex: 2, inlineSize: '100%', blockSize: '100%' }} aria-hidden="true">
+        <svg viewBox="0 0 380 600" style={{ position: 'relative', zIndex: 2, inlineSize: '100%', blockSize: '100%' }} aria-hidden="true">
           <defs>
             <radialGradient id="cb-field-grad" cx="50%" cy="46%" r="58%">
               <stop offset="0%" stopColor="rgba(47,158,93,0.42)" />
@@ -465,13 +492,13 @@ export function Board({
 
           {/* Frosted-Glass Center Crest (lets diorama's emerald velvet-snow infield breathe!) */}
           <g filter="url(#cb-medallion-shadow)">
-            <circle cx="190" cy="274" r="36" fill="rgba(8, 22, 44, 0.72)" stroke="url(#cb-rim-gold)" strokeWidth="3" />
-            <circle cx="190" cy="274" r="31.5" fill="none" stroke="rgba(255,233,138,0.35)" strokeWidth="1" strokeDasharray="3 3" />
-            <ellipse cx="190" cy="260" rx="23" ry="12" fill="url(#cb-dome-gloss)" />
-            <text x="190" y="266" textAnchor="middle" fontSize="20">🎄</text>
+            <circle cx="190" cy="302" r="36" fill="rgba(8, 22, 44, 0.72)" stroke="url(#cb-rim-gold)" strokeWidth="3" />
+            <circle cx="190" cy="302" r="31.5" fill="none" stroke="rgba(255,233,138,0.35)" strokeWidth="1" strokeDasharray="3 3" />
+            <ellipse cx="190" cy="288" rx="23" ry="12" fill="url(#cb-dome-gloss)" />
+            <text x="190" y="294" textAnchor="middle" fontSize="20">🎄</text>
             <text
               x="190"
-              y="284"
+              y="312"
               textAnchor="middle"
               fontFamily="Lilita One, sans-serif"
               fontSize="8.8"
@@ -484,7 +511,7 @@ export function Board({
             </text>
             <text
               x="190"
-              y="294.5"
+              y="322.5"
               textAnchor="middle"
               fontFamily="Lilita One, sans-serif"
               fontSize="9.6"

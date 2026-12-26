@@ -629,6 +629,7 @@ export function PlayerRoute({
             allowedMs={me.allowed_ms}
             myAnswer={me.answer}
             closed={game.phase === 'question_closed'}
+            paused={game.paused}
             characters={characters}
             onSubmit={handleMinigameSubmit}
             busy={busy}
