@@ -126,6 +126,83 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
   const mm = String(Math.floor(Math.max(0, remMs) / 60000)).padStart(2, '0');
   const ss = String(Math.floor((Math.max(0, remMs) % 60000) / 1000)).padStart(2, '0');
   const isParticipant = Boolean(me && (ag.team_a_ids.includes(me.id) || ag.team_b_ids.includes(me.id)));
+  const isLiveTeam = ag.resolved_mode === 'team_vs_team';
+  const fmtDur = (sec: number) =>
+    sec % 60 === 0
+      ? t(`${sec / 60} min`, `${sec / 60} min`)
+      : t(`${sec}s`, `${sec}s`);
+  const nameOf = (pid: string) =>
+    characters.find((c) => c.id === players.find((p) => p.id === pid)?.character_id)?.short_name ?? '?';
+  const labelSideA = isLiveTeam
+    ? t('TEAM A', 'TEAM A')
+    : nameOf(ag.team_a_ids[0] ?? ag.activator_id);
+  const labelSideB = isLiveTeam
+    ? t('TEAM B', 'TEAM B')
+    : nameOf(ag.team_b_ids[0] ?? '');
+
+  const masterTimerBar = isMaster && masterToken ? (
+    <div
+      className="col"
+      style={{
+        gap: 5,
+        background: 'rgba(15, 23, 42, 0.86)',
+        border: '1.5px solid rgba(253,224,71,0.45)',
+        borderRadius: 12,
+        padding: '6px 8px',
+      }}
+    >
+      <div className="row-between" style={{ fontSize: '0.7rem', fontWeight: 800 }}>
+        <span style={{ color: '#FDE047' }}>⏱️ {t('Controllo Master Tempo', 'Host Timer Control')}</span>
+        <span style={{ color: '#E2E8F0' }}>{ag.duration_sec}s</span>
+      </div>
+      <div className="row" style={{ gap: 5, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {game.phase !== 'gauntlet_live'
+          ? ([60, 90, 120, 150, 180] as const).map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                disabled={busy}
+                className="pill"
+                style={{
+                  minBlockSize: 32,
+                  paddingInline: 9,
+                  fontSize: '0.7rem',
+                  background: ag.duration_sec === sec ? '#FDE047' : 'rgba(10,20,40,0.85)',
+                  color: ag.duration_sec === sec ? '#0A1428' : '#E2E8F0',
+                }}
+                onClick={() => {
+                  setBusy(true);
+                  void api.masterSetGauntletDuration(masterToken, sec).finally(() => setBusy(false));
+                }}
+              >
+                {sec}s
+              </button>
+            ))
+          : ([-15, 15, 30] as const).map((delta) => (
+              <button
+                key={delta}
+                type="button"
+                disabled={busy}
+                className="pill"
+                style={{
+                  minBlockSize: 32,
+                  paddingInline: 11,
+                  fontSize: '0.72rem',
+                  background: delta < 0 ? '#7F1D1D' : '#14532D',
+                  borderColor: delta < 0 ? '#F87171' : '#4ADE80',
+                  color: '#fff',
+                }}
+                onClick={() => {
+                  setBusy(true);
+                  void api.masterAdjustGauntletDuration(masterToken, delta).finally(() => setBusy(false));
+                }}
+              >
+                {delta > 0 ? `+${delta}s` : `${delta}s`}
+              </button>
+            ))}
+      </div>
+    </div>
+  ) : null;
 
   // ==================== PHASE 1: SETUP ====================
   if (game.phase === 'gauntlet_setup') {
@@ -156,10 +233,12 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
             <div className="muted" style={{ fontSize: '0.72rem' }}>
               {ag.setup_step === 'choose_mode_rivals'
                 ? t('Scelta modalità e avversari / squadre', 'Choosing mode & opponents / teams')
-                : t('Scelta del mini-game fisico (2 min)', 'Choosing physical mini-game (2 min)')}
+                : t(`Scelta del mini-game fisico (${fmtDur(ag.duration_sec)})`, `Choosing physical mini-game (${fmtDur(ag.duration_sec)})`)}
             </div>
           </div>
         </div>
+
+        {masterTimerBar}
 
         {!canConfigure ? (
           <div className="center col" style={{ paddingBlock: 20, gap: 6 }}>
@@ -249,7 +328,7 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
         ) : (
           <div className="col" style={{ gap: 8 }}>
             <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#FFE98A' }}>
-              {t('Scegli il mini-game fisico (2 minuti):', 'Choose the physical mini-game (2 min):')}
+              {t(`Scegli il mini-game fisico (${fmtDur(ag.duration_sec)}):`, `Choose the physical mini-game (${fmtDur(ag.duration_sec)}):`)}
             </div>
             <div className="grid-2" style={{ gap: 8 }}>
               {GAME_ORDER.map((gid) => {
@@ -306,13 +385,14 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
         </div>
         <div className="row-between" style={{ inlineSize: '100%', fontSize: '0.74rem', background: 'rgba(10,20,40,0.6)', padding: 8, borderRadius: 10 }}>
           <span style={{ color: '#38BDF8', fontWeight: 800 }}>
-            🟦 A: {ag.team_a_ids.map((id) => characters.find((c) => c.id === players.find((p) => p.id === id)?.character_id)?.short_name ?? '?').join(', ')}
+            {isLiveTeam ? `🟦 A: ${ag.team_a_ids.map(nameOf).join(', ')}` : `🟦 ${labelSideA}`}
           </span>
           <span>VS</span>
           <span style={{ color: '#F87171', fontWeight: 800 }}>
-            🟥 B: {ag.team_b_ids.map((id) => characters.find((c) => c.id === players.find((p) => p.id === id)?.character_id)?.short_name ?? '?').join(', ')}
+            {isLiveTeam ? `🟥 B: ${ag.team_b_ids.map(nameOf).join(', ')}` : `${labelSideB} 🟥`}
           </span>
         </div>
+        {masterTimerBar}
         {isMaster ? (
           <button
             type="button"
@@ -324,7 +404,7 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
           </button>
         ) : (
           <div className="muted" style={{ fontSize: '0.76rem' }}>
-            {t('Preparati! La sfida di 2 minuti sta per iniziare…', 'Get ready! The 2-minute challenge is starting…')}
+            {t(`Preparati! La sfida di ${fmtDur(ag.duration_sec)} sta per iniziare…`, `Get ready! The ${fmtDur(ag.duration_sec)} challenge is starting…`)}
           </div>
         )}
       </div>
@@ -345,16 +425,18 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
             padding: '6px 10px',
           }}
         >
-          <span style={{ fontSize: '0.76rem', fontWeight: 900, color: '#38BDF8' }}>
-            🟦 {liveScoreA}
+          <span style={{ fontSize: '0.74rem', fontWeight: 900, color: '#38BDF8' }}>
+            🟦 {isLiveTeam ? '' : `${labelSideA}: `}{liveScoreA}
           </span>
           <span style={{ fontSize: '0.86rem', fontWeight: 900, color: '#FDE047' }}>
             {gmeta.emoji} {mm}:{ss} {game.paused ? '⏸' : ''}
           </span>
-          <span style={{ fontSize: '0.76rem', fontWeight: 900, color: '#F87171' }}>
-            {liveScoreB} 🟥
+          <span style={{ fontSize: '0.74rem', fontWeight: 900, color: '#F87171' }}>
+            {isLiveTeam ? '' : `${labelSideB}: `}{liveScoreB} 🟥
           </span>
         </div>
+
+        {masterTimerBar}
 
         {!isParticipant && !isMaster && ag.minigame !== 'taboo' && (
           <div className="pill center" style={{ justifyContent: 'center', background: 'rgba(139,92,246,0.28)', borderColor: '#C084FC', fontSize: '0.72rem' }}>
@@ -363,10 +445,10 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
         )}
 
         {ag.minigame === 'topo' && (
-          <CatchMouseGame token={myToken} isParticipant={isParticipant} elapsedSec={elapsedSec} paused={game.paused} initialScore={me ? scoreById.get(me.id)?.score ?? 0 : 0} />
+          <CatchMouseGame token={myToken} isParticipant={isParticipant} elapsedSec={elapsedSec} durationSec={ag.duration_sec} paused={game.paused} initialScore={me ? scoreById.get(me.id)?.score ?? 0 : 0} />
         )}
         {ag.minigame === 'wizard' && (
-          <HpFunkyWizardGame token={myToken} isParticipant={isParticipant} elapsedSec={elapsedSec} paused={game.paused} initialScore={me ? scoreById.get(me.id)?.score ?? 0 : 0} />
+          <HpFunkyWizardGame token={myToken} isParticipant={isParticipant} elapsedSec={elapsedSec} durationSec={ag.duration_sec} paused={game.paused} initialScore={me ? scoreById.get(me.id)?.score ?? 0 : 0} />
         )}
         {ag.minigame === 'taboo' && (
           <TabooTimeGame
@@ -378,6 +460,8 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
             myToken={myToken}
             masterToken={masterToken}
             isMaster={isMaster}
+            elapsedSec={elapsedSec}
+            durationSec={ag.duration_sec}
             paused={game.paused}
           />
         )}
@@ -389,6 +473,8 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
             characters={characters}
             myPlayerId={me?.id ?? null}
             token={myToken}
+            elapsedSec={elapsedSec}
+            durationSec={ag.duration_sec}
             paused={game.paused}
           />
         )}
@@ -410,6 +496,11 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
   // ==================== PHASE 4: RESULTS ====================
   if (game.phase === 'gauntlet_results' && ag.results) {
     const res = ag.results;
+    const winnerAward =
+      res.winner_side !== 'tie' ? res.awards.find((a) => a.side === res.winner_side) : null;
+    const winnerName = winnerAward
+      ? (characters.find((c) => c.id === winnerAward.character_id)?.short_name ?? winnerAward.character_id)
+      : '';
     return (
       <div className="toy-card col" style={{ gap: 10, border: '3px solid #FDE047' }}>
         <div className="center col" style={{ gap: 4 }}>
@@ -417,10 +508,14 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
           <h2 className="txt-outline-lg" style={{ color: '#FFE98A', fontSize: '1.25rem', margin: 0 }}>
             {res.winner_side === 'tie'
               ? t('PAREGGIO EPICO!', 'EPIC TIE!')
-              : t(`VITTORIA TEAM ${res.winner_side}!`, `TEAM ${res.winner_side} WINS!`)}
+              : isLiveTeam
+                ? t(`VITTORIA TEAM ${res.winner_side}!`, `TEAM ${res.winner_side} WINS!`)
+                : t(`VITTORIA: ${winnerName.toUpperCase()}!`, `${winnerName.toUpperCase()} WINS!`)}
           </h2>
           <div style={{ fontSize: '0.76rem', color: '#CBD5E1' }}>
-            🟦 {res.team_a_total} ({t('media', 'avg')} {res.team_a_norm}) · 🟥 {res.team_b_total} ({t('media', 'avg')} {res.team_b_norm})
+            {isLiveTeam
+              ? `🟦 ${res.team_a_total} (${t('media', 'avg')} ${res.team_a_norm}) · 🟥 ${res.team_b_total} (${t('media', 'avg')} ${res.team_b_norm})`
+              : `🟦 ${labelSideA}: ${res.team_a_total} · 🟥 ${labelSideB}: ${res.team_b_total}`}
           </div>
         </div>
 

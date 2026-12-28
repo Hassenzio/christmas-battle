@@ -971,6 +971,54 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   ).then(() => setDraftMilestones(null));
                 }}
               />
+              <div className="col" style={{ gap: 6, background: 'rgba(10,20,40,0.6)', borderRadius: 12, padding: 8, border: '1.5px solid rgba(253,224,71,0.35)' }}>
+                <div className="row-between" style={{ fontSize: '0.78rem', fontWeight: 800 }}>
+                  <span style={{ color: '#FDE047' }}>⏱️ {t('Durata Guanto di Sfida', 'Gauntlet Duration')}</span>
+                  <span>{game.active_gauntlet?.duration_sec ?? game.gauntlet_duration_sec ?? 120}s</span>
+                </div>
+                <div className="row" style={{ gap: 5, flexWrap: 'wrap' }}>
+                  {[60, 90, 120, 150, 180].map((sec) => {
+                    const active = (game.active_gauntlet?.duration_sec ?? game.gauntlet_duration_sec ?? 120) === sec;
+                    return (
+                      <button
+                        key={sec}
+                        type="button"
+                        disabled={busy}
+                        className="pill"
+                        style={{
+                          minBlockSize: 34,
+                          paddingInline: 9,
+                          fontSize: '0.72rem',
+                          background: active ? '#FDE047' : 'rgba(10,20,40,0.85)',
+                          color: active ? '#0A1428' : '#E6F0FF',
+                        }}
+                        onClick={() => void run((tok) => api.masterSetGauntletDuration(tok, sec))}
+                      >
+                        {sec}s
+                      </button>
+                    );
+                  })}
+                  {game.phase === 'gauntlet_live' && ([-15, 15, 30] as const).map((delta) => (
+                    <button
+                      key={`d-${delta}`}
+                      type="button"
+                      disabled={busy}
+                      className="pill"
+                      style={{
+                        minBlockSize: 34,
+                        paddingInline: 9,
+                        fontSize: '0.72rem',
+                        background: delta < 0 ? '#7F1D1D' : '#14532D',
+                        borderColor: delta < 0 ? '#F87171' : '#4ADE80',
+                        color: '#fff',
+                      }}
+                      onClick={() => void run((tok) => api.masterAdjustGauntletDuration(tok, delta))}
+                    >
+                      {delta > 0 ? `+${delta}s` : `${delta}s`}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="toy-card col" style={{ gap: 8 }}>

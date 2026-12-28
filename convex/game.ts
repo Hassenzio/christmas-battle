@@ -4511,15 +4511,86 @@ export const masterSetMilestones = mutationGeneric({
 });
 
 export const masterSetGauntletDuration = mutationGeneric({
-  args: { p_master_token: v.string(), p_seconds: v.number() },
-  handler: async (ctx, { p_master_token, p_seconds }) => {
+  args: {
+    p_master_token: v.string(),
+    p_seconds: v.optional(v.number()),
+    p_delta_seconds: v.optional(v.number()),
+  },
+  handler: async (ctx, { p_master_token, p_seconds, p_delta_seconds }) => {
     const game = await assertMaster(ctx, p_master_token);
-    const secs = Math.max(30, Math.min(300, Math.floor(p_seconds)));
     const ag = game.active_gauntlet as AnyDoc | null | undefined;
+    const now = Date.now();
+    const prevBase = Math.max(30, Math.min(300, Math.floor(game.gauntlet_duration_sec ?? 120)));
+
+    if (game.phase === 'gauntlet_live' && ag && ag.deadline) {
+      const refNow = game.paused && game.paused_at ? game.paused_at : now;
+      const curRemMs = Math.max(0, ag.deadline - refNow);
+      let nextDeadline = ag.deadline;
+      let nextDurSec = Math.max(30, Math.min(360, Math.floor(ag.duration_sec ?? prevBase)));
+
+      if (p_delta_seconds !== undefined) {
+        const delta = Math.max(-120, Math.min(180, Math.floor(p_delta_seconds)));
+        const nextRemMs = Math.max(5000, Math.min(360000, curRemMs + delta * 1000));
+        nextDeadline = refNow + nextRemMs;
+        nextDurSec = Math.max(30, Math.min(360, Math.round((nextDeadline - (ag.started_at ?? refNow)) / 1000)));
+      } else if (p_seconds !== undefined) {
+        nextDurSec = Math.max(30, Math.min(300, Math.floor(p_seconds)));
+        const targetDeadline = (ag.started_at ?? refNow) + nextDurSec * 1000;
+        nextDeadline = Math.max(refNow + 5000, targetDeadline);
+        nextDurSec = Math.max(nextDurSec, Math.round((nextDeadline - (ag.started_at ?? refNow)) / 1000));
+      } else {
+        throw new ConvexError('Specifica la nuova durata o una variazione in secondi');
+      }
+
+      const nextTaboo = ag.taboo_state
+        ? {
+            ...ag.taboo_state,
+            turn_deadline: ag.taboo_state.turn_deadline
+              ? Math.min(nextDeadline, ag.taboo_state.turn_deadline)
+              : null,
+          }
+        : null;
+
+      await ctx.db.patch(game._id, {
+        gauntlet_duration_sec: Math.min(300, nextDurSec),
+        active_gauntlet: {
+          ...ag,
+          duration_sec: nextDurSec,
+          deadline: nextDeadline,
+          taboo_state: nextTaboo,
+        },
+        updated_at: now,
+      });
+      await logEvent(ctx, game._id, 'gauntlet_duration_changed', {
+        duration_sec: nextDurSec,
+        delta_seconds: p_delta_seconds ?? null,
+        remaining_sec: Math.max(0, Math.round((nextDeadline - refNow) / 1000)),
+        live: true,
+      });
+      return {
+        ok: true,
+        gauntlet_duration_sec: nextDurSec,
+        deadline: nextDeadline,
+        remaining_sec: Math.max(0, Math.round((nextDeadline - refNow) / 1000)),
+      };
+    }
+
+    const baseTarget =
+      p_seconds !== undefined
+        ? p_seconds
+        : p_delta_seconds !== undefined
+          ? (ag?.duration_sec ?? prevBase) + p_delta_seconds
+          : prevBase;
+    const secs = Math.max(30, Math.min(300, Math.floor(baseTarget)));
     await ctx.db.patch(game._id, {
       gauntlet_duration_sec: secs,
-      active_gauntlet: ag && game.phase !== 'gauntlet_live' ? { ...ag, duration_sec: secs } : ag,
-      updated_at: Date.now(),
+      active_gauntlet: ag ? { ...ag, duration_sec: secs } : ag,
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'gauntlet_duration_changed', {
+      duration_sec: secs,
+      delta_seconds: p_delta_seconds ?? null,
+      live: false,
     });
     return { ok: true, gauntlet_duration_sec: secs };
   },
@@ -4871,9 +4942,14 @@ export const gauntletTabooAction = mutationGeneric({
         ts.clue_giver_idx_b = (ts.clue_giver_idx_b + 1) % Math.max(1, ag.team_b_ids.length);
         ts.active_team = 'A';
       }
-      ts.passes_left = 3;
+      // Escalation after halfway: 30s -> 20s (50–75%) -> 15s (75–100%), passes 3 -> 2
+      const elapsedRatio = ag.started_at
+        ? Math.max(0, (now - ag.started_at) / Math.max(30000, (ag.duration_sec ?? 120) * 1000))
+        : 0;
+      const turnMs = elapsedRatio >= 0.75 ? 15000 : elapsedRatio >= 0.5 ? 20000 : 30000;
+      ts.passes_left = elapsedRatio >= 0.5 ? 2 : 3;
       ts.turn_started_at = now;
-      ts.turn_deadline = Math.min(ag.deadline ?? now + 30000, now + 30000);
+      ts.turn_deadline = Math.min(ag.deadline ?? now + turnMs, now + turnMs);
       const nextCard = pickNextTabooCard(ts.used_card_ids);
       ts.current_card_id = nextCard;
       ts.used_card_ids = [...ts.used_card_ids.slice(-80), nextCard];
@@ -5028,10 +5104,14 @@ export const masterFinishGauntlet = mutationGeneric({
       active_gauntlet: { ...ag, results },
       updated_at: Date.now(),
     });
+    const winnerAward =
+      winnerSide !== 'tie' && !isTeam ? awards.find((a) => a.side === winnerSide) : null;
     await logEvent(ctx, game._id, 'gauntlet_finished', {
       milestone_id: ag.milestone_id,
       minigame: ag.minigame,
+      mode: ag.resolved_mode ?? (isTeam ? 'team_vs_team' : 'one_vs_one'),
       winner_side: winnerSide,
+      winner_character: winnerAward?.character_id ?? null,
       is_gold: isGold,
     });
     return { ok: true, results };

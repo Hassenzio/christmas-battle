@@ -10,6 +10,7 @@ interface CatchMouseGameProps {
   token: string | null;
   isParticipant: boolean;
   elapsedSec: number;
+  durationSec?: number;
   paused?: boolean;
   initialScore?: number;
 }
@@ -20,6 +21,7 @@ export function CatchMouseGame({
   token,
   isParticipant,
   elapsedSec,
+  durationSec = 120,
   paused = false,
   initialScore = 0,
 }: CatchMouseGameProps) {
@@ -31,11 +33,15 @@ export function CatchMouseGame({
   const scoreRef = useRef(initialScore);
   const lastSyncRef = useRef(0);
 
-  // Wave progression over 120 seconds!
-  const wave = elapsedSec < 30 ? 1 : elapsedSec < 60 ? 2 : elapsedSec < 90 ? 3 : 4;
-  const maxActive = wave === 1 ? 2 : wave === 2 ? 3 : wave === 3 ? 4 : 5;
-  const spawnIntervalMs = wave === 1 ? 1050 : wave === 2 ? 820 : wave === 3 ? 640 : 490;
-  const stayMs = wave === 1 ? 1500 : wave === 2 ? 1200 : wave === 3 ? 980 : 800;
+  // Normalized progression scaled to any Master duration (spikes hard past 50%!)
+  const ratio = Math.min(1, Math.max(0, elapsedSec / Math.max(30, durationSec)));
+  const wave = ratio < 0.25 ? 1 : ratio < 0.5 ? 2 : ratio < 0.75 ? 3 : 4;
+  const maxActive = wave === 1 ? 2 : wave === 2 ? 3 : wave === 3 ? 5 : 6;
+  const spawnIntervalMs = wave === 1 ? 1050 : wave === 2 ? 780 : wave === 3 ? 460 : 310;
+  const stayMs = wave === 1 ? 1450 : wave === 2 ? 1120 : wave === 3 ? 720 : 540;
+  const trapChance = wave === 1 ? 0 : wave === 2 ? 0.14 : wave === 3 ? 0.28 : 0.34;
+  const burstCount = wave >= 3 ? 2 : 1;
+  const goldPts = wave === 4 ? 5 : wave === 3 ? 4 : 3;
 
   useEffect(() => {
     scoreRef.current = score;
@@ -65,23 +71,27 @@ export function CatchMouseGame({
           .map((v, i) => (v === 'empty' ? i : -1))
           .filter((i) => i >= 0);
         if (emptyIndices.length === 0) return prev;
-        const pick = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
-        const r = Math.random();
-        const kind: HoleEntity =
-          wave >= 2 && r < 0.16 ? 'trap' : r > 0.78 ? 'gold' : 'mouse';
         const next = [...prev];
-        next[pick] = kind;
-        const hideTimer = window.setTimeout(() => {
-          setHoles((cur) => {
-            if (cur[pick] === kind) {
-              const copy = [...cur];
-              copy[pick] = 'empty';
-              return copy;
-            }
-            return cur;
-          });
-        }, stayMs);
-        timers.push(hideTimer);
+        const slotsToSpawn = Math.min(burstCount, maxActive - activeCount, emptyIndices.length);
+        for (let s = 0; s < slotsToSpawn; s++) {
+          const ri = Math.floor(Math.random() * emptyIndices.length);
+          const pick = emptyIndices.splice(ri, 1)[0];
+          const r = Math.random();
+          const kind: HoleEntity =
+            r < trapChance ? 'trap' : r > 0.78 ? 'gold' : 'mouse';
+          next[pick] = kind;
+          const hideTimer = window.setTimeout(() => {
+            setHoles((cur) => {
+              if (cur[pick] === kind) {
+                const copy = [...cur];
+                copy[pick] = 'empty';
+                return copy;
+              }
+              return cur;
+            });
+          }, stayMs);
+          timers.push(hideTimer);
+        }
         return next;
       });
     }, spawnIntervalMs);
@@ -90,7 +100,7 @@ export function CatchMouseGame({
       window.clearInterval(loop);
       timers.forEach((tm) => window.clearTimeout(tm));
     };
-  }, [paused, isParticipant, maxActive, spawnIntervalMs, stayMs, wave]);
+  }, [paused, isParticipant, maxActive, spawnIntervalMs, stayMs, trapChance, burstCount]);
 
   const whack = (idx: number) => {
     if (!isParticipant || paused) return;
@@ -119,7 +129,7 @@ export function CatchMouseGame({
       sfx.correct();
       const nextCombo = combo + 1;
       setCombo(nextCombo);
-      const pts = 3 + (nextCombo >= 5 ? 2 : nextCombo >= 3 ? 1 : 0);
+      const pts = goldPts + (nextCombo >= 5 ? 2 : nextCombo >= 3 ? 1 : 0);
       setScore((s) => s + pts);
       setPopText({ idx, label: `+${pts} ✨`, color: '#FDE047' });
     } else {
@@ -137,13 +147,20 @@ export function CatchMouseGame({
   return (
     <div className="col" style={{ gap: 8, alignItems: 'center', inlineSize: '100%' }}>
       <div className="row-between" style={{ inlineSize: '100%', paddingInline: 4 }}>
-        <span className="pill" style={{ background: '#78350F', borderColor: '#FDE047', fontSize: '0.72rem' }}>
-          🧀 {t(`Ondata ${wave}/4`, `Wave ${wave}/4`)} · {wave >= 3 ? '🔥' : '⚡'}
+        <span className="pill" style={{ background: wave >= 3 ? '#7F1D1D' : '#78350F', borderColor: wave >= 3 ? '#FCA5A5' : '#FDE047', fontSize: '0.72rem' }}>
+          🧀 {t(`Ondata ${wave}/4`, `Wave ${wave}/4`)} · {wave === 4 ? t('⚡ FRENESIA!', '⚡ FRENZY!') : wave === 3 ? t('🔥 INFERNO!', '🔥 HARDCORE!') : '⚡'}
         </span>
         <span className="pill" style={{ background: '#0A1428', color: '#FFE98A', fontSize: '0.82rem', fontWeight: 900 }}>
           {score} {t('pt', 'pts')} {combo >= 3 ? `· ${combo}×` : ''}
         </span>
       </div>
+      {wave >= 3 && (
+        <div className="pill center" style={{ inlineSize: '100%', justifyContent: 'center', background: '#991B1B', borderColor: '#FDE047', fontSize: '0.68rem', fontWeight: 900 }}>
+          {wave === 4
+            ? t('⚡ FASE FINALE: doppi topi fulminei & 34% trappole!', '⚡ FINAL RUSH: lightning doubles & 34% traps!')
+            : t('🔥 METÀ GARA SUPERATA: doppi spawn & trappole frequenti!', '🔥 PAST HALFWAY: double spawns & frequent traps!')}
+        </div>
+      )}
 
       {/* Golden Gruyère Cheese Wheel Board */}
       <div
@@ -222,7 +239,7 @@ export function CatchMouseGame({
 
       <div className="row" style={{ gap: 8, fontSize: '0.68rem', color: '#E2E8F0', justifyContent: 'center', flexWrap: 'wrap' }}>
         <span>🐭 +1</span>
-        <span>🐹 {t('Topo d’oro +3', 'Gold +3')}</span>
+        <span>🐹 {t(`Topo d’oro +${goldPts}`, `Gold +${goldPts}`)}</span>
         <span>🪤 {t('Trappola −2', 'Trap −2')}</span>
       </div>
     </div>

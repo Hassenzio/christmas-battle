@@ -13,6 +13,8 @@ interface ObstacleRelayGameProps {
   characters: Character[];
   myPlayerId: string | null;
   token: string | null;
+  elapsedSec?: number;
+  durationSec?: number;
   paused?: boolean;
 }
 
@@ -29,10 +31,20 @@ export function ObstacleRelayGame({
   characters,
   myPlayerId,
   token,
+  elapsedSec = 0,
+  durationSec = 120,
   paused = false,
 }: ObstacleRelayGameProps) {
   const { t } = useLang();
   const isRelay = ag.resolved_mode === 'team_vs_team';
+  const ratio = Math.min(1, Math.max(0, elapsedSec / Math.max(30, durationSec)));
+  const phaseTier = ratio < 0.25 ? 1 : ratio < 0.5 ? 2 : ratio < 0.75 ? 3 : 4;
+  const maxHurdles = phaseTier;
+  const baseMoveRate = phaseTier === 1 ? 1.6 : phaseTier === 2 ? 2.15 : phaseTier === 3 ? 2.9 : 3.6;
+  const minSpawnGap = phaseTier === 1 ? 34 : phaseTier === 2 ? 26 : phaseTier === 3 ? 17 : 13;
+  const jumpDurationMs = phaseTier === 1 ? 560 : phaseTier === 2 ? 500 : phaseTier === 3 ? 450 : 410;
+  const stunMs = phaseTier === 1 ? 420 : phaseTier === 2 ? 520 : phaseTier === 3 ? 650 : 740;
+  const knockbackPct = phaseTier === 4 ? 2.5 : phaseTier === 3 ? 1.5 : 0;
   const mySide: 'A' | 'B' | null = myPlayerId
     ? ag.team_a_ids.includes(myPlayerId)
       ? 'A'
@@ -78,16 +90,16 @@ export function ObstacleRelayGame({
     prevUnlockedRef.current = canRun;
   }, [canRun, isRelay, myLegIdx]);
 
-  // Game tick: move hurdles, detect collision, decay speed slightly
+  // Game tick: move hurdles, detect collision, escalate sharply past 50%!
   useEffect(() => {
     if (!canRun) return;
     let spawnTick = 0;
     const loop = window.setInterval(() => {
       speedRef.current = Math.max(0, speedRef.current - 0.14);
 
-      const moveRate = 1.6 + speedRef.current * 0.48;
+      const moveRate = baseMoveRate + speedRef.current * 0.44;
       spawnTick += 1;
-      const spawnEvery = Math.max(18, Math.round(34 - speedRef.current * 2));
+      const spawnEvery = Math.max(minSpawnGap, Math.round(minSpawnGap + 8 - speedRef.current * 1.4));
 
       setHurdles((prev) => {
         const next: Hurdle[] = [];
@@ -104,14 +116,19 @@ export function ObstacleRelayGame({
           stumbleRef.current = true;
           setStumble(true);
           speedRef.current = 0.2;
+          if (knockbackPct > 0) {
+            const backProg = Math.max(0, Math.round((progressRef.current - knockbackPct) * 10) / 10);
+            progressRef.current = backProg;
+            setProgress(backProg);
+          }
           sfx.wrong();
           haptics.medium();
           window.setTimeout(() => {
             stumbleRef.current = false;
             setStumble(false);
-          }, 520);
+          }, stunMs);
         }
-        if (spawnTick >= spawnEvery && next.length < 3) {
+        if (spawnTick >= spawnEvery && next.length < maxHurdles) {
           spawnTick = 0;
           const emojis = ['🎁', '⛄', '🪨', '🎄'];
           next.push({
@@ -124,7 +141,7 @@ export function ObstacleRelayGame({
       });
     }, 65);
     return () => window.clearInterval(loop);
-  }, [canRun]);
+  }, [canRun, baseMoveRate, minSpawnGap, maxHurdles, stunMs, knockbackPct]);
 
   // Sync progress to Convex every 1.25s
   useEffect(() => {
@@ -169,7 +186,7 @@ export function ObstacleRelayGame({
     window.setTimeout(() => {
       jumpingRef.current = false;
       setJumping(false);
-    }, 520);
+    }, jumpDurationMs);
   };
 
   const teamAvg = (ids: string[]) => {
@@ -183,6 +200,10 @@ export function ObstacleRelayGame({
 
   const pctA = teamAvg(ag.team_a_ids);
   const pctB = teamAvg(ag.team_b_ids);
+  const nameOf = (pid?: string) =>
+    characters.find((c) => c.id === players.find((p) => p.id === pid)?.character_id)?.short_name ?? '?';
+  const lblA = isRelay ? 'TEAM A' : nameOf(ag.team_a_ids[0]).toUpperCase();
+  const lblB = isRelay ? 'TEAM B' : nameOf(ag.team_b_ids[0]).toUpperCase();
   const mePlayer = players.find((p) => p.id === myPlayerId);
   const meChar = characters.find((c) => c.id === mePlayer?.character_id);
 
@@ -191,10 +212,17 @@ export function ObstacleRelayGame({
       {/* Relay / Race Team Overview Bars */}
       <div className="col" style={{ gap: 4, background: 'rgba(6,14,32,0.85)', borderRadius: 12, padding: 8, border: '1.5px solid rgba(255,255,255,0.2)' }}>
         <div className="row-between" style={{ fontSize: '0.7rem', fontWeight: 800 }}>
-          <span style={{ color: '#38BDF8' }}>🟦 TEAM A {pctA}%</span>
+          <span style={{ color: '#38BDF8' }}>🟦 {lblA} {pctA}%</span>
           <span style={{ color: '#FDE047' }}>{isRelay ? t('🎽 STAFFETTA', '🎽 RELAY') : '🏃 1 VS 1'}</span>
-          <span style={{ color: '#F87171' }}>🟥 TEAM B {pctB}%</span>
+          <span style={{ color: '#F87171' }}>🟥 {lblB} {pctB}%</span>
         </div>
+        {phaseTier >= 3 && (
+          <div className="pill center" style={{ justifyContent: 'center', background: '#991B1B', borderColor: '#FDE047', fontSize: '0.66rem', fontWeight: 900 }}>
+            {phaseTier === 4
+              ? t('⚡ FOLLIA FINALE: raffica ostacoli & urto −2.5%!', '⚡ FINAL RUSH: hurdle storm & −2.5% knockback!')
+              : t('🔥 SPRINT INFERNALE: velocità alta & urto −1.5%!', '🔥 HARDCORE SPRINT: high speed & −1.5% knockback!')}
+          </div>
+        )}
         <div style={{ position: 'relative', blockSize: 10, borderRadius: 6, background: '#1E293B', overflow: 'hidden' }}>
           <div style={{ blockSize: '100%', inlineSize: `${pctA}%`, background: '#38BDF8', transition: 'width 0.2s' }} />
         </div>

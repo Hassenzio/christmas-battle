@@ -16,6 +16,8 @@ interface TabooTimeGameProps {
   myToken: string | null;
   masterToken: string | null;
   isMaster: boolean;
+  elapsedSec?: number;
+  durationSec?: number;
   paused?: boolean;
 }
 
@@ -28,10 +30,14 @@ export function TabooTimeGame({
   myToken,
   masterToken,
   isMaster,
+  elapsedSec = 0,
+  durationSec = 120,
   paused = false,
 }: TabooTimeGameProps) {
   const { lang, t } = useLang();
   const ts = ag.taboo_state;
+  const ratio = Math.min(1, Math.max(0, elapsedSec / Math.max(30, durationSec)));
+  const blitzTier = ratio >= 0.75 ? 2 : ratio >= 0.5 ? 1 : 0;
   const [turnRem, setTurnRem] = useState(30000);
   const [busy, setBusy] = useState(false);
   const [buzzFlash, setBuzzFlash] = useState(false);
@@ -109,6 +115,13 @@ export function TabooTimeGame({
           <span style={{ color: '#FDE047' }}>⏳ {turnSecs}s</span>
           <span style={{ color: '#F87171' }}>🟥 TEAM B: #{ts.pos_b}/7 ({ts.guessed_b})</span>
         </div>
+        {blitzTier >= 1 && (
+          <div className="pill center" style={{ marginBottom: 6, justifyContent: 'center', background: '#991B1B', borderColor: '#FDE047', fontSize: '0.66rem', fontWeight: 900 }}>
+            {blitzTier === 2
+              ? t('⚡ ROUND LAMPO FINALE: turni da 15s & solo 2 passa!', '⚡ FINAL BLITZ: 15s turns & 2 passes max!')
+              : t('🔥 METÀ GARA — FASE LAMPO: turni da 20s & 2 passa!', '🔥 PAST HALFWAY — BLITZ: 20s turns & 2 passes!')}
+          </div>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 4 }}>
           {Array.from({ length: 8 }, (_, idx) => {
             const hasA = ts.pos_a === idx;

@@ -19,13 +19,16 @@ const SPELLS: SpellDef[] = [
   { id: 'expelliarmus', name: 'Expelliarmus!', pts: 18, level: 2, color: '#F87171', nodes: [[0.2, 0.26], [0.8, 0.26], [0.28, 0.78], [0.8, 0.78]] },
   { id: 'glacius', name: 'Glacius Natalis!', pts: 22, level: 2, color: '#38BDF8', nodes: [[0.5, 0.16], [0.82, 0.5], [0.5, 0.84], [0.18, 0.5], [0.5, 0.16]] },
   { id: 'stupefy', name: 'Stupefy Maxima!', pts: 26, level: 3, color: '#C084FC', nodes: [[0.2, 0.25], [0.52, 0.2], [0.34, 0.52], [0.78, 0.5], [0.46, 0.84]] },
-  { id: 'patronus', name: 'Expecto Patronum!', pts: 34, level: 4, color: '#E0F2FE', nodes: [[0.5, 0.14], [0.68, 0.46], [0.86, 0.34], [0.62, 0.82], [0.38, 0.82], [0.14, 0.34], [0.32, 0.46]] },
+  { id: 'protego', name: 'Protego Natalis!', pts: 30, level: 3, color: '#34D399', nodes: [[0.5, 0.14], [0.84, 0.34], [0.76, 0.72], [0.5, 0.88], [0.24, 0.72], [0.16, 0.34]] },
+  { id: 'patronus', name: 'Expecto Patronum!', pts: 36, level: 4, color: '#E0F2FE', nodes: [[0.5, 0.14], [0.68, 0.46], [0.86, 0.34], [0.62, 0.82], [0.38, 0.82], [0.14, 0.34], [0.32, 0.46]] },
+  { id: 'imperio', name: 'Tempesta Arcana!', pts: 44, level: 4, color: '#F472B6', nodes: [[0.18, 0.2], [0.82, 0.2], [0.22, 0.52], [0.78, 0.52], [0.18, 0.82], [0.5, 0.68], [0.82, 0.82], [0.5, 0.14]] },
 ];
 
 interface HpFunkyWizardGameProps {
   token: string | null;
   isParticipant: boolean;
   elapsedSec: number;
+  durationSec?: number;
   paused?: boolean;
   initialScore?: number;
 }
@@ -34,6 +37,7 @@ export function HpFunkyWizardGame({
   token,
   isParticipant,
   elapsedSec,
+  durationSec = 120,
   paused = false,
   initialScore = 0,
 }: HpFunkyWizardGameProps) {
@@ -44,13 +48,45 @@ export function HpFunkyWizardGame({
   const [hitIdx, setHitIdx] = useState(0);
   const [castBanner, setCastBanner] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
+  const [spellTimeLeft, setSpellTimeLeft] = useState<number | null>(null);
   const tracingRef = useRef(false);
   const trailRef = useRef<Array<{ x: number; y: number }>>([]);
   const scoreRef = useRef(initialScore);
   const lastSyncRef = useRef(0);
 
-  const maxTier = elapsedSec < 30 ? 1 : elapsedSec < 60 ? 2 : elapsedSec < 90 ? 3 : 4;
+  // Normalized progression scaled to any Master duration (spikes hard past 50%!)
+  const ratio = Math.min(1, Math.max(0, elapsedSec / Math.max(30, durationSec)));
+  const minTier = ratio >= 0.75 ? 3 : ratio >= 0.5 ? 2 : 1;
+  const maxTier = ratio < 0.25 ? 1 : ratio < 0.5 ? 2 : ratio < 0.75 ? 3 : 4;
+  const hitRadius = ratio >= 0.75 ? 28 : ratio >= 0.5 ? 33 : 42;
+  const spellLimitSec = ratio >= 0.75 ? 7 : ratio >= 0.5 ? 10 : null;
+  const ptsMult = ratio >= 0.75 ? 2 : ratio >= 0.5 ? 1.5 : 1;
   const currentSpell = SPELLS[spellIdx % SPELLS.length];
+
+  // Per-spell countdown clock active past halfway!
+  useEffect(() => {
+    if (!spellLimitSec || paused || !isParticipant) {
+      setSpellTimeLeft(null);
+      return;
+    }
+    setSpellTimeLeft(spellLimitSec);
+    const id = window.setInterval(() => {
+      setSpellTimeLeft((cur) => {
+        if (cur === null) return spellLimitSec;
+        if (cur <= 1) {
+          sfx.wrong();
+          haptics.medium();
+          setHitIdx(0);
+          trailRef.current = [];
+          setCastBanner(t('⏳ TROPPO LENTO!', '⏳ TOO SLOW!'));
+          window.setTimeout(() => setCastBanner(null), 650);
+          return spellLimitSec;
+        }
+        return cur - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [spellLimitSec, spellIdx, paused, isParticipant, t]);
 
   useEffect(() => {
     scoreRef.current = score;
@@ -154,25 +190,28 @@ export function HpFunkyWizardGame({
     if (target) {
       const dx = x - target[0] * cv.width;
       const dy = y - target[1] * cv.height;
-      if (Math.hypot(dx, dy) < 42) {
+      if (Math.hypot(dx, dy) < hitRadius) {
         const nextHit = hitIdx + 1;
         haptics.light();
         if (nextHit >= currentSpell.nodes.length) {
           // Spell cast successfully!
           sfx.powerSignature('cosmic');
           haptics.success();
-          const earned = currentSpell.pts;
+          const earned = Math.round(currentSpell.pts * ptsMult);
           setScore((s) => s + earned);
           setCastBanner(`✨ ${currentSpell.name} +${earned}`);
           setShake(true);
           window.setTimeout(() => setShake(false), 260);
-          window.setTimeout(() => setCastBanner(null), 900);
+          window.setTimeout(() => setCastBanner(null), 850);
           trailRef.current = [];
           setHitIdx(0);
-          // Pick next spell matching current time escalation tier
-          const eligible = SPELLS.map((s, idx) => ({ s, idx })).filter((o) => o.s.level <= maxTier);
-          const pick = eligible[Math.floor(Math.random() * eligible.length)];
-          setSpellIdx(pick.idx === spellIdx ? (pick.idx + 1) % SPELLS.length : pick.idx);
+          // Past 50%, lock pool to HARDER spells only (minTier..maxTier)!
+          const eligible = SPELLS.map((s, idx) => ({ s, idx })).filter(
+            (o) => o.s.level >= minTier && o.s.level <= maxTier,
+          );
+          const pool = eligible.length > 0 ? eligible : SPELLS.map((s, idx) => ({ s, idx }));
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          setSpellIdx(pick.idx === spellIdx ? pool[(pool.indexOf(pick) + 1) % pool.length].idx : pick.idx);
         } else {
           setHitIdx(nextHit);
         }
@@ -193,13 +232,20 @@ export function HpFunkyWizardGame({
       }}
     >
       <div className="row-between" style={{ inlineSize: '100%' }}>
-        <span className="pill" style={{ background: '#3B0764', borderColor: '#C084FC', fontSize: '0.72rem' }}>
-          🪄 {currentSpell.name} ({t(`Liv.${currentSpell.level}`, `Lv.${currentSpell.level}`)})
+        <span className="pill" style={{ background: ratio >= 0.5 ? '#7F1D1D' : '#3B0764', borderColor: ratio >= 0.5 ? '#FCA5A5' : '#C084FC', fontSize: '0.72rem' }}>
+          🪄 {currentSpell.name} ({t(`Liv.${currentSpell.level}`, `Lv.${currentSpell.level}`)}){ptsMult > 1 ? ` ×${ptsMult}` : ''}
         </span>
         <span className="pill" style={{ background: '#0A1428', color: '#FDE047', fontWeight: 900, fontSize: '0.82rem' }}>
-          {score} {t('pt', 'pts')}
+          {spellTimeLeft !== null ? `⏳${spellTimeLeft}s · ` : ''}{score} {t('pt', 'pts')}
         </span>
       </div>
+      {ratio >= 0.5 && (
+        <div className="pill center" style={{ inlineSize: '100%', justifyContent: 'center', background: '#581C87', borderColor: '#FDE047', fontSize: '0.68rem', fontWeight: 900 }}>
+          {ratio >= 0.75
+            ? t('⚡ DUEL FINALE: solo incantesimi Liv.3–4, 7s per sigillo (×2 pt)!', '⚡ FINAL DUEL: Lv.3–4 spells only, 7s limit (×2 pts)!')
+            : t('🔥 METÀ GARA: sigilli avanzati, limite 10s & precisione alta (×1.5 pt)!', '🔥 PAST HALFWAY: advanced runes, 10s limit & tighter hitboxes (×1.5 pts)!')}
+        </div>
+      )}
 
       {/* Magical Christmas Hogwarts Castle Arena */}
       <div

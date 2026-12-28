@@ -180,15 +180,32 @@ function describeEvent(ev: EventLogItem, chars: Character[], lang: Lang): { icon
           : `BUZZER TABÙ! Team ${String(p.team ?? '?')} arretra di −1 casella!`,
       };
     case 'gauntlet_finished': {
+      const is1v1 = p.mode === 'one_vs_one' || Boolean(p.winner_character);
       const winLbl =
         p.winner_side === 'tie'
           ? (en ? 'EPIC TIE' : 'PAREGGIO EPICO')
-          : `TEAM ${String(p.winner_side ?? '?')}`;
+          : is1v1 && p.winner_character
+            ? cname(p.winner_character)
+            : `TEAM ${String(p.winner_side ?? '?')}`;
       return {
         icon: p.is_gold ? '👑' : '🏆',
         text: en
           ? `Gauntlet finished (${String(p.minigame ?? '')}) — Winner: ${winLbl}!`
           : `Guanto concluso (${String(p.minigame ?? '')}) — Vincitore: ${winLbl}!`,
+      };
+    }
+    case 'gauntlet_duration_changed': {
+      const delta = typeof p.delta_seconds === 'number' ? p.delta_seconds : null;
+      return {
+        icon: '⏱️',
+        text:
+          p.live && delta !== null
+            ? en
+              ? `Gauntlet live timer ${delta > 0 ? `+${delta}` : delta}s (remaining: ${String(p.remaining_sec ?? '?')}s)`
+              : `Timer Guanto dal vivo ${delta > 0 ? `+${delta}` : delta} s (rimangono: ${String(p.remaining_sec ?? '?')} s)`
+            : en
+              ? `Gauntlet duration set to ${String(p.duration_sec ?? 120)}s`
+              : `Durata Guanto impostata a ${String(p.duration_sec ?? 120)} s`,
       };
     }
     case 'custom_character_created':

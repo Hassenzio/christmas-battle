@@ -364,10 +364,21 @@ export const api = {
       p_milestones: milestones,
     }),
   masterSetGauntletDuration: (masterToken: string, seconds: number) =>
-    callMutation<{ ok: boolean; gauntlet_duration_sec: number }>(fnRef.masterSetGauntletDuration, {
-      p_master_token: masterToken,
-      p_seconds: seconds,
-    }),
+    callMutation<{ ok: boolean; gauntlet_duration_sec: number; deadline?: number; remaining_sec?: number }>(
+      fnRef.masterSetGauntletDuration,
+      {
+        p_master_token: masterToken,
+        p_seconds: seconds,
+      },
+    ),
+  masterAdjustGauntletDuration: (masterToken: string, deltaSeconds: number) =>
+    callMutation<{ ok: boolean; gauntlet_duration_sec: number; deadline?: number; remaining_sec?: number }>(
+      fnRef.masterSetGauntletDuration,
+      {
+        p_master_token: masterToken,
+        p_delta_seconds: deltaSeconds,
+      },
+    ),
   gauntletSelectRivals: (
     auth: { token?: string | null; masterToken?: string | null },
     mode: 'one_vs_one' | 'team_vs_team' | undefined,
