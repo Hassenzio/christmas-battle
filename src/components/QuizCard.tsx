@@ -16,6 +16,7 @@ interface QuizCardProps {
   grStepPct?: number;
   myAnswer: MyAnswer | null;
   closed: boolean;
+  paused?: boolean;
   isShotCaster?: boolean;
   onAnswer: (choice: number) => void;
   busy?: boolean;
@@ -34,6 +35,7 @@ export function QuizCard({
   grStepPct = 25,
   myAnswer,
   closed,
+  paused = false,
   isShotCaster = false,
   onAnswer,
   busy = false,
@@ -45,7 +47,7 @@ export function QuizCard({
   const lastSecRef = useRef<number>(99);
 
   useEffect(() => {
-    if (closed || !effectiveDeadlineIso) return;
+    if (closed || paused || !effectiveDeadlineIso) return;
     const tick = () => {
       const r = remainingMs(effectiveDeadlineIso);
       setRem(r);
@@ -58,7 +60,7 @@ export function QuizCard({
     tick();
     const id = window.setInterval(tick, 80);
     return () => window.clearInterval(id);
-  }, [effectiveDeadlineIso, closed, myAnswer]);
+  }, [effectiveDeadlineIso, closed, paused, myAnswer]);
 
   const { lang, t } = useLang();
   const variant = question.variants?.[level];
@@ -70,7 +72,7 @@ export function QuizCard({
   const pct = Math.max(0, Math.min(1, rem / Math.max(1, allowedMs)));
   const secsDisplay = Math.ceil(rem / 1000);
   const showBoost = question.kind === 'normal' && Boolean(boostActive) && allowedMs !== baseDurationMs;
-  const expiredLocal = !closed && openedAt !== null && serverNowMs() > new Date(openedAt).getTime() + allowedMs;
+  const expiredLocal = !closed && !paused && openedAt !== null && serverNowMs() > new Date(openedAt).getTime() + allowedMs;
 
   if (isShotCaster) {
     return (

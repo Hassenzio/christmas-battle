@@ -27,10 +27,11 @@ export function computeBoardPositions(
         ? Math.min(4, Math.max(1, Math.round(maxPremio)))
         : 0;
   for (const p of players) {
-    if (maxPremio <= 0) {
+    if (maxPremio <= 0 || p.premio <= 0) {
       result[p.id] = 0;
     } else {
-      result[p.id] = Math.min(TOTAL_TILES - 1, Math.round(leaderTile * (p.premio / maxPremio)));
+      const rawTile = Math.round(leaderTile * (p.premio / maxPremio));
+      result[p.id] = Math.min(TOTAL_TILES - 1, Math.max(1, rawTile));
     }
   }
   return result;

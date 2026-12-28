@@ -423,7 +423,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(stackedSnap.game.boost_player_ids).toContain(players.humberto.player_id);
     const prepR2 = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
     if (prepR2.phase === 'round_topic_pool') {
-      await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+      const poolR2 = (await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token })) as any;
+      if (poolR2.phase === 'topic_pick') {
+        await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
+      }
     }
     await t.mutation(fn.masterGo, { p_master_token: master_token });
     const gBoost = (await t.query(fn.getSnapshot, { game_id, token: players.giovanni.token })) as any;
@@ -442,7 +445,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     for (let q = 1; q <= 5; q++) {
       const prepFin = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
       if (prepFin.phase === 'round_topic_pool') {
-        await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+        const poolFin = (await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token })) as any;
+        if (poolFin.phase === 'topic_pick') {
+          await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
+        }
       } else if (prepFin.phase === 'topic_pick') {
         await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
       }
@@ -1129,5 +1135,133 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     }
     const leftSubs = await t.run(async (ctx) => ctx.db.query('opening_submissions').collect());
     expect(leftSubs).toHaveLength(0);
+  });
+
+  it('v5.0.1 pre-flight audit: topic_pick su Q1 Manche 2+, rollback completo GR su Ripeti Quiz, streak +33% esatta, Marco a q_index=0 da overall_reveal e pavimento pista', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 1,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 3,
+      p_include_final: false,
+      p_include_minigame: false,
+      p_gr_step_pct: 33,
+    })) as any;
+
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'marco', p_token: null })) as any;
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+
+    // 1) Pavimento pista: dopo Opening Sleigh (3/2/2/1/1) anche se il leader sale a 25 in Manche 1, chi ha 1 resta >= 1!
+    const fakePlayers = [
+      { id: 'a', premio: 25 },
+      { id: 'b', premio: 1 },
+      { id: 'c', premio: 0 },
+    ] as any;
+    expect(computeBoardPositions(fakePlayers, 0, 26)).toEqual({ a: 4, b: 1, c: 0 });
+    const openingPlayers = [
+      { id: 'p1', premio: 3 },
+      { id: 'p2', premio: 2 },
+      { id: 'p3', premio: 2 },
+      { id: 'p4', premio: 1 },
+      { id: 'p5', premio: 1 },
+    ] as any;
+    expect(computeBoardPositions(openingPlayers, 0, 26)).toEqual({ p1: 3, p2: 2, p3: 2, p4: 1, p5: 1 });
+
+    // 2) Streak +33%: 3 esatte consecutive -> 33 -> 66 -> 100% esatti (zero +2% residuo!)
+    const pool1 = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    expect(pool1.phase).toBe('round_topic_pool');
+    await t.mutation(fn.confirmRoundTopicPool, {
+      p_token: pool1.picker_id === p1.player_id ? p1.token : p2.token,
+      p_themes: ['harry_potter', 'barbie', 'logica', 'matematica', 'grammatica', 'fantozzi'],
+    });
+
+    for (let q = 1; q <= 3; q++) {
+      if (q > 1) {
+        const pr = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+        if (pr.phase === 'topic_pick') await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
+      }
+      await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'basic' });
+      await t.mutation(fn.chooseLevel, { p_token: p2.token, p_level: 'basic' });
+      await t.mutation(fn.masterGo, { p_master_token: master_token });
+      const ms = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+      // Q1 e Q2 entrambi corretti -> Q3: p1 corretto (100%!), p2 corretto (100%!) ma proviamo prima rollback su Q3!
+      if (q === 3) {
+        // Prima di chiudere Q3: entrambi sono a 66%
+        const beforeQ3 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+        expect(beforeQ3.players.find((x: any) => x.id === p1.player_id).gift_reverse).toBe(66);
+        expect(beforeQ3.players.find((x: any) => x.id === p2.player_id).gift_reverse).toBe(66);
+        const p1PremBefore = beforeQ3.players.find((x: any) => x.id === p1.player_id).premio;
+        const p1ManaBefore = beforeQ3.players.find((x: any) => x.id === p1.player_id).mana;
+
+        // Chiudi Q3 con p1 corretto (+33% -> 100%) e p2 errato (66% -> 0%!)
+        await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: ms.master_preview.correct.basic });
+        await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: (ms.master_preview.correct.basic + 1) % 4 });
+        await t.mutation(fn.masterClose, { p_master_token: master_token });
+        const afterQ3Close = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+        expect(afterQ3Close.players.find((x: any) => x.id === p1.player_id).gift_reverse).toBe(100);
+        expect(afterQ3Close.players.find((x: any) => x.id === p2.player_id).gift_reverse).toBe(0);
+
+        // 3) Master preme RIPETI QUESTO QUIZ dopo la chiusura -> rollback TOTALE di PREMIO, MANA, GR% e streak!
+        await t.mutation(fn.masterRedoQuestion, { p_master_token: master_token });
+        const afterRedo = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+        expect(afterRedo.players.find((x: any) => x.id === p1.player_id).premio).toBe(p1PremBefore);
+        expect(afterRedo.players.find((x: any) => x.id === p1.player_id).mana).toBe(p1ManaBefore);
+        expect(afterRedo.players.find((x: any) => x.id === p1.player_id).gift_reverse).toBe(66);
+        expect(afterRedo.players.find((x: any) => x.id === p1.player_id).gr_streak).toBe(2);
+        expect(afterRedo.players.find((x: any) => x.id === p2.player_id).gift_reverse).toBe(66);
+        expect(afterRedo.players.find((x: any) => x.id === p2.player_id).gr_streak).toBe(2);
+
+        // Ripeti Q3: p1 vince (ADV > BAS) e arriva a 100%, p2 sbaglia e scende a 0%
+        await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'advanced' });
+        await t.mutation(fn.chooseLevel, { p_token: p2.token, p_level: 'basic' });
+        await t.mutation(fn.masterGo, { p_master_token: master_token });
+        const ms3r = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+        await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: ms3r.master_preview.correct.advanced });
+        await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: (ms3r.master_preview.correct.basic + 1) % 4 });
+        const c3 = (await t.mutation(fn.masterClose, { p_master_token: master_token })) as any;
+        expect(c3.winner_player_id).toBe(p1.player_id);
+        const s3r = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+        expect(s3r.players.find((x: any) => x.id === p1.player_id).gift_reverse).toBe(100);
+        expect(s3r.players.find((x: any) => x.id === p2.player_id).gift_reverse).toBe(0);
+      } else {
+        await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: ms.master_preview.correct.basic });
+        await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: ms.master_preview.correct.basic });
+        await t.mutation(fn.masterClose, { p_master_token: master_token });
+      }
+    }
+
+    await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
+    await t.mutation(fn.masterNext, { p_master_token: master_token });
+
+    // 4) Marco lancia potere da `overall_reveal` aperto prima di Q1 (q_index === 0) -> boost immediato su 1-2!
+    await t.mutation(fn.masterAdjust, {
+      p_master_token: master_token,
+      p_player_id: p2.player_id,
+      p_d_premio: 0,
+      p_d_mana: 12,
+      p_d_gift_reverse: 0,
+      p_reason: 'Marco overall_reveal test',
+    });
+    await t.mutation(fn.masterShowOverall, { p_master_token: master_token });
+    const mOvEv = (await t.mutation(fn.usePower, { p_token: p2.token, p_targets: [], p_copied_power: null })) as any;
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: mOvEv.event_id });
+    const afterMarcoOv = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(afterMarcoOv.game.boost_round_key).toBe('1-2');
+    expect(afterMarcoOv.game.boost_player_ids).toContain(p2.player_id);
+    await t.mutation(fn.masterCloseOverall, { p_master_token: master_token });
+
+    // 5) Manche 2 Q1: dopo la conferma del mazzo da 6 (pool_picker = #1 Generale = p1),
+    //    apre `topic_pick` (7s) per il vincitore dell'ultimo turno di Manche 1 (`p1`)!
+    const pool2Prep = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    expect(pool2Prep.phase).toBe('round_topic_pool');
+    const pool2Res = (await t.mutation(fn.confirmRoundTopicPool, {
+      p_token: pool2Prep.picker_id === p1.player_id ? p1.token : p2.token,
+      p_themes: ['harry_potter', 'barbie', 'logica', 'matematica', 'grammatica', 'cartoni_tristi'],
+    })) as any;
+    expect(pool2Res.phase).toBe('topic_pick');
+    expect(pool2Res.picker_id).toBe(p1.player_id);
+    const chosenQ1R2 = (await t.mutation(fn.chooseTopic, { p_token: p1.token, p_choice: 'cartoni_tristi' })) as any;
+    expect(chosenQ1R2.theme).toBe('cartoni_tristi');
   });
 });

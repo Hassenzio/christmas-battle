@@ -18,6 +18,7 @@ interface TopicPoolSelectorProps {
   isFirstRound: boolean;
   isMaster?: boolean;
   busy?: boolean;
+  paused?: boolean;
   onToggle?: (theme: string) => void;
   onConfirm?: (topics: string[]) => void;
   onMasterResolve?: () => void;
@@ -38,6 +39,7 @@ export function TopicPoolSelector({
   isFirstRound,
   isMaster = false,
   busy = false,
+  paused = false,
   onToggle,
   onConfirm,
   onMasterResolve,
@@ -46,6 +48,7 @@ export function TopicPoolSelector({
   const [rem, setRem] = useState(() => remainingMs(deadline));
 
   useEffect(() => {
+    if (paused) return;
     if (!deadline) {
       setRem(0);
       return;
@@ -54,7 +57,7 @@ export function TopicPoolSelector({
     tick();
     const id = window.setInterval(tick, 100);
     return () => window.clearInterval(id);
-  }, [deadline]);
+  }, [deadline, paused]);
 
   const pickerPlayer = players.find((p) => p.id === pickerPlayerId) ?? null;
   const pickerChar = pickerPlayer

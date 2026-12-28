@@ -192,6 +192,8 @@ export default defineSchema({
     premio_awarded: v.optional(v.number()),
     mana_awarded: v.optional(v.number()),
     speed_rank: v.optional(v.union(v.number(), v.null())),
+    gr_before: v.optional(v.number()),
+    gr_streak_before: v.optional(v.number()),
     answered_at: v.number(),
   })
     .index('by_game_qkey', ['game_id', 'qkey'])

@@ -198,7 +198,7 @@ export function RulesGuide({
               </div>
               <div className="col" style={{ gap: 6 }}>
                 {characters.map((raw) => {
-                  const c = locCharacter(raw, lang);
+                  const c = locCharacter(raw, lang, manaThreshold);
                   const sp = locMangaSpec(c.id, lang);
                   return (
                     <div
@@ -234,8 +234,8 @@ export function RulesGuide({
             <div className="col" style={{ gap: 7, fontSize: '0.82rem' }}>
               <div style={{ background: 'rgba(157,78,221,0.22)', border: '2px solid #c77dff', borderRadius: 12, padding: 8 }}>
                 {t(
-                  'Ogni manche include un Mini-Game con mini-demo iniziale saltabile, difficoltà (Basic/Medium/Advanced) e timer da 30 a 65 s!',
-                  'Each round includes a mini-game with a skippable auto-demo, difficulty choice (Basic/Medium/Advanced), and 30–65s timers!',
+                  'Ogni manche include un Mini-Game preceduto da una guida chiara a 3 step (9 s a timer fermo), scelta difficoltà (Basic/Medium/Advanced) e timer da 30 a 65 s! Assegna PREMIO, MANA (in ordine di velocità tra chi risolve) e carica GIFT REVERSE.',
+                  'Each round includes a mini-game preceded by a calm 3-step guide (9s before timer starts), difficulty choice (Basic/Medium/Advanced), and 30–65s timers! Awards PRIZE, MANA (by speed among solvers), and GIFT REVERSE charge.',
                 )}
               </div>
               <div className="col" style={{ gap: 5 }}>

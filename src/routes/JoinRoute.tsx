@@ -186,7 +186,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
   }
 
   const rawActiveChar = snapshot?.characters.find((c) => c.id === selectedId) ?? snapshot?.characters[0];
-  const activeChar = rawActiveChar ? locCharacter(rawActiveChar, lang) : undefined;
+  const activeChar = rawActiveChar ? locCharacter(rawActiveChar, lang, snapshot?.game.mana_threshold ?? 10) : undefined;
   const activeStats = activeChar ? FIGHTER_STATS[activeChar.id] : { power: 90, style: 90, chaos: 90 };
   const activeTaken = activeChar
     ? snapshot?.players.some((p) => p.character_id === activeChar.id) && existing?.characterId !== activeChar.id

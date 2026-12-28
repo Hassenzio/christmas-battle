@@ -25,8 +25,9 @@ export function PowerCard({
   onClose,
 }: PowerCardProps) {
   const { lang, t } = useLang();
+  const threshold = Math.max(6, Math.min(25, game.mana_threshold ?? 10));
   const rawMyChar = characters.find((c) => c.id === me.character_id);
-  const myChar = rawMyChar ? locCharacter(rawMyChar, lang) : undefined;
+  const myChar = rawMyChar ? locCharacter(rawMyChar, lang, threshold) : undefined;
   const [copiedPower, setCopiedPower] = useState<CharacterId | null>(null);
   const [targets, setTargets] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -39,8 +40,6 @@ export function PowerCard({
   const rawNeedTargets = effSpec?.targetCount ?? 0;
   // FIX A6: per Roberto adatta il numero bersagli agli avversari reali in partite da 2-3 giocatori
   const needTargets = effPower === 'roberto' ? Math.min(3, others.length) : rawNeedTargets;
-
-  const threshold = Math.max(6, Math.min(25, game.mana_threshold ?? 10));
   const myPlayerObj = players.find((p) => p.id === me.id);
   const curRoundKey = `break-${game.completed_rounds}`;
   const usedThisBreak = myPlayerObj?.power_used_round_key === curRoundKey;

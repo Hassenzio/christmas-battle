@@ -11,6 +11,7 @@ interface MangaSequenceProps {
   event: PowerEvent;
   players: Player[];
   characters: Character[];
+  manaThreshold?: number;
   isMaster?: boolean;
   onFinish?: () => void;
   onMasterExit?: () => void;
@@ -27,6 +28,7 @@ export function MangaSequence({
   event,
   players,
   characters,
+  manaThreshold = 10,
   isMaster = false,
   onFinish,
   onMasterExit,
@@ -50,10 +52,10 @@ export function MangaSequence({
   const { lang, t } = useLang();
   const caster = players.find((p) => p.id === event.caster_id);
   const rawCasterChar = characters.find((c) => c.id === event.power_id);
-  const casterChar = rawCasterChar ? locCharacter(rawCasterChar, lang) : undefined;
+  const casterChar = rawCasterChar ? locCharacter(rawCasterChar, lang, manaThreshold) : undefined;
   const effId: CharacterId = event.copied_power ?? event.power_id;
   const rawEffChar = characters.find((c) => c.id === effId);
-  const effChar = rawEffChar ? locCharacter(rawEffChar, lang) : undefined;
+  const effChar = rawEffChar ? locCharacter(rawEffChar, lang, manaThreshold) : undefined;
   const spec = locMangaSpec(effId, lang);
   const hasSplashAsset = effId !== 'humberto';
 

@@ -14,6 +14,7 @@ interface LevelPickerProps {
   chosenLevel: QuizLevel | null;
   onChoose: (level: QuizLevel) => void;
   busy?: boolean;
+  paused?: boolean;
   isMinigame?: boolean;
   minigameTitle?: string;
   minigameEmoji?: string;
@@ -29,6 +30,7 @@ export function LevelPicker({
   chosenLevel,
   onChoose,
   busy = false,
+  paused = false,
   isMinigame = false,
   minigameTitle,
   minigameEmoji,
@@ -39,9 +41,11 @@ export function LevelPicker({
   const tMeta = locTheme(theme, lang);
 
   useEffect(() => {
+    if (paused) return;
+    setRem(remainingMs(prepDeadline));
     const id = window.setInterval(() => setRem(remainingMs(prepDeadline)), 100);
     return () => window.clearInterval(id);
-  }, [prepDeadline]);
+  }, [prepDeadline, paused]);
 
   const secs = Math.ceil(rem / 1000);
   const prepPct = Math.max(0, Math.min(100, Math.round((rem / (isMinigame ? 6000 : 5000)) * 100)));
@@ -86,8 +90,8 @@ export function LevelPicker({
           className="toy-btn toy-btn-red"
           style={{ inlineSize: '100%', cursor: 'default', flexDirection: 'column', gap: 2, paddingBlock: 16 }}
         >
-          <span style={{ fontSize: '1.2rem' }}>
-            🔥 ADVANCED · 3 GIFT REVERSE{isMinigame && minigameDurations ? ` · ${minigameDurations.advanced}s` : ''}
+          <span style={{ fontSize: '1.1rem' }}>
+            🔥 ADVANCED · +14 🎁 {t('PREMIO (+ bonus velocità ×2)', 'PRIZE (+ speed bonus ×2)')}{isMinigame && minigameDurations ? ` · ${minigameDurations.advanced}s` : ''}
           </span>
           <span style={{ fontSize: '0.82rem', fontFamily: 'var(--cb-font-body)' }}>
             {t('Attendi il VIA del Master!', 'Wait for the host to start!')}
@@ -121,7 +125,7 @@ export function LevelPicker({
               >
                 <span>{selected ? '✓ ' : ''}{m.label}{dur}</span>
                 <span style={{ fontFamily: 'var(--cb-font-body)', fontWeight: 700, fontSize: '0.9rem' }}>
-                  🍬 {m.desc}
+                  🎁 {m.desc}
                 </span>
               </button>
             );

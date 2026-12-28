@@ -235,11 +235,36 @@ const CHAR_EN: Record<CharacterId, { power_name: string; power_desc: string }> =
   },
 };
 
-export function locCharacter(ch: Character, lang: Lang): Character {
+export function scaledManaRefund(base: number, threshold = 10): number {
+  const th = Math.max(6, Math.min(25, Math.floor(threshold)));
+  return Math.max(1, Math.min(Math.round((base * th) / 10), th - 2));
+}
+
+export function locCharacter(ch: Character, lang: Lang, manaThreshold = 10): Character {
+  const r7 = scaledManaRefund(7, manaThreshold);
+  const r5 = scaledManaRefund(5, manaThreshold);
+  const itDesc: Record<CharacterId, string> = {
+    giovanni: `Regala 10 punti PREMIO a 1 giocatore a scelta e ricarica 5 PREMIO + ${r7} MANA a sé stesso.`,
+    elvira: `Ruba fino a 10 punti PREMIO a 1 giocatore a scelta e ricarica ${r5} MANA a sé stessa.`,
+    roberto: `Cancella fino a 10 punti PREMIO a 3 giocatori a scelta (o tutti gli avversari se meno) e guadagna 5 PREMIO + ${r5} MANA.`,
+    angelo: 'Ruba fino a 2 punti PREMIO da ciascuno degli altri giocatori.',
+    salvatore: 'Lancia un quiz single-shot difficilissimo: chi sbaglia perde fino a 3 PREMIO a favore di Salvatore; chi risponde giusto si difende senza perdere MANA (+1 MANA a Salvatore per sfidante corretto).',
+    marco: `Nella manche corrente o successiva gli altri hanno −5 s per domanda e Marco +5 s. Inoltre ricarica ${r5} MANA.`,
+    humberto: 'Duplica a scelta uno degli altri 6 poteri applicando a sé tutti i bonus del potere copiato.',
+  };
+  const enDesc: Record<CharacterId, string> = {
+    giovanni: `Gifts 10 PRIZE points to 1 chosen player and restores 5 PRIZE + ${r7} MANA to himself.`,
+    elvira: `Steals up to 10 PRIZE points from 1 chosen player and restores ${r5} MANA to herself.`,
+    roberto: `Erases up to 10 PRIZE points from 3 chosen players (or all opponents) and gains 5 PRIZE + ${r5} MANA.`,
+    angelo: 'Steals up to 2 PRIZE points from every other player.',
+    salvatore: 'Launches an extreme single-shot quiz: wrong answers give up to 3 PRIZE to Salvatore; right answers defend with 0 MANA lost (+1 MANA to Salvatore per correct rival).',
+    marco: `In the current or next round others get −5s per question and Marco gets +5s. Also restores ${r5} MANA.`,
+    humberto: 'Duplicates any of the other 6 powers and applies all of its bonuses to himself.',
+  };
   if (lang === 'en' && CHAR_EN[ch.id]) {
-    return { ...ch, ...CHAR_EN[ch.id] };
+    return { ...ch, power_name: CHAR_EN[ch.id].power_name, power_desc: enDesc[ch.id] };
   }
-  return ch;
+  return { ...ch, power_desc: itDesc[ch.id] ?? ch.power_desc };
 }
 
 const MANGA_EN: Record<CharacterId, { cry: string; subCry: string; tagline: string }> = {

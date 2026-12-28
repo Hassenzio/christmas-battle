@@ -203,6 +203,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     : snapshot?.game.phase === 'mana_window'
                       ? snapshot.game.mana_window_until
                       : null;
+    if (snapshot?.game.paused) return;
     if (!deadline) {
       setRem(0);
       return;
@@ -212,6 +213,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     return () => window.clearInterval(id);
   }, [
     snapshot?.game.phase,
+    snapshot?.game.paused,
     snapshot?.game.opening_deadline,
     snapshot?.game.pool_pick_deadline,
     snapshot?.game.minigame_tutorial_deadline,
@@ -389,9 +391,6 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const totalRounds = game.total_rounds ?? 26;
   const manaThreshold = game.mana_threshold ?? 10;
   const grStepPct = Math.max(10, Math.min(100, game.gr_step_pct ?? 25));
-  const giftReverseT1 = game.gift_reverse_threshold ?? 4;
-  const giftReverseT2 = Math.max(giftReverseT1 + 1, game.gift_reverse_t2 ?? Math.max(giftReverseT1 + 1, 8));
-  const giftReverseT3 = Math.max(giftReverseT2 + 1, game.gift_reverse_t3 ?? Math.max(giftReverseT2 + 1, 12));
   const grTargets = game.gift_reverse_targets ?? [];
   const grPickingTargets = game.phase === 'gift_reverse' && grTargets.length === 0;
   const grActiveTier = Math.max(1, Math.min(3, Math.floor(game.gift_reverse_tier ?? 1)));
@@ -585,7 +584,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 <strong style={{ color: '#42c97d' }}>+{grStepPct}%</strong>
               </div>
               <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
-                {[20, 25, 34, 50, 100].map((pct) => (
+                {[20, 25, 33, 50, 100].map((pct) => (
                   <button
                     key={pct}
                     type="button"
@@ -781,8 +780,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{t('Soglia attuale', 'Current threshold')}</div>
                   <div className="muted" style={{ fontSize: '0.7rem' }}>
                     {t(
-                      `Da 6 a 20 · ricarica max +${Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2))} MANA · 1/manche`,
-                      `6 to 20 · max recharge +${Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2))} MANA · 1/round`,
+                      `Da 6 a 25 · ricarica max +${Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2))} MANA · 1/manche`,
+                      `6 to 25 · max recharge +${Math.max(1, Math.min(Math.round((7 * manaThreshold) / 10), manaThreshold - 2))} MANA · 1/round`,
                     )}
                   </div>
                 </div>
@@ -833,93 +832,17 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             </div>
 
             <div className="toy-card col" style={{ gap: 8 }}>
-              <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#FFE98A' }}>
-                {t('🎁 Soglie GIFT REVERSE (3 tappe)', '🎁 GIFT REVERSE Tiers (3 milestones)')}
-              </h2>
-              <div className="muted" style={{ fontSize: '0.76rem' }}>
-                {t(
-                  '1ª soglia: scambia 1 regalo · 2ª soglia: 2 regali (2 giocatori) · 3ª soglia: 3 regali (3 giocatori). Il lancio azzera tutte le barre.',
-                  'Tier 1: swap 1 gift · Tier 2: 2 gifts (2 players) · Tier 3: 3 gifts (3 players). Launching resets all bars to 0.',
-                )}
-              </div>
-              {([
-                [t('Soglia 1 (1 regalo)', 'Tier 1 (1 gift)'), giftReverseT1, (v: number) => {
-                  const t1 = Math.max(2, Math.min(30, v));
-                  const t2 = Math.max(t1 + 1, giftReverseT2);
-                  const t3 = Math.max(t2 + 1, giftReverseT3);
-                  void run((tok) => api.masterSetGiftReverseThresholds(tok, t1, t2, t3));
-                }, giftReverseT1 <= 2, giftReverseT1 >= 30],
-                [t('Soglia 2 (2 regali)', 'Tier 2 (2 gifts)'), giftReverseT2, (v: number) => {
-                  const t2 = Math.max(giftReverseT1 + 1, Math.min(35, v));
-                  const t3 = Math.max(t2 + 1, giftReverseT3);
-                  void run((tok) => api.masterSetGiftReverseThresholds(tok, giftReverseT1, t2, t3));
-                }, giftReverseT2 <= giftReverseT1 + 1, giftReverseT2 >= 35],
-                [t('Soglia 3 (3 regali)', 'Tier 3 (3 gifts)'), giftReverseT3, (v: number) => {
-                  const t3 = Math.max(giftReverseT2 + 1, Math.min(40, v));
-                  void run((tok) => api.masterSetGiftReverseThresholds(tok, giftReverseT1, giftReverseT2, t3));
-                }, giftReverseT3 <= giftReverseT2 + 1, giftReverseT3 >= 40],
-              ] as const).map(([label, val, applyFn, disDec, disInc]) => (
-                <div key={label} className="stepper-row">
-                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{label}</div>
-                  <div className="stepper-ctrl">
-                    <button
-                      type="button"
-                      className="stepper-btn"
-                      disabled={busy || disDec}
-                      onClick={() => applyFn(val - 1)}
-                      aria-label={`Riduci ${label}`}
-                    >
-                      −
-                    </button>
-                    <strong className="txt-outline" style={{ minInlineSize: 28, textAlign: 'center', fontSize: '1.15rem', color: '#FFE98A' }}>
-                      {val}
-                    </strong>
-                    <button
-                      type="button"
-                      className="stepper-btn"
-                      disabled={busy || disInc}
-                      onClick={() => applyFn(val + 1)}
-                      aria-label={`Aumenta ${label}`}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ))}
-              <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                {([[3, 6, 9], [4, 8, 12], [6, 12, 18]] as const).map(([a, b, c]) => (
-                  <button
-                    key={`${a}-${b}-${c}`}
-                    type="button"
-                    disabled={busy}
-                    className="pill"
-                    style={{
-                      minBlockSize: 40,
-                      paddingInline: 12,
-                      background: giftReverseT1 === a && giftReverseT2 === b && giftReverseT3 === c ? '#F4C430' : 'rgba(255,255,255,0.1)',
-                      color: giftReverseT1 === a && giftReverseT2 === b && giftReverseT3 === c ? '#0A1428' : '#fff',
-                      fontSize: '0.78rem',
-                    }}
-                    onClick={() => run((tok) => api.masterSetGiftReverseThresholds(tok, a, b, c))}
-                  >
-                    {a} / {b} / {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="toy-card col" style={{ gap: 8 }}>
               <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#42c97d' }}>
                 {t('🔄 % GIFT REVERSE per risposta esatta', '🔄 GIFT REVERSE % per correct answer')}
               </h2>
               <div className="muted" style={{ fontSize: '0.76rem' }}>
                 {t(
-                  'Barra 0–300% (L1: 5🎁/4⚡, L2: 10🎁/7⚡, L3: 15🎁/10⚡). Un errore azzera SOLO il segmento incompleto.',
-                  '0–300% bar (L1: 5🎁/4⚡, L2: 10🎁/7⚡, L3: 15🎁/10⚡). Wrong answer resets ONLY the incomplete segment.',
+                  'Barra 0–300% (L1: 5🎁/4⚡, L2: 10🎁/7⚡, L3: 15🎁/10⚡). Un errore azzera SOLO il segmento incompleto. Il lancio azzera solo la barra del lanciante.',
+                  '0–300% bar (L1: 5🎁/4⚡, L2: 10🎁/7⚡, L3: 15🎁/10⚡). Wrong answer resets ONLY the incomplete segment. Launching resets only the caster bar.',
                 )}
               </div>
               <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                {[20, 25, 34, 50, 100].map((pct) => (
+                {[20, 25, 33, 50, 100].map((pct) => (
                   <button
                     key={pct}
                     type="button"
@@ -1284,6 +1207,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 isFirstRound={game.stage === 1 && game.round === 1 && game.completed_rounds === 0}
                 isMaster
                 busy={busy}
+                paused={game.paused}
                 onMasterResolve={() => run((tok) => api.masterResolveTopicPool(tok))}
               />
             )}
@@ -1331,6 +1255,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     deadline: game.topic_pick_deadline ?? null,
                     isMePicker: false,
                     availableTopics: availablePoolTopics,
+                    paused: game.paused,
                   }}
                 />
                 <button
@@ -1848,6 +1773,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
           event={playingPower}
           players={players}
           characters={characters}
+          manaThreshold={manaThreshold}
           isMaster
           onFinish={handlePowerDone}
           onMasterExit={forceClosePower}

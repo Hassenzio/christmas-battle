@@ -14,6 +14,7 @@ export interface TopicPickConfig {
   deadline: string | null;
   isMePicker: boolean;
   availableTopics?: string[];
+  paused?: boolean;
   onPick?: (key: string) => void;
   busy?: boolean;
 }
@@ -166,6 +167,7 @@ export function Board({
     setSelectedGrTargets((prev) => (prev.includes(pid) ? [] : [pid]));
   };
   useEffect(() => {
+    if (topicPick?.paused) return;
     if (!topicPick?.deadline) {
       setPickRem(0);
       return;
@@ -174,7 +176,7 @@ export function Board({
     tick();
     const id = window.setInterval(tick, 80);
     return () => window.clearInterval(id);
-  }, [topicPick?.deadline]);
+  }, [topicPick?.deadline, topicPick?.paused]);
   const prevPosRef = useRef<Record<string, number>>({});
   const pawnElsRef = useRef<Record<string, HTMLDivElement | null>>({});
 

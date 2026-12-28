@@ -214,7 +214,11 @@ function determinePoolPicker(game: Doc<'games'>, players: Doc<'players'>[]): str
     if (found) return found._id;
   }
   const sorted = [...players].sort(
-    (a, b) => b.premio - a.premio || b.mana - a.mana || String(a._id).localeCompare(String(b._id)),
+    (a, b) =>
+      b.premio - a.premio ||
+      b.mana - a.mana ||
+      (b.gift_reverse ?? 0) - (a.gift_reverse ?? 0) ||
+      String(a._id).localeCompare(String(b._id)),
   );
   return sorted[0]?._id ?? null;
 }
@@ -1517,8 +1521,41 @@ async function finalizeTopicPoolAndStartQ1(
   for (let qi = 1; qi <= cfg.quizzesPerRound; qi++) {
     await assignRoundPlanSlot(ctx, game, qi, finalPool[(qi - 1) % finalPool.length]);
   }
-  const firstTheme = finalPool[0];
+
+  // v5.0.1: dalla Manche 2 in poi, chi ha vinto l'ultimo turno della manche precedente
+  // mantiene il diritto di scelta `topic_pick` (7s) sul Quiz 1 tra i 6 argomenti appena scelti!
+  const isFirstRound = game.stage === 1 && game.round === 1 && game.completed_rounds === 0;
+  let q1PickerId: string | null = null;
+  if (!isFirstRound && game.last_question_winner_id) {
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    if (players.some((p: Doc<'players'>) => p._id === game.last_question_winner_id)) {
+      q1PickerId = game.last_question_winner_id;
+    }
+  }
   const qkey = `${game.stage}-${game.round}-1`;
+  if (q1PickerId) {
+    await ctx.db.patch(game._id, {
+      phase: 'topic_pick',
+      q_kind: 'normal',
+      q_index: 1,
+      qkey,
+      q_prep_deadline: null,
+      q_opened_at: null,
+      q_deadline: null,
+      q_closed_deadline: null,
+      round_topic_pool: finalPool,
+      round_used_topics: [],
+      pool_picker_player_id: null,
+      pool_pick_deadline: null,
+      topic_picker_player_id: q1PickerId,
+      topic_pick_kind: 'normal',
+      topic_pick_deadline: now + 7000,
+      updated_at: now,
+    });
+    return { ok: true, pool: finalPool, phase: 'topic_pick', qkey, theme: 'pick', picker_id: q1PickerId };
+  }
+
+  const firstTheme = finalPool[0];
   await upsertLiveQuestion(ctx, game._id, {
     qkey,
     kind: 'normal',
@@ -2249,22 +2286,26 @@ export const masterClose = mutationGeneric({
       const spdRank = i + 1;
       const premioAwarded = (basePremioForLevel(a.level) + speedBonusPremio(spdRank)) * mult;
       const manaAwarded = manaForSpeedRank(spdRank);
+      const pl = playerById.get(a.player_id as string);
+      const grBefore = pl ? (pl.gift_reverse ?? 0) : 0;
+      const streakBefore = pl ? (pl.gr_streak ?? 0) : 0;
       await ctx.db.patch(a._id, {
         minidoni: premioAwarded,
         premio_awarded: premioAwarded,
         mana_awarded: manaAwarded,
         speed_rank: spdRank,
+        gr_before: grBefore,
+        gr_streak_before: streakBefore,
       });
-      const pl = playerById.get(a.player_id as string);
       if (pl) {
-        const rawGr = Math.min(300, (pl.gift_reverse ?? 0) + cfg.grStepPct);
+        const rawGr = Math.min(300, grBefore + cfg.grStepPct);
         const mod = rawGr % 100;
         const nextGr = mod >= 99 ? Math.min(300, rawGr + (100 - mod)) : rawGr;
         await ctx.db.patch(pl._id, {
           premio: pl.premio + premioAwarded,
           mana: pl.mana + manaAwarded,
           gift_reverse: nextGr,
-          gr_streak: (pl.gr_streak ?? 0) + 1,
+          gr_streak: streakBefore + 1,
         });
       }
     }
@@ -2272,15 +2313,19 @@ export const masterClose = mutationGeneric({
     // 2) Risposte errate / scadute: 0 PREMIO, 0 MANA, azzera SOLO il segmento GIFT REVERSE in corso!
     for (const a of closedAnswers) {
       if (a.correct) continue;
+      const pl = playerById.get(a.player_id as string);
+      const grBefore = pl ? (pl.gift_reverse ?? 0) : 0;
+      const streakBefore = pl ? (pl.gr_streak ?? 0) : 0;
       await ctx.db.patch(a._id, {
         minidoni: 0,
         premio_awarded: 0,
         mana_awarded: 0,
         speed_rank: null,
+        gr_before: grBefore,
+        gr_streak_before: streakBefore,
       });
-      const pl = playerById.get(a.player_id as string);
       if (pl) {
-        const preservedSegments = Math.floor((pl.gift_reverse ?? 0) / 100) * 100;
+        const preservedSegments = Math.floor(grBefore / 100) * 100;
         await ctx.db.patch(pl._id, {
           gift_reverse: preservedSegments,
           gr_streak: 0,
@@ -2345,11 +2390,17 @@ export const masterRedoQuestion = mutationGeneric({
       .collect();
     const refundPremio = new Map<string, number>();
     const refundMana = new Map<string, number>();
+    const restoreGr = new Map<string, number>();
+    const restoreStreak = new Map<string, number>();
     for (const a of oldAnswers) {
       const pa = a.premio_awarded ?? 0;
       const ma = a.mana_awarded ?? 0;
       if (pa > 0) refundPremio.set(a.player_id as string, (refundPremio.get(a.player_id as string) ?? 0) + pa);
       if (ma > 0) refundMana.set(a.player_id as string, (refundMana.get(a.player_id as string) ?? 0) + ma);
+      if (a.gr_before !== undefined) {
+        restoreGr.set(a.player_id as string, a.gr_before);
+        restoreStreak.set(a.player_id as string, a.gr_streak_before ?? 0);
+      }
       await ctx.db.delete(a._id);
     }
 
@@ -2368,6 +2419,10 @@ export const masterRedoQuestion = mutationGeneric({
       const rm = refundMana.get(p._id as string) ?? 0;
       if (rp > 0) patch.premio = Math.max(0, p.premio - rp);
       if (rm > 0) patch.mana = Math.max(0, p.mana - rm);
+      if (restoreGr.has(p._id as string)) {
+        patch.gift_reverse = restoreGr.get(p._id as string);
+        patch.gr_streak = restoreStreak.get(p._id as string) ?? 0;
+      }
       if (Object.keys(patch).length > 0) await ctx.db.patch(p._id, patch);
     }
 
@@ -2932,10 +2987,7 @@ async function executePowerEvent(
     summary = `Ruba ${totalStolen} PREMIO totali con il Nastro di Chiffon!`;
   } else if (effPower === 'marco') {
     const mRefund = scaledManaRefund(5, threshold);
-    const targetRk =
-      (game.phase === 'round_intro' || game.power_return_phase === 'round_intro') && game.q_index === 0
-        ? roundKey(game.stage, game.round)
-        : nextRoundKey(game);
+    const targetRk = game.q_index === 0 ? roundKey(game.stage, game.round) : nextRoundKey(game);
     const prevBoostIds: string[] =
       game.boost_round_key === targetRk
         ? Array.isArray(game.boost_player_ids) && game.boost_player_ids.length > 0

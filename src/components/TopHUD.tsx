@@ -55,11 +55,11 @@ const PHASE_LABEL_EN: Record<Game['phase'], string> = {
   finished: 'FINAL',
 };
 
-export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRules }: TopHUDProps) {
+export function TopHUD({ game, me, character, myRoundStat: _myRoundStat, connState, onOpenRules }: TopHUDProps) {
   const { lang, t } = useLang();
   const [muted, setMuted] = useState(isMuted());
-  const [popKey, setPopKey] = useState<{ premio: number; mini: number; mana: number }>({ premio: 0, mini: 0, mana: 0 });
-  const prevRef = useRef({ premio: me.premio, mini: myRoundStat?.minidoni ?? 0, mana: me.mana });
+  const [popKey, setPopKey] = useState<{ premio: number; gr: number; mana: number }>({ premio: 0, gr: 0, mana: 0 });
+  const prevRef = useRef({ premio: me.premio, gr: me.gift_reverse ?? 0, mana: me.mana });
   const stage = locStage(game.stage, lang);
   const PHASE_LABEL = lang === 'en' ? PHASE_LABEL_EN : PHASE_LABEL_IT;
   const threshold = Math.max(6, game.mana_threshold ?? 10);
@@ -74,17 +74,17 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
   const overflow = Math.max(0, me.mana - threshold);
 
   useEffect(() => {
-    const mini = myRoundStat?.minidoni ?? 0;
+    const gr = me.gift_reverse ?? 0;
     const prev = prevRef.current;
-    if (me.premio !== prev.premio || mini !== prev.mini || me.mana !== prev.mana) {
+    if (me.premio !== prev.premio || gr !== prev.gr || me.mana !== prev.mana) {
       setPopKey((k) => ({
         premio: me.premio !== prev.premio ? k.premio + 1 : k.premio,
-        mini: mini !== prev.mini ? k.mini + 1 : k.mini,
+        gr: gr !== prev.gr ? k.gr + 1 : k.gr,
         mana: me.mana !== prev.mana ? k.mana + 1 : k.mana,
       }));
-      prevRef.current = { premio: me.premio, mini, mana: me.mana };
+      prevRef.current = { premio: me.premio, gr, mana: me.mana };
     }
-  }, [me.premio, me.mana, myRoundStat?.minidoni]);
+  }, [me.premio, me.mana, me.gift_reverse]);
 
   return (
     <header className="top-hud" aria-label="Stato giocatore">
@@ -138,7 +138,7 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
             <span aria-hidden="true">🎁</span>
             <strong>{me.premio}</strong>
           </span>
-          <span key={`mi-${popKey.mini}`} className={`hud-counter ${popKey.mini > 0 ? 'hud-pop' : ''}`} style={{ color: grReady ? '#FFE98A' : undefined }} title={`GIFT REVERSE (${grVal}% · L${grTier})`}>
+          <span key={`gr-${popKey.gr}`} className={`hud-counter ${popKey.gr > 0 ? 'hud-pop' : ''}`} style={{ color: grReady ? '#FFE98A' : undefined }} title={`GIFT REVERSE (${grVal}% · L${grTier})`}>
             <span aria-hidden="true">🔄</span>
             <strong>{grTier > 0 ? `L${grTier}` : `${grSegPct}%`}</strong>
             {grTier > 0 && grTier < 3 && grSegPct > 0 && (

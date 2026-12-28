@@ -585,6 +585,7 @@ export function PlayerRoute({
             stageNumber={game.stage}
             isFirstRound={game.stage === 1 && game.round === 1 && game.completed_rounds === 0}
             busy={busy}
+            paused={game.paused}
             onToggle={handleTogglePoolTopic}
             onConfirm={handleConfirmTopicPool}
           />
@@ -608,6 +609,7 @@ export function PlayerRoute({
                 deadline: game.topic_pick_deadline ?? null,
                 isMePicker: game.topic_picker_player_id === me.id,
                 availableTopics: availablePoolTopics,
+                paused: game.paused,
                 onPick: handleChooseTopic,
                 busy,
               }}
@@ -687,14 +689,21 @@ export function PlayerRoute({
                   )}
                 </span>
               )}
-              {activeBoostId && (
-                <p style={{ fontSize: '0.78rem', color: '#FFE98A', fontWeight: 700 }}>
-                  {t(
-                    `🐺 Boost attivo: ${characters.find((c) => c.id === players.find((p) => p.id === activeBoostId)?.character_id)?.short_name} ha 15 s, gli altri 5 s!`,
-                    `🐺 Boost active: ${characters.find((c) => c.id === players.find((p) => p.id === activeBoostId)?.character_id)?.short_name} gets 15s, others 5s!`,
-                  )}
-                </p>
-              )}
+              {activeBoostIds.length > 0 && (() => {
+                const baseSec = game.round_time_sec ?? 10;
+                const boostNames = activeBoostIds
+                  .map((id) => characters.find((c) => c.id === players.find((p) => p.id === id)?.character_id)?.short_name)
+                  .filter(Boolean)
+                  .join(' + ');
+                return (
+                  <p style={{ fontSize: '0.78rem', color: '#FFE98A', fontWeight: 700 }}>
+                    {t(
+                      `🐺 Boost attivo: ${boostNames} ${activeBoostIds.length > 1 ? 'hanno' : 'ha'} ${baseSec + 5} s, gli altri ${Math.max(3, baseSec - 5)} s!`,
+                      `🐺 Boost active: ${boostNames} ${activeBoostIds.length > 1 ? 'get' : 'gets'} ${baseSec + 5}s, others ${Math.max(3, baseSec - 5)}s!`,
+                    )}
+                  </p>
+                );
+              })()}
             </div>
             <div ref={boardSectionRef}>
               <Board
@@ -734,6 +743,7 @@ export function PlayerRoute({
             chosenLevel={me.chosen_level}
             onChoose={handleChooseLevel}
             busy={busy}
+            paused={game.paused}
             isMinigame={live_question.kind === 'minigame'}
             minigameTitle={localizedPrepTitle}
             minigameEmoji={live_question.variants?.emoji}
@@ -768,10 +778,11 @@ export function PlayerRoute({
             openedAt={game.q_opened_at}
             allowedMs={me.allowed_ms}
             baseDurationMs={(game.round_time_sec ?? 10) * 1000}
-            boostActive={Boolean(activeBoostId)}
+            boostActive={activeBoostIds.length > 0}
             grStepPct={grStepPct}
             myAnswer={me.answer}
             closed={game.phase === 'question_closed'}
+            paused={game.paused}
             isShotCaster={amShotCaster}
             onAnswer={handleAnswer}
             busy={busy}
@@ -964,6 +975,7 @@ export function PlayerRoute({
           event={activePowerEvent}
           players={players}
           characters={characters}
+          manaThreshold={manaThreshold}
           onFinish={handlePowerFinish}
         />
       )}

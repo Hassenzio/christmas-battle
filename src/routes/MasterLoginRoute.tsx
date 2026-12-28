@@ -193,7 +193,7 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
                   <div className="muted" style={{ fontSize: '0.68rem' }}>{t('Barra 0–300% (3 livelli). Errore azzera solo il segmento incompleto.', '0–300% bar (3 levels). Wrong answer resets only the incomplete segment.')}</div>
                 </div>
                 <div className="row" style={{ gap: 5, flexWrap: 'wrap' }}>
-                  {[20, 25, 34, 50, 100].map((pct) => (
+                  {[20, 25, 33, 50, 100].map((pct) => (
                     <button
                       key={pct}
                       type="button"
