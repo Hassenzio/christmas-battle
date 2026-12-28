@@ -637,11 +637,28 @@ p {
   margin-inline: auto;
   z-index: 100;
   overflow: clip;
+  contain: layout paint style;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   padding: max(22px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+.manga-stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.manga-gpu {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .manga-halftone {
@@ -1242,61 +1259,66 @@ p {
     animation: cb-urgent-pulse 0.45s ease-in-out infinite alternate;
   }
   .manga-salsa-sway {
-    animation: cb-salsa 0.7s ease-in-out infinite alternate;
+    animation: cb-salsa 0.75s ease-in-out infinite alternate;
+    will-change: transform;
+    backface-visibility: hidden;
   }
   .manga-scanlines {
     animation: cb-scan 2.4s linear infinite;
+    will-change: transform;
   }
   .manga-ember-rise {
     animation: cb-ember 1.8s ease-out infinite;
+    will-change: transform, opacity;
   }
   .manga-float-heart {
     animation: cb-soul-rise 2.2s ease-out infinite;
+    will-change: transform, opacity;
   }
 }
 
 @keyframes cb-salsa {
   from {
-    transform: rotate(-7deg) translateX(-6px);
+    transform: translate3d(-5px, 0, 0) rotate(-4deg);
   }
   to {
-    transform: rotate(7deg) translateX(6px);
+    transform: translate3d(5px, 0, 0) rotate(4deg);
   }
 }
 
 @keyframes cb-scan {
   from {
-    background-position-y: 0px;
+    transform: translate3d(0, 0, 0);
   }
   to {
-    background-position-y: 64px;
+    transform: translate3d(0, 64px, 0);
   }
 }
 
 @keyframes cb-ember {
   0% {
-    transform: translateY(30px) scale(0.8);
+    transform: translate3d(0, 30px, 0) scale(0.8);
     opacity: 0;
   }
   30% {
     opacity: 1;
   }
   100% {
-    transform: translateY(-220px) scale(1.25);
+    transform: translate3d(0, -220px, 0) scale(1.2);
     opacity: 0;
   }
 }
 
 @keyframes cb-soul-rise {
   0% {
-    transform: translateY(40px) scale(0.75);
+    transform: translate3d(0, 40px, 0) scale(0.75);
     opacity: 0;
   }
   35% {
     opacity: 0.95;
   }
   100% {
-    transform: translateY(-180px) scale(1.15);
+    transform: translate3d(0, -180px, 0) scale(1.12);
     opacity: 0;
   }
 }

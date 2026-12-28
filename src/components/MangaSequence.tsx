@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Confetti } from './Confetti';
 import { avatarUrl, portraitUrl, splashUrl } from '../lib/constants';
@@ -38,6 +38,7 @@ export function MangaSequence({
   onMasterExit,
 }: MangaSequenceProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const cutinRef = useRef<HTMLDivElement | null>(null);
   const chargePortraitRef = useRef<HTMLDivElement | null>(null);
   const splashRef = useRef<HTMLDivElement | null>(null);
@@ -74,6 +75,14 @@ export function MangaSequence({
     setBurstOn(false);
     setPhaseStep(1);
     doneRef.current = false;
+
+    // Pre-decode full-bleed splash image before Act 2 slam to prevent main-thread hitching
+    if (hasSplashAsset) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = splashUrl(effId);
+      img.decode?.().catch(() => { /* ignore decode failure; img onError handles fallback */ });
+    }
   }, [event.id, effId, hasSplashAsset]);
 
   const triggerManualClose = () => {
@@ -95,14 +104,14 @@ export function MangaSequence({
 
     // Hard wall-clock failsafe so backgrounded/throttled mobile tabs never hang power_playing
     const failsafeId = window.setTimeout(finishOnce, reduce ? 3800 : 11200);
-    const step2Id = window.setTimeout(() => setPhaseStep(2), reduce ? 900 : 2800);
-    const step3Id = window.setTimeout(() => setPhaseStep(3), reduce ? 1800 : 5800);
 
     sfx.powerCharge();
     haptics.medium();
 
     if (reduce) {
       setBurstOn(true);
+      const step2Id = window.setTimeout(() => setPhaseStep(2), 900);
+      const step3Id = window.setTimeout(() => setPhaseStep(3), 1800);
       const t = window.setTimeout(finishOnce, 3400);
       return () => {
         window.clearTimeout(t);
@@ -112,67 +121,72 @@ export function MangaSequence({
       };
     }
 
-    const tl = gsap.timeline({ onComplete: finishOnce });
+    const tl = gsap.timeline({
+      defaults: { force3D: true, lazy: false },
+      onComplete: finishOnce,
+    });
     const m = spec.motif;
+    tl.call(() => setPhaseStep(2), undefined, 2.65);
+    tl.call(() => setPhaseStep(3), undefined, 5.45);
 
     // === ACT 1 (0.0–1.8s): Cut-in with unique character battle cry & charging portrait ===
     if (cutinRef.current) {
       tl.fromTo(
         cutinRef.current,
-        { xPercent: -120, opacity: 0, skewX: m === 'digital' ? 0 : -10 },
-        { xPercent: 0, opacity: 1, skewX: m === 'digital' ? 0 : -10, duration: 0.42, ease: 'expo.out' },
+        { xPercent: -115, opacity: 0 },
+        { xPercent: 0, opacity: 1, duration: 0.4, ease: 'expo.out' },
         0,
-      ).to(cutinRef.current, { opacity: 0, yPercent: -40, duration: 0.35, ease: 'power2.in' }, 1.5);
+      ).to(cutinRef.current, { opacity: 0, yPercent: -35, duration: 0.32, ease: 'power2.in' }, 1.48);
     }
 
     if (chargePortraitRef.current) {
       if (m === 'fire') {
         tl.fromTo(
           chargePortraitRef.current,
-          { scale: 0.2, rotation: -540, opacity: 0 },
-          { scale: 1.08, rotation: 0, opacity: 1, duration: 0.72, ease: 'back.out(1.8)' },
+          { scale: 0.25, rotation: -360, opacity: 0 },
+          { scale: 1.06, rotation: 0, opacity: 1, duration: 0.68, ease: 'back.out(1.6)' },
           0.08,
-        ).to(chargePortraitRef.current, { scale: 2.2, rotation: 180, opacity: 0, duration: 0.38, ease: 'power2.in' }, 1.48);
+        ).to(chargePortraitRef.current, { scale: 1.9, rotation: 120, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.46);
       } else if (m === 'tropical') {
         tl.fromTo(
           chargePortraitRef.current,
-          { scale: 0.4, y: 60, opacity: 0 },
-          { scale: 1.05, y: 0, opacity: 1, duration: 0.45, ease: 'back.out(2)' },
+          { scale: 0.45, y: 50, opacity: 0 },
+          { scale: 1.05, y: 0, opacity: 1, duration: 0.42, ease: 'back.out(1.8)' },
           0.08,
         )
-          .to(chargePortraitRef.current, { rotation: -12, x: -16, duration: 0.22, ease: 'sine.inOut' })
-          .to(chargePortraitRef.current, { rotation: 12, x: 16, duration: 0.22, ease: 'sine.inOut' })
           .to(chargePortraitRef.current, { rotation: -10, x: -12, duration: 0.22, ease: 'sine.inOut' })
-          .to(chargePortraitRef.current, { scale: 2, opacity: 0, duration: 0.3, ease: 'power2.in' }, 1.5);
+          .to(chargePortraitRef.current, { rotation: 10, x: 12, duration: 0.22, ease: 'sine.inOut' })
+          .to(chargePortraitRef.current, { rotation: -8, x: -10, duration: 0.22, ease: 'sine.inOut' })
+          .to(chargePortraitRef.current, { scale: 1.8, opacity: 0, duration: 0.28, ease: 'power2.in' }, 1.48);
       } else if (m === 'digital') {
         tl.fromTo(
           chargePortraitRef.current,
-          { scale: 0.7, opacity: 0, x: -18 },
-          { scale: 1.05, opacity: 1, x: 18, duration: 0.14, ease: 'steps(2)' },
+          { scale: 0.72, opacity: 0, x: -14 },
+          { scale: 1.04, opacity: 1, x: 14, duration: 0.14, ease: 'steps(2)' },
           0.08,
         )
-          .to(chargePortraitRef.current, { x: -12, duration: 0.08 })
+          .to(chargePortraitRef.current, { x: -10, duration: 0.08 })
           .to(chargePortraitRef.current, { x: 8, duration: 0.08 })
-          .to(chargePortraitRef.current, { x: 0, scale: 1.15, duration: 0.8 })
-          .to(chargePortraitRef.current, { scaleY: 0.08, scaleX: 2.2, opacity: 0, duration: 0.25 }, 1.52);
+          .to(chargePortraitRef.current, { x: 0, scale: 1.14, duration: 0.78, ease: 'power1.out' })
+          .to(chargePortraitRef.current, { scaleY: 0.1, scaleX: 1.9, opacity: 0, duration: 0.24 }, 1.5);
       } else {
         tl.fromTo(
           chargePortraitRef.current,
-          { scale: 0.35, rotation: m === 'koala' ? 20 : -28, opacity: 0 },
-          { scale: 1.06, rotation: 0, opacity: 1, duration: 0.55, ease: 'back.out(2)' },
+          { scale: 0.4, rotation: m === 'koala' ? 16 : -22, opacity: 0 },
+          { scale: 1.05, rotation: 0, opacity: 1, duration: 0.52, ease: 'back.out(1.8)' },
           0.1,
         )
-          .to(chargePortraitRef.current, { scale: 1.24, duration: 0.72, ease: 'power1.inOut' }, 0.65)
-          .to(chargePortraitRef.current, { scale: 2.1, opacity: 0, duration: 0.34, ease: 'power2.in' }, 1.48);
+          .to(chargePortraitRef.current, { scale: 1.2, duration: 0.7, ease: 'power1.inOut' }, 0.64)
+          .to(chargePortraitRef.current, { scale: 1.85, opacity: 0, duration: 0.32, ease: 'power2.in' }, 1.46);
       }
     }
 
-    // === ACT 2 (1.8–4.2s): Full 2D Manga Card Slam + Signature Audio ===
+    // === ACT 2 (1.8–4.2s): Full 2D Manga Card Slam + Signature Audio (pure 2D GPU transforms) ===
     if (flashRef.current) {
       tl.fromTo(
         flashRef.current,
-        { opacity: 0.96 },
-        { opacity: 0, duration: 0.36, ease: 'power2.out' },
+        { opacity: 0.92 },
+        { opacity: 0, duration: 0.34, ease: 'power2.out' },
         1.78,
       );
     }
@@ -180,18 +194,16 @@ export function MangaSequence({
       tl.fromTo(
         splashRef.current,
         m === 'arrow'
-          ? { scale: 1.55, x: 80, y: -60, opacity: 0 }
+          ? { scale: 1.26, x: 56, y: -40, opacity: 0 }
           : m === 'digital'
-            ? { scale: 1.25, opacity: 0, skewX: 12 }
-            : { scale: 1.48, opacity: 0, rotateY: -32 },
+            ? { scale: 1.18, x: -24, opacity: 0 }
+            : { scale: 1.24, opacity: 0 },
         {
           scale: 1,
           x: 0,
           y: 0,
-          skewX: 0,
           opacity: 1,
-          rotateY: 0,
-          duration: 0.62,
+          duration: 0.58,
           ease: 'expo.out',
           onStart: () => sfx.powerSignature(m),
         },
@@ -201,25 +213,25 @@ export function MangaSequence({
     if (speedRef.current) {
       tl.fromTo(
         speedRef.current,
-        { opacity: 0, scale: 0.7, rotation: 0 },
-        { opacity: 0.58, scale: 1.12, rotation: m === 'fire' || m === 'sun' ? 95 : 32, duration: 2.4, ease: 'none' },
+        { opacity: 0, scale: 0.85, rotation: 0 },
+        { opacity: 0.52, scale: 1.08, rotation: m === 'fire' || m === 'sun' ? 72 : 24, duration: 2.35, ease: 'none' },
         1.85,
       );
     }
     if (bannerRef.current) {
       tl.fromTo(
         bannerRef.current,
-        { xPercent: -125, opacity: 0 },
-        { xPercent: 0, opacity: 1, duration: 0.45, ease: 'back.out(1.6)' },
-        2.12,
+        { xPercent: -115, opacity: 0 },
+        { xPercent: 0, opacity: 1, duration: 0.44, ease: 'back.out(1.5)' },
+        2.08,
       );
     }
     if (cryRef.current) {
       tl.fromTo(
         cryRef.current,
-        { scale: 0.5, y: 24, opacity: 0 },
-        { scale: 1, y: 0, opacity: 1, duration: 0.38, ease: 'back.out(2)' },
-        2.45,
+        { scale: 0.65, y: 18, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.36, ease: 'back.out(1.8)' },
+        2.42,
       );
     }
 
@@ -229,62 +241,62 @@ export function MangaSequence({
       if (m === 'arrow' && items.length > 0) {
         tl.fromTo(
           items,
-          { x: -340, y: -200, opacity: 0 },
-          { x: 340, y: 200, opacity: 1, duration: 0.48, stagger: 0.28, ease: 'power3.in' },
+          { x: -300, y: -180, opacity: 0 },
+          { x: 300, y: 180, opacity: 1, duration: 0.48, stagger: 0.24, ease: 'power3.in' },
           2.05,
         );
       } else if (m === 'koala' && items.length >= 2) {
-        tl.fromTo(items[0], { xPercent: -110, opacity: 0 }, { xPercent: -10, opacity: 0.92, duration: 0.65, ease: 'expo.out' }, 2.1)
-          .fromTo(items[1], { xPercent: 110, opacity: 0 }, { xPercent: 10, opacity: 0.92, duration: 0.65, ease: 'expo.out' }, 2.1)
-          .to(items, { xPercent: 0, duration: 0.28, ease: 'power4.in' }, 3.85);
+        tl.fromTo(items[0], { xPercent: -105, opacity: 0 }, { xPercent: -10, opacity: 0.92, duration: 0.6, ease: 'expo.out' }, 2.1)
+          .fromTo(items[1], { xPercent: 105, opacity: 0 }, { xPercent: 10, opacity: 0.92, duration: 0.6, ease: 'expo.out' }, 2.1)
+          .to(items, { xPercent: 0, duration: 0.28, ease: 'power4.in' }, 3.8);
       } else if (m === 'ribbon' && items.length > 0) {
         tl.fromTo(
           items,
           { strokeDashoffset: 900, opacity: 0.95 },
-          { strokeDashoffset: 0, duration: 1.5, stagger: 0.2, ease: 'power2.inOut' },
+          { strokeDashoffset: 0, duration: 1.45, stagger: 0.18, ease: 'power2.inOut' },
           2.05,
         );
       } else if (m === 'sun' && items.length > 0) {
         tl.fromTo(
           items[0],
-          { rotation: 0, scale: 0.6, opacity: 0 },
-          { rotation: 180, scale: 1.15, opacity: 0.85, duration: 2.8, ease: 'power1.out' },
-          1.9,
+          { rotation: 0, scale: 0.65, opacity: 0 },
+          { rotation: 140, scale: 1.12, opacity: 0.8, duration: 2.6, ease: 'power1.out' },
+          1.92,
         );
         if (items[1]) {
-          tl.fromTo(items[1], { rotation: 0 }, { rotation: -720, duration: 2.8, ease: 'power2.inOut' }, 1.9);
+          tl.fromTo(items[1], { rotation: 0 }, { rotation: -540, duration: 2.6, ease: 'power2.inOut' }, 1.92);
         }
       } else if (m === 'fire' && items.length > 0) {
         tl.fromTo(
           items[0],
-          { rotation: 0, scale: 0.4, opacity: 0 },
-          { rotation: 540, scale: 1.25, opacity: 0.88, duration: 2.6, ease: 'power2.out' },
+          { rotation: 0, scale: 0.5, opacity: 0 },
+          { rotation: 360, scale: 1.18, opacity: 0.82, duration: 2.5, ease: 'power2.out' },
           1.95,
         );
       } else if (m === 'digital' && items.length > 0) {
         tl.fromTo(
           items,
-          { scale: 0.2, opacity: 0, y: 20 },
-          { scale: 1, opacity: 0.92, y: 0, duration: 0.28, stagger: 0.14, ease: 'back.out(2)' },
+          { scale: 0.4, opacity: 0, y: 16 },
+          { scale: 1, opacity: 0.92, y: 0, duration: 0.26, stagger: 0.12, ease: 'back.out(1.8)' },
           2.05,
         );
       }
     }
 
-    // Distinct screen-shake feel
-    if (rootRef.current) {
+    // Distinct screen-shake ONLY on inner stageRef (never on fixed rootRef with box-shadow!)
+    if (stageRef.current) {
       if (m === 'digital') {
-        tl.to(rootRef.current, { x: -12, duration: 0.04 }, 1.95)
-          .to(rootRef.current, { x: 12, duration: 0.04 })
-          .to(rootRef.current, { x: -8, duration: 0.04 })
-          .to(rootRef.current, { x: 8, duration: 0.04 })
-          .to(rootRef.current, { x: 0, duration: 0.05 });
+        tl.to(stageRef.current, { x: -8, duration: 0.045 }, 1.95)
+          .to(stageRef.current, { x: 8, duration: 0.045 })
+          .to(stageRef.current, { x: -5, duration: 0.045 })
+          .to(stageRef.current, { x: 5, duration: 0.045 })
+          .to(stageRef.current, { x: 0, duration: 0.05 });
       } else if (m !== 'ribbon' && m !== 'tropical') {
-        tl.to(rootRef.current, { x: -10, y: 5, duration: 0.06 }, 1.95)
-          .to(rootRef.current, { x: 10, y: -5, duration: 0.06 })
-          .to(rootRef.current, { x: -6, y: 3, duration: 0.06 })
-          .to(rootRef.current, { x: 6, y: -3, duration: 0.06 })
-          .to(rootRef.current, { x: 0, y: 0, duration: 0.08 });
+        tl.to(stageRef.current, { x: -7, y: 4, duration: 0.055 }, 1.95)
+          .to(stageRef.current, { x: 7, y: -4, duration: 0.055 })
+          .to(stageRef.current, { x: -4, y: 2, duration: 0.055 })
+          .to(stageRef.current, { x: 4, y: -2, duration: 0.055 })
+          .to(stageRef.current, { x: 0, y: 0, duration: 0.065 });
       }
     }
 
@@ -292,11 +304,11 @@ export function MangaSequence({
     if (shockRef.current) {
       tl.fromTo(
         shockRef.current,
-        { scale: 0.1, opacity: 0.95 },
+        { scale: 0.15, opacity: 0.9 },
         {
-          scale: 2.8,
+          scale: 2.5,
           opacity: 0,
-          duration: 0.75,
+          duration: 0.72,
           ease: 'power2.out',
           onStart: () => {
             setBurstOn(true);
@@ -310,48 +322,46 @@ export function MangaSequence({
     if (onomRef.current) {
       tl.fromTo(
         onomRef.current,
-        { scale: 0.18, rotation: -24, opacity: 0 },
-        { scale: 1.08, rotation: -6, opacity: 1, duration: 0.45, ease: 'back.out(2.4)' },
+        { scale: 0.35, rotation: -16, opacity: 0 },
+        { scale: 1.05, rotation: -4, opacity: 1, duration: 0.42, ease: 'back.out(2)' },
         4.12,
-      ).to(onomRef.current, { scale: 1, duration: 0.25, ease: 'power1.out' }, 4.58);
+      ).to(onomRef.current, { scale: 1, duration: 0.24, ease: 'power1.out' }, 4.56);
     }
-    if (rootRef.current) {
-      tl.to(rootRef.current, { x: -8, y: 4, duration: 0.06 }, 4.22)
-        .to(rootRef.current, { x: 8, y: -4, duration: 0.06 })
-        .to(rootRef.current, { x: 0, y: 0, duration: 0.08 });
+    if (stageRef.current) {
+      tl.to(stageRef.current, { x: -6, y: 3, duration: 0.055 }, 4.22)
+        .to(stageRef.current, { x: 6, y: -3, duration: 0.055 })
+        .to(stageRef.current, { x: 0, y: 0, duration: 0.065 });
     }
 
-    // === ACT 4 (5.6–8.4s): Outcome Summary & Staggered Deltas ===
+    // === ACT 4 (5.5–9.0s): Outcome Summary & Staggered Deltas ===
     if (deltasRef.current) {
       tl.fromTo(
         deltasRef.current,
-        { y: 72, opacity: 0 },
+        { y: 56, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.48,
-          ease: 'back.out(1.5)',
+          duration: 0.46,
+          ease: 'power3.out',
           onStart: () => sfx.reveal(),
         },
-        5.55,
+        5.5,
       );
       const pills = deltasRef.current.querySelectorAll('.manga-delta-pill');
       if (pills.length > 0) {
         tl.fromTo(
           pills,
-          { scale: 0.4, opacity: 0, y: 18 },
-          { scale: 1, opacity: 1, y: 0, duration: 0.34, stagger: 0.11, ease: 'back.out(2)' },
-          5.85,
+          { scale: 0.6, opacity: 0, y: 12 },
+          { scale: 1, opacity: 1, y: 0, duration: 0.32, stagger: 0.09, ease: 'back.out(1.7)' },
+          5.78,
         );
       }
     }
 
-    // Hold final card briefly so STEP 3/3 BEFORE -> AFTER table is clearly readable (~9.6s total)
-    tl.to({}, { duration: 3.45 });
+    // Hold final card briefly so STEP 3/3 BEFORE -> AFTER table is clearly readable (~9.4s total)
+    tl.to({}, { duration: 3.3 });
 
     return () => {
-      window.clearTimeout(step2Id);
-      window.clearTimeout(step3Id);
       window.clearTimeout(failsafeId);
       tl.kill();
     };
@@ -373,6 +383,22 @@ export function MangaSequence({
     .filter((x): x is { tid: string; ch: Character } => x !== null);
 
   const m = spec.motif;
+  const speedLines = useMemo(
+    () =>
+      Array.from({ length: 24 }, (_, i) => {
+        const ang = (i / 24) * Math.PI * 2;
+        return {
+          key: i,
+          x1: 190 + Math.cos(ang) * 110,
+          y1: 340 + Math.sin(ang) * 180,
+          x2: 190 + Math.cos(ang) * 500,
+          y2: 340 + Math.sin(ang) * 620,
+          stroke: i % 2 === 0 ? '#FFFFFF' : spec.accentB,
+          width: i % 3 === 0 ? 4 : 2,
+        };
+      }),
+    [spec.accentB],
+  );
 
   return (
     <div
@@ -380,15 +406,12 @@ export function MangaSequence({
       className="manga-overlay"
       style={{
         background: spec.bgDark,
-        boxShadow: `inset 0 0 0 5px ${spec.accentB}, 0 0 42px ${spec.accentA}`,
-        perspective: 960,
+        boxShadow: `inset 0 0 0 4px ${spec.accentB}`,
       }}
       role="dialog"
       aria-modal="true"
       aria-label={`Potere attivato da ${casterChar?.name ?? ''}`}
     >
-      <Confetti active={burstOn} />
-
       {previewBadge && (
         <div
           className="pill"
@@ -437,9 +460,13 @@ export function MangaSequence({
         </button>
       )}
 
+      <div ref={stageRef} className="manga-stage" aria-hidden="true">
+      <Confetti active={burstOn} />
+
       {/* ACT 1: Character-unique battle cry cut-in bar */}
       <div
         ref={cutinRef}
+        className="manga-gpu"
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -452,7 +479,6 @@ export function MangaSequence({
           borderTop: '4px solid #fff',
           borderBottom: '4px solid #0A1428',
           textAlign: 'center',
-          boxShadow: `0 0 32px ${spec.accentA}`,
           pointerEvents: 'none',
         }}
       >
@@ -464,6 +490,7 @@ export function MangaSequence({
       {/* ACT 1: Charging Caster Portrait */}
       <div
         ref={chargePortraitRef}
+        className="manga-gpu"
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -476,7 +503,6 @@ export function MangaSequence({
           borderRadius: '50%',
           border: `6px solid ${spec.accentB}`,
           background: `radial-gradient(circle, ${spec.accentB} 0%, ${spec.accentA} 65%, #0A1428 100%)`,
-          boxShadow: `0 0 44px ${spec.accentB}, 0 0 80px ${spec.accentA}`,
           zIndex: 6,
           overflow: 'clip',
           display: 'grid',
@@ -494,6 +520,7 @@ export function MangaSequence({
       {/* ACT 2: Full-bleed manga card splash */}
       <div
         ref={splashRef}
+        className="manga-gpu"
         style={{
           position: 'absolute',
           inset: 0,
@@ -506,6 +533,8 @@ export function MangaSequence({
           <img
             src={splashUrl(effId)}
             alt={effChar?.name ?? effId}
+            decoding="sync"
+            loading="eager"
             onError={() => setImgFailed(true)}
             className={m === 'tropical' ? 'manga-salsa-sway' : undefined}
             style={{
@@ -539,7 +568,6 @@ export function MangaSequence({
                   marginInline: 'auto',
                   display: 'block',
                   objectFit: 'contain',
-                  filter: 'drop-shadow(0 14px 26px rgba(0,0,0,0.65))',
                 }}
               />
               {event.copied_power && (
@@ -622,27 +650,25 @@ export function MangaSequence({
         {m === 'koala' && (
           <>
             <div
-              className="motif-anim"
+              className="motif-anim manga-gpu"
               style={{
                 position: 'absolute',
                 top: '28%',
                 left: 0,
                 fontSize: '5.5rem',
-                filter: 'drop-shadow(0 0 18px #E040FB)',
                 opacity: 0,
               }}
             >
               🦾
             </div>
             <div
-              className="motif-anim"
+              className="motif-anim manga-gpu"
               style={{
                 position: 'absolute',
                 top: '28%',
                 right: 0,
                 fontSize: '5.5rem',
                 transform: 'scaleX(-1)',
-                filter: 'drop-shadow(0 0 18px #FF4D8D)',
                 opacity: 0,
               }}
             >
@@ -800,6 +826,7 @@ export function MangaSequence({
       {/* Rotating radial manga speed-lines */}
       <svg
         ref={speedRef}
+        className="manga-gpu"
         viewBox="0 0 380 680"
         preserveAspectRatio="none"
         style={{
@@ -813,24 +840,17 @@ export function MangaSequence({
         }}
         aria-hidden="true"
       >
-        {Array.from({ length: 32 }, (_, i) => {
-          const ang = (i / 32) * Math.PI * 2;
-          const x1 = 190 + Math.cos(ang) * 110;
-          const y1 = 340 + Math.sin(ang) * 180;
-          const x2 = 190 + Math.cos(ang) * 500;
-          const y2 = 340 + Math.sin(ang) * 620;
-          return (
-            <line
-              key={i}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke={i % 2 === 0 ? '#FFFFFF' : spec.accentB}
-              strokeWidth={i % 3 === 0 ? 4.5 : 2}
-            />
-          );
-        })}
+        {speedLines.map((ln) => (
+          <line
+            key={ln.key}
+            x1={ln.x1}
+            y1={ln.y1}
+            x2={ln.x2}
+            y2={ln.y2}
+            stroke={ln.stroke}
+            strokeWidth={ln.width}
+          />
+        ))}
       </svg>
 
       <div className="manga-halftone" style={{ zIndex: 2 }} aria-hidden="true" />
@@ -838,6 +858,7 @@ export function MangaSequence({
       {/* Shockwave ring */}
       <div
         ref={shockRef}
+        className="manga-gpu"
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -849,7 +870,6 @@ export function MangaSequence({
           blockSize: 180,
           borderRadius: '50%',
           border: `10px solid ${spec.accentB}`,
-          boxShadow: `0 0 28px ${spec.accentA}, inset 0 0 28px ${spec.accentB}`,
           zIndex: 4,
           opacity: 0,
           pointerEvents: 'none',
@@ -868,7 +888,6 @@ export function MangaSequence({
           fontSize: '3.6rem',
           fontWeight: 900,
           color: 'rgba(255,255,255,0.28)',
-          textShadow: `0 0 22px ${spec.accentA}`,
           pointerEvents: 'none',
         }}
       >
@@ -878,6 +897,7 @@ export function MangaSequence({
       {/* Single impact flash */}
       <div
         ref={flashRef}
+        className="manga-gpu"
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -888,6 +908,7 @@ export function MangaSequence({
           pointerEvents: 'none',
         }}
       />
+      </div>
 
       {/* Top banner with 3-step indicator + power name + unique battle cry pill */}
       <div className="col" style={{ position: 'relative', zIndex: 5, inlineSize: '100%', gap: 6, marginTop: previewBadge ? 44 : 0 }}>
@@ -926,7 +947,7 @@ export function MangaSequence({
             </span>
           ))}
         </div>
-        <div ref={bannerRef} className="manga-banner" style={{ opacity: 0 }}>
+        <div ref={bannerRef} className="manga-banner manga-gpu" style={{ opacity: 0 }}>
           <div className="manga-banner-text">
             <div style={{ fontSize: '0.78rem', fontWeight: 800, color: spec.accentB, letterSpacing: '0.09em' }}>
               ⚡ {casterChar?.name ?? caster?.character_id}
@@ -980,7 +1001,7 @@ export function MangaSequence({
 
         <div
           ref={cryRef}
-          className="pill"
+          className="pill manga-gpu"
           style={{
             alignSelf: 'center',
             background: spec.accentA,
@@ -988,7 +1009,6 @@ export function MangaSequence({
             border: '2.5px solid #FFFFFF',
             fontSize: '0.76rem',
             padding: '4px 12px',
-            boxShadow: `0 0 18px ${spec.accentB}`,
             opacity: 0,
             textAlign: 'center',
           }}
@@ -1000,7 +1020,7 @@ export function MangaSequence({
       {/* ACT 3: Giant impact onomatopoeia */}
       <div
         ref={onomRef}
-        className="txt-outline-lg center"
+        className="txt-outline-lg center manga-gpu"
         style={{
           position: 'relative',
           zIndex: 5,
@@ -1008,7 +1028,7 @@ export function MangaSequence({
           marginBottom: 12,
           fontSize: '2.7rem',
           color: spec.accentB,
-          textShadow: `4px 4px 0 #000, 0 0 28px ${spec.accentA}`,
+          textShadow: '4px 4px 0 #000',
           letterSpacing: '0.06em',
           opacity: 0,
         }}
@@ -1017,7 +1037,7 @@ export function MangaSequence({
       </div>
 
       {/* ACT 4: Bottom result card & staggered deltas */}
-      <div ref={deltasRef} className="col" style={{ position: 'relative', zIndex: 6, inlineSize: '100%', gap: 8, opacity: 0 }}>
+      <div ref={deltasRef} className="col manga-gpu" style={{ position: 'relative', zIndex: 6, inlineSize: '100%', gap: 8, opacity: 0 }}>
         {event.result?.summary && (
           <div
             style={{

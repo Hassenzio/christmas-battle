@@ -27,35 +27,38 @@ export function Confetti({ active }: { active: boolean }) {
     const w = (canvas.width = Math.min(480, window.innerWidth));
     const h = (canvas.height = window.innerHeight);
 
-    const parts: Particle[] = Array.from({ length: 85 }, () => ({
+    const parts: Particle[] = Array.from({ length: 55 }, () => ({
       x: Math.random() * w,
-      y: -20 - Math.random() * h * 0.4,
-      vx: -2.2 + Math.random() * 4.4,
-      vy: 2.4 + Math.random() * 3.8,
-      size: 6 + Math.random() * 6,
+      y: -20 - Math.random() * h * 0.35,
+      vx: -130 + Math.random() * 260,
+      vy: 145 + Math.random() * 225,
+      size: 6 + Math.random() * 5,
       color: COLORS[Math.floor(Math.random() * COLORS.length)],
       rot: Math.random() * Math.PI * 2,
-      vrot: -0.14 + Math.random() * 0.28,
+      vrot: -8 + Math.random() * 16,
     }));
 
     let raf = 0;
     const start = performance.now();
+    let prev = start;
 
     const draw = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+      prev = now;
       ctx.clearRect(0, 0, w, h);
       for (const p of parts) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.035;
-        p.rot += p.vrot;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 125 * dt;
+        p.rot += p.vrot * dt;
+        const c = Math.cos(p.rot);
+        const s = Math.sin(p.rot);
+        ctx.setTransform(c, s, -s, c, p.x, p.y);
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
-        ctx.restore();
+        ctx.fillRect(-p.size * 0.5, -p.size * 0.32, p.size, p.size * 0.64);
       }
-      if (now - start < 4800) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (now - start < 4200) {
         raf = window.requestAnimationFrame(draw);
       } else {
         ctx.clearRect(0, 0, w, h);
