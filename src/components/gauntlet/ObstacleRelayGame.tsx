@@ -69,8 +69,10 @@ export function ObstacleRelayGame({
   const [batonAlert, setBatonAlert] = useState(false);
   const prevUnlockedRef = useRef(canRun);
   const hurdleIdRef = useRef(1);
+  const hurdlesRef = useRef<Hurdle[]>([]);
   const progressRef = useRef(progress);
   const scoreRef = useRef(score);
+  const lastSyncKeyRef = useRef(`${score}:${progress}`);
   const jumpingRef = useRef(false);
   const speedRef = useRef(0);
   const stumbleRef = useRef(false);
@@ -90,10 +92,11 @@ export function ObstacleRelayGame({
     prevUnlockedRef.current = canRun;
   }, [canRun, isRelay, myLegIdx]);
 
-  // Game tick: move hurdles, detect collision, escalate sharply past 50%!
+  // Game tick: move hurdles & handle collision outside state updater (StrictMode-safe!)
   useEffect(() => {
     if (!canRun) return;
     let spawnTick = 0;
+    let stunTimer: number | null = null;
     const loop = window.setInterval(() => {
       speedRef.current = Math.max(0, speedRef.current - 0.14);
 
@@ -101,58 +104,73 @@ export function ObstacleRelayGame({
       spawnTick += 1;
       const spawnEvery = Math.max(minSpawnGap, Math.round(minSpawnGap + 8 - speedRef.current * 1.4));
 
-      setHurdles((prev) => {
-        const next: Hurdle[] = [];
-        let hit = false;
-        for (const h of prev) {
-          const nx = h.x - moveRate;
-          if (nx < 24 && nx > 12 && !jumpingRef.current && !stumbleRef.current) {
-            hit = true;
-          } else if (nx > -8) {
-            next.push({ ...h, x: nx });
-          }
+      const next: Hurdle[] = [];
+      let hit = false;
+      for (const h of hurdlesRef.current) {
+        const nx = h.x - moveRate;
+        if (nx < 24 && nx > 12 && !jumpingRef.current && !stumbleRef.current) {
+          hit = true;
+        } else if (nx > -8) {
+          next.push({ ...h, x: nx });
         }
-        if (hit) {
-          stumbleRef.current = true;
-          setStumble(true);
-          speedRef.current = 0.2;
-          if (knockbackPct > 0) {
-            const backProg = Math.max(0, Math.round((progressRef.current - knockbackPct) * 10) / 10);
-            progressRef.current = backProg;
-            setProgress(backProg);
-          }
-          sfx.wrong();
-          haptics.medium();
-          window.setTimeout(() => {
-            stumbleRef.current = false;
-            setStumble(false);
-          }, stunMs);
+      }
+      if (spawnTick >= spawnEvery && next.length < maxHurdles) {
+        spawnTick = 0;
+        const emojis = ['🎁', '⛄', '🪨', '🎄'];
+        next.push({
+          id: hurdleIdRef.current++,
+          x: 102,
+          emoji: emojis[Math.floor(Math.random() * emojis.length)],
+        });
+      }
+      hurdlesRef.current = next;
+      setHurdles(next);
+
+      if (hit) {
+        stumbleRef.current = true;
+        setStumble(true);
+        speedRef.current = 0.2;
+        if (knockbackPct > 0) {
+          const backProg = Math.max(0, Math.round((progressRef.current - knockbackPct) * 10) / 10);
+          progressRef.current = backProg;
+          setProgress(backProg);
         }
-        if (spawnTick >= spawnEvery && next.length < maxHurdles) {
-          spawnTick = 0;
-          const emojis = ['🎁', '⛄', '🪨', '🎄'];
-          next.push({
-            id: hurdleIdRef.current++,
-            x: 102,
-            emoji: emojis[Math.floor(Math.random() * emojis.length)],
-          });
-        }
-        return next;
-      });
+        sfx.wrong();
+        haptics.medium();
+        if (stunTimer) window.clearTimeout(stunTimer);
+        stunTimer = window.setTimeout(() => {
+          stumbleRef.current = false;
+          setStumble(false);
+        }, stunMs);
+      }
     }, 65);
-    return () => window.clearInterval(loop);
+    return () => {
+      window.clearInterval(loop);
+      if (stunTimer) window.clearTimeout(stunTimer);
+    };
   }, [canRun, baseMoveRate, minSpawnGap, maxHurdles, stunMs, knockbackPct]);
 
-  // Sync progress to Convex every 1.25s
+  // Sync progress to Convex every 1.25s only when changed + final flush on pause/unmount
   useEffect(() => {
-    if (!token || !mySide || paused) return;
-    const id = window.setInterval(() => {
+    if (!token || !mySide || myFinished) return;
+    const flush = () => {
+      const key = `${scoreRef.current}:${progressRef.current}`;
+      if (key === lastSyncKeyRef.current) return;
+      lastSyncKeyRef.current = key;
       void api
         .gauntletSyncScore(token, scoreRef.current, progressRef.current, progressRef.current >= 100)
         .catch(() => undefined);
-    }, 1250);
-    return () => window.clearInterval(id);
-  }, [token, mySide, paused]);
+    };
+    if (paused) {
+      flush();
+      return;
+    }
+    const id = window.setInterval(flush, 1250);
+    return () => {
+      window.clearInterval(id);
+      flush();
+    };
+  }, [token, mySide, myFinished, paused]);
 
   const handleRunTap = () => {
     if (!canRun || stumbleRef.current) return;

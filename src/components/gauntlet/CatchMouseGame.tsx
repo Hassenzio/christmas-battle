@@ -47,22 +47,31 @@ export function CatchMouseGame({
     scoreRef.current = score;
   }, [score]);
 
-  // Throttled score sync to Convex (every 1.3s — zero OCC contention!)
+  // Throttled score sync to Convex (every 1.3s + final flush on pause/unmount!)
   useEffect(() => {
-    if (!token || !isParticipant || paused) return;
-    const id = window.setInterval(() => {
+    if (!token || !isParticipant) return;
+    const flush = () => {
       if (scoreRef.current !== lastSyncRef.current) {
-        lastSyncRef.current = scoreRef.current;
-        void api.gauntletSyncScore(token, scoreRef.current).catch(() => undefined);
+        const snap = scoreRef.current;
+        lastSyncRef.current = snap;
+        void api.gauntletSyncScore(token, snap).catch(() => undefined);
       }
-    }, 1300);
-    return () => window.clearInterval(id);
+    };
+    if (paused) {
+      flush();
+      return;
+    }
+    const id = window.setInterval(flush, 1300);
+    return () => {
+      window.clearInterval(id);
+      flush();
+    };
   }, [token, isParticipant, paused]);
 
-  // Spawn mice on incremental rhythm
+  // Spawn mice on incremental rhythm (prune expired timers to keep array bounded)
   useEffect(() => {
     if (paused || !isParticipant) return;
-    const timers: number[] = [];
+    const timers = new Set<number>();
     const loop = window.setInterval(() => {
       setHoles((prev) => {
         const activeCount = prev.filter((x) => x === 'mouse' || x === 'gold' || x === 'trap').length;
@@ -81,6 +90,7 @@ export function CatchMouseGame({
             r < trapChance ? 'trap' : r > 0.78 ? 'gold' : 'mouse';
           next[pick] = kind;
           const hideTimer = window.setTimeout(() => {
+            timers.delete(hideTimer);
             setHoles((cur) => {
               if (cur[pick] === kind) {
                 const copy = [...cur];
@@ -90,7 +100,7 @@ export function CatchMouseGame({
               return cur;
             });
           }, stayMs);
-          timers.push(hideTimer);
+          timers.add(hideTimer);
         }
         return next;
       });
@@ -99,6 +109,7 @@ export function CatchMouseGame({
     return () => {
       window.clearInterval(loop);
       timers.forEach((tm) => window.clearTimeout(tm));
+      timers.clear();
     };
   }, [paused, isParticipant, maxActive, spawnIntervalMs, stayMs, trapChance, burstCount]);
 

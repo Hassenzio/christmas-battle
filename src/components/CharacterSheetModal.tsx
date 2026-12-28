@@ -89,7 +89,7 @@ export function CharacterSheetModal({ game, players, characters, myPlayer, onTes
       simNote = t(`Cancella fino a ${hit} 🎁 a 3 rivali (+4 🎁, +${r5} ⚡ MANA).`, `Erase up to ${hit} 🎁 from 3 rivals (+4 🎁, +${r5} ⚡ MANA).`);
     } else if (arch === 'gift_ally') {
       const r6 = scaledManaRefund(6, manaThreshold);
-      simNote = t(`Dona +${param} 🎁 a 1 giocatore (+5 🎁, +${r6} ⚡ MANA per te).`, `Gift +${param} 🎁 to 1 rival (+5 🎁, +${r6} ⚡ MANA to self).`);
+      simNote = t(`Dona +${param} 🎁 a 1 giocatore (+5 🎁, +${r6} ⚡ MANA per te).`, `Gift +${param} 🎁 to 1 player (+5 🎁, +${r6} ⚡ MANA to self).`);
     } else if (arch === 'anti_leader') {
       const r5 = scaledManaRefund(5, manaThreshold);
       const tot = opponents.slice(0, 2).reduce((acc, o) => acc + Math.min(o.premio, param), 0);

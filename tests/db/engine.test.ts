@@ -1714,16 +1714,26 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     await t.mutation(fn.gauntletSelectMinigame, { p_token: p1.token, p_minigame: 'topo' });
     await t.mutation(fn.masterStartGauntlet, { p_master_token: master_token });
 
-    // 2) Live duration adjustment during gauntlet_live (+30s, then -15s)
+    // 2) Live duration adjustment during gauntlet_live (+30s, then -15s) — must NOT alter default game.gauntlet_duration_sec (90s)!
     const beforeLive = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     const dl0 = Date.parse(beforeLive.game.active_gauntlet.deadline);
     const adjPlus = (await t.mutation(fn.masterSetGauntletDuration, { p_master_token: master_token, p_delta_seconds: 30 })) as any;
     expect(adjPlus.deadline - dl0).toBeGreaterThanOrEqual(29000);
     const adjMinus = (await t.mutation(fn.masterSetGauntletDuration, { p_master_token: master_token, p_delta_seconds: -15 })) as any;
     expect(adjPlus.deadline - adjMinus.deadline).toBeGreaterThanOrEqual(14000);
+    const afterLiveAdj = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(afterLiveAdj.game.gauntlet_duration_sec).toBe(90);
 
-    // 3) 1v1 winner logs winner_character (enzo), never just generic team!
-    await t.mutation(fn.gauntletSyncScore, { p_token: p1.token, p_score: 24 });
+    // 3) F-01 (knockback decimal progress) & F-02 (+88 wizard spell score not truncated at +80)
+    await t.mutation(fn.gauntletSyncScore, { p_token: p1.token, p_score: 0, p_progress: 50 });
+    await t.mutation(fn.gauntletSyncScore, { p_token: p1.token, p_score: 88, p_progress: 47.5 });
+    const sF12 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    const p1F12 = sF12.gauntlet_scores.find((r: any) => r.player_id === p1.player_id);
+    expect(p1F12.score).toBe(88);
+    expect(p1F12.progress).toBe(47.5);
+
+    // 4) 1v1 winner logs winner_character (enzo), never just generic team!
+    await t.mutation(fn.gauntletSyncScore, { p_token: p1.token, p_score: 94 });
     await t.mutation(fn.gauntletSyncScore, { p_token: p2.token, p_score: 10 });
     await t.mutation(fn.masterFinishGauntlet, { p_master_token: master_token });
     const sFin = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;

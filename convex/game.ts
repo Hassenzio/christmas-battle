@@ -4552,7 +4552,6 @@ export const masterSetGauntletDuration = mutationGeneric({
         : null;
 
       await ctx.db.patch(game._id, {
-        gauntlet_duration_sec: Math.min(300, nextDurSec),
         active_gauntlet: {
           ...ag,
           duration_sec: nextDurSec,
@@ -4831,19 +4830,22 @@ export const gauntletSyncScore = mutationGeneric({
     if (!row) return { ok: false, reason: 'not_participant' };
 
     const safeScore = Math.max(0, Math.min(2000, Math.round(p_score)));
-    // Consente penalità legittime (es. trappola -2 in Cattura il Topo) ma limita salti anomali verso l'alto
-    const nextScore = Math.min(row.score + 80, safeScore);
+    // Consente penalità (-2 trappola) e combo alte Lv.4 ×2 di HpFunkyWizard (88 pt/incantesimo)
+    const nextScore = Math.min(row.score + 200, safeScore);
     const safeProgress =
-      p_progress !== undefined ? Math.max(0, Math.min(100, Math.round(p_progress))) : row.progress;
-    const nextProgress = Math.max(row.progress, safeProgress);
+      p_progress !== undefined ? Math.max(0, Math.min(100, Math.round(p_progress * 10) / 10)) : row.progress;
+    // Consente knockback legittimo (-1.5% / -2.5%) in Corsa ad Ostacoli finché la frazione non è chiusa
+    const nextProgress = row.finished_leg ? 100 : safeProgress;
     const finishedLeg = Boolean(p_finished_leg || nextProgress >= 100 || row.finished_leg);
     const changed = nextScore !== row.score || nextProgress !== row.progress || finishedLeg !== row.finished_leg;
-    await ctx.db.patch(row._id, {
-      score: nextScore,
-      progress: nextProgress,
-      finished_leg: finishedLeg,
-      updated_at: changed ? Date.now() : row.updated_at,
-    });
+    if (changed) {
+      await ctx.db.patch(row._id, {
+        score: nextScore,
+        progress: nextProgress,
+        finished_leg: finishedLeg,
+        updated_at: Date.now(),
+      });
+    }
     return { ok: true, score: nextScore, progress: nextProgress, finished_leg: finishedLeg };
   },
 });

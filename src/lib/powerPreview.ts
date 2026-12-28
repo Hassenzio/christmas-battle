@@ -163,7 +163,9 @@ export function buildPowerPreviewEvent(params: {
       const take = tgt ? Math.min(tgt.premio, param) : 0;
       if (tgt) push(tgt, 'target', -take, 0);
       push(caster, 'caster', take, r);
-      summary = `[TEST] ${effChar.short_name}: ruba ${take} PREMIO +${r} MANA!`;
+      summary = en
+        ? `[TEST] ${effChar.short_name}: steals ${take} PRIZE +${r} MANA!`
+        : `[TEST] ${effChar.short_name}: ruba ${take} PREMIO +${r} MANA!`;
     } else if (arch === 'steal_all') {
       const r = scaledManaRefund(3, manaThreshold);
       let tot = 0;
@@ -173,7 +175,9 @@ export function buildPowerPreviewEvent(params: {
         tot += take;
       }
       push(caster, 'caster', tot, r);
-      summary = `[TEST] ${effChar.short_name}: ruba ${tot} PREMIO a tutti +${r} MANA!`;
+      summary = en
+        ? `[TEST] ${effChar.short_name}: steals ${tot} PRIZE from all +${r} MANA!`
+        : `[TEST] ${effChar.short_name}: ruba ${tot} PREMIO a tutti +${r} MANA!`;
     } else if (arch === 'erase_three') {
       const r = scaledManaRefund(5, manaThreshold);
       let tot = 0;
@@ -183,13 +187,17 @@ export function buildPowerPreviewEvent(params: {
         tot += loss;
       }
       push(caster, 'caster', 4, r);
-      summary = `[TEST] ${effChar.short_name}: cancella ${tot} PREMIO (+4 PREMIO, +${r} MANA)!`;
+      summary = en
+        ? `[TEST] ${effChar.short_name}: erases ${tot} PRIZE (+4 PRIZE, +${r} MANA)!`
+        : `[TEST] ${effChar.short_name}: cancella ${tot} PREMIO (+4 PREMIO, +${r} MANA)!`;
     } else if (arch === 'gift_ally') {
       const r = scaledManaRefund(6, manaThreshold);
       const tgt = pickTargets(1)[0];
       if (tgt) push(tgt, 'target', param, 0);
       push(caster, 'caster', 5, r);
-      summary = `[TEST] ${effChar.short_name}: dona +${param} PREMIO (+5 PREMIO, +${r} MANA)!`;
+      summary = en
+        ? `[TEST] ${effChar.short_name}: gifts +${param} PRIZE (+5 PRIZE, +${r} MANA)!`
+        : `[TEST] ${effChar.short_name}: dona +${param} PREMIO (+5 PREMIO, +${r} MANA)!`;
     } else if (arch === 'anti_leader') {
       const r = scaledManaRefund(5, manaThreshold);
       let tot = 0;
@@ -199,7 +207,9 @@ export function buildPowerPreviewEvent(params: {
         tot += take;
       }
       push(caster, 'caster', tot, r);
-      summary = `[TEST] ${effChar.short_name}: colpisce i top 2 (${tot} PREMIO) +${r} MANA!`;
+      summary = en
+        ? `[TEST] ${effChar.short_name}: hits top 2 leaders (${tot} PRIZE) +${r} MANA!`
+        : `[TEST] ${effChar.short_name}: colpisce i top 2 (${tot} PREMIO) +${r} MANA!`;
     } else if (arch === 'drain_mana') {
       let md = 0;
       for (const t of pickTargets(2)) {
@@ -211,11 +221,15 @@ export function buildPowerPreviewEvent(params: {
       const cap = Math.max(1, manaThreshold - 2);
       const gain = Math.min(cap, scaledManaRefund(3, manaThreshold) + Math.min(4, md));
       push(caster, 'caster', 0, gain);
-      summary = `[TEST] ${effChar.short_name}: drena ${md} MANA (+${gain} MANA)!`;
+      summary = en
+        ? `[TEST] ${effChar.short_name}: drains ${md} MANA (+${gain} MANA)!`
+        : `[TEST] ${effChar.short_name}: drena ${md} MANA (+${gain} MANA)!`;
     } else {
       const r = scaledManaRefund(5, manaThreshold);
       push(caster, 'caster', 0, r);
-      summary = `[TEST] ${effChar.short_name}: +5s/−5s nella prossima manche +${r} MANA!`;
+      summary = en
+        ? `[TEST] ${effChar.short_name}: +5s/−5s next round +${r} MANA!`
+        : `[TEST] ${effChar.short_name}: +5s/−5s nella prossima manche +${r} MANA!`;
     }
   }
 
@@ -225,7 +239,7 @@ export function buildPowerPreviewEvent(params: {
     caster_id: caster.id,
     power_id: caster.character_id,
     copied_power: caster.character_id === 'humberto' ? effPower : null,
-    targets: pickTargets(effPower === 'roberto' || effPower === 'enzo' ? 3 : 1).map((t) => t.id),
+    targets: impacts.filter((i) => i.role === 'target').map((i) => i.player_id),
     status: 'playing',
     result: {
       deltas,

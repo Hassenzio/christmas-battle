@@ -19,6 +19,7 @@ interface TabooTimeGameProps {
   elapsedSec?: number;
   durationSec?: number;
   paused?: boolean;
+  pausedAt?: string | null;
 }
 
 export function TabooTimeGame({
@@ -33,6 +34,7 @@ export function TabooTimeGame({
   elapsedSec = 0,
   durationSec = 120,
   paused = false,
+  pausedAt = null,
 }: TabooTimeGameProps) {
   const { lang, t } = useLang();
   const ts = ag.taboo_state;
@@ -41,14 +43,20 @@ export function TabooTimeGame({
   const [turnRem, setTurnRem] = useState(30000);
   const [busy, setBusy] = useState(false);
   const [buzzFlash, setBuzzFlash] = useState(false);
+  const [actionErr, setActionErr] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!ts?.turn_deadline || paused) return;
+    if (!ts?.turn_deadline) return;
+    if (paused) {
+      const refNow = pausedAt ? Date.parse(pausedAt) : Date.now();
+      setTurnRem(Math.max(0, Date.parse(ts.turn_deadline) - refNow));
+      return;
+    }
     const tick = () => setTurnRem(remainingMs(ts.turn_deadline));
     tick();
     const id = window.setInterval(tick, 120);
     return () => window.clearInterval(id);
-  }, [ts?.turn_deadline, paused]);
+  }, [ts?.turn_deadline, paused, pausedAt]);
 
   if (!ts) return null;
 
@@ -78,9 +86,11 @@ export function TabooTimeGame({
       } else {
         sfx.tap();
       }
+      setActionErr(null);
       await api.gauntletTabooAction(auth, action);
-    } catch {
+    } catch (e) {
       sfx.wrong();
+      setActionErr(e instanceof Error ? e.message : t('Azione non riuscita', 'Action failed'));
     } finally {
       setBusy(false);
     }
@@ -118,8 +128,13 @@ export function TabooTimeGame({
         {blitzTier >= 1 && (
           <div className="pill center" style={{ marginBottom: 6, justifyContent: 'center', background: '#991B1B', borderColor: '#FDE047', fontSize: '0.66rem', fontWeight: 900 }}>
             {blitzTier === 2
-              ? t('⚡ ROUND LAMPO FINALE: turni da 15s & solo 2 passa!', '⚡ FINAL BLITZ: 15s turns & 2 passes max!')
-              : t('🔥 METÀ GARA — FASE LAMPO: turni da 20s & 2 passa!', '🔥 PAST HALFWAY — BLITZ: 20s turns & 2 passes!')}
+              ? t('⚡ FASE LAMPO FINALE: 15s & 2 passa (dal prossimo turno)!', '⚡ FINAL BLITZ: 15s & 2 passes (next turn)!')
+              : t('🔥 METÀ GARA — FASE LAMPO: 20s & 2 passa (dal prossimo turno)!', '🔥 PAST HALFWAY — BLITZ: 20s & 2 passes (next turn)!')}
+          </div>
+        )}
+        {actionErr && (
+          <div style={{ marginBottom: 4, fontSize: '0.68rem', color: '#FCA5A5', textAlign: 'center', fontWeight: 700 }}>
+            {actionErr}
           </div>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 4 }}>

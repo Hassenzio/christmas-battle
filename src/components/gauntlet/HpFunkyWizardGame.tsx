@@ -42,6 +42,10 @@ export function HpFunkyWizardGame({
   initialScore = 0,
 }: HpFunkyWizardGameProps) {
   const { t } = useLang();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [score, setScore] = useState(initialScore);
   const [spellIdx, setSpellIdx] = useState(0);
@@ -70,6 +74,7 @@ export function HpFunkyWizardGame({
       return;
     }
     setSpellTimeLeft(spellLimitSec);
+    let bannerTimer: number | null = null;
     const id = window.setInterval(() => {
       setSpellTimeLeft((cur) => {
         if (cur === null) return spellLimitSec;
@@ -78,29 +83,42 @@ export function HpFunkyWizardGame({
           haptics.medium();
           setHitIdx(0);
           trailRef.current = [];
-          setCastBanner(t('⏳ TROPPO LENTO!', '⏳ TOO SLOW!'));
-          window.setTimeout(() => setCastBanner(null), 650);
+          setCastBanner(tRef.current('⏳ TROPPO LENTO!', '⏳ TOO SLOW!'));
+          if (bannerTimer) window.clearTimeout(bannerTimer);
+          bannerTimer = window.setTimeout(() => setCastBanner(null), 650);
           return spellLimitSec;
         }
         return cur - 1;
       });
     }, 1000);
-    return () => window.clearInterval(id);
-  }, [spellLimitSec, spellIdx, paused, isParticipant, t]);
+    return () => {
+      window.clearInterval(id);
+      if (bannerTimer) window.clearTimeout(bannerTimer);
+    };
+  }, [spellLimitSec, spellIdx, paused, isParticipant]);
 
   useEffect(() => {
     scoreRef.current = score;
   }, [score]);
 
   useEffect(() => {
-    if (!token || !isParticipant || paused) return;
-    const id = window.setInterval(() => {
+    if (!token || !isParticipant) return;
+    const flush = () => {
       if (scoreRef.current !== lastSyncRef.current) {
-        lastSyncRef.current = scoreRef.current;
-        void api.gauntletSyncScore(token, scoreRef.current).catch(() => undefined);
+        const snap = scoreRef.current;
+        lastSyncRef.current = snap;
+        void api.gauntletSyncScore(token, snap).catch(() => undefined);
       }
-    }, 1300);
-    return () => window.clearInterval(id);
+    };
+    if (paused) {
+      flush();
+      return;
+    }
+    const id = window.setInterval(flush, 1300);
+    return () => {
+      window.clearInterval(id);
+      flush();
+    };
   }, [token, isParticipant, paused]);
 
   const drawCanvas = useCallback(() => {
@@ -198,7 +216,13 @@ export function HpFunkyWizardGame({
           sfx.powerSignature('cosmic');
           haptics.success();
           const earned = Math.round(currentSpell.pts * ptsMult);
-          setScore((s) => s + earned);
+          const nextScore = scoreRef.current + earned;
+          scoreRef.current = nextScore;
+          setScore(nextScore);
+          if (token) {
+            lastSyncRef.current = nextScore;
+            void api.gauntletSyncScore(token, nextScore).catch(() => undefined);
+          }
           setCastBanner(`✨ ${currentSpell.name} +${earned}`);
           setShake(true);
           window.setTimeout(() => setShake(false), 260);

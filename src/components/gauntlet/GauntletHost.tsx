@@ -37,12 +37,17 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
   }, [ag?.milestone_id, ag?.setup_step, goldMode]);
 
   useEffect(() => {
-    if (game.phase !== 'gauntlet_live' || !ag?.deadline || game.paused) return;
+    if (game.phase !== 'gauntlet_live' || !ag?.deadline) return;
+    if (game.paused) {
+      const refNow = game.paused_at ? Date.parse(game.paused_at) : Date.now();
+      setRemMs(Math.max(0, Date.parse(ag.deadline) - refNow));
+      return;
+    }
     const tick = () => setRemMs(remainingMs(ag.deadline));
     tick();
     const id = window.setInterval(tick, 180);
     return () => window.clearInterval(id);
-  }, [game.phase, ag?.deadline, game.paused]);
+  }, [game.phase, ag?.deadline, game.paused, game.paused_at]);
 
   useEffect(() => {
     if (game.phase !== 'gauntlet_tutorial' || !ag?.tutorial_deadline || game.paused) return;
@@ -463,6 +468,7 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
             elapsedSec={elapsedSec}
             durationSec={ag.duration_sec}
             paused={game.paused}
+            pausedAt={game.paused_at}
           />
         )}
         {ag.minigame === 'ostacoli' && (

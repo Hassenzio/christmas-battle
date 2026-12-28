@@ -77,7 +77,7 @@ export function PowerCard({
       setTargets([]);
       onClose?.();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Errore attivazione potere');
+      setErr(e instanceof Error ? e.message : t('Errore attivazione potere', 'Power activation error'));
     } finally {
       setBusy(false);
     }

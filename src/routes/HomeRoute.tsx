@@ -55,8 +55,8 @@ export function HomeRoute({ onNavigate }: { onNavigate: (hash: string) => void }
       <div className="toy-card col" style={{ gap: 12 }}>
         <p className="center" style={{ fontWeight: 700, color: '#E6F0FF' }}>
           {t(
-            '5 tappe natalizie, 1 finale infuocata, 7 poteri manga da scatenare dal tuo smartphone!',
-            '5 holiday stages, 1 fiery finale, 7 manga powers to unleash from your smartphone!',
+            '5 tappe natalizie, 1 finale infuocata, 9 poteri manga da scatenare dal tuo smartphone!',
+            '5 holiday stages, 1 fiery finale, 9 manga powers to unleash from your smartphone!',
           )}
         </p>
 

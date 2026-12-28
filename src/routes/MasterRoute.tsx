@@ -76,7 +76,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
         setBusy(false);
       }
     },
-    [demoSnapshot, session, refresh],
+    [demoSnapshot, session, refresh, t],
   );
 
   // FIX A3: callback stabile per MangaSequence (chiusura automatica idempotente per tutti i client!)
