@@ -22,6 +22,7 @@ export function Leaderboard({
   onClose,
 }: LeaderboardProps) {
   const { t } = useLang();
+  const medals = ['🥇', '🥈', '🥉'];
   const rows =
     mode === 'overall'
       ? [...players]
@@ -43,27 +44,24 @@ export function Leaderboard({
             const ra = a.st?.rank ?? 99;
             const rb = b.st?.rank ?? 99;
             if (ra !== rb) return ra - rb;
-            return (b.st?.minidoni ?? 0) - (a.st?.minidoni ?? 0) || (a.st?.total_ms ?? 99999) - (b.st?.total_ms ?? 99999);
+            return (b.st?.premio_gain ?? 0) - (a.st?.premio_gain ?? 0) || (b.st?.mana_gain ?? 0) - (a.st?.mana_gain ?? 0) || (a.st?.total_ms ?? 99999) - (b.st?.total_ms ?? 99999);
           })
           .map(({ p, st }, idx) => ({
             p,
             ch: characters.find((c) => c.id === p.character_id),
             pos: st?.rank ?? idx + 1,
-            primary: `${Number(st?.minidoni ?? 0).toLocaleString('it-IT')}`,
-            sub: `${((st?.total_ms ?? 0) / 1000).toFixed(1)} s`,
-            badge:
-              st && st.rank !== null
-                ? `+${st.premio_gain}🎁 ${st.mana_gain > 0 ? `+${st.mana_gain}⚡` : ''}`
-                : null,
+            primary: `+${st?.premio_gain ?? 0}`,
+            sub: `${((st?.total_ms ?? 0) / 1000).toFixed(1)} s${st?.correct_count !== undefined ? ` · ${st.correct_count} ✓` : ''}`,
+            badge: st && st.mana_gain > 0 ? `+${st.mana_gain}⚡` : '0⚡',
           }));
 
-  const medals = ['🥇', '🥈', '🥉'];
+  const label = mode === 'overall' ? t('🏆 Classifica Generale', '🏆 Overall Standings') : t('🎁 Risultati Manche', '🎁 Round Results');
 
   return (
     <div className="toy-card col" style={{ gap: 10 }}>
       <div className="row-between">
         <h2 className="txt-outline" style={{ fontSize: '1.25rem', color: '#FFE98A' }}>
-          {mode === 'overall' ? t('🏆 Classifica Generale', '🏆 Overall Standings') : t('🎁 GIFT REVERSE Manche', '🎁 Round GIFT REVERSE')}
+          {label}
         </h2>
         {onClose && (
           <button type="button" className="pill" onClick={onClose} aria-label={t('Chiudi classifica', 'Close standings')}>

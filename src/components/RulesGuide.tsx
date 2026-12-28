@@ -44,12 +44,6 @@ const MINIGAME_LIST_EN = [
 export function RulesGuide({
   characters,
   manaThreshold = 10,
-  giftReverseThreshold = 4,
-  giftReverseT2 = 8,
-  giftReverseT3 = 12,
-  roundTimeSec = 10,
-  quizzesPerRound = 5,
-  includeMinigame = true,
   onClose,
 }: RulesGuideProps) {
   const { lang, t } = useLang();
@@ -131,11 +125,11 @@ export function RulesGuide({
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#FFE98A' }}>{t('🔁 Come funziona una manche', '🔁 How a round works')}</strong>
+                <strong style={{ color: '#FFE98A' }}>{t('🔁 Come funziona una manche (23 argomenti)', '🔁 How a round works (23 topics)')}</strong>
                 <p>
                   {lang === 'en'
-                    ? `Each round has ${quizzesPerRound} consecutive quizzes (base timer: ${roundTimeSec}s, adjustable by the host)${includeMinigame ? ' plus 1 logic mini-game (30s+ with quick auto-demo!).' : '.'} Starting from Question 2, the fastest correct player from the previous turn gets 7 seconds to pick the next topic (or mini-game) right from the center of the track — otherwise it is picked at random! Each closed answer stays visible for 7 seconds.`
-                    : `Ogni manche prevede ${quizzesPerRound} quiz consecutivi (timer base attuale: ${roundTimeSec} s, modificabile dal Master)${includeMinigame ? ' più 1 Mini-Game logico finale (da 30 s in su con mini-demo!).' : '.'} Solo la 1ª domanda è casuale: poi chi risponde correttamente più velocemente ha 7 secondi per scegliere argomento (o mini-game) dal tabellone al centro della pista, altrimenti è casuale! Ogni risultato esatto resta visibile per 7 secondi.`}
+                    ? `At the start of each round, the leader (Opening winner in Round 1, #1 Overall afterwards) picks 6 topics from all 23 categories! Inside the round, from Question 2 onward, priority goes: Correct → Highest Level (ADV > MED > BAS) → Fastest time (7s to pick among remaining topics or 8 mini-games). Every mini-game shows a calm 3-step tutorial BEFORE its timer starts!`
+                    : `A inizio manche il leader (vincitore Opening Slitta in Manche 1, 1° in Classifica Generale dalla 2ª) sceglie 6 argomenti tra tutte le 23 categorie! Dentro la manche, dal 2° turno, sceglie chi fa meglio secondo: Corretto → Livello più alto (ADV > MED > BAS) → Più veloce (7 s). Ogni mini-game mostra una guida chiara a 3 step PRIMA che parta il timer!`}
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
@@ -162,33 +156,33 @@ export function RulesGuide({
           {tab === 'punti' && (
             <div className="col" style={{ gap: 8, fontSize: '0.84rem', lineHeight: 1.4 }}>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#42c97d' }}>{t('🎁 GIFT REVERSE (sostituisce i minidoni)', '🎁 GIFT REVERSE (round & bar points)')}</strong>
-                <ul style={{ margin: '6px 0 0 18px', display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <li><strong>BASIC:</strong> {t('+0,5 GIFT REVERSE', '+0.5 GIFT REVERSE')}</li>
-                  <li><strong>MEDIUM:</strong> {t('+1 GIFT REVERSE', '+1 GIFT REVERSE')}</li>
-                  <li><strong>ADVANCED:</strong> {t('+3 GIFT REVERSE', '+3 GIFT REVERSE')}</li>
-                </ul>
-                <p className="muted" style={{ fontSize: '0.76rem', marginTop: 4 }}>
-                  {lang === 'en'
-                    ? `Starting from Round 2, trigger GIFT REVERSE whenever you reach a milestone on your bar (Tier 1: ${giftReverseThreshold} = swap 1 gift · Tier 2: ${giftReverseT2} = swap with 2 players · Tier 3: ${giftReverseT3} = swap with 3 players, 1 gift each). You pick targets directly on the track; the game freezes until the Host resumes and everyone resets to 0.`
-                    : `Dalla 2ª manche puoi lanciare GIFT REVERSE raggiungendo una delle 3 tappe della barra (1ª soglia ${giftReverseThreshold}: scambi 1 regalo · 2ª soglia ${giftReverseT2}: 2 regali con 2 giocatori diversi · 3ª soglia ${giftReverseT3}: 3 regali con 3 giocatori diversi, 1 a testa). La scelta avviene direttamente sulla pista; il gioco resta congelato finché il Master riavvia e tutti ripartono da 0.`}
-                </p>
-              </div>
-              <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#FFE98A' }}>{t('🎁 Punti PREMIO (classifica generale)', '🎁 PRIZE Points (overall score)')}</strong>
+                <strong style={{ color: '#FFE98A' }}>{t('🎁 PUNTI PREMIO (Vittoria & Pista)', '🎁 PRIZE POINTS (Win & Track)')}</strong>
                 <p>
                   {t(
-                    "A fine manche i punti GIFT REVERSE di manche determinano l'ordine di arrivo (parità: tempo totale più veloce). Si assegnano 7 pt al 1° a scalare fino a 1 pt all'ultimo.",
-                    'Round GIFT REVERSE points rank each round (tiebreaker: faster total time). 1st place earns 7 PRIZE down to 1 PRIZE for last.',
+                    'Solo chi risponde CORRETTO guadagna PREMIO (errata/scaduta = 0). Base livello + bonus velocità tra i soli corretti (Finale ×2):',
+                    'Only CORRECT answers earn PRIZE points (wrong/timeout = 0). Level base + speed bonus among correct answers (Final ×2):',
+                  )}
+                </p>
+                <ul style={{ margin: '6px 0 0 18px', display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <li><strong>BASIC:</strong> +2 🎁 · <strong>MEDIUM:</strong> +4 🎁 · <strong>ADVANCED:</strong> +7 🎁</li>
+                  <li><strong>{t('Bonus velocità (tra corretti):', 'Speed bonus (correct only):')}</strong> 1° +3 · 2° +2 · 3° +1 🎁</li>
+                </ul>
+              </div>
+              <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
+                <strong style={{ color: '#c084fc' }}>{t('⚡ PUNTI MANA (solo risposte corrette)', '⚡ MANA POINTS (correct answers only)')}</strong>
+                <p>
+                  {t(
+                    'Distribuiti solo tra chi risponde giusto, dal più veloce al meno veloce: 1° +4 ⚡ · 2° +3 ⚡ · 3° +2 ⚡ · dal 4° corretto +1 ⚡.',
+                    'Awarded only to correct players ordered fastest to slowest: 1st +4 ⚡ · 2nd +3 ⚡ · 3rd +2 ⚡ · 4th+ correct +1 ⚡.',
                   )}
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#c084fc' }}>{t('⚡ Punti MANA POWER (merito velocità)', '⚡ MANA POWER (speed bonus)')}</strong>
+                <strong style={{ color: '#42c97d' }}>{t('🔄 GIFT REVERSE (Streak consecutiva)', '🔄 GIFT REVERSE (Streak bar)')}</strong>
                 <p>
                   {t(
-                    'Chi completa la manche più rapidamente guadagna da 7 a 3 MANA. Gli ultimi 2 per GIFT REVERSE non ricevono MANA.',
-                    'Fastest finishers earn 7 down to 3 MANA. The bottom 2 by GIFT REVERSE earn no MANA.',
+                    'Ogni risposta corretta consecutiva carica il segmento in corso (L1=100%, L2=200%, L3=300%). In caso di errore si azzera SOLO il segmento non completato! Quando lo lanci azzeri la tua barra, scegli 1 avversario e rubi SOLO PREMIO oppure SOLO MANA: L1 (5🎁 o 4⚡) · L2 (10🎁 o 7⚡) · L3 (15🎁 o 10⚡).',
+                    'Each consecutive correct answer charges your current segment (L1=100%, L2=200%, L3=300%). A wrong answer resets ONLY the incomplete segment! When launched, only YOUR bar resets; pick 1 rival and steal PRIZE only OR MANA only: L1 (5🎁 or 4⚡) · L2 (10🎁 or 7⚡) · L3 (15🎁 or 10⚡).',
                   )}
                 </p>
               </div>

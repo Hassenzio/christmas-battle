@@ -314,15 +314,15 @@ p {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.22);
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 
 .hud-avatar-wrap {
   position: relative;
-  inline-size: 50px;
-  block-size: 50px;
-  border-radius: 14px;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 13px;
   border: 3px solid var(--cb-ink);
   background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.35));
   box-shadow: 0 3px 0 var(--cb-ink);
@@ -357,19 +357,22 @@ p {
 .hud-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: nowrap;
+  min-inline-size: 0;
 }
 
 .hud-counter {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
-  border-radius: 10px;
+  gap: 2px;
+  padding: 2px 5px;
+  border-radius: 9px;
   border: 2px solid var(--cb-ink);
   background: rgba(5, 13, 30, 0.72);
   font-weight: 700;
+  font-size: 0.74rem;
+  white-space: nowrap;
   font-size: 0.85rem;
   white-space: nowrap;
 }

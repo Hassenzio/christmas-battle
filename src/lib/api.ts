@@ -56,6 +56,7 @@ export const api = {
       giftReverseThreshold?: number;
       giftReverseT2?: number;
       giftReverseT3?: number;
+      grStepPct?: number;
     },
   ) =>
     callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, {
@@ -70,6 +71,7 @@ export const api = {
       p_gift_reverse_threshold: config?.giftReverseThreshold,
       p_gift_reverse_t2: config?.giftReverseT2,
       p_gift_reverse_t3: config?.giftReverseT3,
+      p_gr_step_pct: config?.grStepPct,
     }),
   masterLogin: async (code: string, pin: string) => {
     const res = await callMutation<
@@ -155,8 +157,25 @@ export const api = {
       p_master_token: masterToken,
       p_seconds: seconds,
     }),
+  masterSetGrStepPct: (masterToken: string, stepPct: number) =>
+    callMutation<{ ok: boolean; gr_step_pct: number }>(fnRef.masterSetGrStepPct, {
+      p_master_token: masterToken,
+      p_step_pct: stepPct,
+    }),
   masterPrepare: (masterToken: string) =>
     callMutation<{ ok: boolean; phase?: string; qkey: string; theme: string; kind?: string; picker_id?: string }>(fnRef.masterPrepare, { p_master_token: masterToken }),
+  toggleRoundPoolTopic: (token: string, theme: string) =>
+    callMutation<{ ok: boolean; pool: string[] }>(fnRef.toggleRoundPoolTopic, { p_token: token, p_theme: theme }),
+  confirmRoundTopicPool: (token: string, themes?: string[]) =>
+    callMutation<{ ok: boolean; pool: string[]; qkey: string; theme: string }>(fnRef.confirmRoundTopicPool, {
+      p_token: token,
+      p_themes: themes,
+    }),
+  masterResolveTopicPool: (masterToken: string, themes?: string[]) =>
+    callMutation<{ ok: boolean; skipped?: boolean; pool?: string[]; qkey?: string; theme?: string }>(
+      fnRef.masterResolveTopicPool,
+      { p_master_token: masterToken, p_themes: themes },
+    ),
   chooseTopic: (token: string, choice: string) =>
     callMutation<{ ok: boolean; qkey: string; theme: string; kind: 'normal' | 'minigame'; chosen: string }>(fnRef.chooseTopic, {
       p_token: token,
@@ -168,7 +187,11 @@ export const api = {
       p_choice: choice ?? null,
     }),
   masterGo: (masterToken: string) =>
-    callMutation<{ ok: boolean; duration_sec: number }>(fnRef.masterGo, { p_master_token: masterToken }),
+    callMutation<{ ok: boolean; duration_sec: number; kind?: string }>(fnRef.masterGo, { p_master_token: masterToken }),
+  masterStartMinigame: (masterToken: string) =>
+    callMutation<{ ok: boolean; duration_sec?: number; already_live?: boolean }>(fnRef.masterStartMinigame, {
+      p_master_token: masterToken,
+    }),
   submitMinigame: (token: string, solved: boolean) =>
     callMutation<{ ok: boolean; level: string; elapsed_ms: number; solved: boolean }>(fnRef.submitMinigame, {
       p_token: token,
@@ -215,11 +238,15 @@ export const api = {
     }),
   launchGiftReverse: (token: string) =>
     callMutation<{ ok: boolean; return_phase: string; tier: number }>(fnRef.launchGiftReverse, { p_token: token }),
-  confirmGiftReverseTargets: (token: string, targets: string[]) =>
-    callMutation<{ ok: boolean; tier: number; targets: string[] }>(fnRef.confirmGiftReverseTargets, {
-      p_token: token,
-      p_targets: targets,
-    }),
+  confirmGiftReverseTargets: (token: string, targets: string[], resource: 'premio' | 'mana' = 'premio') =>
+    callMutation<{ ok: boolean; tier: number; targets: string[]; resource: 'premio' | 'mana'; stolen: number }>(
+      fnRef.confirmGiftReverseTargets,
+      {
+        p_token: token,
+        p_targets: targets,
+        p_resource: resource,
+      },
+    ),
   masterResumeGiftReverse: (masterToken: string) =>
     callMutation<{ ok: boolean; phase: string; frozen_ms: number }>(fnRef.masterResumeGiftReverse, {
       p_master_token: masterToken,
@@ -246,12 +273,20 @@ export const api = {
     callMutation<{ ok: boolean; phase?: string; stage?: number; round?: number }>(fnRef.masterNext, {
       p_master_token: masterToken,
     }),
-  masterAdjust: (masterToken: string, playerId: string, dPremio: number, dMana: number, reason: string) =>
+  masterAdjust: (
+    masterToken: string,
+    playerId: string,
+    dPremio: number,
+    dMana: number,
+    reason: string,
+    dGiftReverse = 0,
+  ) =>
     callMutation<{ ok: boolean }>(fnRef.masterAdjust, {
       p_master_token: masterToken,
       p_player_id: playerId,
       p_d_premio: dPremio,
       p_d_mana: dMana,
+      p_d_gift_reverse: dGiftReverse,
       p_reason: reason,
     }),
   masterTogglePause: (masterToken: string) =>

@@ -91,15 +91,22 @@ export const THEME_META: Record<string, { label: string; emoji: string; color: s
   musical: { label: 'Musical', emoji: '🎭', color: '#9D4EDD' },
   citta_usa: { label: 'Città USA', emoji: '🗽', color: '#1D6FD6' },
   storia_arte: { label: "Storia dell'arte", emoji: '🎨', color: '#FF4D8D' },
+  harry_potter: { label: 'Harry Potter', emoji: '⚡', color: '#7F1D1D' },
+  barbie: { label: 'Barbie', emoji: '💖', color: '#EC4899' },
+  logica: { label: 'Logica', emoji: '🧠', color: '#0EA5E9' },
+  matematica: { label: 'Matematica', emoji: '➗', color: '#2563EB' },
+  grammatica: { label: 'Grammatica', emoji: '📖', color: '#059669' },
+  fantozzi: { label: 'Fantozzi', emoji: '☁️', color: '#D97706' },
+  cartoni_tristi: { label: 'Cartoni Tristi', emoji: '🥹', color: '#6366F1' },
 };
 
 export const getThemeMeta = (theme: string) =>
   THEME_META[theme] ?? { label: theme.replaceAll('_', ' '), emoji: '❓', color: '#3A56D4' };
 
 export const LEVEL_META: Record<QuizLevel, { label: string; points: string; color: string; desc: string }> = {
-  basic: { label: 'BASIC', points: '0,5', color: '#2A9D8F', desc: '0,5 GIFT REVERSE' },
-  medium: { label: 'MEDIUM', points: '1', color: '#F4A261', desc: '1 GIFT REVERSE' },
-  advanced: { label: 'ADVANCED', points: '3', color: '#E63946', desc: '3 GIFT REVERSE' },
+  basic: { label: 'BASIC', points: '+2 🎁', color: '#2A9D8F', desc: '+2 PREMIO + bonus velocità' },
+  medium: { label: 'MEDIUM', points: '+4 🎁', color: '#F4A261', desc: '+4 PREMIO + bonus velocità' },
+  advanced: { label: 'ADVANCED', points: '+7 🎁', color: '#E63946', desc: '+7 PREMIO + bonus velocità' },
 };
 
 export const CHARACTER_ORDER: CharacterId[] = [

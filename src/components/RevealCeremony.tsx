@@ -38,8 +38,10 @@ export function RevealCeremony({
           p,
           ch: characters.find((c) => c.id === p.character_id),
           pos: st?.rank ?? idx + 1,
-          scoreLabel: `${Number(st?.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} GIFT REVERSE`,
-          timeLabel: `${((st?.total_ms ?? 0) / 1000).toFixed(2)} s`,
+          scoreLabel: lang === 'en'
+            ? `+${st?.premio_gain ?? 0} PRIZE · +${st?.mana_gain ?? 0} MANA`
+            : `+${st?.premio_gain ?? 0} PREMIO · +${st?.mana_gain ?? 0} MANA`,
+          timeLabel: `${((st?.total_ms ?? 0) / 1000).toFixed(2)} s${st?.correct_count !== undefined ? ` · ${st.correct_count} ✓` : ''}`,
           gainLabel: st ? `+${st.premio_gain} 🎁 ${st.mana_gain > 0 ? `· +${st.mana_gain} ⚡` : '· 0 ⚡'}` : '',
         }));
     }

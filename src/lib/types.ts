@@ -13,8 +13,10 @@ export type GamePhase =
   | 'opening_live'
   | 'opening_ceremony'
   | 'round_intro'
+  | 'round_topic_pool'
   | 'topic_pick'
   | 'question_prep'
+  | 'minigame_tutorial'
   | 'question_live'
   | 'question_closed'
   | 'round_results'
@@ -61,6 +63,7 @@ export interface Game {
   mana_window_until: string | null;
   last_mana_round_key: string | null;
   boost_player_id: string | null;
+  boost_player_ids?: string[];
   boost_round_key: string | null;
   current_power_event_id: string | null;
   prev_phase?: string | null;
@@ -85,6 +88,15 @@ export interface Game {
   gift_reverse_targets?: string[];
   gift_reverse_caster_id?: string | null;
   gift_reverse_started_at?: string | null;
+  gift_reverse_resource?: 'premio' | 'mana' | null;
+  gift_reverse_stolen?: number | null;
+  gr_step_pct?: number;
+  opening_winner_id?: string | null;
+  round_topic_pool?: string[];
+  round_used_topics?: string[];
+  pool_picker_player_id?: string | null;
+  pool_pick_deadline?: string | null;
+  minigame_tutorial_deadline?: string | null;
   opening_puzzle_id?: string | null;
   opening_started_at?: string | null;
   opening_deadline?: string | null;
@@ -102,6 +114,7 @@ export interface Player {
   premio: number;
   mana: number;
   gift_reverse?: number;
+  gr_streak?: number;
   connected: boolean;
   last_seen: string;
   power_used_window: number | null;
@@ -135,6 +148,7 @@ export interface RoundStat {
   minidoni: number;
   total_ms: number;
   answered: number;
+  correct_count?: number;
   rank: number | null;
   speed_rank: number | null;
   premio_gain: number;
@@ -146,8 +160,21 @@ export interface PowerDelta {
   mana: number;
 }
 
+export interface PowerImpact {
+  player_id: string;
+  character_id: CharacterId;
+  role: 'caster' | 'target';
+  premio_before: number;
+  premio_after: number;
+  d_premio: number;
+  mana_before: number;
+  mana_after: number;
+  d_mana: number;
+}
+
 export interface PowerEventResult {
   deltas: Record<string, PowerDelta>;
+  impacts?: PowerImpact[];
   summary: string;
   effective_power: CharacterId;
   correct_index?: number;
@@ -180,6 +207,9 @@ export interface MyAnswer {
   correct: boolean | null;
   elapsed_ms: number;
   minidoni: number | null;
+  premio_awarded?: number | null;
+  mana_awarded?: number | null;
+  speed_rank?: number | null;
 }
 
 export interface MeInfo {
@@ -188,6 +218,7 @@ export interface MeInfo {
   premio: number;
   mana: number;
   gift_reverse?: number;
+  gr_streak?: number;
   allowed_ms: number;
   chosen_level: QuizLevel | null;
   answer: MyAnswer | null;

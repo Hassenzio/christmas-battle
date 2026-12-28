@@ -22,6 +22,9 @@ interface MinigameHostProps {
   level: QuizLevel;
   openedAt: string | null;
   allowedMs: number;
+  grStepPct?: number;
+  tutorialMode?: boolean;
+  tutorialDeadline?: string | null;
   myAnswer: MyAnswer | null;
   closed: boolean;
   paused?: boolean;
@@ -203,6 +206,9 @@ export function MinigameHost({
   level,
   openedAt,
   allowedMs,
+  grStepPct = 25,
+  tutorialMode = false,
+  tutorialDeadline = null,
   myAnswer,
   closed,
   paused = false,
@@ -223,7 +229,7 @@ export function MinigameHost({
   const lastSecRef = useRef(99);
 
   useEffect(() => {
-    setDemoDone(false);
+    setDemoDone(true);
     setLocalSolved(null);
   }, [minigameId]);
 
@@ -251,7 +257,7 @@ export function MinigameHost({
   );
 
   useEffect(() => {
-    if (closed || paused || !effectiveDeadlineIso) return;
+    if (closed || paused || tutorialMode || !effectiveDeadlineIso) return;
     const tick = () => {
       const r = remainingMs(effectiveDeadlineIso);
       setRem(r);
@@ -267,7 +273,7 @@ export function MinigameHost({
     tick();
     const id = window.setInterval(tick, 120);
     return () => window.clearInterval(id);
-  }, [effectiveDeadlineIso, closed, paused, myAnswer, finishOnce]);
+  }, [effectiveDeadlineIso, closed, paused, tutorialMode, myAnswer, finishOnce]);
 
   if (!def) {
     return <div className="toy-card center">{t('Mini-game non trovato', 'Mini-game not found')} ({minigameId})</div>;
@@ -302,7 +308,7 @@ export function MinigameHost({
         </div>
 
         <div
-          className={!closed && secsDisplay <= 8 ? 'quiz-urgent cb-countdown-urgent' : undefined}
+          className={!closed && !tutorialMode && secsDisplay <= 8 ? 'quiz-urgent cb-countdown-urgent' : undefined}
           style={{ position: 'relative', inlineSize: 64, blockSize: 64, flexShrink: 0, borderRadius: '50%' }}
         >
           <svg viewBox="0 0 64 64" style={{ inlineSize: '100%', blockSize: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
@@ -312,11 +318,11 @@ export function MinigameHost({
               cy="32"
               r={27}
               fill="none"
-              stroke={closed ? '#42c97d' : secsDisplay <= 8 ? '#ff4d6d' : secsDisplay <= 15 ? '#f97316' : '#7BDFF2'}
+              stroke={closed ? '#42c97d' : tutorialMode ? '#7BDFF2' : secsDisplay <= 8 ? '#ff4d6d' : secsDisplay <= 15 ? '#f97316' : '#7BDFF2'}
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={2 * Math.PI * 27}
-              strokeDashoffset={(2 * Math.PI * 27) * (closed ? 0 : 1 - pct)}
+              strokeDashoffset={(2 * Math.PI * 27) * (closed || tutorialMode ? 0 : 1 - pct)}
             />
           </svg>
           <span
@@ -326,17 +332,17 @@ export function MinigameHost({
               inset: 0,
               display: 'grid',
               placeItems: 'center',
-              fontSize: '1.4rem',
-              color: secsDisplay <= 8 && !closed ? '#ff9aa2' : '#FFE98A',
+              fontSize: tutorialMode ? '1.35rem' : '1.4rem',
+              color: !tutorialMode && secsDisplay <= 8 && !closed ? '#ff9aa2' : '#FFE98A',
             }}
           >
-            {closed ? '✓' : secsDisplay}
+            {closed ? '✓' : tutorialMode ? '📖' : secsDisplay}
           </span>
         </div>
       </div>
 
       {/* High-visibility full-width mini-game countdown bar */}
-      {!closed && (
+      {!closed && !tutorialMode && (
         <div
           className={`cb-countdown-bar ${secsDisplay <= 8 ? 'cb-countdown-urgent' : ''}`}
           role="timer"
@@ -357,7 +363,9 @@ export function MinigameHost({
         {def.title}
       </div>
 
-      {myAnswer || closed ? (
+      {tutorialMode ? (
+        <MinigameDemo type={def.type} title={def.title} tutorialMode deadline={tutorialDeadline} />
+      ) : myAnswer || closed ? (
         <div
           className="center col"
           style={{
@@ -367,18 +375,25 @@ export function MinigameHost({
             background: solved
               ? 'linear-gradient(180deg, #42c97d, #1e5631)'
               : 'linear-gradient(180deg, #ff5a69, #931624)',
-            gap: 4,
+            gap: 5,
           }}
         >
           <div style={{ fontSize: '2rem' }}>{solved ? '🏆' : '⏰'}</div>
           <strong>
             {solved
-              ? `${t('RISOLTO in', 'SOLVED in')} ${((myAnswer?.elapsed_ms ?? 0) / 1000).toFixed(2)} s!`
+              ? `${t('RISOLTO in', 'SOLVED in')} ${((myAnswer?.elapsed_ms ?? 0) / 1000).toFixed(2)} s${myAnswer?.speed_rank ? ` · ${lang === 'en' ? `#${myAnswer.speed_rank} fastest` : `${myAnswer.speed_rank}° tra i corretti`}` : ''}!`
               : t('Tempo scaduto o non risolto!', "Time's up or unsolved!")}
           </strong>
-          {solved && myAnswer?.minidoni !== null && (
-            <span className="pill" style={{ background: '#0A1428', color: '#FFE98A' }}>
-              +{Number(myAnswer?.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} GIFT REVERSE
+          {closed && solved && (
+            <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 5, fontSize: '0.8rem' }}>
+              <span className="pill" style={{ background: '#0A1428', color: '#FFE98A' }}>+{myAnswer?.premio_awarded ?? 0} 🎁 {t('PREMIO', 'PRIZE')}</span>
+              <span className="pill" style={{ background: '#0A1428', color: '#7BDFF2' }}>+{myAnswer?.mana_awarded ?? 0} ⚡ MANA</span>
+              <span className="pill" style={{ background: '#0A1428', color: '#42c97d' }}>+{grStepPct}% 🔄 GR</span>
+            </div>
+          )}
+          {closed && !solved && (
+            <span style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+              {t('0 🎁 · 0 ⚡ · segmento GR incompleto azzerato', '0 🎁 · 0 ⚡ · incomplete GR segment reset')}
             </span>
           )}
           {closed ? (

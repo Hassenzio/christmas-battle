@@ -13,6 +13,7 @@ import { QuizCard } from '../components/QuizCard';
 import { RevealCeremony } from '../components/RevealCeremony';
 import { RulesGuide } from '../components/RulesGuide';
 import { TopHUD } from '../components/TopHUD';
+import { TopicPoolSelector } from '../components/TopicPoolSelector';
 import { ALL_MINIGAMES, localizeMinigame } from '../data/minigames';
 import { api, sessionStore } from '../lib/api';
 import { avatarUrl } from '../lib/constants';
@@ -97,6 +98,14 @@ export function PlayerRoute({
       } else if (game.phase === 'opening_ceremony') {
         setBoardSheetOpen(false);
         setTab('board');
+      } else if (game.phase === 'round_topic_pool') {
+        sfx.questionOpen();
+        setBoardSheetOpen(false);
+        setTab('board');
+      } else if (game.phase === 'minigame_tutorial') {
+        sfx.questionOpen();
+        setBoardSheetOpen(false);
+        setTab('board');
       } else if (game.phase === 'question_prep') {
         sfx.questionOpen();
         setBoardSheetOpen(false);
@@ -157,28 +166,6 @@ export function PlayerRoute({
     }, delay);
   }, [demoSnapshot]);
 
-  // FIX M1: durante round_results nasconde in TopHUD/Board i guadagni delle posizioni NON ancora svelate da SVELA!
-  // Posizionato prima del return condizionale per rispettare le Rules of Hooks (React #310).
-  const maskedMe = useMemo(() => {
-    if (!snapshot || !snapshot.me) return null;
-    const { game: g, players: ps, round_stats: rs, me: curMe } = snapshot;
-    if (g.phase !== 'round_results' || g.reveal_step >= ps.length) return curMe;
-    const revealedIds = g.revealed_player_ids ?? [];
-    if (revealedIds.length > 0 && revealedIds.includes(curMe.id)) return curMe;
-    const myStat = rs.find((s) => s.player_id === curMe.id);
-    if (!myStat || myStat.rank === null) return curMe;
-    if (revealedIds.length === 0) {
-      const revealedThreshold = ps.length - g.reveal_step + 1;
-      if (g.reveal_order !== 'top_down' && myStat.rank >= revealedThreshold) return curMe;
-      if (g.reveal_order === 'top_down' && myStat.rank <= g.reveal_step) return curMe;
-    }
-    return {
-      ...curMe,
-      premio: Math.max(0, curMe.premio - myStat.premio_gain),
-      mana: Math.max(0, curMe.mana - myStat.mana_gain),
-    };
-  }, [snapshot]);
-
   if (loading || !snapshot || !snapshot.me) {
     return (
       <main className="cb-content" style={{ justifyContent: 'center', alignItems: 'center' }}>
@@ -217,8 +204,16 @@ export function PlayerRoute({
         ? currentShotEvent
         : null;
 
-  // FIX B4: boost attivo solo nella manche corretta
-  const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
+  // FIX B4: boost attivo solo nella manche corretta (supporta più Marco cumulati via boost_player_ids)
+  const activeBoostIds =
+    game.boost_round_key === `${game.stage}-${game.round}`
+      ? (game.boost_player_ids && game.boost_player_ids.length > 0
+          ? game.boost_player_ids
+          : game.boost_player_id
+            ? [game.boost_player_id]
+            : [])
+      : [];
+  const activeBoostId = activeBoostIds[0] ?? null;
 
   const handleOpenBoard = () => {
     unlockAudio();
@@ -351,12 +346,43 @@ export function PlayerRoute({
     }
   };
 
-  const handleConfirmGrTargets = async (targets: string[]) => {
+  const handleTogglePoolTopic = async (theme: string) => {
     if (demoSnapshot || !session || inFlightRef.current) return;
     inFlightRef.current = true;
     setBusy(true);
     try {
-      await api.confirmGiftReverseTargets(session.token, targets);
+      await api.toggleRoundPoolTopic(session.token, theme);
+      await refresh();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : t('Errore selezione argomento', 'Topic toggle error'));
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmTopicPool = async (topics: string[]) => {
+    if (demoSnapshot || !session || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setBusy(true);
+    try {
+      await api.confirmRoundTopicPool(session.token, topics);
+      sfx.roundStart();
+      await refresh();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : t('Errore conferma mazzo', 'Pool confirm error'));
+    } finally {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmGrTargets = async (targets: string[], resource: 'premio' | 'mana') => {
+    if (demoSnapshot || !session || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setBusy(true);
+    try {
+      await api.confirmGiftReverseTargets(session.token, targets, resource);
       sfx.giftReverse();
       await refresh();
     } catch (e) {
@@ -370,18 +396,20 @@ export function PlayerRoute({
   const giftReverseT1 = game.gift_reverse_threshold ?? 4;
   const giftReverseT2 = Math.max(giftReverseT1 + 1, game.gift_reverse_t2 ?? Math.max(giftReverseT1 + 1, 8));
   const giftReverseT3 = Math.max(giftReverseT2 + 1, game.gift_reverse_t3 ?? Math.max(giftReverseT2 + 1, 12));
+  const grStepPct = Math.max(10, Math.min(100, game.gr_step_pct ?? 25));
   const myGrVal = me.gift_reverse ?? 0;
-  const myGrTier = myGrVal >= giftReverseT3 ? 3 : myGrVal >= giftReverseT2 ? 2 : myGrVal >= giftReverseT1 ? 1 : 0;
-  const isRound2Plus = game.completed_rounds >= 1 || game.stage > 1 || game.round >= 2;
+  const myGrTier = Math.min(3, Math.floor(myGrVal / 100));
   const canLaunchGiftReverse =
-    isRound2Plus &&
     myGrTier >= 1 &&
     !game.paused &&
-    !['lobby', 'opening_countdown', 'opening_live', 'opening_ceremony', 'finished', 'gift_reverse'].includes(game.phase);
+    !['lobby', 'opening_countdown', 'opening_live', 'opening_ceremony', 'round_topic_pool', 'minigame_tutorial', 'power_playing', 'finished', 'gift_reverse'].includes(game.phase);
   const grTargets = game.gift_reverse_targets ?? [];
   const grPickingTargets = game.phase === 'gift_reverse' && grTargets.length === 0;
   const grActiveTier = Math.max(1, Math.min(3, Math.floor(game.gift_reverse_tier ?? 1)));
-  const grRequiredCount = Math.min(grActiveTier, Math.max(1, players.length - 1));
+  const grRequiredCount = 1;
+  const availablePoolTopics = (game.round_topic_pool ?? []).filter(
+    (k) => !(game.round_used_topics ?? []).includes(k),
+  );
 
   // Bottom HUD contextual center button — giocatore può lanciare il potere liberamente a manche ferma!
   const manaThreshold = game.mana_threshold ?? 10;
@@ -390,7 +418,7 @@ export function PlayerRoute({
     game.stage < 6 &&
     !game.paused;
   const myPlayerObj = players.find((p) => p.id === me.id);
-  const curRoundKey = `${game.stage}-${game.round}-${game.completed_rounds}`;
+  const curRoundKey = `break-${game.completed_rounds}`;
   const usedPowerThisBreak = myPlayerObj?.power_used_round_key === curRoundKey;
   const canUseManaNow = isFreeManaPhase && !usedPowerThisBreak && me.mana >= manaThreshold;
   let centerLabel = t('LA PISTA', 'TRACK');
@@ -462,7 +490,7 @@ export function PlayerRoute({
     <>
       <TopHUD
         game={game}
-        me={maskedMe ?? me}
+        me={me}
         character={myChar}
         myRoundStat={myRoundStat}
         connState={connState}
@@ -514,8 +542,8 @@ export function PlayerRoute({
             }}
           >
             {t(
-              `🎁 LANCIA GIFT REVERSE! (Soglia ${myGrTier} · ${myGrTier} ${myGrTier === 1 ? 'regalo' : 'regali'})`,
-              `🎁 LAUNCH GIFT REVERSE! (Tier ${myGrTier} · ${myGrTier} ${myGrTier === 1 ? 'gift' : 'gifts'})`,
+              `🎁 LANCIA GIFT REVERSE! (Livello ${myGrTier} · fino a ${myGrTier >= 3 ? 15 : myGrTier === 2 ? 10 : 5}🎁 o ${myGrTier >= 3 ? 10 : myGrTier === 2 ? 7 : 4}⚡)`,
+              `🎁 LAUNCH GIFT REVERSE! (Level ${myGrTier} · up to ${myGrTier >= 3 ? 15 : myGrTier === 2 ? 10 : 5}🎁 or ${myGrTier >= 3 ? 10 : myGrTier === 2 ? 7 : 4}⚡)`,
             )}
           </button>
         )}
@@ -544,7 +572,25 @@ export function PlayerRoute({
           </div>
         )}
 
-        {/* Central Track Winner Topic / Mini-Game Picker (3 seconds) */}
+        {/* Round Start: 6-topic pool selector from 23 bilingual themes */}
+        {game.phase === 'round_topic_pool' && (
+          <TopicPoolSelector
+            pickerPlayerId={game.pool_picker_player_id ?? null}
+            myPlayerId={me.id}
+            selectedTopics={game.round_topic_pool ?? []}
+            deadline={game.pool_pick_deadline ?? null}
+            players={players}
+            characters={characters}
+            roundNumber={game.round}
+            stageNumber={game.stage}
+            isFirstRound={game.stage === 1 && game.round === 1 && game.completed_rounds === 0}
+            busy={busy}
+            onToggle={handleTogglePoolTopic}
+            onConfirm={handleConfirmTopicPool}
+          />
+        )}
+
+        {/* Central Track Winner Topic / Mini-Game Picker (7 seconds from remaining 6-topic pool) */}
         {game.phase === 'topic_pick' && (
           <div className="col cb-phase-enter" style={{ gap: 8 }}>
             <Board
@@ -561,6 +607,7 @@ export function PlayerRoute({
                 pickerPlayerId: game.topic_picker_player_id ?? null,
                 deadline: game.topic_pick_deadline ?? null,
                 isMePicker: game.topic_picker_player_id === me.id,
+                availableTopics: availablePoolTopics,
                 onPick: handleChooseTopic,
                 busy,
               }}
@@ -694,13 +741,16 @@ export function PlayerRoute({
           />
         )}
 
-        {(game.phase === 'question_live' || game.phase === 'question_closed') && live_question && live_question.kind === 'minigame' && (
+        {(game.phase === 'minigame_tutorial' || game.phase === 'question_live' || game.phase === 'question_closed') && live_question && live_question.kind === 'minigame' && (
           <MinigameHost
             key={game.qkey ?? 'mg'}
             minigameId={String(live_question.variants?.minigame_id ?? '')}
             level={(game.stage === 6 ? 'advanced' : me.chosen_level ?? 'basic') as QuizLevel}
             openedAt={game.q_opened_at}
             allowedMs={me.allowed_ms}
+            grStepPct={grStepPct}
+            tutorialMode={game.phase === 'minigame_tutorial'}
+            tutorialDeadline={game.minigame_tutorial_deadline ?? null}
             myAnswer={me.answer}
             closed={game.phase === 'question_closed'}
             paused={game.paused}
@@ -719,6 +769,7 @@ export function PlayerRoute({
             allowedMs={me.allowed_ms}
             baseDurationMs={(game.round_time_sec ?? 10) * 1000}
             boostActive={Boolean(activeBoostId)}
+            grStepPct={grStepPct}
             myAnswer={me.answer}
             closed={game.phase === 'question_closed'}
             isShotCaster={amShotCaster}
@@ -900,6 +951,8 @@ export function PlayerRoute({
           casterId={game.gift_reverse_caster_id}
           tier={grActiveTier}
           targetIds={grTargets}
+          resource={game.gift_reverse_resource ?? null}
+          stolen={game.gift_reverse_stolen ?? null}
           players={players}
           characters={characters}
         />

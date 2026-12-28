@@ -13,6 +13,7 @@ export interface TopicPickConfig {
   pickerPlayerId: string | null;
   deadline: string | null;
   isMePicker: boolean;
+  availableTopics?: string[];
   onPick?: (key: string) => void;
   busy?: boolean;
 }
@@ -22,7 +23,7 @@ export interface GiftReversePickConfig {
   tier: number;
   requiredCount: number;
   isMeCaster: boolean;
-  onConfirm?: (targets: string[]) => void;
+  onConfirm?: (targets: string[], resource: 'premio' | 'mana') => void;
   busy?: boolean;
 }
 
@@ -152,21 +153,17 @@ export function Board({
   const { lang, t } = useLang();
   const [pickRem, setPickRem] = useState(0);
   const [selectedGrTargets, setSelectedGrTargets] = useState<string[]>([]);
+  const [selectedGrResource, setSelectedGrResource] = useState<'premio' | 'mana'>('premio');
   useEffect(() => {
     setSelectedGrTargets([]);
+    setSelectedGrResource('premio');
   }, [giftReversePick?.casterId, giftReversePick?.tier]);
 
   const toggleGrTarget = (pid: string) => {
     if (!giftReversePick?.isMeCaster || giftReversePick.busy) return;
     haptics.light();
     sfx.tap();
-    setSelectedGrTargets((prev) => {
-      if (prev.includes(pid)) return prev.filter((id) => id !== pid);
-      if (prev.length >= giftReversePick.requiredCount) {
-        return [...prev.slice(1), pid];
-      }
-      return [...prev, pid];
-    });
+    setSelectedGrTargets((prev) => (prev.includes(pid) ? [] : [pid]));
   };
   useEffect(() => {
     if (!topicPick?.deadline) {
@@ -842,56 +839,64 @@ export function Board({
                       </button>
                     ))}
                   </div>
-                ) : (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(4, 1fr)',
-                      gap: 4,
-                    }}
-                  >
-                    {TOPIC_KEYS.map((key) => {
-                      const meta = locTheme(key, lang);
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          disabled={!topicPick.isMePicker || topicPick.busy}
-                          onClick={() => {
-                            haptics.medium();
-                            sfx.tap();
-                            topicPick.onPick?.(key);
-                          }}
-                          title={meta.label}
-                          style={{
-                            minBlockSize: 46,
-                            borderRadius: 9,
-                            border: '2px solid #0A1428',
-                            background: topicPick.isMePicker
-                              ? meta.color
-                              : 'rgba(30, 58, 104, 0.72)',
-                            color: '#fff',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '2px 2px',
-                            gap: 1,
-                            lineHeight: 1.05,
-                            cursor: topicPick.isMePicker ? 'pointer' : 'default',
-                            boxShadow: topicPick.isMePicker ? '0 2px 0 #0A1428' : undefined,
-                            overflow: 'clip',
-                          }}
-                        >
-                          <span style={{ fontSize: '1.05rem' }}>{meta.emoji}</span>
-                          <span style={{ fontSize: '0.52rem', fontWeight: 800, textAlign: 'center', textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
-                            {shortTopicLabel(meta.label)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                ) : (() => {
+                  const poolKeys =
+                    Array.isArray(topicPick.availableTopics) && topicPick.availableTopics.length > 0
+                      ? topicPick.availableTopics
+                      : TOPIC_KEYS;
+                  const useWideGrid = poolKeys.length <= 8;
+                  return (
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: useWideGrid ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))',
+                        gap: useWideGrid ? 6 : 4,
+                      }}
+                    >
+                      {poolKeys.map((key) => {
+                        const meta = locTheme(key, lang);
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            disabled={!topicPick.isMePicker || topicPick.busy}
+                            onClick={() => {
+                              haptics.medium();
+                              sfx.tap();
+                              topicPick.onPick?.(key);
+                            }}
+                            title={meta.label}
+                            style={{
+                              minInlineSize: 0,
+                              minBlockSize: useWideGrid ? 52 : 44,
+                              borderRadius: useWideGrid ? 11 : 9,
+                              border: '2px solid #0A1428',
+                              background: topicPick.isMePicker
+                                ? meta.color
+                                : 'rgba(30, 58, 104, 0.72)',
+                              color: '#fff',
+                              display: 'flex',
+                              flexDirection: useWideGrid ? 'row' : 'column',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: useWideGrid ? '5px 8px' : '2px 2px',
+                              gap: useWideGrid ? 6 : 1,
+                              lineHeight: 1.08,
+                              cursor: topicPick.isMePicker ? 'pointer' : 'default',
+                              boxShadow: topicPick.isMePicker ? '0 2px 0 #0A1428' : undefined,
+                              overflow: 'clip',
+                            }}
+                          >
+                            <span style={{ fontSize: useWideGrid ? '1.25rem' : '1.05rem', flexShrink: 0 }}>{meta.emoji}</span>
+                            <span style={{ fontSize: useWideGrid ? '0.72rem' : '0.52rem', fontWeight: 800, textAlign: 'center', textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
+                              {useWideGrid ? meta.label : shortTopicLabel(meta.label)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
 
                 <div className="center" style={{ fontSize: '0.62rem', color: '#BDD2EE', fontWeight: 700 }}>
                   {t('Se scade il tempo: scelta casuale!', 'If time expires: random pick!')}
@@ -901,13 +906,23 @@ export function Board({
           );
         })()}
 
-        {/* On-Track GIFT REVERSE Target Selection Overlay (synced with opponent pawns on the track!) */}
+        {/* On-Track GIFT REVERSE Target & Resource Selection Overlay (1 opponent + EXCLUSIVE PREMIO OR MANA) */}
         {giftReversePick && (() => {
           const casterPlayer = players.find((p) => p.id === giftReversePick.casterId);
           const casterChar = casterPlayer ? characters.find((c) => c.id === casterPlayer.character_id) : undefined;
           const opponents = players.filter((p) => p.id !== giftReversePick.casterId);
-          const need = giftReversePick.requiredCount;
-          const ready = selectedGrTargets.length === need;
+          const tier = Math.max(1, Math.min(3, giftReversePick.tier));
+          const maxPremio = tier >= 3 ? 15 : tier === 2 ? 10 : 5;
+          const maxMana = tier >= 3 ? 10 : tier === 2 ? 7 : 4;
+          const selectedTarget = opponents.find((p) => p.id === selectedGrTargets[0]) ?? null;
+          const previewSteal = selectedTarget
+            ? selectedGrResource === 'premio'
+              ? Math.min(maxPremio, selectedTarget.premio)
+              : Math.min(maxMana, selectedTarget.mana)
+            : selectedGrResource === 'premio'
+              ? maxPremio
+              : maxMana;
+          const ready = selectedGrTargets.length === 1;
           return (
             <div
               style={{
@@ -923,11 +938,11 @@ export function Board({
               <div
                 className="cb-phase-enter"
                 style={{
-                  inlineSize: '94%',
-                  maxBlockSize: '94%',
+                  inlineSize: '95%',
+                  maxBlockSize: '95%',
                   overflowY: 'auto',
                   pointerEvents: 'auto',
-                  background: 'linear-gradient(180deg, rgba(120, 18, 34, 0.96), rgba(12, 24, 52, 0.98))',
+                  background: 'linear-gradient(180deg, rgba(120, 18, 34, 0.97), rgba(12, 24, 52, 0.98))',
                   border: '3.5px solid #FFE98A',
                   borderRadius: 18,
                   padding: '10px 9px',
@@ -942,21 +957,85 @@ export function Board({
                 <div className="center col" style={{ gap: 2 }}>
                   <span className="pill" style={{ background: '#FFE98A', color: '#0A1428', fontSize: '0.7rem', alignSelf: 'center' }}>
                     {t(
-                      `🎁 GIFT REVERSE · ${giftReversePick.tier}ª SOGLIA`,
-                      `🎁 GIFT REVERSE · TIER ${giftReversePick.tier}`,
+                      `🎁 GIFT REVERSE · LIVELLO ${tier}`,
+                      `🎁 GIFT REVERSE · LEVEL ${tier}`,
                     )}
                   </span>
-                  <strong className="txt-outline" style={{ fontSize: '0.92rem', color: '#fff', lineHeight: 1.15 }}>
+                  <strong className="txt-outline" style={{ fontSize: '0.88rem', color: '#fff', lineHeight: 1.15 }}>
                     {giftReversePick.isMeCaster
-                      ? need === 1
-                        ? t('Scegli 1 giocatore con cui scambiare 1 regalo!', 'Pick 1 player to swap 1 gift with!')
-                        : t(`Scegli ${need} giocatori diversi (1 regalo a testa)!`, `Pick ${need} different players (1 gift each)!`)
+                      ? t('1) Scegli 1 sola risorsa · 2) Scegli 1 avversario!', '1) Pick ONE resource · 2) Pick 1 opponent!')
                       : t(
-                          `${casterChar?.short_name ?? 'Player'} sta scegliendo ${need} ${need === 1 ? 'giocatore' : 'giocatori'} sulla pista...`,
-                          `${casterChar?.short_name ?? 'Player'} is picking ${need} ${need === 1 ? 'player' : 'players'} on the track...`,
+                          `${casterChar?.short_name ?? 'Player'} sta scegliendo bersaglio e risorsa...`,
+                          `${casterChar?.short_name ?? 'Player'} is picking target & resource...`,
                         )}
                   </strong>
                 </div>
+
+                {/* Exclusive Resource Selector: PREMIO OR MANA (never both!) */}
+                {giftReversePick.isMeCaster && (
+                  <div className="grid-2" style={{ gap: 6 }}>
+                    <button
+                      type="button"
+                      disabled={giftReversePick.busy}
+                      aria-pressed={selectedGrResource === 'premio'}
+                      onClick={() => {
+                        haptics.light();
+                        sfx.tap();
+                        setSelectedGrResource('premio');
+                      }}
+                      style={{
+                        minBlockSize: 48,
+                        borderRadius: 12,
+                        border: `3px solid ${selectedGrResource === 'premio' ? '#FFE98A' : 'rgba(255,255,255,0.2)'}`,
+                        background: selectedGrResource === 'premio'
+                          ? 'linear-gradient(180deg, #D97706, #92400E)'
+                          : 'rgba(10, 20, 40, 0.85)',
+                        color: '#fff',
+                        fontWeight: 800,
+                        fontSize: '0.78rem',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '4px 6px',
+                      }}
+                    >
+                      <span>{selectedGrResource === 'premio' ? '✓ ' : ''}🎁 {t('PREMIO', 'PRIZE')}</span>
+                      <span style={{ fontSize: '0.66rem', color: '#FFE98A' }}>{t(`fino a ${maxPremio}`, `up to ${maxPremio}`)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={giftReversePick.busy}
+                      aria-pressed={selectedGrResource === 'mana'}
+                      onClick={() => {
+                        haptics.light();
+                        sfx.tap();
+                        setSelectedGrResource('mana');
+                      }}
+                      style={{
+                        minBlockSize: 48,
+                        borderRadius: 12,
+                        border: `3px solid ${selectedGrResource === 'mana' ? '#7BDFF2' : 'rgba(255,255,255,0.2)'}`,
+                        background: selectedGrResource === 'mana'
+                          ? 'linear-gradient(180deg, #0284C7, #0C4A6E)'
+                          : 'rgba(10, 20, 40, 0.85)',
+                        color: '#fff',
+                        fontWeight: 800,
+                        fontSize: '0.78rem',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '4px 6px',
+                      }}
+                    >
+                      <span>{selectedGrResource === 'mana' ? '✓ ' : ''}⚡ MANA</span>
+                      <span style={{ fontSize: '0.66rem', color: '#7BDFF2' }}>{t(`fino a ${maxMana}`, `up to ${maxMana}`)}</span>
+                    </button>
+                  </div>
+                )}
 
                 <div
                   style={{
@@ -976,7 +1055,7 @@ export function Board({
                         onClick={() => toggleGrTarget(op.id)}
                         aria-pressed={sel}
                         style={{
-                          minBlockSize: 66,
+                          minBlockSize: 70,
                           borderRadius: 12,
                           border: `3px solid ${sel ? '#42c97d' : '#0A1428'}`,
                           background: sel
@@ -988,7 +1067,7 @@ export function Board({
                           alignItems: 'center',
                           justifyContent: 'center',
                           padding: '5px 4px',
-                          gap: 3,
+                          gap: 2,
                           cursor: giftReversePick.isMeCaster ? 'pointer' : 'default',
                           boxShadow: sel ? '0 0 12px rgba(66,201,125,0.75)' : undefined,
                         }}
@@ -997,15 +1076,18 @@ export function Board({
                           src={portraitUrl(op.character_id)}
                           alt={ch?.short_name ?? op.character_id}
                           style={{
-                            inlineSize: 34,
-                            blockSize: 34,
+                            inlineSize: 32,
+                            blockSize: 32,
                             borderRadius: '50%',
                             background: ch?.color,
                             border: '2px solid #FFE98A',
                           }}
                         />
                         <span style={{ fontSize: '0.68rem', fontWeight: 800 }}>
-                          {sel ? '🎁 ' : ''}{ch?.short_name}
+                          {sel ? '✓ ' : ''}{ch?.short_name}
+                        </span>
+                        <span style={{ fontSize: '0.6rem', color: selectedGrResource === 'mana' ? '#7BDFF2' : '#FFE98A', fontWeight: 700 }}>
+                          🎁{op.premio} · ⚡{op.mana}
                         </span>
                       </button>
                     );
@@ -1019,15 +1101,16 @@ export function Board({
                     onClick={() => {
                       haptics.win();
                       sfx.giftReverse();
-                      giftReversePick.onConfirm?.(selectedGrTargets);
+                      giftReversePick.onConfirm?.(selectedGrTargets, selectedGrResource);
                     }}
                     className={`toy-btn ${ready ? 'toy-btn-gold pulse-ready' : 'toy-btn-dark'}`}
-                    style={{ inlineSize: '100%', minBlockSize: 48, fontSize: '0.88rem' }}
+                    style={{ inlineSize: '100%', minBlockSize: 48, fontSize: '0.84rem' }}
                   >
-                    {t(
-                      `🎁 CONFERMA SCAMBIO (${selectedGrTargets.length}/${need})`,
-                      `🎁 CONFIRM SWAP (${selectedGrTargets.length}/${need})`,
-                    )}
+                    {ready
+                      ? selectedGrResource === 'premio'
+                        ? t(`🎁 RUBA ${previewSteal} PREMIO`, `🎁 STEAL ${previewSteal} PRIZE`)
+                        : t(`⚡ RUBA ${previewSteal} MANA`, `⚡ STEAL ${previewSteal} MANA`)
+                      : t('SCEGLI 1 AVVERSARIO', 'PICK 1 OPPONENT')}
                   </button>
                 )}
               </div>

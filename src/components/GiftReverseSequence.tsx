@@ -9,6 +9,8 @@ interface GiftReverseSequenceProps {
   casterId: string | null | undefined;
   tier?: number | null;
   targetIds?: string[];
+  resource?: 'premio' | 'mana' | null;
+  stolen?: number | null;
   players: Player[];
   characters: Character[];
   isMaster?: boolean;
@@ -29,6 +31,8 @@ export function GiftReverseSequence({
   casterId,
   tier = 1,
   targetIds = [],
+  resource = null,
+  stolen = null,
   players,
   characters,
   isMaster = false,
@@ -211,8 +215,10 @@ export function GiftReverseSequence({
       >
         {targetIds.length > 0 && (
           <div className="col" style={{ gap: 4, inlineSize: '100%' }}>
-            <span className="pill" style={{ background: '#2A9D5C', color: '#fff', alignSelf: 'center', fontSize: '0.68rem' }}>
-              {t(`SCAMBIO SOGLIA ${tier ?? targetIds.length} (1 regalo a testa)`, `TIER ${tier ?? targetIds.length} SWAP (1 gift each)`)}
+            <span className="pill" style={{ background: resource === 'mana' ? '#0284C7' : '#2A9D5C', color: '#fff', alignSelf: 'center', fontSize: '0.7rem' }}>
+              {resource === 'mana'
+                ? t(`LIVELLO ${tier ?? 1} · -${stolen ?? 0} ⚡ MANA RUBATI`, `LEVEL ${tier ?? 1} · -${stolen ?? 0} ⚡ MANA STOLEN`)
+                : t(`LIVELLO ${tier ?? 1} · -${stolen ?? 0} 🎁 PREMIO RUBATI`, `LEVEL ${tier ?? 1} · -${stolen ?? 0} 🎁 PRIZE STOLEN`)}
             </span>
             <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
               {targetIds.map((tid) => {
@@ -226,7 +232,7 @@ export function GiftReverseSequence({
                     style={{
                       gap: 5,
                       background: 'rgba(42,157,92,0.22)',
-                      border: '2px solid #42c97d',
+                      border: `2px solid ${resource === 'mana' ? '#7BDFF2' : '#42c97d'}`,
                       borderRadius: 99,
                       padding: '3px 10px 3px 4px',
                       fontSize: '0.78rem',
@@ -238,15 +244,20 @@ export function GiftReverseSequence({
                       alt={tch.short_name}
                       style={{ inlineSize: 26, blockSize: 26, borderRadius: '50%', background: tch.color }}
                     />
-                    <span>⇄ {tch.short_name}</span>
+                    <span>
+                      {casterChar?.short_name ?? t('Lanciante', 'Caster')} ← {stolen ?? 0}{resource === 'mana' ? '⚡' : '🎁'} ← {tch.short_name}
+                    </span>
                   </div>
                 );
               })}
             </div>
           </div>
         )}
-        <strong style={{ color: '#ff9aa2', fontSize: '0.84rem' }}>
-          🔄 {t('Tutti i punti GIFT REVERSE azzerati!', 'All GIFT REVERSE points reset to 0!')}
+        <strong style={{ color: '#FFE98A', fontSize: '0.8rem' }}>
+          🔄 {t(
+            `Solo la barra GIFT REVERSE di ${casterChar?.short_name ?? 'chi ha lanciato'} torna a 0%.`,
+            `Only ${casterChar?.short_name ?? 'the caster'}'s GIFT REVERSE bar resets to 0%.`,
+          )}
         </strong>
         <span className="muted" style={{ fontSize: '0.76rem' }}>
           {isMaster

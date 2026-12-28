@@ -31,6 +31,13 @@ const THEMES = [
   'musical',
   'citta_usa',
   'storia_arte',
+  'harry_potter',
+  'barbie',
+  'logica',
+  'matematica',
+  'grammatica',
+  'fantozzi',
+  'cartoni_tristi',
 ];
 
 const THEME_LABELS = {
@@ -50,6 +57,13 @@ const THEME_LABELS = {
   musical: 'Musical',
   citta_usa: 'Città USA',
   storia_arte: "Storia dell'arte",
+  harry_potter: 'Harry Potter',
+  barbie: 'Barbie',
+  logica: 'Logica',
+  matematica: 'Matematica',
+  grammatica: 'Grammatica',
+  fantozzi: 'Fantozzi',
+  cartoni_tristi: 'Cartoni Tristi',
 };
 
 const VALID_LEVELS = new Set(['basic', 'medium', 'advanced', 'extreme']);

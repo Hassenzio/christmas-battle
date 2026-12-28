@@ -45,6 +45,7 @@ export function MangaSequence({
   const flashRef = useRef<HTMLDivElement | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
   const [burstOn, setBurstOn] = useState(false);
+  const [phaseStep, setPhaseStep] = useState<1 | 2 | 3>(1);
 
   const { lang, t } = useLang();
   const caster = players.find((p) => p.id === event.caster_id);
@@ -65,6 +66,7 @@ export function MangaSequence({
   useEffect(() => {
     setImgFailed(!hasSplashAsset);
     setBurstOn(false);
+    setPhaseStep(1);
     doneRef.current = false;
   }, [event.id, effId, hasSplashAsset]);
 
@@ -86,16 +88,20 @@ export function MangaSequence({
     };
 
     // Hard wall-clock failsafe so backgrounded/throttled mobile tabs never hang power_playing
-    const failsafeId = window.setTimeout(finishOnce, reduce ? 3400 : 10200);
+    const failsafeId = window.setTimeout(finishOnce, reduce ? 3800 : 11200);
+    const step2Id = window.setTimeout(() => setPhaseStep(2), reduce ? 900 : 2800);
+    const step3Id = window.setTimeout(() => setPhaseStep(3), reduce ? 1800 : 5800);
 
     sfx.powerCharge();
     haptics.medium();
 
     if (reduce) {
       setBurstOn(true);
-      const t = window.setTimeout(finishOnce, 3000);
+      const t = window.setTimeout(finishOnce, 3400);
       return () => {
         window.clearTimeout(t);
+        window.clearTimeout(step2Id);
+        window.clearTimeout(step3Id);
         window.clearTimeout(failsafeId);
       };
     }
@@ -334,10 +340,12 @@ export function MangaSequence({
       }
     }
 
-    // Hold final card briefly so deltas are readable before closing (~8.4s total)
-    tl.to({}, { duration: 2.35 });
+    // Hold final card briefly so STEP 3/3 BEFORE -> AFTER table is clearly readable (~9.6s total)
+    tl.to({}, { duration: 3.45 });
 
     return () => {
+      window.clearTimeout(step2Id);
+      window.clearTimeout(step3Id);
       window.clearTimeout(failsafeId);
       tl.kill();
     };
@@ -349,6 +357,14 @@ export function MangaSequence({
     const ch = p ? characters.find((c) => c.id === p.character_id) : undefined;
     return { pid, ch, d };
   });
+  const impacts = Array.isArray(event.result?.impacts) ? event.result!.impacts! : [];
+  const targetPlayers = (event.targets ?? [])
+    .map((tid) => {
+      const p = players.find((x) => x.id === tid);
+      const ch = p ? characters.find((c) => c.id === p.character_id) : undefined;
+      return ch ? { tid, ch } : null;
+    })
+    .filter((x): x is { tid: string; ch: Character } => x !== null);
 
   const m = spec.motif;
 
@@ -843,8 +859,43 @@ export function MangaSequence({
         }}
       />
 
-      {/* Top banner with power name + unique battle cry pill */}
+      {/* Top banner with 3-step indicator + power name + unique battle cry pill */}
       <div className="col" style={{ position: 'relative', zIndex: 5, inlineSize: '100%', gap: 6 }}>
+        <div
+          className="row"
+          style={{
+            justifyContent: 'center',
+            gap: 5,
+            background: 'rgba(10, 14, 28, 0.9)',
+            border: '2px solid rgba(255,233,138,0.65)',
+            borderRadius: 99,
+            padding: '4px 8px',
+            alignSelf: 'center',
+            maxInlineSize: '82%',
+            flexWrap: 'wrap',
+          }}
+        >
+          {([
+            [1, t('1/3 CHI ATTACCA', '1/3 ATTACKER')],
+            [2, t('2/3 EFFETTO', '2/3 EFFECT')],
+            [3, t('3/3 PRIMA → DOPO', '3/3 BEFORE → AFTER')],
+          ] as const).map(([n, lbl]) => (
+            <span
+              key={n}
+              style={{
+                fontSize: '0.62rem',
+                fontWeight: 900,
+                padding: '2px 7px',
+                borderRadius: 99,
+                background: phaseStep === n ? '#FFE98A' : 'transparent',
+                color: phaseStep === n ? '#0A1428' : '#BDD2EE',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {lbl}
+            </span>
+          ))}
+        </div>
         <div ref={bannerRef} className="manga-banner" style={{ opacity: 0 }}>
           <div className="manga-banner-text">
             <div style={{ fontSize: '0.78rem', fontWeight: 800, color: spec.accentB, letterSpacing: '0.09em' }}>
@@ -862,8 +913,40 @@ export function MangaSequence({
             >
               {effChar?.power_name}
             </div>
+            {phaseStep === 1 && effChar?.power_desc && (
+              <div style={{ fontSize: '0.72rem', color: '#E6F0FF', marginTop: 3, lineHeight: 1.2 }}>
+                {effChar.power_desc}
+              </div>
+            )}
           </div>
         </div>
+
+        {/* STEP 2/3 Visual Caster -> Target action badge */}
+        {phaseStep >= 2 && targetPlayers.length > 0 && (
+          <div
+            className="row"
+            style={{
+              alignSelf: 'center',
+              gap: 6,
+              background: 'rgba(10, 14, 28, 0.92)',
+              border: `2.5px solid ${spec.accentB}`,
+              borderRadius: 99,
+              padding: '4px 10px',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+            }}
+          >
+            <img src={portraitUrl(event.power_id)} alt="" style={{ inlineSize: 24, blockSize: 24, borderRadius: '50%' }} />
+            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#FFE98A' }}>{casterChar?.short_name}</span>
+            <span style={{ fontSize: '0.9rem', color: spec.accentB }}>➜</span>
+            {targetPlayers.map(({ tid, ch }) => (
+              <span key={tid} className="row" style={{ gap: 3, fontSize: '0.72rem', fontWeight: 800 }}>
+                <img src={portraitUrl(ch.id)} alt="" style={{ inlineSize: 22, blockSize: 22, borderRadius: '50%' }} />
+                <span>{ch.short_name}</span>
+              </span>
+            ))}
+          </div>
+        )}
 
         <div
           ref={cryRef}
@@ -922,7 +1005,63 @@ export function MangaSequence({
           </div>
         )}
 
-        {deltaEntries.length > 0 && (
+        {impacts.length > 0 ? (
+          <div
+            className="col"
+            style={{
+              gap: 5,
+              background: 'rgba(6, 12, 26, 0.94)',
+              border: '2.5px solid #FFE98A',
+              borderRadius: 14,
+              padding: '8px 10px',
+            }}
+          >
+            <div className="center" style={{ fontSize: '0.68rem', fontWeight: 900, color: '#FFE98A', letterSpacing: '0.06em' }}>
+              {t('CONSEGUENZE (PRIMA → DOPO)', 'CONSEQUENCES (BEFORE → AFTER)')}
+            </div>
+            {impacts.map((imp) => {
+              const ch = characters.find((c) => c.id === imp.character_id);
+              const premChanged = imp.premio_before !== imp.premio_after;
+              const manaChanged = imp.mana_before !== imp.mana_after;
+              return (
+                <div
+                  key={`${imp.player_id}-${imp.role}`}
+                  className="row-between manga-delta-pill"
+                  style={{
+                    gap: 6,
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    background: 'rgba(255,255,255,0.06)',
+                    borderRadius: 10,
+                    padding: '4px 8px',
+                  }}
+                >
+                  <div className="row" style={{ gap: 5, minInlineSize: 0 }}>
+                    <img src={portraitUrl(imp.character_id)} alt="" style={{ inlineSize: 22, blockSize: 22, borderRadius: '50%' }} />
+                    <span>{ch?.short_name ?? imp.character_id}</span>
+                  </div>
+                  <div className="row" style={{ gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    {premChanged && (
+                      <span style={{ color: imp.premio_after > imp.premio_before ? '#42c97d' : '#ff6b6b' }}>
+                        🎁 {imp.premio_before}→{imp.premio_after}
+                      </span>
+                    )}
+                    {manaChanged && (
+                      <span style={{ color: imp.mana_after > imp.mana_before ? '#7BDFF2' : '#ff9aa2' }}>
+                        ⚡ {imp.mana_before}→{imp.mana_after}
+                      </span>
+                    )}
+                    {!premChanged && !manaChanged && (
+                      <span style={{ color: '#FFE98A', fontSize: '0.7rem' }}>
+                        {imp.role === 'caster' ? t('Lanciante', 'Caster') : t('Nessuna variazione', 'No change')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : deltaEntries.length > 0 && (
           <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
             {deltaEntries.map(({ pid, ch, d }) => (
               <div

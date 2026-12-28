@@ -4,7 +4,12 @@
     "theme": "cartoni_80_90",
     "level": "extreme",
     "text": "Come si chiamava il primissimo episodio de 'I Cavalieri dello Zodiaco' trasmesso su Odeon TV?",
-    "options": ["Pegasus l'invincibile", "L'armatura d'oro", "Scontro al Grande Tempio", "Il risveglio del Cosmo"],
+    "options": [
+      "Pegasus l'invincibile",
+      "L'armatura d'oro",
+      "Scontro al Grande Tempio",
+      "Il risveglio del Cosmo"
+    ],
     "correct": 0,
     "note": "Trasmesso il 26 marzo 1990 alle 13:30 (blocco iniziale di 52 episodi)."
   },
@@ -13,7 +18,12 @@
     "theme": "sigle_tv",
     "level": "extreme",
     "text": "Quale numero di catalogo aveva il 45 giri Five Record di 'Bambino Pinocchio'?",
-    "options": ["FM 13001", "FM 13008", "FM 13015", "FM 13022"],
+    "options": [
+      "FM 13001",
+      "FM 13008",
+      "FM 13015",
+      "FM 13022"
+    ],
     "correct": 1,
     "note": "Il debutto discografico di Cristina D'Avena uscì come Five Record FM 13008."
   },
@@ -22,7 +32,12 @@
     "theme": "cantanti_usa",
     "level": "extreme",
     "text": "Quale produttore curò 'I Will Always Love You' di Whitney Houston nel 1992?",
-    "options": ["Walter Afanasieff", "Babyface", "David Foster", "Clive Davis"],
+    "options": [
+      "Walter Afanasieff",
+      "Babyface",
+      "David Foster",
+      "Clive Davis"
+    ],
     "correct": 2,
     "note": "Foster realizzò la celebre versione power ballad per 'The Bodyguard'."
   },
@@ -31,7 +46,12 @@
     "theme": "cuccarini_parisi_carra",
     "level": "extreme",
     "text": "In quale data esatta debuttò il 'Tuca Tuca' con Enzo Paolo Turchi a Canzonissima?",
-    "options": ["27 novembre 1971", "10 ottobre 1971", "5 dicembre 1971", "13 novembre 1971"],
+    "options": [
+      "27 novembre 1971",
+      "10 ottobre 1971",
+      "5 dicembre 1971",
+      "13 novembre 1971"
+    ],
     "correct": 3,
     "note": "Sospeso per censura, fu sdoganato due settimane dopo (27 nov) con Alberto Sordi."
   },
@@ -40,7 +60,12 @@
     "theme": "friends",
     "level": "extreme",
     "text": "Quali numeri avevano gli appartamenti di Monica/Rachel e Joey/Chandler nei primi episodi?",
-    "options": ["20 e 19", "14 e 13", "9 e 8", "5 e 4"],
+    "options": [
+      "20 e 19",
+      "14 e 13",
+      "9 e 8",
+      "5 e 4"
+    ],
     "correct": 3,
     "note": "Dall'episodio 10 della stagione 1 vennero cambiati in 20 e 19."
   },
@@ -49,7 +74,12 @@
     "theme": "glee",
     "level": "extreme",
     "text": "A quale posizione debuttò 'Don't Stop Believin'' del cast di Glee sulla Billboard Hot 100?",
-    "options": ["Posizione #1", "Posizione #2", "Posizione #4", "Posizione #7"],
+    "options": [
+      "Posizione #1",
+      "Posizione #2",
+      "Posizione #4",
+      "Posizione #7"
+    ],
     "correct": 2,
     "note": "Classifica pubblicata il 6 giugno 2009 dopo il pilot di maggio."
   },
@@ -58,7 +88,12 @@
     "theme": "modern_family",
     "level": "extreme",
     "text": "In quale data andò in onda negli USA la seconda parte del matrimonio di Mitch e Cam?",
-    "options": ["14 maggio 2014", "21 maggio 2014", "8 aprile 2014", "23 settembre 2014"],
+    "options": [
+      "14 maggio 2014",
+      "21 maggio 2014",
+      "8 aprile 2014",
+      "23 settembre 2014"
+    ],
     "correct": 1,
     "note": "'The Wedding, Part 2' (s5e24) chiuse la quinta stagione su ABC."
   },
@@ -67,7 +102,12 @@
     "theme": "star_trek",
     "level": "extreme",
     "text": "Come si chiamava la nave criogenica del XX secolo di Khan in 'Space Seed'?",
-    "options": ["SS Botany Bay", "USS Defiant", "SS Valiant", "HMS Endeavour"],
+    "options": [
+      "SS Botany Bay",
+      "USS Defiant",
+      "SS Valiant",
+      "HMS Endeavour"
+    ],
     "correct": 0,
     "note": "Introdotta in TOS s1e22 (16 feb 1967), con Ricardo Montalbán."
   },
@@ -76,7 +116,12 @@
     "theme": "big_bang_theory",
     "level": "extreme",
     "text": "In quale data esatta debuttò sulla CBS l'episodio pilota di 'The Big Bang Theory'?",
-    "options": ["16 settembre 2007", "24 settembre 2007", "8 ottobre 2007", "1º novembre 2007"],
+    "options": [
+      "16 settembre 2007",
+      "24 settembre 2007",
+      "8 ottobre 2007",
+      "1º novembre 2007"
+    ],
     "correct": 1,
     "note": "Rimase in onda per dodici stagioni sino al 16 maggio 2019."
   },
@@ -85,7 +130,12 @@
     "theme": "classici_napoletani",
     "level": "extreme",
     "text": "Fino a quale anno la sentenza di Torino 2002 prorogò il copyright di ''O sole mio'?",
-    "options": ["2028", "2035", "2050", "2042"],
+    "options": [
+      "2028",
+      "2035",
+      "2050",
+      "2042"
+    ],
     "correct": 3,
     "note": "70 anni dalla morte di Alfredo Mazzucchi (scomparso nel 1972)."
   },
@@ -94,7 +144,12 @@
     "theme": "cartoni_80_90",
     "level": "extreme",
     "text": "Quale cognome aveva la famiglia adottiva di Georgie nell'originale prima del ritocco?",
-    "options": ["Batman", "Button", "Butcher", "Benson"],
+    "options": [
+      "Batman",
+      "Button",
+      "Butcher",
+      "Benson"
+    ],
     "correct": 0,
     "note": "Nel manga/anime originale era 'Batman', poi variato in 'Buttman' o 'Butman'."
   },
@@ -103,7 +158,12 @@
     "theme": "sigle_tv",
     "level": "extreme",
     "text": "Quali due cantautori italiani parteciparono ai cori della storica sigla 'Ufo Robot'?",
-    "options": ["Vecchioni e Guccini", "Battisti e Dalla", "Concato e Ferradini", "De Gregori e Venditti"],
+    "options": [
+      "Vecchioni e Guccini",
+      "Battisti e Dalla",
+      "Concato e Ferradini",
+      "De Gregori e Venditti"
+    ],
     "correct": 2,
     "note": "Fabio Concato e Marco Ferradini affiancarono la voce di Alberto Tadini."
   },
@@ -112,7 +172,12 @@
     "theme": "cantanti_usa",
     "level": "extreme",
     "text": "In quale data esatta uscì la prima stampa del singolo '...Baby One More Time'?",
-    "options": ["12 gennaio 1999", "2 novembre 1998", "29 settembre 1998", "15 agosto 1998"],
+    "options": [
+      "12 gennaio 1999",
+      "2 novembre 1998",
+      "29 settembre 1998",
+      "15 agosto 1998"
+    ],
     "correct": 2,
     "note": "Pubblicato da Jive Records, anticipò l'album omonimo del 1999."
   },
@@ -121,7 +186,12 @@
     "theme": "cuccarini_parisi_carra",
     "level": "extreme",
     "text": "Come si chiamava ufficialmente il gioco telefonico dei fagioli di 'Pronto, Raffaella?'?",
-    "options": ["Quanti sono?", "Indovina il vaso", "Fagioli d'oro", "Pronto, chi conta?"],
+    "options": [
+      "Quanti sono?",
+      "Indovina il vaso",
+      "Fagioli d'oro",
+      "Pronto, chi conta?"
+    ],
     "correct": 0,
     "note": "Celebre anche per aver reso popolare la parola 'aiutino' in TV."
   },
@@ -130,7 +200,12 @@
     "theme": "friends",
     "level": "extreme",
     "text": "Che nome esatto compare sulle etichette di TV Guide spedite a Chandler nel quiz s4e12?",
-    "options": ["Mr. Bing Bong", "Sir Chandler Bing", "Mrs. Joey Bing", "Miss Chanandler Bong"],
+    "options": [
+      "Mr. Bing Bong",
+      "Sir Chandler Bing",
+      "Mrs. Joey Bing",
+      "Miss Chanandler Bong"
+    ],
     "correct": 3,
     "note": "Chandler precisa orgoglioso: 'Actually, it's Miss Chanandler Bong'."
   },
@@ -139,7 +214,12 @@
     "theme": "glee",
     "level": "extreme",
     "text": "In quale data esatta del 2011 Gwyneth Paltrow vinse l'Emmy per il ruolo di Holly Holliday?",
-    "options": ["18 settembre 2011", "10 settembre 2011", "25 settembre 2011", "2 settembre 2011"],
+    "options": [
+      "18 settembre 2011",
+      "10 settembre 2011",
+      "25 settembre 2011",
+      "2 settembre 2011"
+    ],
     "correct": 1,
     "note": "Ai Creative Arts Emmy Awards, mentre si trovava a Londra."
   },
@@ -148,7 +228,12 @@
     "theme": "modern_family",
     "level": "extreme",
     "text": "In quale episodio esatto della stagione 2 esordisce Lin-Manuel Miranda come Guillermo?",
-    "options": ["Stagione 2, ep. 22", "Stagione 2, ep. 14", "Stagione 2, ep. 18", "Stagione 2, ep. 10"],
+    "options": [
+      "Stagione 2, ep. 22",
+      "Stagione 2, ep. 14",
+      "Stagione 2, ep. 18",
+      "Stagione 2, ep. 10"
+    ],
     "correct": 0,
     "note": "Episodio 'Good Cop Bad Dog', lo stesso in cui arriva la cagnolina Stella."
   },
@@ -157,7 +242,12 @@
     "theme": "star_trek",
     "level": "extreme",
     "text": "Su quale pianeta Kirk esilia Khan e i suoi seguaci alla fine di 'Space Seed'?",
-    "options": ["Ceti Alpha IV", "Vulcano", "Ceti Alpha V", "Bajor"],
+    "options": [
+      "Ceti Alpha IV",
+      "Vulcano",
+      "Ceti Alpha V",
+      "Bajor"
+    ],
     "correct": 2,
     "note": "Da qui prende le mosse il film 'Star Trek II: L'ira di Khan' (1982)."
   },
@@ -166,7 +256,12 @@
     "theme": "big_bang_theory",
     "level": "extreme",
     "text": "Quale numero esatto di episodio di 'The Big Bang Theory' segnò la fine della serie?",
-    "options": ["Episodio 278", "Episodio 279", "Episodio 280", "Episodio 276"],
+    "options": [
+      "Episodio 278",
+      "Episodio 279",
+      "Episodio 280",
+      "Episodio 276"
+    ],
     "correct": 1,
     "note": "'The Stockholm Syndrome' chiuse le 12 stagioni il 16 maggio 2019."
   },
@@ -175,7 +270,12 @@
     "theme": "classici_napoletani",
     "level": "extreme",
     "text": "A quale anno risalgono le prime bozze documentate di 'Torna a Surriento' (Bideri)?",
-    "options": ["1898", "1902", "1890", "1894"],
+    "options": [
+      "1898",
+      "1902",
+      "1890",
+      "1894"
+    ],
     "correct": 3,
     "note": "Riadattata poi dai fratelli De Curtis nel 1902 per la visita di Zanardelli."
   },
@@ -184,7 +284,12 @@
     "theme": "cartoni_80_90",
     "level": "extreme",
     "text": "Quale numero di maglia conquista inizialmente Mila alle medie prima di perderlo?",
-    "options": ["Numero 5", "Numero 9", "Numero 7", "Numero 3"],
+    "options": [
+      "Numero 5",
+      "Numero 9",
+      "Numero 7",
+      "Numero 3"
+    ],
     "correct": 3,
     "note": "L'allenatore Daimon le strappa la maglia numero 3 per un ritardo/alterco."
   },
@@ -193,7 +298,12 @@
     "theme": "sigle_tv",
     "level": "extreme",
     "text": "In quale data esatta debuttò su Canale 5 'Pinocchio' con la sigla di Cristina D'Avena?",
-    "options": ["3 dicembre 1981", "18 gennaio 1982", "10 settembre 1982", "4 aprile 1982"],
+    "options": [
+      "3 dicembre 1981",
+      "18 gennaio 1982",
+      "10 settembre 1982",
+      "4 aprile 1982"
+    ],
     "correct": 1,
     "note": "All'interno di 'Pomeriggio con Five' (sigla 'Bambino Pinocchio')."
   },
@@ -202,7 +312,12 @@
     "theme": "cantanti_usa",
     "level": "extreme",
     "text": "Per quale compagnia petrolifera lavorava Andy Hildebrand prima di inventare l'Auto-Tune?",
-    "options": ["Shell", "Chevron", "Exxon", "BP"],
+    "options": [
+      "Shell",
+      "Chevron",
+      "Exxon",
+      "BP"
+    ],
     "correct": 2,
     "note": "Applicò algoritmi sismici di ricerca petrolifera alla correzione vocale (1997)."
   },
@@ -211,7 +326,12 @@
     "theme": "star_trek",
     "level": "extreme",
     "text": "Quale numero di stagione ed episodio è 'Space Seed' nella Serie Classica?",
-    "options": ["Stagione 1, ep. 22", "Stagione 2, ep. 1", "Stagione 1, ep. 15", "Stagione 2, ep. 14"],
+    "options": [
+      "Stagione 1, ep. 22",
+      "Stagione 2, ep. 1",
+      "Stagione 1, ep. 15",
+      "Stagione 2, ep. 14"
+    ],
     "correct": 0,
     "note": "Andato in onda sulla NBC il 16 febbraio 1967."
   },
@@ -220,8 +340,160 @@
     "theme": "classici_napoletani",
     "level": "extreme",
     "text": "Quanti brani di Eduardo Di Capua furono attribuiti in coautoria a Mazzucchi nel 2002?",
-    "options": ["12 brani", "18 brani", "23 brani", "30 brani"],
+    "options": [
+      "12 brani",
+      "18 brani",
+      "23 brani",
+      "30 brani"
+    ],
     "correct": 2,
     "note": "Tra questi, oltre a ''O sole mio', anche 'Maria Marì' e 'I' te vurria vasà'."
+  },
+  {
+    "id": "ex-26",
+    "theme": "harry_potter",
+    "level": "extreme",
+    "text": "Come si chiamava il primo proprietario originale del Mantello dell'Invisibilità nei Doni?",
+    "options": [
+      "Antioch Peverell",
+      "Cadmus Peverell",
+      "Ignotus Peverell",
+      "Salazar Serpeverde"
+    ],
+    "correct": 2,
+    "note": "",
+    "text_en": "Which Peverell brother originally owned the Invisibility Cloak?",
+    "options_en": [
+      "Antioch Peverell",
+      "Cadmus Peverell",
+      "Ignotus Peverell",
+      "Salazar Slytherin"
+    ]
+  },
+  {
+    "id": "ex-27",
+    "theme": "barbie",
+    "level": "extreme",
+    "text": "Qual è il giorno e mese esatto del debutto di Barbie alla Fiera del Giocattolo di New York 1959?",
+    "options": [
+      "9 marzo",
+      "14 febbraio",
+      "1 giugno",
+      "22 ottobre"
+    ],
+    "correct": 0,
+    "note": "",
+    "text_en": "On what exact date did Barbie debut at the 1959 New York Toy Fair?",
+    "options_en": [
+      "March 9",
+      "February 14",
+      "June 1",
+      "October 22"
+    ]
+  },
+  {
+    "id": "ex-28",
+    "theme": "logica",
+    "level": "extreme",
+    "text": "Qual è il più piccolo numero positivo divisibile per tutti gli interi da 1 a 10?",
+    "options": [
+      "1260",
+      "2520",
+      "5040",
+      "1680"
+    ],
+    "correct": 1,
+    "note": "",
+    "text_en": "What is the smallest positive integer divisible by every integer from 1 to 10?",
+    "options_en": [
+      "1260",
+      "2520",
+      "5040",
+      "1680"
+    ]
+  },
+  {
+    "id": "ex-29",
+    "theme": "matematica",
+    "level": "extreme",
+    "text": "Qual è il valore esatto di e^(i·π) + 1 secondo la celebre identità di Eulero?",
+    "options": [
+      "1",
+      "−1",
+      "i",
+      "0"
+    ],
+    "correct": 3,
+    "note": "",
+    "text_en": "What is the exact value of e^(i·π) + 1 in Euler's identity?",
+    "options_en": [
+      "1",
+      "−1",
+      "i",
+      "0"
+    ]
+  },
+  {
+    "id": "ex-30",
+    "theme": "grammatica",
+    "level": "extreme",
+    "text": "Quale figura retorica consiste nel citare il contenitore per il contenuto ('bere un bicchiere')?",
+    "options": [
+      "Metonimia",
+      "Sineddoche",
+      "Litote",
+      "Anastrofe"
+    ],
+    "correct": 0,
+    "note": "",
+    "text_en": "Which figure of speech substitutes a container for its contents ('drink a glass')?",
+    "options_en": [
+      "Metonymy",
+      "Synecdoche",
+      "Litotes",
+      "Anastrophe"
+    ]
+  },
+  {
+    "id": "ex-31",
+    "theme": "fantozzi",
+    "level": "extreme",
+    "text": "Come si chiamava l'azienda assicurativa dove lavorò davvero Paolo Villaggio prima del cinema?",
+    "options": [
+      "Generali",
+      "Italsider / Cosider",
+      "FIAT",
+      "Olivetti"
+    ],
+    "correct": 1,
+    "note": "",
+    "text_en": "At which real Italian industrial company did Paolo Villaggio work before acting?",
+    "options_en": [
+      "Generali",
+      "Cosider (Italsider)",
+      "FIAT",
+      "Olivetti"
+    ]
+  },
+  {
+    "id": "ex-32",
+    "theme": "cartoni_tristi",
+    "level": "extreme",
+    "text": "Come si chiama il vero nome del villaggio fiammingo vicino ad Anversa dove viveva Nello?",
+    "options": [
+      "Bruges",
+      "Gand",
+      "Hoboken",
+      "Lovanio"
+    ],
+    "correct": 2,
+    "note": "",
+    "text_en": "Which town near Antwerp is home to Nello in the novel A Dog of Flanders?",
+    "options_en": [
+      "Bruges",
+      "Ghent",
+      "Hoboken",
+      "Leuven"
+    ]
   }
 ]

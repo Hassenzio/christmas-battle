@@ -19,8 +19,10 @@ const PHASE_LABEL_IT: Record<Game['phase'], string> = {
   opening_live: 'DECOLLO',
   opening_ceremony: 'REGALI!',
   round_intro: 'PRONTI',
+  round_topic_pool: '6 TEMI!',
   topic_pick: 'TEMA!',
   question_prep: 'SCEGLI!',
+  minigame_tutorial: 'GUIDA!',
   question_live: 'IN CORSO',
   question_closed: 'CHIUSA',
   round_results: 'CLASSIFICA',
@@ -38,8 +40,10 @@ const PHASE_LABEL_EN: Record<Game['phase'], string> = {
   opening_live: 'LAUNCH!',
   opening_ceremony: 'GIFTS!',
   round_intro: 'READY',
+  round_topic_pool: '6 TOPICS!',
   topic_pick: 'TOPIC!',
   question_prep: 'PICK!',
+  minigame_tutorial: 'GUIDE!',
   question_live: 'LIVE',
   question_closed: 'CLOSED',
   round_results: 'RESULTS',
@@ -59,12 +63,10 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
   const stage = locStage(game.stage, lang);
   const PHASE_LABEL = lang === 'en' ? PHASE_LABEL_EN : PHASE_LABEL_IT;
   const threshold = Math.max(6, game.mana_threshold ?? 10);
-  const grT1 = Math.max(2, game.gift_reverse_threshold ?? 4);
-  const grT2 = Math.max(grT1 + 1, game.gift_reverse_t2 ?? Math.max(grT1 + 1, 8));
-  const grT3 = Math.max(grT2 + 1, game.gift_reverse_t3 ?? Math.max(grT2 + 1, 12));
-  const grVal = me.gift_reverse ?? 0;
-  const grPct = Math.min(100, (grVal / grT3) * 100);
-  const grTier = grVal >= grT3 ? 3 : grVal >= grT2 ? 2 : grVal >= grT1 ? 1 : 0;
+  const grVal = Math.max(0, Math.min(300, Math.round(me.gift_reverse ?? 0)));
+  const grPct = Math.min(100, (grVal / 300) * 100);
+  const grTier = Math.min(3, Math.floor(grVal / 100));
+  const grSegPct = grTier >= 3 ? 100 : grVal % 100;
   const grReady = grTier >= 1;
   const manaPct = Math.min(100, (me.mana / threshold) * 100);
   const manaCharged = me.mana >= threshold;
@@ -136,22 +138,21 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
             <span aria-hidden="true">🎁</span>
             <strong>{me.premio}</strong>
           </span>
-          <span key={`mi-${popKey.mini}`} className={`hud-counter ${popKey.mini > 0 ? 'hud-pop' : ''}`} style={{ color: grReady ? '#FFE98A' : undefined }} title={`GIFT REVERSE (${grT1}/${grT2}/${grT3})`}>
+          <span key={`mi-${popKey.mini}`} className={`hud-counter ${popKey.mini > 0 ? 'hud-pop' : ''}`} style={{ color: grReady ? '#FFE98A' : undefined }} title={`GIFT REVERSE (${grVal}% · L${grTier})`}>
             <span aria-hidden="true">🔄</span>
-            <strong>{Number(grVal).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')}</strong>
-            <span style={{ fontSize: '0.6rem', opacity: 0.85 }}>/{grT3}{grTier > 0 ? ` S${grTier}` : ''}</span>
+            <strong>{grTier > 0 ? `L${grTier}` : `${grSegPct}%`}</strong>
+            {grTier > 0 && grTier < 3 && grSegPct > 0 && (
+              <span style={{ fontSize: '0.56rem', opacity: 0.85 }}>+{grSegPct}%</span>
+            )}
           </span>
           <span
             key={`ma-${popKey.mana}`}
             className={`hud-counter ${popKey.mana > 0 ? 'hud-pop' : ''}`}
             style={{ color: manaReady ? '#FFE98A' : manaCharged ? '#7BDFF2' : undefined }}
-            title="Punti MANA POWER"
+            title={`Punti MANA POWER${overflow > 0 ? ` (+${overflow})` : ''}`}
           >
             <span aria-hidden="true">⚡</span>
             <strong>{me.mana}</strong>
-            {overflow > 0 && (
-              <span style={{ fontSize: '0.68rem', color: '#FFE98A' }}>(+{overflow})</span>
-            )}
           </span>
         </div>
 
@@ -163,11 +164,11 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
             className={`mana-bar ${grReady ? 'ready' : ''}`}
             style={{ flex: 1, position: 'relative' }}
             role="progressbar"
-            aria-valuenow={Math.min(grT3, grVal)}
+            aria-valuenow={grVal}
             aria-valuemin={0}
-            aria-valuemax={grT3}
-            aria-label={`GIFT REVERSE (${grT1}/${grT2}/${grT3})`}
-            title={`GIFT REVERSE ${grVal} — ${grT1} / ${grT2} / ${grT3}`}
+            aria-valuemax={300}
+            aria-label={`GIFT REVERSE ${grVal}%`}
+            title={`GIFT REVERSE ${grVal}% (L1=100%, L2=200%, L3=300%)`}
           >
             <div
               className="mana-bar-fill"
@@ -178,7 +179,6 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
                   : 'linear-gradient(90deg, #2A9D5C, #FFE98A)',
               }}
             />
-            {/* Milestone ticks for Tier 1 & Tier 2 */}
             <span
               data-gr-tick="1"
               aria-hidden="true"
@@ -186,7 +186,7 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
                 position: 'absolute',
                 top: 0,
                 bottom: 0,
-                left: `${(grT1 / grT3) * 100}%`,
+                left: '33.33%',
                 inlineSize: 2,
                 background: grTier >= 1 ? '#42c97d' : '#FFE98A',
                 boxShadow: '0 0 2px #0A1428',
@@ -199,7 +199,7 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
                 position: 'absolute',
                 top: 0,
                 bottom: 0,
-                left: `${(grT2 / grT3) * 100}%`,
+                left: '66.66%',
                 inlineSize: 2,
                 background: grTier >= 2 ? '#42c97d' : '#FFE98A',
                 boxShadow: '0 0 2px #0A1428',
@@ -209,18 +209,18 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
         </div>
       </div>
 
-      <div className="row" style={{ gap: 3 }}>
+      <div className="row" style={{ gap: 3, flexShrink: 0 }}>
         <LanguageToggle compact />
         {onOpenRules && (
           <button
             type="button"
             className="hud-icon-btn"
-            style={{ minInlineSize: 40, minBlockSize: 40 }}
+            style={{ minInlineSize: 34, minBlockSize: 34, padding: 2 }}
             onClick={onOpenRules}
             aria-label={t('Regolamento e guida di gioco', 'Rules and game guide')}
             title={t('Regolamento', 'Rules')}
           >
-            <span style={{ fontSize: '1.1rem' }} aria-hidden="true">
+            <span style={{ fontSize: '1rem' }} aria-hidden="true">
               📖
             </span>
           </button>
@@ -228,11 +228,11 @@ export function TopHUD({ game, me, character, myRoundStat, connState, onOpenRule
         <button
           type="button"
           className="hud-icon-btn"
-          style={{ minInlineSize: 40, minBlockSize: 40 }}
+          style={{ minInlineSize: 34, minBlockSize: 34, padding: 2 }}
           onClick={() => setMuted(toggleMute())}
           aria-label={muted ? t('Attiva audio', 'Unmute audio') : t('Disattiva audio', 'Mute audio')}
         >
-          <span style={{ fontSize: '1.1rem' }} aria-hidden="true">
+          <span style={{ fontSize: '1rem' }} aria-hidden="true">
             {muted ? '🔇' : '🔊'}
           </span>
         </button>

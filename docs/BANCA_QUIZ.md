@@ -1,11 +1,11 @@
 # CHRISTMAS BATTLE — Banca Quiz Bilingue (IT + EN-US)
 
-Totale domande validate: **729** (16 categorie + Extreme)
-Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
+Totale domande validate: **1182** (23 categorie + Extreme)
+Distribuzione posizioni corrette (A/B/C/D): `307 / 308 / 286 / 281`
 
-## Cartoni animati anni 80-90 (44)
+## Cartoni animati anni 80-90 (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`cartoni_80_90-b-01`** Quale sport praticano Mila e Shiro nella celebre serie animata? — *Risposta:* **A) Pallavolo** | EN: _Which sport do Mila and Shiro play in the classic anime series?_
 - **`cartoni_80_90-b-02`** Come si chiama il portiere rivale e poi compagno di Holly in 'Holly e Benji'? — *Risposta:* **B) Benji Price** | EN: _Who is the rival goalkeeper turned teammate in 'Captain Tsubasa' (Holly e Benji)?_
@@ -21,8 +21,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cartoni_80_90-b-12`** Qual è il nome del protagonista della serie post-apocalittica 'Ken il Guerriero'? — *Risposta:* **D) Kenshiro** | EN: _What is the protagonist's name in 'Fist of the North Star' (Ken il Guerriero)?_
 - **`cartoni_80_90-b-13`** In quale animale si trasforma Genma, padre di Ranma, con l'acqua fredda? — *Risposta:* **A) Un panda** | EN: _What animal does Ranma's father Genma turn into when splashed with cold water?_
 - **`cartoni_80_90-b-14`** In quale continente inizia l'infanzia di Georgie nella serie 'Lady Georgie'? — *Risposta:* **B) Australia** | EN: _On which continent does Georgie's childhood begin in 'Lady Georgie'?_
+- **`cartoni_80_90-b-15`** Come si chiama il gattino blu robot venuto dal futuro in 'Doraemon'? — *Risposta:* **A) Doraemon** | EN: _What is the blue robotic cat from the future in 'Doraemon'?_
+- **`cartoni_80_90-b-16`** Quale scimmia pirata o ragazzo di gomma cerca il tesoro in 'One Piece'? — *Risposta:* **B) Monkey D. Luffy** | EN: _Who is the stretchy rubber-bodied captain searching for the 'One Piece'?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`cartoni_80_90-m-01`** Come si chiama la band rock capitanata da Mirko in 'Kiss Me Licia'? — *Risposta:* **C) Bee Hive** | EN: _What is the rock band led by Mirko (Go) in 'Kiss Me Licia'?_
 - **`cartoni_80_90-m-02`** Come si chiama il ristorante gestito dal padre di Licia, Marrabbio? — *Risposta:* **D) Ristorante Mambo** | EN: _What is the name of the restaurant run by Licia's father Marrabbio?_
@@ -38,8 +40,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cartoni_80_90-m-12`** Quale numero di maglia rende celebre Mila nelle Seven Fighters e in nazionale? — *Risposta:* **B) Numero 7** | EN: _Which jersey number makes Mila famous on the Seven Fighters and national team?_
 - **`cartoni_80_90-m-13`** Di che colore è la giacca di Lupin III nella lunghissima seconda serie? — *Risposta:* **C) Rossa** | EN: _What color is Lupin III's jacket in the long-running second TV series?_
 - **`cartoni_80_90-m-14`** Quale celeberrima autrice ha creato il manga e i personaggi di 'Ranma ½'? — *Risposta:* **D) Rumiko Takahashi** | EN: _Which legendary manga creator wrote 'Ranma ½'?_
+- **`cartoni_80_90-m-15`** Chi è il celebre ladro gentiluomo con la giacca verde o rossa? — *Risposta:* **C) Lupin III** | EN: _Who is the iconic grandson gentleman thief wearing a red or green jacket?_
+- **`cartoni_80_90-m-16`** Quale celebre cavaliere di bronzo indossa l'armatura di Pegaso nei 'Cavalieri dello Zodiaco'? — *Risposta:* **D) Pegasus (Seiya)** | EN: _Which Bronze Saint wears the Pegasus Cloth in 'Saint Seiya'?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`cartoni_80_90-a-01`** Su quale rete italiana debuttò 'Sailor Moon' il 21 febbraio 1995? — *Risposta:* **A) Canale 5** | EN: _On which Italian TV channel did 'Sailor Moon' premiere on Feb 21, 1995?_
 - **`cartoni_80_90-a-02`** Come venne ribattezzata Kaori Makimura nel primo doppiaggio TV di 'City Hunter'? — *Risposta:* **B) Kreta Mancinelli** | EN: _What name was Kaori Makimura given in Italy's first TV dub of 'City Hunter'?_
@@ -57,10 +61,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cartoni_80_90-a-14`** Come si chiama il pianeta o stella d'origine dell'alieno Pino Pino in 'Creamy'? — *Risposta:* **A) Stella Piumata** | EN: _What is alien Pino Pino's home star in 'Creamy Mami'?_
 - **`cartoni_80_90-a-15`** Quale cognome italiano sostituì 'Kisugi' per le tre sorelle di 'Occhi di Gatto'? — *Risposta:* **D) Tashikel** | EN: _Which Italian surname replaced 'Kisugi' for the three sisters in 'Cat's Eye'?_
 - **`cartoni_80_90-a-16`** In quale anno iniziò la prima messa in onda di 'Ken il Guerriero' in Italia? — *Risposta:* **B) 1987** | EN: _In which year did 'Fist of the North Star' first air on Italian TV?_
+- **`cartoni_80_90-a-17`** Chi ha diretto il capolavoro animato 'Nausicaä della Valle del vento' (1984)? — *Risposta:* **A) Hayao Miyazaki** | EN: _Who directed the 1984 anime classic 'Nausicaä of the Valley of the Wind'?_
+- **`cartoni_80_90-a-18`** Come si chiama il pianeta distrutto da Freezer casa di Goku e Vegeta? — *Risposta:* **B) Vegeta** | EN: _What is the home planet destroyed by Frieza where Goku and Vegeta hail from?_
 
-## Sigle TV (44)
+## Sigle TV (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`sigle_tv-b-01`** Chi è l'interprete storica de 'La canzone dei Puffi', 'Kiss Me Licia' e 'Sailor Moon'? — *Risposta:* **A) Cristina D'Avena** | EN: _Who famously sang the Italian themes for 'Smurfs', 'Kiss Me Licia' & 'Sailor Moon'?_
 - **`sigle_tv-b-02`** Chi canta la celebre sigla italiana di 'Dragon Ball Z', 'What's My Destiny Dragon Ball'? — *Risposta:* **B) Giorgio Vanni** | EN: _Who sings the Italian 'Dragon Ball Z' theme 'What's My Destiny Dragon Ball'?_
@@ -76,8 +82,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`sigle_tv-b-12`** Quale showgirl ha lanciato 'Ma che musica maestro' e 'Rumore' a Canzonissima? — *Risposta:* **D) Raffaella Carrà** | EN: _Which showgirl launched 'Ma che musica maestro' and 'Rumore' on Canzonissima?_
 - **`sigle_tv-b-13`** Quale gruppo storico ha inciso la prima sigla italiana di 'Lady Oscar' (1982)? — *Risposta:* **A) I Cavalieri del Re** | EN: _Which classic group recorded the first Italian 'Lady Oscar' theme in 1982?_
 - **`sigle_tv-b-14`** Quale celebre sigla comica della Gialappa's commentava folli giochi giapponesi? — *Risposta:* **B) Mai dire Banzai** | EN: _Which Gialappa's comedy show dubbed wild Japanese game shows?_
+- **`sigle_tv-b-15`** Quale cantante è la regina indiscussa delle sigle dei cartoni Mediaset? — *Risposta:* **A) Cristina D'Avena** | EN: _Who is the undisputed queen of Italian animated TV theme songs?_
+- **`sigle_tv-b-16`** Quale duo dei Rembrandts firma la sigla indimenticabile di 'Friends'? — *Risposta:* **B) I'll Be There for You** | EN: _What is the title of The Rembrandts' iconic 'Friends' theme song?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`sigle_tv-m-01`** Chi è il gruppo vocale che esegue la versione jazz-vocale della sigla di Quark? — *Risposta:* **C) Swingle Singers** | EN: _Which vocal group performs the jazz-vocal arrangement of the 'Quark' theme?_
 - **`sigle_tv-m-02`** Qual è stata la primissima sigla di un cartone animato incisa da Cristina D'Avena? — *Risposta:* **D) Bambino Pinocchio** | EN: _What was the very first cartoon theme ever recorded by Cristina D'Avena?_
@@ -93,8 +101,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`sigle_tv-m-12`** Quale celebre sigla storica degli Oliver Onions debuttò per lo sceneggiato omonimo del 1976? — *Risposta:* **B) Orzowei** | EN: _Which classic Oliver Onions theme debuted for the 1976 miniseries of the same name?_
 - **`sigle_tv-m-13`** Chi ha composto la celebre musica di 'Ufo Robot' (Goldrake) nel 1978? — *Risposta:* **C) Vince Tempera** | EN: _Who composed the famous music for 'Ufo Robot' (Grendizer) in 1978?_
 - **`sigle_tv-m-14`** Quale gruppo storico ha inciso 'Il grande Mazinger' nel 1979? — *Risposta:* **D) Superobots** | EN: _Which group recorded the 1979 Italian theme for 'Great Mazinger'?_
+- **`sigle_tv-m-15`** Quale sitcom USA si apre con la celebre frase 'Everywhere you look...'? — *Risposta:* **C) Gli amici di papà (Full House)** | EN: _Which sitcom opens with 'Everywhere you look, everywhere you go...'?_
+- **`sigle_tv-m-16`** Quale sigla di telefilm anni '90 recita 'Io ti salverò / Bayside High'? — *Risposta:* **D) Bayside School (Saved by the Bell)** | EN: _Which teen sitcom opens with the catchy 'Saved by the Bell' theme?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`sigle_tv-a-01`** Quale fu la prima sigla animata cantata da Giorgio Vanni nel 1998 con Max Longhi? — *Risposta:* **A) Superman** | EN: _What was the first anime theme sung by Giorgio Vanni with Max Longhi in 1998?_
 - **`sigle_tv-a-02`** Quale musicista incise la prima versione TV della sigla 'Jeeg Robot d'acciaio' (1979)? — *Risposta:* **B) Fogus** | EN: _Who recorded the original 1979 Italian TV theme for 'Steel Jeeg'?_
@@ -112,10 +122,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`sigle_tv-a-14`** Quale autore firmò la musica di 'Una domenica sportiva' (1982) per La Domenica Sportiva? — *Risposta:* **A) Van Wood Quartet** | EN: _Who wrote the music for 'Una domenica sportiva' (1982)?_
 - **`sigle_tv-a-15`** Quale regista di 'Sandokan' (1976) è coautore del testo della celebre sigla TV? — *Risposta:* **D) Sergio Sollima** | EN: _Which 'Sandokan' (1976) director co-wrote the famous TV theme lyrics?_
 - **`sigle_tv-a-16`** Quale sigla fu trasmessa nella primissima messa in onda italiana di 'Dragon Ball' (1989)? — *Risposta:* **B) L'originale giapponese** | EN: _Which theme song played in the very first Italian airing of 'Dragon Ball' (1989)?_
+- **`sigle_tv-a-17`** Quale band ha eseguito 'I Don't Want to Wait', sigla di 'Dawson's Creek'? — *Risposta:* **A) Paula Cole** | EN: _Who sang 'I Don't Want to Wait', the iconic theme of 'Dawson's Creek'?_
+- **`sigle_tv-a-18`** Chi ha composto la sigla originale orchestrale di 'Star Trek: The Next Generation'? — *Risposta:* **B) Jerry Goldsmith** | EN: _Who composed the main theme of 'Star Trek: The Next Generation'?_
 
-## Cantanti femminili americane (44)
+## Cantanti femminili americane (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`cantanti_usa-b-01`** Quale celebre cantante statunitense è soprannominata 'La Regina del Soul'? — *Risposta:* **A) Aretha Franklin** | EN: _Which iconic American singer is nicknamed 'The Queen of Soul'?_
 - **`cantanti_usa-b-02`** Quale popstar americana ha inciso il classico natalizio 'All I Want for Christmas Is You'? — *Risposta:* **B) Mariah Carey** | EN: _Which pop superstar recorded the holiday classic 'All I Want for Christmas Is You'?_
@@ -131,8 +143,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cantanti_usa-b-12`** Quale canzone di Tina Turner dà anche il titolo al film biografico del 1993? — *Risposta:* **D) What's Love Got to Do with It** | EN: _Which Tina Turner hit also titles the 1993 biographical film about her life?_
 - **`cantanti_usa-b-13`** Quale singolo dance-pop del 1998 segnò il clamoroso ritorno globale di Cher? — *Risposta:* **A) Believe** | EN: _Which 1998 dance-pop single sparked Cher's massive global comeback?_
 - **`cantanti_usa-b-14`** Quale artista statunitense ha pubblicato i grandi successi 'Firework' e 'California Gurls'? — *Risposta:* **B) Katy Perry** | EN: _Which American pop star released 'Firework' and 'California Gurls'?_
+- **`cantanti_usa-b-15`** Quale superstar americana ha lanciato il tour record 'The Eras Tour'? — *Risposta:* **A) Taylor Swift** | EN: _Which American superstar headlined the record-breaking 'Eras Tour'?_
+- **`cantanti_usa-b-16`** Chi ha cantato 'Single Ladies' e 'Crazy in Love'? — *Risposta:* **B) Beyoncé** | EN: _Who sang 'Single Ladies' and 'Crazy in Love'?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`cantanti_usa-m-01`** Chi scrisse e incise originariamente 'I Will Always Love You' nel 1974? — *Risposta:* **C) Dolly Parton** | EN: _Who originally wrote and recorded 'I Will Always Love You' in 1974?_
 - **`cantanti_usa-m-02`** Chi è l'autore originale del brano 'Respect' del 1965 reso eterno da Aretha Franklin? — *Risposta:* **D) Otis Redding** | EN: _Who originally wrote the 1965 song 'Respect' made iconic by Aretha Franklin?_
@@ -148,8 +162,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cantanti_usa-m-12`** Quante settimane consecutive restò al #1 della Billboard Hot 100 'I Will Always Love You'? — *Risposta:* **B) 14 settimane** | EN: _How many weeks did Whitney's 'I Will Always Love You' spend at #1 on Hot 100?_
 - **`cantanti_usa-m-13`** Quale software di correzione vocale fu usato in modo pionieristico in 'Believe' di Cher? — *Risposta:* **C) Auto-Tune** | EN: _Which pitch-correction software was famously pioneered on Cher's 'Believe'?_
 - **`cantanti_usa-m-14`** Come si intitola l'album di debutto omonimo di Taylor Swift uscito nel 2006? — *Risposta:* **D) Taylor Swift** | EN: _What is the title of Taylor Swift's self-titled 2006 debut album?_
+- **`cantanti_usa-m-15`** Chi è la cantante texana di 'Since U Been Gone' e prima vincitrice di American Idol? — *Risposta:* **C) Kelly Clarkson** | EN: _Who won the very first season of 'American Idol' and sang 'Since U Been Gone'?_
+- **`cantanti_usa-m-16`** Quale popstar canta 'Poker Face' e ha recitato in 'A Star Is Born'? — *Risposta:* **D) Lady Gaga** | EN: _Which singer released 'Poker Face' and starred in 'A Star Is Born'?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`cantanti_usa-a-01`** Chi ha co-scritto e co-prodotto 'All I Want for Christmas Is You' con Mariah Carey? — *Risposta:* **A) Walter Afanasieff** | EN: _Who co-wrote and co-produced 'All I Want for Christmas Is You' with Mariah Carey?_
 - **`cantanti_usa-a-02`** Come si chiamava nel 1990 il primo gruppo adolescenziale di Beyoncé prima delle Destiny's Child? — *Risposta:* **B) Girl's Tyme** | EN: _What was Beyoncé's 1990 pre-Destiny's Child teen group called?_
@@ -167,10 +183,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cantanti_usa-a-14`** A quale celebre partner artistico Dolly Parton dedicò nel 1974 'I Will Always Love You'? — *Risposta:* **A) Porter Wagoner** | EN: _To which former TV partner did Dolly Parton write 'I Will Always Love You' in 1974?_
 - **`cantanti_usa-a-15`** Quale quinto singolo completò nel 2011 il filotto dei #1 di 'Teenage Dream' di Katy Perry? — *Risposta:* **D) Last Friday Night** | EN: _Which 5th single completed Katy Perry's 'Teenage Dream' #1 streak in 2011?_
 - **`cantanti_usa-a-16`** Con quale etichetta uscì nel 1986 l'album 'Control' di Janet Jackson? — *Risposta:* **B) A&M Records** | EN: _Under which record label was Janet Jackson's 'Control' (1986) released?_
+- **`cantanti_usa-a-17`** Quale album del 2016 di Beyoncé include il celebre 'Formation'? — *Risposta:* **A) Lemonade** | EN: _Which 2016 visual album by Beyoncé featured the anthem 'Formation'?_
+- **`cantanti_usa-a-18`** Quanti singoli consecutivi al #1 Billboard ottenne Katy Perry dall'album 'Teenage Dream'? — *Risposta:* **B) 5** | EN: _How many consecutive Billboard #1 singles came from Katy Perry's 'Teenage Dream'?_
 
-## Lorella Cuccarini / Heather Parisi / Raffaella Carrà (44)
+## Lorella Cuccarini / Heather Parisi / Raffaella Carrà (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`cuccarini_parisi_carra-b-01`** Quale showgirl è legata allo storico slogan pubblicitario 'La più amata dagli italiani'? — *Risposta:* **A) Lorella Cuccarini** | EN: _Which showgirl carried the iconic slogan 'Italy's most beloved'?_
 - **`cuccarini_parisi_carra-b-02`** Come si chiama lo show di Rai 1 del 1995 di Raffaella Carrà sulle riunioni a sorpresa? — *Risposta:* **B) Carràmba! Che sorpresa** | EN: _What was Raffaella Carrà's 1995 Rai 1 surprise-reunion show called?_
@@ -186,8 +204,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cuccarini_parisi_carra-b-12`** Quale grande attore italiano sdoganò il 'Tuca Tuca' ballandolo con la Carrà? — *Risposta:* **D) Alberto Sordi** | EN: _Which beloved Italian actor famously danced 'Tuca Tuca' with Carrà?_
 - **`cuccarini_parisi_carra-b-13`** Quale dettaglio del look di Raffaella Carrà fece scandalo a Canzonissima 1970? — *Risposta:* **A) L'ombelico scoperto** | EN: _Which bold fashion detail of Raffaella Carrà sparked a 1970 Rai scandal?_
 - **`cuccarini_parisi_carra-b-14`** In quale anno Raffaella Carrà condusse la 51ª edizione del Festival di Sanremo? — *Risposta:* **B) 2001** | EN: _In which year did Raffaella Carrà host the 51st Sanremo Music Festival?_
+- **`cuccarini_parisi_carra-b-15`** Quale celebre trasmissione TV condotta da Raffaella Carrà riuniva famiglie da tutto il mondo? — *Risposta:* **A) Carràmba! Che sorpresa** | EN: _Which iconic Italian TV show hosted by Raffaella Carrà reunited families?_
+- **`cuccarini_parisi_carra-b-16`** Quale famosa canzone del 1986 è diventata l'inno di Lorella Cuccarini? — *Risposta:* **B) La notte vola** | EN: _Which 1989 dance classic became Lorella Cuccarini's signature anthem?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`cuccarini_parisi_carra-m-01`** Qual è il vero cognome all'anagrafe di Raffaella Carrà? — *Risposta:* **C) Pelloni** | EN: _What was Raffaella Carrà's real birth surname?_
 - **`cuccarini_parisi_carra-m-02`** Con quale star di Hollywood recitò Raffaella Carrà nel film 'Il colonnello Von Ryan'? — *Risposta:* **D) Frank Sinatra** | EN: _Which Hollywood legend starred with Raffaella Carrà in 'Von Ryan's Express'?_
@@ -203,8 +223,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cuccarini_parisi_carra-m-12`** Come si chiamava il fortunatissimo show spagnolo di Raffaella Carrà su TVE dal 1992? — *Risposta:* **B) Hola Raffaella!** | EN: _What was Raffaella Carrà's smash Spanish TVE show launched in 1992?_
 - **`cuccarini_parisi_carra-m-13`** Chi ideò la celebre coreografia del 'Tuca Tuca' ballata da Raffaella Carrà? — *Risposta:* **C) Don Lurio** | EN: _Who choreographed the famous 'Tuca Tuca' dance for Raffaella Carrà?_
 - **`cuccarini_parisi_carra-m-14`** Come si intitolava la canzone 'A far l'amore comincia tu' (1976) in inglese? — *Risposta:* **D) Do It, Do It Again** | EN: _What was the English title of 'A far l'amore comincia tu' (1976)?_
+- **`cuccarini_parisi_carra-m-15`** Quale coreografo e regista ha scoperto sia Heather Parisi che Lorella Cuccarini? — *Risposta:* **C) Antonio Ricci** | EN: _Which legendary host launched both Heather Parisi and Lorella Cuccarini?_
+- **`cuccarini_parisi_carra-m-16`** In quale celebre canzone Raffaella Carrà consiglia di fare l'amore da Trieste in giù? — *Risposta:* **D) Tanti auguri** | EN: _Which Raffaella Carrà hit declares 'how nice it is to love from Trieste south'?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`cuccarini_parisi_carra-a-01`** Quale pittore italiano ispirò il cognome d'arte 'Carrà' scelto per Raffaella nel 1961? — *Risposta:* **A) Carlo Carrà** | EN: _Which Italian painter inspired Raffaella's stage surname 'Carrà' in 1961?_
 - **`cuccarini_parisi_carra-a-02`** Quale fu la data esatta della prima puntata di 'Pronto, Raffaella?' su Rai 1? — *Risposta:* **B) 3 ottobre 1983** | EN: _On what exact date did 'Pronto, Raffaella?' premiere on Rai 1?_
@@ -222,10 +244,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cuccarini_parisi_carra-a-14`** In quale città italiana nacque Raffaella Carrà il 18 giugno 1943? — *Risposta:* **A) Bologna** | EN: _In which Italian city was Raffaella Carrà born on June 18, 1943?_
 - **`cuccarini_parisi_carra-a-15`** Quale conduttrice affiancò Pippo Baudo e Heather Parisi a 'Fantastico 5' (1984)? — *Risposta:* **D) Eleonora Brigliadori** | EN: _Who co-hosted 'Fantastico 5' (1984) with Pippo Baudo and Heather Parisi?_
 - **`cuccarini_parisi_carra-a-16`** Chi firmò la regia del film hollywoodiano 'Il colonnello Von Ryan' (1965) con la Carrà? — *Risposta:* **B) Mark Robson** | EN: _Who directed 'Von Ryan's Express' (1965) featuring Raffaella Carrà?_
+- **`cuccarini_parisi_carra-a-17`** In quale edizione di 'Fantastico' esordì Lorella Cuccarini al fianco di Pippo Baudo? — *Risposta:* **A) Fantastico 6 (1985)** | EN: _In which season of 'Fantastico' did Lorella Cuccarini debut?_
+- **`cuccarini_parisi_carra-a-18`** Quale canzone di Heather Parisi del 1983 diventò sigla di 'Fantastico 4'? — *Risposta:* **B) Ceralacca** | EN: _Which 1983 Heather Parisi song became the theme for 'Fantastico 4'?_
 
-## Friends (44)
+## Friends (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`friends-b-01`** Come si chiama la caffetteria di New York in cui si ritrovano i protagonisti di 'Friends'? — *Risposta:* **A) Central Perk** | EN: _What is the New York coffee shop where the 'Friends' gang hangs out?_
 - **`friends-b-02`** Quale professione svolge Ross Geller all'interno della serie? — *Risposta:* **B) Paleontologo** | EN: _What is Ross Geller's profession in 'Friends'?_
@@ -241,8 +265,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`friends-b-12`** Come si chiama la figlia nata dall'amore tra Ross e Rachel? — *Risposta:* **D) Emma** | EN: _What is the name of Ross and Rachel's daughter?_
 - **`friends-b-13`** Quale urlo ripete Ross trascinando un divano lungo le scale nel celebre episodio? — *Risposta:* **A) Pivot!** | EN: _What word does Ross shout while hauling a couch up the stairs?_
 - **`friends-b-14`** Quali due buffi animali adottano insieme Chandler e Joey? — *Risposta:* **B) Un pulcino e un'anatra** | EN: _What two goofy pets do Chandler and Joey adopt together?_
+- **`friends-b-15`** Chi è il gemello di Monica nella serie 'Friends'? — *Risposta:* **A) Ross** | EN: _Who is Monica's older brother in 'Friends'?_
+- **`friends-b-16`** Qual è il cognome di Rachel nella sitcom? — *Risposta:* **B) Green** | EN: _What is Rachel's last name in 'Friends'?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`friends-m-01`** Come si chiama il cameriere dai capelli biondo platino innamorato di Rachel? — *Risposta:* **C) Gunther** | EN: _Who is the platinum-blonde Central Perk manager in love with Rachel?_
 - **`friends-m-02`** Quanti divorzi colleziona complessivamente Ross Geller nel corso della serie? — *Risposta:* **D) Tre** | EN: _How many divorces does Ross Geller rack up during the series?_
@@ -258,8 +284,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`friends-m-12`** Qual è il nome del gioco d'appartamento al posto del tavolo da pranzo tra Joey e Chandler? — *Risposta:* **B) Biliardino** | EN: _What game table replaces a dining table in Joey & Chandler's apartment?_
 - **`friends-m-13`** Quale falso nome o alter ego usa Joey come controparte di Regina Phalange? — *Risposta:* **C) Ken Adams** | EN: _What is Joey's favorite recurring fake alias?_
 - **`friends-m-14`** Quale grande casa di moda offre a Rachel la sua carriera di successo dopo il caffè? — *Risposta:* **D) Ralph Lauren** | EN: _Which fashion house gives Rachel her long-term career after Central Perk?_
+- **`friends-m-15`** Qual è il celebre panino preferito da Joey che difende a ogni costo? — *Risposta:* **C) Panino con polpette** | EN: _What is Joey's favorite comfort sandwich/food he famously defends?_
+- **`friends-m-16`** Quale celebre attrice premio Oscar appare come sorella maggiore di Rachel (Amy)? — *Risposta:* **D) Christina Applegate** | EN: _Who guest-stars as Rachel's hilariously self-absorbed sister Amy?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`friends-a-01`** Qual è il bizzarro secondo nome di Chandler Bing rivelato nella serie? — *Risposta:* **A) Muriel** | EN: _What is Chandler Bing's awkward middle name revealed on the show?_
 - **`friends-a-02`** Quali sono i numeri definitivi degli appartamenti di Monica/Rachel e Joey/Chandler? — *Risposta:* **B) 20 e 19** | EN: _What are the final apartment numbers for Monica/Rachel & Joey/Chandler?_
@@ -277,10 +305,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`friends-a-14`** In quale episodio (numero e stagione) i ragazzi si giocano l'appartamento col quiz? — *Risposta:* **A) Stagione 4, ep. 12** | EN: _In which season & episode do the friends wager their apartment in a trivia game?_
 - **`friends-a-15`** Quale cognome ha la seconda moglie di Ross, la britannica Emily? — *Risposta:* **D) Waltham** | EN: _What is the surname of Ross's British second wife, Emily?_
 - **`friends-a-16`** Come si chiama il marito che Phoebe Buffay sposa nella decima stagione? — *Risposta:* **B) Mike Hannigan** | EN: _Who does Phoebe Buffay marry in Season 10?_
+- **`friends-a-17`** Quale finta destinazione inventa Chandler pur di lasciare Janice nella Stagione 4? — *Risposta:* **A) Yemen** | EN: _To which country does Chandler claim he's moving just to escape Janice?_
+- **`friends-a-18`** Come si chiama la scimmia cappuccina adottata da Ross nella prima stagione? — *Risposta:* **B) Marcel** | EN: _What is the exact breed of Ross's pet monkey Marcel?_
 
-## Glee (44)
+## Glee (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`glee-b-01`** Come si chiama il coro protagonista della serie TV 'Glee' al liceo McKinley? — *Risposta:* **A) New Directions** | EN: _What is the main McKinley High show choir in 'Glee' called?_
 - **`glee-b-02`** Quale bevanda ghiacciata viene lanciata in faccia ai membri del Glee Club? — *Risposta:* **B) Granita (Slushie)** | EN: _What frozen drink gets splashed in the faces of Glee Club members?_
@@ -296,8 +326,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`glee-b-12`** Quale network televisivo statunitense trasmise originariamente 'Glee'? — *Risposta:* **D) Fox** | EN: _Which US TV network originally aired 'Glee'?_
 - **`glee-b-13`** Quale attore interpreta Blaine Anderson, leader dei Warblers e compagno di Kurt? — *Risposta:* **A) Darren Criss** | EN: _Who plays Blaine Anderson, Warblers lead and Kurt's partner?_
 - **`glee-b-14`** Da quale leggendaria popstar prende il titolo l'episodio tributo 'The Power of Madonna'? — *Risposta:* **B) Madonna** | EN: _Which pop legend headlines the tribute episode 'The Power of Madonna'?_
+- **`glee-b-15`** Quale celebre brano dei Journey chiude la puntata pilota di 'Glee'? — *Risposta:* **A) Don't Stop Believin'** | EN: _Which Journey anthem closes the iconic pilot episode of 'Glee'?_
+- **`glee-b-16`** Qual è la celebre bevanda ghiacciata lanciata spesso in faccia ai membri del club? — *Risposta:* **B) Slushie** | EN: _What icy drink is famously thrown at Glee club members?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`glee-m-01`** Come si chiama il coro temuto di un altro liceo diretto inizialmente da Shelby Corcoran? — *Risposta:* **C) Vocal Adrenaline** | EN: _What is the feared rival choir initially coached by Shelby Corcoran?_
 - **`glee-m-02`** Quale fobia ossessiva caratterizza la consulente scolastica Emma Pillsbury? — *Risposta:* **D) Misofobia (paura germi)** | EN: _Which obsessive phobia affects guidance counselor Emma Pillsbury?_
@@ -313,8 +345,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`glee-m-12`** Quale personaggio ha come vero nome Noah Puckerman? — *Risposta:* **B) Puck** | EN: _Which character's real name is Noah Puckerman?_
 - **`glee-m-13`** Quale premio vinse Chris Colfer ai Golden Globe 2011 per il ruolo di Kurt Hummel? — *Risposta:* **C) Miglior non protagonista** | EN: _Which Golden Globe did Chris Colfer win in 2011 for Kurt Hummel?_
 - **`glee-m-14`** Quale celebre duo di attori interpreta i due padri adottivi di Rachel, Hiram e LeRoy? — *Risposta:* **D) J. Goldblum e B.S. Mitchell** | EN: _Which actor duo plays Rachel's two dads, Hiram and LeRoy Berry?_
+- **`glee-m-15`** Qual è il nome completo del coro scolastico guidato da Will Schuester? — *Risposta:* **C) New Directions** | EN: _What is the name of Will Schuester's McKinley High show choir?_
+- **`glee-m-16`** In quale città universitaria si trasferisce Rachel Berry nella quarta stagione? — *Risposta:* **D) New York** | EN: _To which US city does Rachel Berry move for NYADA in Season 4?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`glee-a-01`** Quanti episodi totali compongono le sei stagioni di 'Glee'? — *Risposta:* **A) 121 episodi** | EN: _How many total episodes make up the six seasons of 'Glee'?_
 - **`glee-a-02`** Come si intitola l'episodio tributo a Cory Monteith (Finn) nella stagione 5? — *Risposta:* **B) The Quarterback** | EN: _What is the Season 5 tribute episode honoring Cory Monteith (Finn)?_
@@ -332,10 +366,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`glee-a-14`** Chi sono i tre creatori ufficiali della serie televisiva 'Glee'? — *Risposta:* **A) Murphy, Falchuk, Brennan** | EN: _Who are the three official creators of 'Glee'?_
 - **`glee-a-15`** Quale personaggio è la madre adottiva di Beth (figlia di Quinn e Puck)? — *Risposta:* **D) Shelby Corcoran** | EN: _Who adopts Beth (Quinn and Puck's daughter) at the end of Season 1?_
 - **`glee-a-16`** Da quale presidente USA prende il nome il liceo immaginario di 'Glee'? — *Risposta:* **B) William McKinley** | EN: _After which US President is 'Glee's fictional high school named?_
+- **`glee-a-17`** Come si chiama il coro rivale tutto maschile in blazer della Dalton Academy? — *Risposta:* **A) The Warblers** | EN: _What is the all-boys rival glee club at Dalton Academy called?_
+- **`glee-a-18`** Quante stagioni totali conta la serie 'Glee' su Fox? — *Risposta:* **B) 6** | EN: _How many total seasons did 'Glee' air on Fox?_
 
-## Modern Family (44)
+## Modern Family (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`modern_family-b-01`** Da quale Paese sudamericano proviene Gloria Delgado-Pritchett? — *Risposta:* **A) Colombia** | EN: _From which South American country does Gloria Delgado-Pritchett hail?_
 - **`modern_family-b-02`** Che lavoro svolge Phil Dunphy in 'Modern Family'? — *Risposta:* **B) Agente immobiliare** | EN: _What is Phil Dunphy's job on 'Modern Family'?_
@@ -351,8 +387,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`modern_family-b-12`** Quale stile narrativo caratterizza le riprese di 'Modern Family'? — *Risposta:* **D) Falso documentario** | EN: _What filming style characterizes 'Modern Family'?_
 - **`modern_family-b-13`** Quale network televisivo statunitense ha trasmesso 'Modern Family'? — *Risposta:* **A) ABC** | EN: _Which US TV network broadcast 'Modern Family'?_
 - **`modern_family-b-14`** Quale razza canina è Stella, la cagnolina di casa Pritchett? — *Risposta:* **B) Bulldog francese** | EN: _What dog breed is Jay Pritchett's beloved Stella?_
+- **`modern_family-b-15`** Quale attore interpreta il patriarca brontolone Jay Pritchett? — *Risposta:* **A) Ed O'Neill** | EN: _Which actor plays patriarch Jay Pritchett on 'Modern Family'?_
+- **`modern_family-b-16`** Come si chiama la cagnolina bulldog francese viziata da Jay? — *Risposta:* **B) Stella** | EN: _What is the name of Jay's pampered French Bulldog?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`modern_family-m-01`** Quale falso nome usa Phil Dunphy a San Valentino nei giochi di ruolo con Claire? — *Risposta:* **C) Clive Bixby** | EN: _What fake alias does Phil Dunphy use for Valentine's roleplay?_
 - **`modern_family-m-02`** Quale nome sceglie Claire Dunphy come partner di Clive Bixby a San Valentino? — *Risposta:* **D) Juliana** | EN: _What alter ego does Claire Dunphy use alongside Clive Bixby?_
@@ -368,8 +406,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`modern_family-m-12`** Come si chiama il padre biologico di Manny Delgado, ex marito di Gloria? — *Risposta:* **B) Javier Delgado** | EN: _What is the name of Manny Delgado's charming, unreliable biological father?_
 - **`modern_family-m-13`** Chi è il figlio maschio minore di Phil e Claire Dunphy, celebre per le sue idee bizzarre? — *Risposta:* **C) Luke** | EN: _Who is Phil and Claire's goofy youngest son?_
 - **`modern_family-m-14`** Quale attore famoso interpreta il patriarca Jay Pritchett? — *Risposta:* **D) Ed O'Neill** | EN: _Which TV legend plays patriarch Jay Pritchett?_
+- **`modern_family-m-15`** Quale mestiere svolge Phil Dunphy con entusiasmo contagioso? — *Risposta:* **C) Agente immobiliare** | EN: _What is Phil Dunphy's enthusiastically performed career?_
+- **`modern_family-m-16`** Da quale paese del Sud-Est asiatico viene adottata Lily da Mitchell e Cameron? — *Risposta:* **D) Vietnam** | EN: _From which country do Mitch and Cam adopt their daughter Lily?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`modern_family-a-01`** Quanti episodi totali compongono le undici stagioni di 'Modern Family'? — *Risposta:* **A) 250 episodi** | EN: _How many total episodes make up the 11 seasons of 'Modern Family'?_
 - **`modern_family-a-02`** Qual è il vero primo nome completo di Joe Pritchett, figlio di Jay e Gloria? — *Risposta:* **B) Fulgencio Joseph** | EN: _What is Joe Pritchett's full legal name?_
@@ -387,10 +427,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`modern_family-a-14`** Quale lavoro fittizio si inventa Clive Bixby per sedurre Juliana? — *Risposta:* **A) Progettista audio hi-fi** | EN: _What fake job does Clive Bixby claim to have when meeting Juliana?_
 - **`modern_family-a-15`** In quale stagione di 'Modern Family' è stato introdotto il cane Stella? — *Risposta:* **D) Stagione 2** | EN: _In which season of 'Modern Family' was Stella introduced?_
 - **`modern_family-a-16`** In quale arco di anni 'Modern Family' vinse i suoi 5 Emmy di fila come commedia? — *Risposta:* **B) 2010–2014** | EN: _In which span of years did 'Modern Family' win 5 Best Comedy Emmys in a row?_
+- **`modern_family-a-17`** Come si chiama il libro di saggezza comica scritto da Phil Dunphy per Luke? — *Risposta:* **A) Phil's-osophy** | EN: _What is the title of Phil Dunphy's quirky book of life advice for Luke?_
+- **`modern_family-a-18`** Come si chiama l'alter ego clown di Cameron Tucker? — *Risposta:* **B) Fizbo** | EN: _What is Cameron Tucker's beloved clown alter ego named?_
 
-## Star Trek (44)
+## Star Trek (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`star_trek-b-01`** Come si chiama la celebre astronave comandata dal capitano James T. Kirk? — *Risposta:* **A) USS Enterprise** | EN: _What is the famous starship commanded by Captain James T. Kirk?_
 - **`star_trek-b-02`** Da quale pianeta proviene la specie logica e dalle orecchie a punta di Spock? — *Risposta:* **B) Vulcano** | EN: _From which planet does Spock's logical, pointed-ear species hail?_
@@ -406,8 +448,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`star_trek-b-12`** Quale capitano guida la USS Voyager nel lungo ritorno verso la Terra? — *Risposta:* **D) Kathryn Janeway** | EN: _Who captains the USS Voyager on its long journey home?_
 - **`star_trek-b-13`** Quale dispositivo di Star Trek permette di spostare istantaneamente persone sui pianeti? — *Risposta:* **A) Teletrasporto** | EN: _Which device instantly beams crew members down to planets?_
 - **`star_trek-b-14`** Quale nave della serie classica è associata al codice 'NCC-1701'? — *Risposta:* **B) Enterprise** | EN: _Which original series ship carries registry 'NCC-1701'?_
+- **`star_trek-b-15`** Come si chiama la celebre astronave comandata dal capitano Kirk? — *Risposta:* **A) USS Enterprise** | EN: _What is the famous starship commanded by Captain Kirk?_
+- **`star_trek-b-16`** Quale specie aliena dalle orecchie a punta è nota per la logica assoluta? — *Risposta:* **B) Vulcaniani** | EN: _Which pointy-eared alien species prioritizes pure logic?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`star_trek-m-01`** Chi comanda la stazione spaziale in 'Star Trek: Deep Space Nine'? — *Risposta:* **C) Benjamin Sisko** | EN: _Who commands the space station in 'Star Trek: Deep Space Nine'?_
 - **`star_trek-m-02`** In quale quadrante della galassia finisce bloccata la USS Voyager? — *Risposta:* **D) Quadrante Delta** | EN: _In which galactic quadrant does USS Voyager get stranded?_
@@ -423,8 +467,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`star_trek-m-12`** In quale data esatta debuttò sulla NBC la serie classica di 'Star Trek'? — *Risposta:* **B) 8 settembre 1966** | EN: _On what exact date did the original 'Star Trek' premiere on NBC?_
 - **`star_trek-m-13`** Qual è la classe astronavale della USS Enterprise-D in 'The Next Generation'? — *Risposta:* **C) Classe Galaxy** | EN: _What starship class is the USS Enterprise-D in TNG?_
 - **`star_trek-m-14`** Quale arma tradizionale ricurva usano nei duelli d'onore i guerrieri Klingon? — *Risposta:* **D) Bat'leth** | EN: _What traditional curved blade do Klingon warriors wield in combat?_
+- **`star_trek-m-15`** Come si chiama il celebre saluto vulcaniano di Spock? — *Risposta:* **C) Lunga vita e prosperità** | EN: _What is Spock's iconic Vulcan blessing?_
+- **`star_trek-m-16`** Chi interpreta il capitano Jean-Luc Picard in 'The Next Generation'? — *Risposta:* **D) Patrick Stewart** | EN: _Who portrays Captain Jean-Luc Picard in 'The Next Generation'?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`star_trek-a-01`** Quanti episodi regolari compongono le tre stagioni della Serie Classica (TOS)? — *Risposta:* **A) 79 episodi** | EN: _How many regular episodes make up the 3 seasons of TOS?_
 - **`star_trek-a-02`** Come si chiamava originariamente la stazione DS9 sotto i Cardassiani? — *Risposta:* **B) Terok Nor** | EN: _What was Deep Space Nine originally called under Cardassian rule?_
@@ -442,10 +488,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`star_trek-a-14`** Quale nome ha la benedizione ebraica ricordata da Nimoy per il saluto vulcaniano? — *Risposta:* **A) Birkat Kohanim** | EN: _What is the Hebrew priestly blessing recalled by Nimoy for the salute?_
 - **`star_trek-a-15`** Quale compositore firmò il tema musicale originale di 'Star Trek' del 1966? — *Risposta:* **D) Alexander Courage** | EN: _Who composed the original 1966 'Star Trek' TV theme?_
 - **`star_trek-a-16`** Come si chiamava il primo episodio regolare trasmesso in TV l'8 settembre 1966? — *Risposta:* **B) The Man Trap** | EN: _What was the first regular TOS episode broadcast on Sep 8, 1966?_
+- **`star_trek-a-17`** Qual è il numero di matricola completo della USS Enterprise NCC-...? — *Risposta:* **A) NCC-1701** | EN: _What is the original registry number of Captain Kirk's Enterprise?_
+- **`star_trek-a-18`** Come si chiama il test accademico 'senza via di scampo' affrontato da Kirk? — *Risposta:* **B) Kobayashi Maru** | EN: _What is the infamous no-win Starfleet Academy simulation?_
 
-## The Big Bang Theory (44)
+## The Big Bang Theory (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`big_bang_theory-b-01`** Quale esclamazione usa Sheldon Cooper dopo aver fatto uno scherzo? — *Risposta:* **A) Bazinga!** | EN: _What catchphrase does Sheldon Cooper shout after pulling a prank?_
 - **`big_bang_theory-b-02`** Come si chiama la ninnananna che Sheldon pretende quando è malato? — *Risposta:* **B) Soft Kitty** | EN: _What lullaby does Sheldon demand when he is sick?_
@@ -461,8 +509,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`big_bang_theory-b-12`** Quale dei quattro ragazzi diventa astronauta andando sulla Stazione Spaziale? — *Risposta:* **D) Howard** | EN: _Which of the four guys becomes an astronaut on the ISS?_
 - **`big_bang_theory-b-13`** Quale variante del celebre gioco di mani introduce Sheldon con Spock? — *Risposta:* **A) Sasso, carta, forbici, lizard, Spock** | EN: _Which extended hand game does Sheldon champion?_
 - **`big_bang_theory-b-14`** Quale problema blocca Raj con le donne nelle prime stagioni della serie? — *Risposta:* **B) Mutismo selettivo** | EN: _What blocks Raj from talking to women in early seasons?_
+- **`big_bang_theory-b-15`** Quale parola scherzosa usa Sheldon dopo una presa in giro? — *Risposta:* **A) Bazinga!** | EN: _What catchphrase does Sheldon yell after pulling a prank?_
+- **`big_bang_theory-b-16`** In quale città della California vivono Sheldon, Leonard e Penny? — *Risposta:* **B) Pasadena** | EN: _In which California city do Sheldon, Leonard, and Penny live?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`big_bang_theory-m-01`** Quale scienza insegna e studia Amy Farrah Fowler? — *Risposta:* **C) Neurobiologia** | EN: _Which branch of science does Amy Farrah Fowler specialize in?_
 - **`big_bang_theory-m-02`** Quale specializzazione scientifica ha Bernadette Rostenkowski-Wolowitz? — *Risposta:* **D) Microbiologia** | EN: _What is Bernadette Rostenkowski-Wolowitz's doctoral field?_
@@ -478,8 +528,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`big_bang_theory-m-12`** Quale ramo della fisica differenzia Leonard da Sheldon? — *Risposta:* **B) Fisica sperimentale** | EN: _Which field of physics distinguishes Leonard from Sheldon?_
 - **`big_bang_theory-m-13`** Quale network statunitense trasmise la serie dal 2007 al 2019? — *Risposta:* **C) CBS** | EN: _Which US network aired 'The Big Bang Theory' (2007–2019)?_
 - **`big_bang_theory-m-14`** Chi interpreta il ruolo di Howard Wolowitz nella serie? — *Risposta:* **D) Simon Helberg** | EN: _Which actor portrays Howard Wolowitz?_
+- **`big_bang_theory-m-15`** Quale ninna nanna chiede Sheldon quando è malato? — *Risposta:* **C) Soft Kitty (Soffice Gattino)** | EN: _Which comforting song must be sung to Sheldon whenever he is sick?_
+- **`big_bang_theory-m-16`** In quale celebre negozio lavorano inizialmente Penny e poi Stuart? — *Risposta:* **D) Cheesecake Factory** | EN: _At which famous restaurant chain does Penny work as a waitress?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`big_bang_theory-a-01`** Quanti episodi totali compongono le dodici stagioni di 'The Big Bang Theory'? — *Risposta:* **A) 279 episodi** | EN: _How many total episodes span the 12 seasons of 'The Big Bang Theory'?_
 - **`big_bang_theory-a-02`** Qual è il titolo originale dell'episodio finale andato in onda il 16 maggio 2019? — *Risposta:* **B) The Stockholm Syndrome** | EN: _What is the title of the series finale aired May 16, 2019?_
@@ -497,10 +549,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`big_bang_theory-a-14`** Chi interpreta nella serie il vero ruolo di se stesso accanto ad Howard in orbita? — *Risposta:* **A) Mike Massimino** | EN: _Which real NASA astronaut plays himself alongside Howard in orbit?_
 - **`big_bang_theory-a-15`** Quale attrice interpreta Bernadette Rostenkowski-Wolowitz in 'The Big Bang Theory'? — *Risposta:* **D) Melissa Rauch** | EN: _Which actress plays Bernadette Rostenkowski-Wolowitz?_
 - **`big_bang_theory-a-16`** Qual è il secondo nome di Howard Wolowitz rivelato in 'The Big Bang Theory'? — *Risposta:* **B) Joel** | EN: _What is Howard Wolowitz's middle name?_
+- **`big_bang_theory-a-17`** Quante volte di fila bussa Sheldon alla porta pronunciando il nome di Penny? — *Risposta:* **A) Tre volte** | EN: _How many times does Sheldon knock before saying a person's name?_
+- **`big_bang_theory-a-18`** Qual è il nome completo da sposa di Bernadette con Howard? — *Risposta:* **B) Bernadette Rostenkowski-Wolowitz** | EN: _What is Bernadette's full married surname in 'The Big Bang Theory'?_
 
-## Classici Napoletani (44)
+## Classici Napoletani (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`classici_napoletani-b-01`** Quale celebre canzone napoletana del 1880 celebra l'inaugurazione della funicolare del Vesuvio? — *Risposta:* **A) Funiculì funiculà** | EN: _Which 1880 Neapolitan song celebrates the Mount Vesuvius funicular?_
 - **`classici_napoletani-b-02`** Quale grandissimo artista napoletano compose la celebre 'Malafemmena' nel 1951? — *Risposta:* **B) Totò** | EN: _Which beloved Neapolitan icon wrote the 1951 ballad 'Malafemmena'?_
@@ -516,8 +570,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`classici_napoletani-b-12`** Quale strumento musicale è legato in modo indissolubile al maestro Roberto Murolo? — *Risposta:* **D) La chitarra** | EN: _Which instrument is forever linked to Neapolitan maestro Roberto Murolo?_
 - **`classici_napoletani-b-13`** Quale ultimo toccante film di Massimo Troisi uscì nel 1994? — *Risposta:* **A) Il postino** | EN: _What was Massimo Troisi's moving final film released in 1994?_
 - **`classici_napoletani-b-14`** Chi era soprannominato ''A Voce 'e Napule' nella canzone napoletana del Novecento? — *Risposta:* **B) Sergio Bruni** | EN: _Who was nicknamed 'The Voice of Naples' in 20th-century song?_
+- **`classici_napoletani-b-15`** Quale celebre brano napoletano celebra il sole e l'amore nel mondo? — *Risposta:* **A) 'O sole mio** | EN: _Which iconic Neapolitan song celebrates the sunshine worldwide?_
+- **`classici_napoletani-b-16`** Chi ha scritto e cantato il classico immortale 'Napule è'? — *Risposta:* **B) Pino Daniele** | EN: _Who wrote and sang the beloved Neapolitan anthem 'Napule è'?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`classici_napoletani-m-01`** Chi scrisse il testo satirico di 'Tu vuò fa' l'americano' musicato da Carosone? — *Risposta:* **C) Nicola Salerno (Nisa)** | EN: _Who wrote the satirical lyrics for Carosone's 'Tu vuò fa' l'americano'?_
 - **`classici_napoletani-m-02`** Quali sono i due autori di 'Tammurriata nera' (1944)? — *Risposta:* **D) Nicolardi e E.A. Mario** | EN: _Which duo authored the 1944 classic 'Tammurriata nera'?_
@@ -533,8 +589,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`classici_napoletani-m-12`** Quale brano del 1976 di Sergio Bruni e Salvatore Palomba è una dedica metaforica a Napoli? — *Risposta:* **B) Carmela** | EN: _Which 1976 song by Sergio Bruni & Salvatore Palomba is an ode to Naples?_
 - **`classici_napoletani-m-13`** Quale cantante presta la voce a 'Malafemmena' nel film 'Totò, Peppino e la malafemmina'? — *Risposta:* **C) Teddy Reno** | EN: _Who sings 'Malafemmena' in the film 'Totò, Peppino e la malafemmina'?_
 - **`classici_napoletani-m-14`** Quale grande poeta napoletano scrisse i versi di 'Voce 'e notte' (1904)? — *Risposta:* **D) Edoardo Nicolardi** | EN: _Which poet wrote the lyrics of 'Voce 'e notte' (1904)?_
+- **`classici_napoletani-m-15`** Quale canto famoso nacque nel 1880 per la funicolare del Vesuvio? — *Risposta:* **C) Funiculì Funiculà** | EN: _Which lively 1880 song celebrated Mount Vesuvius's funicular railway?_
+- **`classici_napoletani-m-16`** Quale grande attore comico scrisse la struggente canzone 'Malafemmena'? — *Risposta:* **D) Totò** | EN: _Which legendary Italian comic actor wrote 'Malafemmena'?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`classici_napoletani-a-01`** Quale compositore fu riconosciuto coautore della musica di ''O sole mio' nel 2002? — *Risposta:* **A) Alfredo Mazzucchi** | EN: _Which composer was recognized in 2002 as co-author of ''O sole mio'?_
 - **`classici_napoletani-a-02`** Quale Presidente del Consiglio ispirò la prima esecuzione di 'Torna a Surriento' (1902)? — *Risposta:* **B) Giuseppe Zanardelli** | EN: _Which Italian Prime Minister inspired the 1902 premiere of 'Torna a Surriento'?_
@@ -552,10 +610,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`classici_napoletani-a-14`** Quale poeta celebre si ingelosì della serenata 'Scétate!' dedicata ad Annie Vivanti nel 1891? — *Risposta:* **A) Giosuè Carducci** | EN: _Which famous poet grew jealous of the 1891 'Scétate!' serenade to Annie Vivanti?_
 - **`classici_napoletani-a-15`** Quale anno segnò la composizione di 'Santa Lucia luntana' di E.A. Mario? — *Risposta:* **D) 1919** | EN: _In which year was E.A. Mario's 'Santa Lucia luntana' composed?_
 - **`classici_napoletani-a-16`** Chi diresse nel 1956 il cult 'Totò, Peppino e la malafemmina'? — *Risposta:* **B) Camillo Mastrocinque** | EN: _Who directed the 1956 comedy classic 'Totò, Peppino e la malafemmina'?_
+- **`classici_napoletani-a-17`** Chi ha composto la musica immortale di 'O sole mio nel 1898? — *Risposta:* **A) Eduardo di Capua** | EN: _Who composed the music for 'O sole mio' in 1898?_
+- **`classici_napoletani-a-18`** In quale anno Renato Carosone lanciò 'Tu vuò fà l'americano'? — *Risposta:* **B) 1956** | EN: _In what year did Renato Carosone release 'Tu vuò fà l'americano'?_
 
-## Cocktail e Alcolici (44)
+## Cocktail e Alcolici (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`cocktail_alcolici-b-01`** Quale distillato è la base del classico Mojito cubano? — *Risposta:* **A) Rum bianco** | EN: _Which spirit is the base of the classic Cuban Mojito?_
 - **`cocktail_alcolici-b-02`** Quali sono i tre ingredienti principali dello Spritz Aperol? — *Risposta:* **B) Prosecco, Aperol e soda** | EN: _What are the three main ingredients of an Aperol Spritz?_
@@ -571,8 +631,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cocktail_alcolici-b-12`** Quale bevanda gassata completa il cocktail Cuba Libre con rum e lime? — *Risposta:* **D) Cola** | EN: _Which carbonated drink completes a Cuba Libre with rum and lime?_
 - **`cocktail_alcolici-b-13`** Quale vino frizzante italiano si usa nel Bellini con purea di pesca? — *Risposta:* **A) Prosecco** | EN: _Which Italian sparkling wine is used in a Bellini with peach purée?_
 - **`cocktail_alcolici-b-14`** Quale tazza metallica è tradizionalmente associata al Moscow Mule? — *Risposta:* **B) Tazza di rame** | EN: _Which metal cup is traditionally associated with the Moscow Mule?_
+- **`cocktail_alcolici-b-15`** Quale distillato è la base tradizionale del Mojito cubano? — *Risposta:* **A) Rum bianco** | EN: _Which spirit is the traditional base of a Cuban Mojito?_
+- **`cocktail_alcolici-b-16`** Quali sono i tre ingredienti classici uguali del Negroni? — *Risposta:* **B) Gin, Campari, vermouth rosso** | EN: _Which three equal parts make up a classic Negroni?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`cocktail_alcolici-m-01`** Quale distillato sostituisce il gin nel cocktail Boulevardier? — *Risposta:* **C) Bourbon o rye whiskey** | EN: _Which spirit replaces gin in a Boulevardier cocktail?_
 - **`cocktail_alcolici-m-02`** Quale vino o bollicina sostituisce il gin nel Negroni Sbagliato? — *Risposta:* **D) Prosecco spumante** | EN: _Which sparkling wine replaces gin in a Negroni Sbagliato?_
@@ -588,8 +650,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cocktail_alcolici-m-12`** Quale liquore alle nocciole è originario del Piemonte? — *Risposta:* **B) Frangelico** | EN: _Which hazelnut liqueur originates from Piedmont, Italy?_
 - **`cocktail_alcolici-m-13`** Quale distillato sudamericano d'uva è al centro del Pisco Sour? — *Risposta:* **C) Pisco** | EN: _Which South American grape brandy anchors a Pisco Sour?_
 - **`cocktail_alcolici-m-14`** Quale ingrediente rende bianco e lattiginoso il Pastis quando si aggiunge acqua? — *Risposta:* **D) Anice (effetto louche)** | EN: _Which ingredient turns Pastis milky white when water is added?_
+- **`cocktail_alcolici-m-15`** Con quale ingrediente si completa tradizionalmente lo Spritz veneto? — *Risposta:* **C) Prosecco e splash di soda** | EN: _What sparkling wine tops a classic Italian Aperol Spritz?_
+- **`cocktail_alcolici-m-16`** Quale bicchiere basso e largo si usa per servire l'Old Fashioned? — *Risposta:* **D) Tumbler basso (Rocks)** | EN: _Which glass traditionally serves an Old Fashioned cocktail?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`cocktail_alcolici-a-01`** Quale cocktail IBA è la variante del Daiquiri dedicata allo scrittore Ernest Hemingway? — *Risposta:* **A) Hemingway Special (pompelmo e maraschino)** | EN: _Which IBA cocktail is the Daiquiri variation named after Ernest Hemingway?_
 - **`cocktail_alcolici-a-02`** Quale liquore alle erbe francese viene prodotto dai monaci certosini in due colori (verde e giallo)? — *Risposta:* **B) Chartreuse** | EN: _Which French herbal liqueur is made by Carthusian monks in green and yellow varieties?_
@@ -607,10 +671,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cocktail_alcolici-a-14`** In quale hotel di Londra fu pubblicato 'The Savoy Cocktail Book' nel 1930? — *Risposta:* **B) The Savoy** | EN: _At which London hotel was 'The Savoy Cocktail Book' published in 1930?_
 - **`cocktail_alcolici-a-15`** Quale cocktail Aviation deve il colore lilla a uno speciale liquore floreale? — *Risposta:* **C) Crème de Violette** | EN: _Which floral liqueur gives the classic Aviation cocktail its pale violet tint?_
 - **`cocktail_alcolici-a-16`** Quale città cubana è storicamente considerata la patria del Daiquiri classico? — *Risposta:* **D) Santiago de Cuba** | EN: _Which Cuban city is historically tied to the birthplace of the classic Daiquiri?_
+- **`cocktail_alcolici-a-17`** In quale celebre hotel o bar di Firenze nacque il Negroni nel 1919? — *Risposta:* **A) Caffè Casoni** | EN: _At which Florence café was the Negroni reportedly invented in 1919?_
+- **`cocktail_alcolici-a-18`** Quale distillato messicano proviene esclusivamente dall'agave blu Weber? — *Risposta:* **B) Tequila** | EN: _Which Mexican spirit must legally be distilled from blue Weber agave?_
 
-## Cucina Italiana (44)
+## Cucina Italiana (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`cucina_italiana-b-01`** Quale formaggio è indispensabile nella ricetta tradizionale della Carbonara romana? — *Risposta:* **A) Pecorino Romano** | EN: _Which cheese is essential in traditional Roman Carbonara?_
 - **`cucina_italiana-b-02`** Quale regione italiana è la patria del pesto alla genovese? — *Risposta:* **B) Liguria** | EN: _Which Italian region is the birthplace of pesto alla genovese?_
@@ -626,8 +692,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cucina_italiana-b-12`** Quale dolce lievitato natalizio è tipicamente originario di Milano? — *Risposta:* **D) Panettone** | EN: _Which tall sweet Christmas bread traditionally originates from Milan?_
 - **`cucina_italiana-b-13`** Quale dolce natalizio a forma di stella proviene da Verona? — *Risposta:* **A) Pandoro** | EN: _Which star-shaped Italian Christmas cake comes from Verona?_
 - **`cucina_italiana-b-14`** Che cosa significa il formato di pasta 'Orecchiette' tipico della Puglia? — *Risposta:* **B) Piccole orecchie** | EN: _What does the name of the Apulian pasta shape 'Orecchiette' mean?_
+- **`cucina_italiana-b-15`** Quale formaggio si usa tradizionalmente sulla pasta alla Carbonara romana? — *Risposta:* **A) Pecorino Romano** | EN: _Which cheese is traditionally used in Roman Carbonara?_
+- **`cucina_italiana-b-16`** Da quale città italiana nasce la celebre Pizza Margherita? — *Risposta:* **B) Napoli** | EN: _From which Italian city does Pizza Margherita originate?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`cucina_italiana-m-01`** Quale taglio di carne suina si usa nella vera Amatriciana? — *Risposta:* **C) Guanciale** | EN: _Which cured pork cut is used in authentic Pasta all'Amatriciana?_
 - **`cucina_italiana-m-02`** Come si chiama il tipico pane piatto ripieno tipico della Romagna? — *Risposta:* **D) Piadina** | EN: _What is the famous flatbread of Italy's Romagna region called?_
@@ -643,8 +711,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cucina_italiana-m-12`** Quale è il nome del pane sottilissimo e croccante tipico della Sardegna? — *Risposta:* **B) Pane carasau** | EN: _What is Sardinia's paper-thin, crisp flatbread called?_
 - **`cucina_italiana-m-13`** Quale erba aromatica è l'unica prevista nella gremolata per l'ossobuco? — *Risposta:* **C) Prezzemolo** | EN: _Which fresh herb is traditionally used in gremolata for ossobuco?_
 - **`cucina_italiana-m-14`** Da quale regione proviene il celebre tartufo bianco pregiato d'Alba? — *Risposta:* **D) Piemonte** | EN: _In which Italian region is prized white Alba truffle found?_
+- **`cucina_italiana-m-15`** Quale salume entra nella vera ricetta della pasta all'Amatriciana? — *Risposta:* **C) Guanciale** | EN: _Which cured pork cheek is used in authentic Amatriciana?_
+- **`cucina_italiana-m-16`** Quale erba aromatica è protagonista assoluta del Pesto alla Genovese? — *Risposta:* **D) Basilico** | EN: _Which herb is the star ingredient of classic Genoese pesto?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`cucina_italiana-a-01`** Come si chiama la variante 'bianca' della Carbonara/Amatriciana senza uovo né pomodoro? — *Risposta:* **A) Gricia** | EN: _What is the classic Roman pasta with guanciale, Pecorino, and pepper (no egg or tomato)?_
 - **`cucina_italiana-a-02`** Quante varietà principali di riso superfino italiano sono tipiche del risotto tradizionale? — *Risposta:* **B) Carnaroli, Arborio, Vialone Nano** | EN: _Which trio lists classic Italian risotto rice varieties?_
@@ -662,10 +732,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cucina_italiana-a-14`** In quale regione si prepara la 'Focaccia con il formaggio' di Recco? — *Risposta:* **B) Liguria** | EN: _In which Italian region is Recco's thin cheese-filled focaccia made?_
 - **`cucina_italiana-a-15`** Quale miscela di latte si usa per il formaggio d'alpeggio valtellinese 'Bitto'? — *Risposta:* **C) Latte vaccino d'alpeggio e caprino (fino al 10%)** | EN: _Which milk blend is used for aged Valtellina alpine cheese Bitto DOP?_
 - **`cucina_italiana-a-16`** In quale città siciliana l'arancina è declinata al femminile? — *Risposta:* **D) Palermo** | EN: _In which Sicilian city is the iconic fried rice ball called feminine 'arancina'?_
+- **`cucina_italiana-a-17`** Quale spezia dona il tipico colore giallo oro al Risotto alla Milanese? — *Risposta:* **A) Zafferano** | EN: _Which spice gives Risotto alla Milanese its golden color?_
+- **`cucina_italiana-a-18`** Con quale vino liquoroso si bagna tradizionalmente il Savoiardo nel Tiramisù classico? — *Risposta:* **B) Marsala (o caffè puro)** | EN: _Which historic coffee-soaked biscuit forms the base of classic Tiramisu?_
 
-## Cucina Cubana (44)
+## Cucina Cubana (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`cucina_cubana-b-01`** Qual è il nome del celebre piatto cubano di manzo sfilacciato in salsa di pomodoro? — *Risposta:* **A) Ropa Vieja** | EN: _What is Cuba's iconic shredded beef dish simmered in tomato sauce?_
 - **`cucina_cubana-b-02`** Quali due ingredienti compongono il classico contorno 'Moros y Cristianos'? — *Risposta:* **B) Riso bianco e fagioli neri** | EN: _Which two ingredients make up Cuba's classic 'Moros y Cristianos'?_
@@ -681,8 +753,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cucina_cubana-b-12`** Quale riso giallo con pollo è tipico delle grandi riunioni di famiglia cubane? — *Risposta:* **D) Arroz con pollo** | EN: _Which golden chicken-and-rice dish anchors Cuban family gatherings?_
 - **`cucina_cubana-b-13`** Quale bibita fresca a base di succo di canna da zucchero appena spremuto è popolarissima a Cuba? — *Risposta:* **A) Guarapo** | EN: _What freshly pressed sugarcane juice drink is popular across Cuba?_
 - **`cucina_cubana-b-14`** Quale frutto rosso-rosa tropicale dà il sapore al classico ripieno dei pastelitos dolci cubani? — *Risposta:* **B) Guava (guayaba)** | EN: _Which tropical fruit fills classic flaky Cuban pastelitos alongside cream cheese?_
+- **`cucina_cubana-b-15`** Quale tubero tropicale bollito con aglio e lime è popolarissimo a Cuba? — *Risposta:* **A) Yuca con mojo** | EN: _Which boiled root veggie topped with garlic-citrus mojo is a Cuban staple?_
+- **`cucina_cubana-b-16`** Quale dolce morbido al caramello è il dessert più amato nei ristoranti cubani? — *Risposta:* **B) Flan cubano** | EN: _Which silky caramel custard dessert is a favorite across Cuba?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`cucina_cubana-m-01`** Qual è la differenza tra 'Moros y Cristianos' e 'Congrí' nella tradizione cubana? — *Risposta:* **C) Il congrí usa tradizionalmente fagioli rossi** | EN: _How does eastern Cuban 'Congrí' traditionally differ from 'Moros y Cristianos'?_
 - **`cucina_cubana-m-02`** Che cos'è il tipico piatto croccante 'Vaca Frita'? — *Risposta:* **D) Manzo sfilacciato saltato fino a renderlo croccante** | EN: _What is the crispy Cuban beef dish 'Vaca Frita'?_
@@ -698,8 +772,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cucina_cubana-m-12`** Che cos'è il dolce cubano 'Arroz con leche'? — *Risposta:* **B) Budino cremoso di riso al latte, cannella e scorza di limone** | EN: _What is the beloved Cuban dessert 'Arroz con leche'?_
 - **`cucina_cubana-m-13`** Quale ingrediente completa spesso le fette di formaggio fresco con la pasta di guava (cascos de guayaba)? — *Risposta:* **C) Cream cheese / formaggio bianco dolce** | EN: _What is traditionally paired with sweet guava paste in Cuban snacks?_
 - **`cucina_cubana-m-14`** Che cosa contiene principalmente il cocktail alcolico cubano 'Canchánchara'? — *Risposta:* **D) Aguardiente, miele e succo di lime** | EN: _Which trio of ingredients defines the historic Cuban drink 'Canchánchara'?_
+- **`cucina_cubana-m-15`** Come si chiama la famosa salsa marinata cubana con aglio, agrumi e olio? — *Risposta:* **C) Mojo criollo** | EN: _What is Cuba's iconic citrus-garlic marinade called?_
+- **`cucina_cubana-m-16`** Quale bevanda dolce e frizzante al malto è onnipresente a Cuba? — *Risposta:* **D) Malta (es. Hatuey / Bucanero)** | EN: _Which sweet, non-alcoholic dark malt soda is beloved in Cuba?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`cucina_cubana-a-01`** Quale ingrediente viene utilizzato nella salsa delle 'Bistec de Palomilla' cubane? — *Risposta:* **A) Succo di arancia amara/lime, aglio e cipolla** | EN: _What marinates thin Cuban 'Bistec de Palomilla' steaks?_
 - **`cucina_cubana-a-02`** Quale piatto unisce due metà di platano fritto a forma di conchetta ripiene di carne? — *Risposta:* **B) Tostones rellenos** | EN: _What are crispy plantain cups stuffed with meat or shrimp called?_
@@ -717,10 +793,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`cucina_cubana-a-14`** Qual è il nome del dolce cubano preparato con succo d'arancia, tuorli e latte condensato? — *Risposta:* **B) Crema catalana** | EN: _Which Spanish-rooted custard tradition strongly shaped Cuban spoon desserts?_
 - **`cucina_cubana-a-15`** Quali due ingredienti contraddistinguono lo storico panino 'Elena Ruz' nato all'Avana? — *Risposta:* **C) Tacchino, crema di formaggio e marmellata di fragole** | EN: _Which surprising combo fills the historic Havana 'Elena Ruz' sandwich?_
 - **`cucina_cubana-a-16`** Quale bevanda natalizia calda cubana simile allo zabaione unisce rum, latte, tuorli e spezie? — *Risposta:* **D) Crema de Vie** | EN: _What is Cuba's creamy Christmas eggnog-like drink with rum and spices?_
+- **`cucina_cubana-a-17`** Come si chiamano le tipiche crocchette cubane fritte a base di prosciutto o pollo? — *Risposta:* **A) Croquetas** | EN: _What are the crispy breaded ham-or-chicken rolls classic in Cuban cafés?_
+- **`cucina_cubana-a-18`** Quale celebre piatto unisce riso giallo, pollo, olive, piselli e peperoni? — *Risposta:* **B) Arroz con pollo** | EN: _Which festive Cuban dish cooks saffron-yellow rice with chicken and peas?_
 
-## Musical (44)
+## Musical (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`musical-b-01`** Quale famosissimo quartiere di New York è il cuore mondiale del musical teatrale? — *Risposta:* **A) Broadway** | EN: _Which famous New York theater district is the world capital of stage musicals?_
 - **`musical-b-02`** In quale musical di successo risuona il brano 'Dancing Queen' degli ABBA? — *Risposta:* **B) Mamma Mia!** | EN: _Which hit stage musical features ABBA's song 'Dancing Queen'?_
@@ -736,8 +814,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`musical-b-12`** Quale musical ambientato nella Francia ottocentesca nasce dal romanzo di Victor Hugo? — *Risposta:* **D) Les Misérables** | EN: _Which epic musical adapts Victor Hugo's novel about Jean Valjean?_
 - **`musical-b-13`** Quale tata volante con ombrello nero è la protagonista del celebre musical Disney? — *Risposta:* **A) Mary Poppins** | EN: _Which flying nanny with a magical umbrella stars in the classic Disney musical?_
 - **`musical-b-14`** Come si chiama il celebre musical ambientato negli anni '20 tra avvocati e showgirl in carcere? — *Risposta:* **B) Chicago** | EN: _Which razzle-dazzle musical follows rival 1920s showgirls Velma and Roxie?_
+- **`musical-b-15`** In quale celebre musical si balla e canta 'Summer Nights' e 'Greased Lightnin''? — *Risposta:* **A) Grease** | EN: _Which hit musical features 'Summer Nights' and 'Greased Lightnin''?_
+- **`musical-b-16`** Quale gruppo svedese firma tutte le canzoni del musical 'Mamma Mia!'? — *Risposta:* **B) ABBA** | EN: _Which Swedish pop group wrote all the songs for 'Mamma Mia!'?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`musical-m-01`** Quale compositore inglese ha firmato 'Il Fantasma dell'Opera', 'Cats' e 'Evita'? — *Risposta:* **C) Andrew Lloyd Webber** | EN: _Which British composer wrote 'Phantom of the Opera', 'Cats', and 'Evita'?_
 - **`musical-m-02`** Quale celebre compositore americano firmò le musiche di 'West Side Story'? — *Risposta:* **D) Leonard Bernstein** | EN: _Which iconic American composer wrote the score for 'West Side Story'?_
@@ -753,8 +833,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`musical-m-12`** Quale celebre attrice e cantante interpreta Sally Bowles nel film 'Cabaret' (1972)? — *Risposta:* **B) Liza Minnelli** | EN: _Who won an Oscar playing Sally Bowles in the 1972 film 'Cabaret'?_
 - **`musical-m-13`** Quale musical di grande successo porta in scena la storia dei quattro membri dei Four Seasons? — *Risposta:* **C) Jersey Boys** | EN: _Which hit jukebox musical tells the story of Frankie Valli and the Four Seasons?_
 - **`musical-m-14`** Quale famoso musical del 2001 è ambientato nel celebre locale parigino e scritto da Baz Luhrmann? — *Risposta:* **D) Moulin Rouge!** | EN: _Which Baz Luhrmann hit film turned Broadway jukebox musical is set in Paris?_
+- **`musical-m-15`** Quale celebre brano di Andrew Lloyd Webber viene cantato da Grizabella in 'Cats'? — *Risposta:* **C) Memory** | EN: _Which soaring ballad does Grizabella sing in 'Cats'?_
+- **`musical-m-16`** In quale musical di Broadway compare la strega verde Elphaba? — *Risposta:* **D) Wicked** | EN: _Which hit Broadway musical stars the green-skinned witch Elphaba?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`musical-a-01`** Quale spettacolo di Broadway è attualmente il più longevo nella storia (oltre 35 anni in scena)? — *Risposta:* **A) Il Fantasma dell'Opera** | EN: _Which show holds the record as the longest-running musical in Broadway history?_
 - **`musical-a-02`** Quanti Tony Awards record vinse 'The Producers' di Mel Brooks nel 2001? — *Risposta:* **B) 12** | EN: _How many record-breaking Tony Awards did Mel Brooks' 'The Producers' win in 2001?_
@@ -772,10 +854,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`musical-a-14`** Quale musical del 2015 basato sul fumetto di Alison Bechdel è stato il primo con protagonista apertamente lesbica a vincere il Tony? — *Risposta:* **B) Fun Home** | EN: _Which 2015 Tony winner adapted Alison Bechdel's graphic memoir?_
 - **`musical-a-15`** Quale celebre duo comico-musicale ha creato il musical satirico 'The Book of Mormon'? — *Risposta:* **C) Trey Parker & Matt Stone (+ Robert Lopez)** | EN: _Which trio created the hit satirical musical 'The Book of Mormon'?_
 - **`musical-a-16`** Come si chiama la celeberrima melodia di apertura dell'atto I di 'Aggiungi un posto a tavola' (1974)? — *Risposta:* **D) Aggiungi un posto a tavola** | EN: _What is the famous title anthem of Italy's beloved 1974 musical comedy?_
+- **`musical-a-17`** Chi ha scritto e composto il rivoluzionario musical hip-hop 'Hamilton'? — *Risposta:* **A) Lin-Manuel Miranda** | EN: _Who wrote and composed the Broadway phenomenon 'Hamilton'?_
+- **`musical-a-18`** Quanti minuti ci sono in un anno secondo l'inno 'Seasons of Love' in 'Rent'? — *Risposta:* **B) 525.600** | EN: _How many minutes are in a year according to 'Seasons of Love' in 'Rent'?_
 
-## Città USA (44)
+## Città USA (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`citta_usa-b-01`** Quale famosa città degli Stati Uniti è soprannominata 'La Grande Mela'? — *Risposta:* **A) New York City** | EN: _Which iconic US city is nicknamed 'The Big Apple'?_
 - **`citta_usa-b-02`** In quale città si trova il celebre ponte rosso Golden Gate? — *Risposta:* **B) San Francisco** | EN: _In which city is the famous red-orange Golden Gate Bridge located?_
@@ -791,8 +875,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`citta_usa-b-12`** Quale città del Tennessee è considerata la capitale mondiale della musica country? — *Risposta:* **D) Nashville** | EN: _Which Tennessee city is known as the world capital of country music?_
 - **`citta_usa-b-13`** Quale isola-capitale delle Hawaii ospita la spiaggia di Waikiki e Pearl Harbor? — *Risposta:* **A) Honolulu** | EN: _Which Hawaiian capital city features Waikiki Beach and Pearl Harbor?_
 - **`citta_usa-b-14`** Quale città del Massachusetts è famosa per il Freedom Trail e la vicina università di Harvard? — *Risposta:* **B) Boston** | EN: _Which Massachusetts city is famed for the Freedom Trail and nearby Harvard?_
+- **`citta_usa-b-15`** In quale città statunitense si trova la Statua della Libertà? — *Risposta:* **A) New York City** | EN: _In which US city does the Statue of Liberty stand?_
+- **`citta_usa-b-16`** Qual è la celebre 'Città degli Angeli' in California? — *Risposta:* **B) Los Angeles** | EN: _Which California metropolis is nicknamed the 'City of Angels'?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`citta_usa-m-01`** Quale città del Colorado è soprannominata 'Mile High City' perché si trova a un miglio d'altitudine? — *Risposta:* **C) Denver** | EN: _Which Colorado city is nicknamed the 'Mile High City'?_
 - **`citta_usa-m-02`** Quale città del Michigan è storicamente conosciuta come 'Motor City' (Motown)? — *Risposta:* **D) Detroit** | EN: _Which Michigan city earned the nicknames 'Motor City' and 'Motown'?_
@@ -808,8 +894,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`citta_usa-m-12`** Quale città dell'Arizona prende il nome da un uccello mitologico che rinasce dalle ceneri? — *Risposta:* **B) Phoenix** | EN: _Which Arizona capital is named after the mythical bird reborn from ashes?_
 - **`citta_usa-m-13`** Come si chiamano i 5 grandi distretti (borough) di New York City? — *Risposta:* **C) Manhattan, Brooklyn, Queens, Bronx, Staten Island** | EN: _Which five boroughs make up New York City?_
 - **`citta_usa-m-14`** Quale città della South Carolina è celebre per le case pastello lungo Rainbow Row? — *Risposta:* **D) Charleston** | EN: _Which South Carolina city is famous for pastel homes along Rainbow Row?_
+- **`citta_usa-m-15`** In quale città si trova il famoso ponte sospeso rosso Golden Gate? — *Risposta:* **C) San Francisco** | EN: _Which city is home to the famous red Golden Gate Bridge?_
+- **`citta_usa-m-16`** Quale città del Nevada è soprannominata la capitale mondiale dei casinò? — *Risposta:* **D) Las Vegas** | EN: _Which Nevada city is famous worldwide for its neon Strip and casinos?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`citta_usa-a-01`** Qual è la capitale statale statunitense posta alla maggiore altitudine sul livello del mare? — *Risposta:* **A) Santa Fe (New Mexico)** | EN: _Which US state capital sits at the highest elevation above sea level?_
 - **`citta_usa-a-02`** Quale grande città americana è attraversata da un fiume che fu fatto scorrere al contrario nel 1900? — *Risposta:* **B) Chicago** | EN: _Which major US city permanently reversed the flow of its river in 1900?_
@@ -827,10 +915,12 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`citta_usa-a-14`** Quale città del Wisconsin è soprannominata 'Brew City' per la storica tradizione birraria? — *Risposta:* **B) Milwaukee** | EN: _Which Wisconsin city is nicknamed 'Brew City' for its brewing heritage?_
 - **`citta_usa-a-15`** Quale strada di San Francisco è celebre per i suoi 8 tornanti ripidi e fioriti? — *Risposta:* **C) Lombard Street** | EN: _Which San Francisco street is famous for its eight sharp floral hairpin turns?_
 - **`citta_usa-a-16`** In quale città del Kentucky si corre ogni anno il celebre Kentucky Derby? — *Risposta:* **D) Louisville** | EN: _Which Kentucky city hosts the legendary Kentucky Derby at Churchill Downs?_
+- **`citta_usa-a-17`** Quale città USA è famosa come la 'Windy City' sul lago Michigan? — *Risposta:* **A) Chicago** | EN: _Which Great Lakes city is nicknamed the 'Windy City'?_
+- **`citta_usa-a-18`** Quale città americana ospita la sede storica della NASA (Johnson Space Center)? — *Risposta:* **B) Houston** | EN: _Which Texas city hosts NASA's historic Johnson Space Center?_
 
-## Storia dell'arte (44)
+## Storia dell'arte (50)
 
-### BASIC (14)
+### BASIC (16)
 
 - **`storia_arte-b-01`** Chi ha dipinto la celebre 'Gioconda' (Monna Lisa) conservata al Louvre? — *Risposta:* **A) Leonardo da Vinci** | EN: _Who painted the famous 'Mona Lisa' housed at the Louvre in Paris?_
 - **`storia_arte-b-02`** Quale pittore olandese ha dipinto 'La notte stellata' nel 1889? — *Risposta:* **B) Vincent van Gogh** | EN: _Which Dutch painter created 'The Starry Night' in 1889?_
@@ -846,8 +936,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`storia_arte-b-12`** Quale celebre icona pop americana fu resa famosa dalle serigrafie di zuppa Campbell? — *Risposta:* **D) Andy Warhol** | EN: _Which Pop Art icon famously turned Campbell's soup cans into silkscreens?_
 - **`storia_arte-b-13`** Chi dipinse l'enorme affresco 'L'Ultima Cena' nel refettorio di Santa Maria delle Grazie a Milano? — *Risposta:* **A) Leonardo da Vinci** | EN: _Who painted 'The Last Supper' in Santa Maria delle Grazie in Milan?_
 - **`storia_arte-b-14`** Quale città spagnola ospita l'imponente basilica incompiuta della Sagrada Família di Gaudí? — *Risposta:* **B) Barcellona** | EN: _Which Spanish city is home to Antoni Gaudí's Sagrada Família?_
+- **`storia_arte-b-15`** Chi ha dipinto la celeberrima 'Gioconda' (Monna Lisa)? — *Risposta:* **A) Leonardo da Vinci** | EN: _Who painted the world-famous 'Mona Lisa'?_
+- **`storia_arte-b-16`** Quale artista olandese ha dipinto 'La notte stellata'? — *Risposta:* **B) Vincent van Gogh** | EN: _Which Dutch painter created 'The Starry Night'?_
 
-### MEDIUM (14)
+### MEDIUM (16)
 
 - **`storia_arte-m-01`** Chi dipinse la celebre tela olandese 'La ragazza con l'orecchino di perla'? — *Risposta:* **C) Johannes Vermeer** | EN: _Who painted 'Girl with a Pearl Earring' around 1665?_
 - **`storia_arte-m-02`** Quale opera maestosa di Picasso denuncia il bombardamento di una cittadina basca nel 1937? — *Risposta:* **D) Guernica** | EN: _Which monumental anti-war canvas by Picasso depicts a 1937 bombing?_
@@ -863,8 +955,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`storia_arte-m-12`** Quale pittore spagnolo del Museo del Prado ha dipinto 'Las Meninas'? — *Risposta:* **B) Diego Velázquez** | EN: _Which Spanish court painter created the masterpiece 'Las Meninas'?_
 - **`storia_arte-m-13`** Quale artista inglese contemporaneo usa stencil satirici ed è rimasto anonimo? — *Risposta:* **C) Banksy** | EN: _Which anonymous British street artist is famous for 'Girl with Balloon'?_
 - **`storia_arte-m-14`** Quale celebre dipinto di Raffaello raffigura Platone e Aristotele circondati dai filosofi antichi? — *Risposta:* **D) La scuola di Atene** | EN: _Which Raphael fresco in the Vatican depicts Plato and Aristotle among philosophers?_
+- **`storia_arte-m-15`** Quale pittore spagnolo è uno dei padri assoluti del Cubismo con 'Guernica'? — *Risposta:* **C) Pablo Picasso** | EN: _Which Spanish master painted the anti-war Cubist mural 'Guernica'?_
+- **`storia_arte-m-16`** In quale museo di Parigi è esposta oggi la Gioconda? — *Risposta:* **D) Louvre** | EN: _Which Parisian museum houses the 'Mona Lisa'?_
 
-### ADVANCED (16)
+### ADVANCED (18)
 
 - **`storia_arte-a-01`** Chi dipinse il celebre quadro rinascimentale fiammingo 'I coniugi Arnolfini' (1434)? — *Risposta:* **A) Jan van Eyck** | EN: _Who painted the 1434 Northern Renaissance work 'The Arnolfini Portrait'?_
 - **`storia_arte-a-02`** Chi realizzò il visionario trittico 'Il giardino delle delizie' esposto al Prado? — *Risposta:* **B) Hieronymus Bosch** | EN: _Who painted the surreal triptych 'The Garden of Earthly Delights'?_
@@ -882,8 +976,437 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`storia_arte-a-14`** Chi dipinse la drammatica 'Zattera della Medusa' esposta al Louvre (1819)? — *Risposta:* **B) Théodore Géricault** | EN: _Who painted the dramatic shipwreck canvas 'The Raft of the Medusa' (1819)?_
 - **`storia_arte-a-15`** Chi firmò la celeberrima serie di 14 'Pitture nere' dipinte sui muri della sua casa vicino a Madrid? — *Risposta:* **C) Francisco Goya** | EN: _Who painted the haunting 'Black Paintings' on the walls of his Quinta del Sordo home?_
 - **`storia_arte-a-16`** Quale cappella padovana fu interamente affrescata da Giotto tra il 1303 e il 1305? — *Risposta:* **D) Cappella degli Scrovegni** | EN: _Which chapel in Padua was completely frescoed by Giotto between 1303 and 1305?_
+- **`storia_arte-a-17`** In quale città italiana si trovano gli affreschi della Cappella Sistina? — *Risposta:* **A) Città del Vaticano (Roma)** | EN: _In which city-state are Michelangelo's Sistine Chapel frescoes located?_
+- **`storia_arte-a-18`** Quale artista surrealista ha dipinto gli 'orologi molli' ne 'La persistenza della memoria'? — *Risposta:* **B) Salvador Dalí** | EN: _Which surrealist painted the melting clocks in 'The Persistence of Memory'?_
 
-## EXTREME — Single-Shot Salvatore (25)
+## Harry Potter (50)
+
+### BASIC (16)
+
+- **`hp-b-01`** Come si chiama la scuola di magia e stregoneria frequentata da Harry Potter? — *Risposta:* **A) Hogwarts** | EN: _What is the name of the wizarding school Harry Potter attends?_
+- **`hp-b-02`** Qual è il nome della civetta bianca di Harry Potter? — *Risposta:* **B) Edvige** | EN: _What is the name of Harry Potter's snowy white owl?_
+- **`hp-b-03`** Da quale binario della stazione di King's Cross parte l'Hogwarts Express? — *Risposta:* **C) 9 ¾** | EN: _Which platform at King's Cross does the Hogwarts Express depart from?_
+- **`hp-b-04`** In quale casa di Hogwarts viene smistato Harry Potter? — *Risposta:* **D) Grifondoro** | EN: _Which Hogwarts house is Harry Potter sorted into?_
+- **`hp-b-05`** Chi sono i due migliori amici di Harry fin dal primo anno a Hogwarts? — *Risposta:* **A) Ron Weasley e Hermione Granger** | EN: _Who are Harry's two best friends starting from his first year?_
+- **`hp-b-06`** Come si chiama il preside storico di Hogwarts con la lunga barba bianca? — *Risposta:* **B) Albus Silente** | EN: _Who is the wise bearded headmaster of Hogwarts?_
+- **`hp-b-07`** Quale sport magico si gioca cavalcando scope volanti? — *Risposta:* **C) Quidditch** | EN: _What wizarding sport is played riding flying broomsticks?_
+- **`hp-b-08`** Come si chiama la pallina d'oro con le ali che il Cercatore deve catturare? — *Risposta:* **D) Boccino d'Oro** | EN: _What is the winged golden ball a Seeker must catch in Quidditch?_
+- **`hp-b-09`** Quale incantesimo apre le porte chiuse a chiave? — *Risposta:* **A) Alohomora** | EN: _Which spell unlocks locked doors?_
+- **`hp-b-10`** Come si chiama la cicatrice sulla fronte di Harry Potter? — *Risposta:* **B) A forma di saetta** | EN: _What shape is the scar on Harry Potter's forehead?_
+- **`hp-b-11`** Qual è il cognome della famiglia dei cugini babbani di Harry? — *Risposta:* **C) Dursley** | EN: _What is the surname of Harry's Muggle relatives?_
+- **`hp-b-12`** Quale gigante buono accompagna Harry a comprare il materiale scolastico? — *Risposta:* **D) Hagrid** | EN: _Which kind half-giant takes Harry to buy his school supplies?_
+- **`hp-b-13`** Quale animale è il simbolo della casa di Serpeverde? — *Risposta:* **A) Serpente** | EN: _Which animal represents Slytherin house?_
+- **`hp-b-14`** Come si chiama l'elfo domestico liberato da Harry con un calzino? — *Risposta:* **B) Dobby** | EN: _Which house-elf does Harry free by tricking Lucius into giving a sock?_
+- **`hp-b-15`** Quale incantesimo accende una luce sulla punta della bacchetta? — *Risposta:* **C) Lumos** | EN: _Which spell lights up the tip of a wizard's wand?_
+- **`hp-b-16`** Di che colore sono i capelli dei fratelli Weasley? — *Risposta:* **D) Rossi** | EN: _What hair color do the Weasley siblings famously share?_
+
+### MEDIUM (16)
+
+- **`hp-m-01`** Quale creatura si trova al centro del mistero della Camera dei Segreti? — *Risposta:* **A) Basilisco** | EN: _What giant monster lurks inside the Chamber of Secrets?_
+- **`hp-m-02`** Quale incantesimo respinge i Dissennatori evocando un Patronus? — *Risposta:* **B) Expecto Patronum** | EN: _Which spell drives away Dementors by summoning a Patronus?_
+- **`hp-m-03`** Che forma assume il Patronus corporeo di Harry Potter? — *Risposta:* **C) Un cervo** | EN: _What animal form does Harry Potter's corporeal Patronus take?_
+- **`hp-m-04`** Come si chiama il celebre negozio di bacchette a Diagon Alley? — *Risposta:* **D) Ollivander** | EN: _What famous wand shop stands in Diagon Alley?_
+- **`hp-m-05`** Quale pozione permette di assumere l'aspetto di un'altra persona? — *Risposta:* **A) Pozione Polisucco** | EN: _Which potion lets the drinker temporarily take someone else's form?_
+- **`hp-m-06`** Come si chiama il gatto di Hermione Granger? — *Risposta:* **B) Grattastinchi** | EN: _What is Hermione Granger's flat-faced ginger cat named?_
+- **`hp-m-07`** Quale oggetto permette a Hermione di seguire più lezioni contemporaneamente? — *Risposta:* **C) Giratempo** | EN: _Which device lets Hermione attend overlapping classes in Year 3?_
+- **`hp-m-08`** Come si chiama la fenice domestica di Albus Silente? — *Risposta:* **D) Fanny** | EN: _What is Albus Dumbledore's loyal phoenix named?_
+- **`hp-m-09`** Qual è il nome della bevanda schiumosa servita ai Tre Manici di Scopa? — *Risposta:* **A) Burrobirra** | EN: _What fizzy drink is famously served at The Three Broomsticks?_
+- **`hp-m-10`** Quale parola pronuncia chi vuole rivelare la Mappa del Malandrino? — *Risposta:* **B) Giuro solennemente di non avere buone intenzioni** | EN: _What phrase activates the Marauder's Map?_
+- **`hp-m-11`** Quanti punti vale la cattura del Boccino d'Oro nel Quidditch? — *Risposta:* **C) 150 punti** | EN: _How many points is catching the Golden Snitch worth in Quidditch?_
+- **`hp-m-12`** Quale creatura metà aquila e metà cavallo difende Hagrid nel terzo film? — *Risposta:* **D) Fierobecco** | EN: _What proud Hippogriff does Hagrid introduce in Prisoner of Azkaban?_
+- **`hp-m-13`** Qual è il nome vero da babbano di Lord Voldemort? — *Risposta:* **A) Tom Orvoloson Riddle** | EN: _What is Lord Voldemort's birth name?_
+- **`hp-m-14`** Come si chiama il villaggio interamente abitato da maghi vicino a Hogwarts? — *Risposta:* **B) Hogsmeade** | EN: _What is the all-wizarding village near Hogwarts called?_
+- **`hp-m-15`** Qual è il nome del cane a tre teste che sorveglia la botola al terzo piano? — *Risposta:* **C) Fuffi** | EN: _What is the three-headed dog guarding the trapdoor named?_
+- **`hp-m-16`** Chi insegna Pozioni al sesto anno di Harry al posto di Severus Piton? — *Risposta:* **D) Horace Lumacorno** | EN: _Who replaces Severus Snape as Potions Master in Half-Blood Prince?_
+
+### ADVANCED (18)
+
+- **`hp-a-01`** Quale nucleo magico contiene la bacchetta di Harry in agrifoglio? — *Risposta:* **A) Piuma di fenice** | EN: _What magical core lies inside Harry's holly wand?_
+- **`hp-a-02`** Quanti Horcrux crea volontariamente Voldemort, escluso Harry? — *Risposta:* **B) Sei** | EN: _How many Horcruxes did Voldemort intend to create besides Harry?_
+- **`hp-a-03`** Qual è il secondo nome completo di Ron Weasley? — *Risposta:* **B) Bilius** | EN: _What is Ron Weasley's middle name?_
+- **`hp-a-04`** Quali tre oggetti compongono i Doni della Morte? — *Risposta:* **A) Bacchetta di Sambuco, Pietra e Mantello** | EN: _Which three objects make up the Deathly Hallows?_
+- **`hp-a-05`** Quale fantasma rappresenta la casa di Corvonero? — *Risposta:* **C) Dama Grigia** | EN: _Which ghost is the resident ghost of Ravenclaw house?_
+- **`hp-a-06`** In quale città si trova la banca Gringott? — *Risposta:* **D) Londra** | EN: _In which city is Gringotts Wizarding Bank located?_
+- **`hp-a-07`** Quale soprannome da Malandrino apparteneva a Remus Lupin? — *Risposta:* **A) Lunastorta** | EN: _Which Marauder nickname belonged to Remus Lupin?_
+- **`hp-a-08`** Che lavoro fa il padre di Hermione Granger nel mondo babbano? — *Risposta:* **B) Dentista** | EN: _What is Hermione Granger's parents' Muggle profession?_
+- **`hp-a-09`** Qual è il numero della camera blindata della Pietra Filosofale alla Gringott? — *Risposta:* **C) 713** | EN: _Which Gringotts vault held the Philosopher's Stone?_
+- **`hp-a-10`** Quale incantesimo usa il professore Snape per curare ferite da Sectumsempra? — *Risposta:* **D) Vulneris Sanentur** | EN: _What counter-curse does Snape chant to heal Sectumsempra wounds?_
+- **`hp-a-11`** Quale drago deve affrontare Harry nella prima prova del Torneo Tremaghi? — *Risposta:* **A) Ungaro Spinato** | EN: _Which dragon does Harry face in the First Task of the Triwizard Tournament?_
+- **`hp-a-12`** Come si chiama il cugino magico del prof. Silente che gestisce la Testa di Porco? — *Risposta:* **B) Aberforth** | EN: _Who is Albus Dumbledore's brother who owns the Hog's Head inn?_
+- **`hp-a-13`** Qual è il nome del fondatore di Tassorosso? — *Risposta:* **C) Helga** | EN: _What is the first name of Hufflepuff's founder?_
+- **`hp-a-14`** In quale aula del Ministero si svolge il processo a Harry nel quinto libro? — *Risposta:* **D) Aula 10** | EN: _What was Harry's trial courtroom number in Order of the Phoenix?_
+- **`hp-a-15`** In quale data festeggia il compleanno Harry Potter? — *Risposta:* **A) 31 luglio** | EN: _When is Harry Potter's birthday?_
+- **`hp-a-16`** Chi era il vero padrone della Bacchetta di Sambuco prima che Harry disarmasse Malfoy? — *Risposta:* **B) Draco Malfoy** | EN: _Who actually mastered the Elder Wand right before Harry disarmed them?_
+- **`hp-a-17`** Come si chiama il negozio di dolciumi preferito dagli studenti a Hogsmeade? — *Risposta:* **C) Mielandia** | EN: _What is the beloved sweetshop in Hogsmeade called?_
+- **`hp-a-18`** Quale pozione della fortuna vince Harry durante la prima lezione di Lumacorno? — *Risposta:* **D) Felix Felicis** | EN: _Which liquid-luck potion does Harry win in Slughorn's first class?_
+
+## Barbie (50)
+
+### BASIC (16)
+
+- **`barbie-b-01`** In quale anno è stata lanciata sul mercato la primissima bambola Barbie? — *Risposta:* **A) 1959** | EN: _In what year was the very first Barbie doll released?_
+- **`barbie-b-02`** Come si chiama lo storico fidanzato di Barbie? — *Risposta:* **B) Ken** | EN: _What is Barbie's longtime boyfriend's name?_
+- **`barbie-b-03`** Qual è la storica azienda produttrice di Barbie? — *Risposta:* **C) Mattel** | EN: _Which toy company manufactures Barbie?_
+- **`barbie-b-04`** Chi ha interpretato Barbie nel film live-action di successo del 2023? — *Risposta:* **D) Margot Robbie** | EN: _Who starred as Barbie in the hit 2023 live-action film?_
+- **`barbie-b-05`** Chi ha interpretato Ken nel film 'Barbie' del 2023? — *Risposta:* **A) Ryan Gosling** | EN: _Who played Ken in the 2023 'Barbie' movie?_
+- **`barbie-b-06`** Qual è il colore simbolo indiscusso del mondo di Barbie? — *Risposta:* **B) Rosa** | EN: _What is Barbie's unmistakable signature color?_
+- **`barbie-b-07`** Come si chiama la celebre villa rosa di Barbie? — *Risposta:* **C) Dreamhouse** | EN: _What is Barbie's iconic pink mansion called?_
+- **`barbie-b-08`** Qual è il nome di battesimo completo di Barbie? — *Risposta:* **D) Barbara Millicent Roberts** | EN: _What is Barbie's full canonical name?_
+- **`barbie-b-09`** Come si chiama il gruppo pop che cantava 'Barbie Girl' nel 1997? — *Risposta:* **A) Aqua** | EN: _Which pop group released 'Barbie Girl' in 1997?_
+- **`barbie-b-10`** Che costume indossava la prima Barbie del 1959? — *Risposta:* **B) Costume intero zebrato bianco e nero** | EN: _What outfit did the original 1959 Barbie wear?_
+- **`barbie-b-11`** Quale auto cabriolet è più famosa tra gli accessori storici di Barbie? — *Risposta:* **C) Corvette rosa** | EN: _Which classic convertible car is most iconic for Barbie?_
+- **`barbie-b-12`** In quale film Pixar appaiono Barbie e Ken come personaggi comici? — *Risposta:* **D) Toy Story 3** | EN: _In which Pixar movie do Barbie and Ken appear as memorable characters?_
+- **`barbie-b-13`** Come si chiama la regista del film 'Barbie' del 2023? — *Risposta:* **A) Greta Gerwig** | EN: _Who directed the 2023 'Barbie' movie?_
+- **`barbie-b-14`** Quale famoso camper di Barbie è diventato un giocattolo iconico? — *Risposta:* **B) DreamCamper** | EN: _What is Barbie's famous pink motorhome toy called?_
+- **`barbie-b-15`** Quale canzone di Billie Eilish per 'Barbie' ha vinto l'Oscar 2024? — *Risposta:* **C) What Was I Made For?** | EN: _Which Billie Eilish song from 'Barbie' won the 2024 Oscar?_
+- **`barbie-b-16`** Come si chiama il mondo magico abitato dalle Barbie nel film del 2023? — *Risposta:* **D) Barbieland** | EN: _What is the magical home world of the Barbies in the 2023 film?_
+
+### MEDIUM (16)
+
+- **`barbie-m-01`** Chi ha creato Barbie ispirandosi alla figlia Barbara? — *Risposta:* **A) Ruth Handler** | EN: _Who created Barbie and named her after her daughter Barbara?_
+- **`barbie-m-02`** Come si chiama la sorella minore più famosa di Barbie? — *Risposta:* **B) Skipper** | EN: _Who is Barbie's oldest and most famous younger sister?_
+- **`barbie-m-03`** Qual è l'anno in cui Ken ha debuttato ufficialmente sul mercato? — *Risposta:* **C) 1961** | EN: _In what year did Ken officially debut?_
+- **`barbie-m-04`** In quale città della California si trova il luogo iconico legato a Barbie? — *Risposta:* **D) Malibu** | EN: _Which California beach city is famously tied to Barbie's lifestyle?_
+- **`barbie-m-05`** Qual è la professione spaziale di Barbie lanciata già nel 1965? — *Risposta:* **A) Astronauta** | EN: _Which space career did Barbie take on as early as 1965?_
+- **`barbie-m-06`** Quale celebre ballata comica canta Ryan Gosling nel film del 2023? — *Risposta:* **B) I'm Just Ken** | EN: _Which power ballad does Ryan Gosling sing in the 2023 film?_
+- **`barbie-m-07`** Chi interpreta 'Barbie Stramba' nel film di Greta Gerwig? — *Risposta:* **C) Kate McKinnon** | EN: _Who plays 'Weird Barbie' in Greta Gerwig's film?_
+- **`barbie-m-08`** Qual è la prima vera amica storica lanciata per Barbie nel 1963? — *Risposta:* **D) Midge** | EN: _Who was Barbie's very first best-friend doll introduced in 1963?_
+- **`barbie-m-09`** Quale animale da compagnia è più spesso associato a Barbie? — *Risposta:* **A) Cane** | EN: _Which pet is most often paired with Barbie?_
+- **`barbie-m-10`** Che lavoro fa il personaggio di Will Ferrell nel film 'Barbie'? — *Risposta:* **B) CEO della Mattel** | EN: _What role does Will Ferrell play in the 2023 'Barbie' movie?_
+- **`barbie-m-11`** In quale balletto classico debutta il primo film animato 3D di Barbie del 2001? — *Risposta:* **C) Lo Schiaccianoci** | EN: _Which classic ballet inspired Barbie's very first 3D animated film (2001)?_
+- **`barbie-m-12`** Qual è il cognome di Ken? — *Risposta:* **D) Carson** | EN: _What is Ken's official last name?_
+- **`barbie-m-13`** Quale cantante interpreta la Barbie Sirena nel film del 2023? — *Risposta:* **A) Dua Lipa** | EN: _Which pop star appears as Mermaid Barbie in the 2023 film?_
+- **`barbie-m-14`** Come si chiama l'amico maldestro di Ken presente nel film del 2023? — *Risposta:* **B) Allan** | EN: _Who is Ken's quirky buddy featured in the 2023 film?_
+- **`barbie-m-15`** Con quale frase si apre la storica sfilata di carriere di Barbie? — *Risposta:* **C) You Can Be Anything** | EN: _What is Barbie's famous empowering slogan?_
+- **`barbie-m-16`** Quale attrice tiene il celebre monologo sulla pressione delle donne nel film 2023? — *Risposta:* **D) America Ferrera** | EN: _Who delivers the famous monologue about expectations on women in the 2023 film?_
+
+### ADVANCED (18)
+
+- **`barbie-a-01`** A quale bambola tedesca si ispirò Ruth Handler per creare Barbie? — *Risposta:* **A) Bild Lilli** | EN: _Which German fashion doll inspired Ruth Handler to create Barbie?_
+- **`barbie-a-02`** In quale città fittizia del Wisconsin è ambientata la giovinezza di Barbie? — *Risposta:* **B) Willows** | EN: _What fictional Wisconsin town is Barbie canonically from?_
+- **`barbie-a-03`** Qual è la voce narrante inglese del film 'Barbie' del 2023? — *Risposta:* **C) Helen Mirren** | EN: _Who provides the narration for the 2023 'Barbie' movie?_
+- **`barbie-a-04`** In quale anno uscì la Barbie 'Totally Hair', la più venduta di sempre? — *Risposta:* **D) 1992** | EN: _In what year did 'Totally Hair Barbie', the best-selling Barbie ever, launch?_
+- **`barbie-a-05`** Quanti incassi globali circa ha superato il film 'Barbie' (2023)? — *Risposta:* **A) Oltre 1,4 miliardi di dollari** | EN: _Roughly how much did 'Barbie' (2023) gross worldwide?_
+- **`barbie-a-06`** Chi era il compagno di classe di 'Barbie' nel breve periodo dal 2004 al 2006 (sostituto di Ken)? — *Risposta:* **B) Blaine** | EN: _What Australian surfer briefly replaced Ken as Barbie's boyfriend in 2004?_
+- **`barbie-a-07`** Quanti anni aveva Barbie al suo esordio come 'modella teen' nel 1959? — *Risposta:* **C) 19 anni** | EN: _In 1959, what age was Barbie officially marketed as?_
+- **`barbie-a-08`** Quale codice Pantone identifica il famoso rosa Barbie ufficiale? — *Risposta:* **D) Pantone 219 C** | EN: _Which Pantone code defines signature Barbie Pink?_
+- **`barbie-a-09`** Quale attrice interpreta Ruth Handler nel film del 2023? — *Risposta:* **A) Rhea Perlman** | EN: _Who portrays Barbie's creator Ruth Handler in the 2023 film?_
+- **`barbie-a-10`** In quale anno uscì la prima Barbie dotata di casa dei sogni in cartone? — *Risposta:* **B) 1962** | EN: _In what year was the first cardboard Barbie Dreamhouse released?_
+- **`barbie-a-11`** Quante bambole Barbie furono vendute circa nel suo primo anno (1959)? — *Risposta:* **C) 350.000** | EN: _How many Barbie dolls were reportedly sold during her first year (1959)?_
+- **`barbie-a-12`** Quale marchio di scarpe collaborò nel film 2023 per il dilemma 'tacco o ciabatta'? — *Risposta:* **D) Birkenstock** | EN: _Which sandal brand symbolizes the 'real world' choice in the 2023 film?_
+- **`barbie-a-13`** Quale anno segnò l'ingresso della linea 'Fashionistas' con più forme fisiche? — *Risposta:* **A) 2016** | EN: _In what year did Mattel introduce Curvy, Tall, and Petite Barbie bodies?_
+- **`barbie-a-14`** Chi firmò insieme a Mark Ronson il brano 'Dance the Night' di Dua Lipa? — *Risposta:* **B) Andrew Wyatt** | EN: _Who co-produced Dua Lipa's 'Dance the Night' alongside Mark Ronson?_
+- **`barbie-a-15`** Che prezzo aveva la prima Barbie del 1959 nei negozi americani? — *Risposta:* **C) 3 dollari** | EN: _What was the retail price of the original 1959 Barbie in the US?_
+- **`barbie-a-16`** Quale sorella di Barbie sostituì la piccola Kelly dal 2010? — *Risposta:* **D) Chelsea** | EN: _Which sister name replaced Kelly starting in 2010?_
+- **`barbie-a-17`** In quale film animato Barbie interpreta sia la principessa Erika che Anneliese? — *Risposta:* **A) La Principessa e la Povera** | EN: _In which animated movie does Barbie play both Anneliese and Erika?_
+- **`barbie-a-18`** Quale anno fu candidata Barbie Presidente per la prima volta? — *Risposta:* **B) 1992** | EN: _In what year did Barbie first run for President of the United States?_
+
+## Logica (50)
+
+### BASIC (16)
+
+- **`logica-b-01`** Qual è il numero successivo nella sequenza: 2, 4, 6, 8, ...? — *Risposta:* **A) 10** | EN: _What comes next in the sequence: 2, 4, 6, 8, ...?_
+- **`logica-b-02`** Quale pesa di più: 1 kg di ferro o 1 kg di piume? — *Risposta:* **B) Pesano uguale** | EN: _Which is heavier: 1 kg of iron or 1 kg of feathers?_
+- **`logica-b-03`** Un contadino ha 17 pecore; tutte tranne 9 scappano. Quante ne restano? — *Risposta:* **C) 9** | EN: _A farmer has 17 sheep; all but 9 run away. How many remain?_
+- **`logica-b-04`** Quanti mesi dell'anno hanno almeno 28 giorni? — *Risposta:* **D) Tutti e 12** | EN: _How many months of the year have at least 28 days?_
+- **`logica-b-05`** Se sorpassi il secondo in una gara di corsa, in che posizione sei ora? — *Risposta:* **A) Secondo** | EN: _If you overtake the person in 2nd place in a race, what place are you in?_
+- **`logica-b-06`** Qual è il numero successivo: 5, 10, 15, 20, ...? — *Risposta:* **B) 25** | EN: _What number comes next: 5, 10, 15, 20, ...?_
+- **`logica-b-07`** Quale parola è l'intrusa: Mela, Pera, Banana, Carota? — *Risposta:* **C) Carota** | EN: _Which item does NOT belong: Apple, Pear, Banana, Carrot?_
+- **`logica-b-08`** Cosa sale sempre ma non scende mai? — *Risposta:* **D) L'età** | EN: _What always goes up and never comes down?_
+- **`logica-b-09`** Quale numero manca: 1, 3, 5, ?, 9? — *Risposta:* **A) 7** | EN: _Which number is missing: 1, 3, 5, ?, 9?_
+- **`logica-b-10`** Se ieri era lunedì, che giorno sarà domani? — *Risposta:* **B) Mercoledì** | EN: _If yesterday was Monday, what day is tomorrow?_
+- **`logica-b-11`** Quale oggetto ha molte dita ma non può afferrare nulla? — *Risposta:* **C) Il guanto** | EN: _What has five fingers but is not alive?_
+- **`logica-b-12`** Qual è la metà di 2 più 2? — *Risposta:* **D) 3** | EN: _What is half of 2 plus 2?_
+- **`logica-b-13`** Quanti angoli ha un triangolo se ne tagli via uno con un taglio dritto? — *Risposta:* **A) 4** | EN: _If you slice one corner straight off a triangle, how many corners remain?_
+- **`logica-b-14`** Il padre di Marco ha 3 figli: Qui, Quo e...? — *Risposta:* **B) Marco** | EN: _Mary's father has 3 daughters: May, June, and...?_
+- **`logica-b-15`** Se il medico ti dà 3 pillole da prendere ogni mezz'ora, quanto dura la cura? — *Risposta:* **C) Un'ora** | EN: _A doctor gives you 3 pills to take every 30 min. How long until all are taken?_
+- **`logica-b-16`** Quale lettera segue nella serie: A, C, E, G, ...? — *Risposta:* **D) I** | EN: _Which letter comes next: A, C, E, G, ...?_
+
+### MEDIUM (16)
+
+- **`logica-m-01`** Quale numero continua la serie: 2, 4, 8, 16, ...? — *Risposta:* **A) 32** | EN: _What comes next in the sequence: 2, 4, 8, 16, ...?_
+- **`logica-m-02`** Una mazza e una palla costano 1,10€. La mazza costa 1€ più della palla. Quanto costa la palla? — *Risposta:* **B) 0,05€** | EN: _A bat and ball cost $1.10; the bat costs $1 more than the ball. How much is the ball?_
+- **`logica-m-03`** Quale numero completa la serie di Fibonacci: 1, 1, 2, 3, 5, 8, ...? — *Risposta:* **C) 13** | EN: _What continues the Fibonacci sequence: 1, 1, 2, 3, 5, 8, ...?_
+- **`logica-m-04`** Se 5 macchine fanno 5 pezzi in 5 minuti, quanto impiegano 100 macchine per 100 pezzi? — *Risposta:* **D) 5 minuti** | EN: _If 5 machines make 5 widgets in 5 min, how long for 100 machines to make 100?_
+- **`logica-m-05`** In una stanza buia hai un fiammifero, una candela, una stufa e una lampada. Cosa accendi prima? — *Risposta:* **A) Il fiammifero** | EN: _You enter a dark room with a match, candle, stove, and lamp. What do you light first?_
+- **`logica-m-06`** Anna è più alta di Bea. Bea è più alta di Carlo. Chi è la più bassa? — *Risposta:* **B) Carlo** | EN: _Anna is taller than Bea. Bea is taller than Carl. Who is shortest?_
+- **`logica-m-07`** Un lago raddoppia ogni giorno la superficie delle ninfee. In 48 giorni è pieno: quando era a metà? — *Risposta:* **C) 47° giorno** | EN: _Lily pads double daily and fill a pond in 48 days. When is it half full?_
+- **`logica-m-08`** Se sorpassi l'ultimo in una gara... è possibile? — *Risposta:* **D) No, è impossibile** | EN: _Is it possible to overtake the person in last place in a straight race?_
+- **`logica-m-09`** Quale numero continua: 1, 4, 9, 16, 25, ...? — *Risposta:* **A) 36** | EN: _What number comes next: 1, 4, 9, 16, 25, ...?_
+- **`logica-m-10`** Quante volte compare la cifra 9 contando da 1 a 100? — *Risposta:* **B) 20** | EN: _How many times does the digit 9 appear when counting from 1 to 100?_
+- **`logica-m-11`** Un gallo depone un uovo sul comignolo tra est e ovest. Da che lato rotola? — *Risposta:* **C) I galli non depongono uova** | EN: _A rooster lays an egg on a slanted roof. Which side does it roll down?_
+- **`logica-m-12`** Se tutti i Blop sono Flim e nessun Flim è Zog, quale frase è sicuramente vera? — *Risposta:* **D) Nessun Blop è Zog** | EN: _If all Blops are Flims and no Flim is a Zog, which MUST be true?_
+- **`logica-m-13`** Ho città senza case, foreste senza alberi e acqua senza pesci. Che cosa sono? — *Risposta:* **A) Una mappa** | EN: _I have cities with no houses, forests with no trees, water with no fish. What am I?_
+- **`logica-m-14`** Una lumaca sale 3m di giorno e scende 2m di notte. In che giorno esce da un pozzo di 10m? — *Risposta:* **B) 8° giorno** | EN: _A snail climbs 3m by day and slips 2m nightly in a 10m well. When does it exit?_
+- **`logica-m-15`** Se A=1, B=2, C=3, quanto vale la parola 'APE'? — *Risposta:* **C) 22** | EN: _If A=1, B=2, C=3, what is the sum of 'ACE'?_
+- **`logica-m-16`** Tre gatti catturano 3 topi in 3 minuti. Quanti gatti servono per 100 topi in 100 minuti? — *Risposta:* **D) 3** | EN: _3 cats catch 3 mice in 3 min. How many cats catch 100 mice in 100 min?_
+
+### ADVANCED (18)
+
+- **`logica-a-01`** Quale numero continua: 3, 6, 11, 18, 27, ...? — *Risposta:* **A) 38** | EN: _What number comes next: 3, 6, 11, 18, 27, ...?_
+- **`logica-a-02`** Quanti tagli dritti minimi servono per dividere una torta tonda in 8 fette uguali? — *Risposta:* **B) 3** | EN: _Minimum straight knife cuts to split a round cake into 8 equal pieces?_
+- **`logica-a-03`** Un orologio segna le 3:15. Che angolo formano la lancetta delle ore e quella dei minuti? — *Risposta:* **C) 7,5°** | EN: _At 3:15, what exact angle separates the hour and minute hands?_
+- **`logica-a-04`** Hai 10 paia di calzini neri e 10 paia bianchi al buio. Quanti ne peschi per un paio sicuro? — *Risposta:* **D) 3** | EN: _With 10 black and 10 white socks loose in the dark, min picks for a matching pair?_
+- **`logica-a-05`** Quale numero completa: 2, 6, 12, 20, 30, ...? — *Risposta:* **A) 42** | EN: _What comes next: 2, 6, 12, 20, 30, ...?_
+- **`logica-a-06`** In un torneo a eliminazione diretta con 64 giocatori, quante partite servono per il campione? — *Risposta:* **B) 63** | EN: _In a 64-player single-elimination tournament, how many matches total?_
+- **`logica-a-07`** Qual è il minimo di pesate su bilancia a due piatti per trovare 1 moneta falsa leggera su 9? — *Risposta:* **C) 2** | EN: _Minimum balance weighings to find 1 lighter fake coin out of 9?_
+- **`logica-a-08`** Che giorno è il domani dell'altro ieri rispetto a oggi? — *Risposta:* **D) Ieri** | EN: _What is the day after the day before yesterday relative to today?_
+- **`logica-a-09`** Quale numero continua la serie dei numeri primi: 11, 13, 17, 19, ...? — *Risposta:* **A) 23** | EN: _Next prime number in: 11, 13, 17, 19, ...?_
+- **`logica-a-10`** Un padre ha 40 anni e il figlio 10. Tra quanti anni il padre avrà il doppio del figlio? — *Risposta:* **B) 20** | EN: _A father is 40 and his son is 10. In how many years is the father twice as old?_
+- **`logica-a-11`** Se 'se A allora B' è vera e 'B è falsa', cosa possiamo dedurre con certezza? — *Risposta:* **C) A è falsa** | EN: _If 'A implies B' is true and B is false, what MUST be true?_
+- **`logica-a-12`** Qual è la somma di tutti i numeri interi da 1 a 100? — *Risposta:* **D) 5050** | EN: _What is the sum of all integers from 1 to 100?_
+- **`logica-a-13`** Quante persone minime in una stanza per avere la certezza di 2 nati lo stesso mese? — *Risposta:* **A) 13** | EN: _Minimum people in a room to guarantee 2 share the same birth month?_
+- **`logica-a-14`** Un mattone pesa 1 kg più mezzo mattone. Quanto pesa un mattone intero? — *Risposta:* **B) 2 kg** | EN: _A brick weighs 1 kg plus half a brick. How much does one brick weigh?_
+- **`logica-a-15`** Quanti quadrati in totale ci sono disegnati su una griglia 2×2? — *Risposta:* **C) 5** | EN: _How many total squares exist in a 2×2 grid?_
+- **`logica-a-16`** Quale numero continua: 1, 2, 6, 24, 120, ...? — *Risposta:* **D) 720** | EN: _What continues the factorial sequence: 1, 2, 6, 24, 120, ...?_
+- **`logica-a-17`** Se 5 persone si stringono la mano una volta ciascuna con tutte, quante strette in totale? — *Risposta:* **A) 10** | EN: _If 5 people each shake hands with every other person once, how many handshakes?_
+- **`logica-a-18`** Qual è la radice cubica di 64 più la radice quadrata di 16? — *Risposta:* **B) 8** | EN: _What is the cube root of 64 plus the square root of 16?_
+
+## Matematica (50)
+
+### BASIC (16)
+
+- **`math-b-01`** Quanto fa 7 × 8? — *Risposta:* **A) 56** | EN: _What is 7 × 8?_
+- **`math-b-02`** Quanto fa 15 + 27? — *Risposta:* **B) 42** | EN: _What is 15 + 27?_
+- **`math-b-03`** Quanto fa 100 − 37? — *Risposta:* **C) 63** | EN: _What is 100 − 37?_
+- **`math-b-04`** Quanto fa 81 ÷ 9? — *Risposta:* **D) 9** | EN: _What is 81 ÷ 9?_
+- **`math-b-05`** Quanti gradi misura un angolo retto? — *Risposta:* **A) 90°** | EN: _How many degrees are in a right angle?_
+- **`math-b-06`** Qual è il numero primo più piccolo? — *Risposta:* **B) 2** | EN: _What is the smallest prime number?_
+- **`math-b-07`** Quanto vale il 50% di 120? — *Risposta:* **C) 60** | EN: _What is 50% of 120?_
+- **`math-b-08`** Qual è il perimetro di un quadrato con lato 6 cm? — *Risposta:* **D) 24 cm** | EN: _What is the perimeter of a square with side 6 cm?_
+- **`math-b-09`** Quanto fa 12 × 5? — *Risposta:* **A) 60** | EN: _What is 12 × 5?_
+- **`math-b-10`** Qual è la radice quadrata di 49? — *Risposta:* **B) 7** | EN: _What is the square root of 49?_
+- **`math-b-11`** Quanti lati ha un esagono? — *Risposta:* **C) 6** | EN: _How many sides does a hexagon have?_
+- **`math-b-12`** Quanto fa 3³ (3 elevato alla terza)? — *Risposta:* **D) 27** | EN: _What is 3³ (3 cubed)?_
+- **`math-b-13`** Qual è la somma degli angoli interni di un triangolo? — *Risposta:* **A) 180°** | EN: _What is the sum of the interior angles of a triangle?_
+- **`math-b-14`** Quanto fa 0,5 + 0,25? — *Risposta:* **B) 0,75** | EN: _What is 0.5 + 0.25?_
+- **`math-b-15`** Qual è l'area di un rettangolo lungo 8 cm e alto 4 cm? — *Risposta:* **C) 32 cm²** | EN: _What is the area of an 8 cm by 4 cm rectangle?_
+- **`math-b-16`** Quanto fa 144 ÷ 12? — *Risposta:* **D) 12** | EN: _What is 144 ÷ 12?_
+
+### MEDIUM (16)
+
+- **`math-m-01`** Quanto fa 2 + 3 × 4 (rispettando le precedenze)? — *Risposta:* **A) 14** | EN: _What is 2 + 3 × 4 using order of operations?_
+- **`math-m-02`** Qual è il 15% di 200? — *Risposta:* **B) 30** | EN: _What is 15% of 200?_
+- **`math-m-03`** Quanto vale x se 3x − 5 = 16? — *Risposta:* **C) 7** | EN: _Solve for x: 3x − 5 = 16._
+- **`math-m-04`** Quanto fa 2⁵? — *Risposta:* **D) 32** | EN: _What is 2⁵?_
+- **`math-m-05`** Qual è l'area di un triangolo con base 10 cm e altezza 6 cm? — *Risposta:* **A) 30 cm²** | EN: _What is the area of a triangle with base 10 cm and height 6 cm?_
+- **`math-m-06`** Qual è il minimo comune multiplo tra 6 e 8? — *Risposta:* **B) 24** | EN: _What is the least common multiple (LCM) of 6 and 8?_
+- **`math-m-07`** Quanto fa 3/4 + 1/2? — *Risposta:* **C) 1 e 1/4** | EN: _What is 3/4 + 1/2?_
+- **`math-m-08`** Se un'auto va a 90 km/h costanti, quanta strada fa in 40 minuti? — *Risposta:* **D) 60 km** | EN: _At a steady 90 km/h, how far does a car travel in 40 minutes?_
+- **`math-m-09`** Quanto fa la radice quadrata di 225? — *Risposta:* **A) 15** | EN: _What is the square root of 225?_
+- **`math-m-10`** Qual è il valore approssimato di Pi greco (π) a due decimali? — *Risposta:* **B) 3,14** | EN: _What is Pi (π) rounded to two decimal places?_
+- **`math-m-11`** Quanto fa (−6) × (−7)? — *Risposta:* **C) 42** | EN: _What is (−6) × (−7)?_
+- **`math-m-12`** Quante facce ha un dodecaedro regolare? — *Risposta:* **D) 12** | EN: _How many faces does a regular dodecahedron have?_
+- **`math-m-13`** Quanto fa 18 × 11? — *Risposta:* **A) 198** | EN: _What is 18 × 11?_
+- **`math-m-14`** Un articolo costa 80€ scontato del 25%. Qual è il prezzo finale? — *Risposta:* **B) 60€** | EN: _An $80 item is 25% off. What is the sale price?_
+- **`math-m-15`** Qual è il massimo comun divisore (MCD) di 24 e 36? — *Risposta:* **C) 12** | EN: _What is the greatest common divisor (GCD) of 24 and 36?_
+- **`math-m-16`** Se i cateti di un triangolo rettangolo sono 3 e 4, quanto misura l'ipotenusa? — *Risposta:* **D) 5** | EN: _In a right triangle with legs 3 and 4, what is the hypotenuse?_
+
+### ADVANCED (18)
+
+- **`math-a-01`** Quanto fa log₁₀(1000)? — *Risposta:* **A) 3** | EN: _What is log₁₀(1000)?_
+- **`math-a-02`** Qual è la derivata di f(x) = x³? — *Risposta:* **B) 3x²** | EN: _What is the derivative of f(x) = x³?_
+- **`math-a-03`** Quanto vale 5! (fattoriale di 5)? — *Risposta:* **C) 120** | EN: _What is 5! (5 factorial)?_
+- **`math-a-04`** Qual è la somma degli angoli interni di un pentagono? — *Risposta:* **D) 540°** | EN: _What is the sum of the interior angles of a pentagon?_
+- **`math-a-05`** Qual è il valore di sin(90°)? — *Risposta:* **A) 1** | EN: _What is the value of sin(90°)?_
+- **`math-a-06`** Quanto fa 2⁶ + 3²? — *Risposta:* **B) 73** | EN: _What is 2⁶ + 3²?_
+- **`math-a-07`** In quanti modi diversi puoi mettere in fila 4 persone? — *Risposta:* **C) 24** | EN: _In how many different ways can 4 people stand in a line?_
+- **`math-a-08`** Qual è la probabilità di fare testa almeno una volta lanciando 2 monete? — *Risposta:* **D) 3/4** | EN: _What is the probability of getting at least one heads in 2 coin flips?_
+- **`math-a-09`** Quanto vale il determinante della matrice [[3, 2], [1, 4]]? — *Risposta:* **A) 10** | EN: _What is the determinant of the 2×2 matrix [[3, 2], [1, 4]]?_
+- **`math-a-10`** Qual è il volume di un cubo con spigolo di 5 cm? — *Risposta:* **B) 125 cm³** | EN: _What is the volume of a cube with edge length 5 cm?_
+- **`math-a-11`** Quanto vale la radice quadrata di 625? — *Risposta:* **C) 25** | EN: _What is the square root of 625?_
+- **`math-a-12`** Qual è il coefficiente binomiale C(5, 2)? — *Risposta:* **D) 10** | EN: _What is the binomial coefficient C(5, 2)?_
+- **`math-a-13`** Qual è il valore approssimato del numero di Eulero (e) a due decimali? — *Risposta:* **A) 2,72** | EN: _What is Euler's number (e) rounded to two decimal places?_
+- **`math-a-14`** Quanto fa 17² (17 al quadrato)? — *Risposta:* **B) 289** | EN: _What is 17² (17 squared)?_
+- **`math-a-15`** Quanto vale la somma infinita 1 + 1/2 + 1/4 + 1/8 + ...? — *Risposta:* **C) 2** | EN: _What is the infinite geometric sum 1 + 1/2 + 1/4 + 1/8 + ...?_
+- **`math-a-16`** Se i cateti sono 5 e 12, quanto misura l'ipotenusa? — *Risposta:* **D) 13** | EN: _In a right triangle with legs 5 and 12, what is the hypotenuse?_
+- **`math-a-17`** Quanto fa 7⁰ (qualsiasi numero diverso da 0 alla zero)? — *Risposta:* **A) 1** | EN: _What is 7⁰ (any nonzero number to the power of zero)?_
+- **`math-a-18`** Quante diagonali ha un esagono? — *Risposta:* **B) 9** | EN: _How many diagonals does a hexagon have?_
+
+## Grammatica (50)
+
+### BASIC (16)
+
+- **`gram-b-01`** Qual è il plurale corretto di 'l'uomo'? — *Risposta:* **A) Gli uomini** | EN: _What is the correct plural of 'child'?_
+- **`gram-b-02`** Quale parola richiede l'apostrofo davanti a sé? — *Risposta:* **B) Un'amica** | EN: _Which sentence uses the correct article?_
+- **`gram-b-03`** Qual è il sinonimo esatto di 'allegro'? — *Risposta:* **C) Gioioso** | EN: _Which word is a synonym of 'happy'?_
+- **`gram-b-04`** Quale parola è scritta in modo CORRETTO? — *Risposta:* **D) Cuore** | EN: _Which word is spelled CORRECTLY?_
+- **`gram-b-05`** In 'Il gatto dorme sul divano', qual è il verbo? — *Risposta:* **A) dorme** | EN: _In 'The cat sleeps on the sofa', which word is the verb?_
+- **`gram-b-06`** Qual è il contrario di 'veloce'? — *Risposta:* **B) Lento** | EN: _What is the antonym of 'fast'?_
+- **`gram-b-07`** Quale tra queste è una congiunzione? — *Risposta:* **C) Ma** | EN: _Which of these is a conjunction?_
+- **`gram-b-08`** Quale frase usa correttamente 'c'è'? — *Risposta:* **D) C'è un cane** | EN: _Which sentence uses 'their' correctly?_
+- **`gram-b-09`** Qual è il participio passato del verbo 'fare'? — *Risposta:* **A) Fatto** | EN: _What is the past participle of 'go'?_
+- **`gram-b-10`** Quante vocali esistono nell'alfabeto italiano? — *Risposta:* **B) 5** | EN: _How many vowels are in the standard English alphabet?_
+- **`gram-b-11`** Quale parola è un aggettivo qualificativo? — *Risposta:* **C) Luminoso** | EN: _Which word is an adjective?_
+- **`gram-b-12`** Qual è il plurale di 'la mano'? — *Risposta:* **D) Le mani** | EN: _What is the plural of 'mouse' (the animal)?_
+- **`gram-b-13`** Come si divide correttamente in sillabe 'scuola'? — *Risposta:* **A) scuo-la** | EN: _Which punctuation mark ends a direct question?_
+- **`gram-b-14`** Quale tra questi è un articolo determinativo? — *Risposta:* **B) Gli** | EN: _Which of these is a definite article?_
+- **`gram-b-15`** Qual è il passato remoto di 'io essere' (1ª pers. sing.)? — *Risposta:* **C) Fui** | EN: _What is the simple past of 'eat'?_
+- **`gram-b-16`** Quale forma è corretta: 'un po'' o 'un pò'? — *Risposta:* **D) un po'** | EN: _Which contraction is spelled correctly?_
+
+### MEDIUM (16)
+
+- **`gram-m-01`** Quale frase usa correttamente 'qual è'? — *Risposta:* **A) Qual è il tuo nome?** | EN: _Which sentence uses 'it's' correctly?_
+- **`gram-m-02`** In 'Marco ha mangiato una mela', che complemento è 'una mela'? — *Risposta:* **B) Oggetto** | EN: _In 'Mark ate an apple', what is 'an apple'?_
+- **`gram-m-03`** Qual è la forma corretta? — *Risposta:* **C) Mi piace la neve** | EN: _Which sentence is grammatically correct?_
+- **`gram-m-04`** Quale parola è scritta correttamente con l'accento giusto? — *Risposta:* **D) Perché** | EN: _Which word is a homophone of 'flour'?_
+- **`gram-m-05`** Che modo verbale è 'che egli sia'? — *Risposta:* **A) Congiuntivo presente** | EN: _Which sentence uses the passive voice?_
+- **`gram-m-06`** Qual è il superlativo assoluto di 'buono'? — *Risposta:* **B) Ottimo** | EN: _What is the superlative form of 'good'?_
+- **`gram-m-07`** In 'Parla piano', che parte del discorso è 'piano'? — *Risposta:* **C) Avverbio** | EN: _In 'She speaks softly', what part of speech is 'softly'?_
+- **`gram-m-08`** Qual è il plurale corretto di 'la valigia'? — *Risposta:* **D) Le valigie** | EN: _What is the plural of 'criterion'?_
+- **`gram-m-09`** Quale frase usa correttamente il congiuntivo? — *Risposta:* **A) Penso che tu abbia ragione** | EN: _Which sentence uses the subjunctive correctly?_
+- **`gram-m-10`** Come si scrive correttamente la parola che indica la parte di una nave? — *Risposta:* **B) Prua** | EN: _Which word is spelled CORRECTLY?_
+- **`gram-m-11`** Quale complemento risponde alla domanda 'di chi / di che cosa'? — *Risposta:* **C) Specificazione** | EN: _Which word is a possessive pronoun?_
+- **`gram-m-12`** Quale verbo è INTRANSITIVO? — *Risposta:* **D) Dormire** | EN: _Which verb is typically INTRANSITIVE?_
+- **`gram-m-13`** Quale parola contiene un dittongo? — *Risposta:* **A) Fiore** | EN: _Which word contains a prefix meaning 'again'?_
+- **`gram-m-14`** Qual è il plurale corretto di 'il braccio' riferito al corpo umano? — *Risposta:* **B) Le braccia** | EN: _What is the plural of 'octopus' in standard modern English?_
+- **`gram-m-15`** Quale tra queste è una parola sdrucciola? — *Risposta:* **C) Tàvolo** | EN: _Which word is a compound noun?_
+- **`gram-m-16`** In 'Gli ho dato un libro', 'gli' significa...? — *Risposta:* **D) A lui** | EN: _Which pronoun replaces the subject in 'Sarah called Tom'?_
+
+### ADVANCED (18)
+
+- **`gram-a-01`** Quale figura retorica è 'Sei un leone' (senza 'come')? — *Risposta:* **A) Metafora** | EN: _Which figure of speech is 'Time is a thief'?_
+- **`gram-a-02`** Quale parola contiene uno iato e NON un dittongo? — *Risposta:* **B) Paura** | EN: _What is an oxymoron?_
+- **`gram-a-03`** Che cos'è un palindromo come 'otto' o 'radar'? — *Risposta:* **C) Una parola uguale letta al contrario** | EN: _What is a palindrome like 'racecar' or 'madam'?_
+- **`gram-a-04`** Qual è il periodo ipotetico della 3ª tipologia (irrealtà nel passato)? — *Risposta:* **D) Se avesse piovuto, sarei restato** | EN: _Which sentence is a 3rd conditional (past unreal)?_
+- **`gram-a-05`** Qual è il plurale corretto di 'il dito' (insieme delle dita della mano)? — *Risposta:* **A) Le dita** | EN: _What is the plural of 'phenomenon'?_
+- **`gram-a-06`** Come si chiama il verbo che accompagna un altro verbo formando i tempi composti? — *Risposta:* **B) Ausiliare** | EN: _What is a word like 'quickly' modifying an adjective or verb?_
+- **`gram-a-07`** Che figura retorica è 'Ho mille cose da fare oggi'? — *Risposta:* **C) Iperbole** | EN: _Which device is 'I have a million things to do'?_
+- **`gram-a-08`** Qual è l'ortografia corretta del verbo derivato da 'cosciente'? — *Risposta:* **D) Coscienza** | EN: _Which word is spelled CORRECTLY?_
+- **`gram-a-09`** Che cos'è la 'litote' (es. 'non è affatto brutto')? — *Risposta:* **A) Affermazione negando il contrario** | EN: _What is litotes (e.g., 'not a bad idea')?_
+- **`gram-a-10`** Quale parola è BISDRUCCIOLA (accento sulla quartultima sillaba)? — *Risposta:* **B) Telefònagli** | EN: _Which sentence uses a dangling modifier?_
+- **`gram-a-11`** Qual è il gerundio passato del verbo 'leggere'? — *Risposta:* **C) Avendo letto** | EN: _Which is a perfect gerund of 'read'?_
+- **`gram-a-12`** Quale tra queste è una preposizione impropria? — *Risposta:* **D) Sopra** | EN: _Which word functions as a subordinating conjunction?_
+- **`gram-a-13`** Come si chiama il fenomeno per cui una sillaba si unisce a 'la' dando 'l'amica'? — *Risposta:* **A) Elisione** | EN: _Which clause CANNOT stand alone as a sentence?_
+- **`gram-a-14`** Quale figura retorica è 'ghiaccio bollente'? — *Risposta:* **B) Ossìmoro** | EN: _Which figure of speech is 'deafening silence'?_
+- **`gram-a-15`** Qual è la forma corretta per la 3ª persona singolare congiuntivo di 'dare'? — *Risposta:* **C) Dia** | EN: _Which word means 'using few words concisely'?_
+- **`gram-a-16`** Qual è il plurale corretto di 'il ciliegio' (l'albero)? — *Risposta:* **D) I ciliegi** | EN: _Which punctuation mark properly introduces a formal list?_
+- **`gram-a-17`** Che complemento è 'a piedi' in 'Vado a scuola a piedi'? — *Risposta:* **A) Mezzo / Modo** | EN: _In 'She arrived with enthusiasm', 'with enthusiasm' is an adverbial of...?_
+- **`gram-a-18`** Quale parola è scritta nel modo corretto? — *Risposta:* **B) Aeroporto** | EN: _Which word is correctly spelled?_
+
+## Fantozzi (50)
+
+### BASIC (16)
+
+- **`fantozzi-b-01`** Quale grande attore ha creato e interpretato il ragionier Ugo Fantozzi? — *Risposta:* **A) Paolo Villaggio** | EN: _Which Italian comic actor created and starred as Ugo Fantozzi?_
+- **`fantozzi-b-02`** Come si chiama la moglie paziente di Ugo Fantozzi? — *Risposta:* **B) Pina** | EN: _What is Ugo Fantozzi's long-suffering wife named?_
+- **`fantozzi-b-03`** Come si chiama la bruttissima figlia di Fantozzi? — *Risposta:* **C) Mariangela** | EN: _What is the name of Fantozzi's notoriously unlucky daughter?_
+- **`fantozzi-b-04`** Quale fenomeno meteorologico perseguita solo Fantozzi in vacanza? — *Risposta:* **D) Nuvola dell'impiegato** | EN: _What weather curse follows only Fantozzi everywhere on vacation?_
+- **`fantozzi-b-05`** Per quale celebre film Fantozzi grida 'È una cagata pazzesca!'? — *Risposta:* **A) La corazzata Potëmkin** | EN: _Which classic film does Fantozzi famously denounce as terrible?_
+- **`fantozzi-b-06`** Come si chiama la collega di cui Fantozzi è eternamente innamorato? — *Risposta:* **B) Signorina Silvani** | EN: _Who is the coworker Fantozzi is hopelessly in love with?_
+- **`fantozzi-b-07`** Che titolo professionale ha Ugo Fantozzi? — *Risposta:* **C) Ragioniere** | EN: _What is Ugo Fantozzi's humble job title?_
+- **`fantozzi-b-08`** Come si chiama il collega strambo e servile amico di Fantozzi? — *Risposta:* **D) Filini** | EN: _Who is Fantozzi's eccentric, nearsighted coworker and friend?_
+- **`fantozzi-b-09`** Che automobile umile e scassata guida storicamente Fantozzi? — *Risposta:* **A) Bianchina** | EN: _What tiny, battered classic car does Fantozzi drive?_
+- **`fantozzi-b-10`** Quale sport si gioca con la mitica 'Coppa Cobram' organizzata dal capo? — *Risposta:* **B) Ciclismo** | EN: _Which punishing sport is played in the infamous 'Coppa Cobram'?_
+- **`fantozzi-b-11`** Come si chiama il collega vanitoso rivale in amore di Fantozzi? — *Risposta:* **C) Calboni** | EN: _Who is the arrogant coworker rivaling Fantozzi for Miss Silvani?_
+- **`fantozzi-b-12`** Qual è la squadra per cui Fantozzi guarda la partita con frittatona di cipolle? — *Risposta:* **D) Nazionale Italiana** | EN: _Which team's match does Fantozzi watch with onion omelet and beer?_
+- **`fantozzi-b-13`** Qual è il numero di matricola celebre di Fantozzi in azienda? — *Risposta:* **A) 1001/bis** | EN: _What is Fantozzi's famous employee badge number?_
+- **`fantozzi-b-14`** Quale piatto esagerato mangia Fantozzi guardando la partita in poltrona? — *Risposta:* **B) Frittatona di cipolle** | EN: _What iconic dish does Fantozzi eat during the big TV match?_
+- **`fantozzi-b-15`** Dove lavorano Fantozzi e Filini? — *Risposta:* **C) Megaditta** | EN: _What is the giant corporation where Fantozzi works called?_
+- **`fantozzi-b-16`** In quale anno uscì al cinema il primo film 'Fantozzi'? — *Risposta:* **D) 1975** | EN: _In what year was the original 'Fantozzi' movie released?_
+
+### MEDIUM (16)
+
+- **`fantozzi-m-01`** Chi interpreta il ragionier Filini accanto a Paolo Villaggio? — *Risposta:* **A) Gigi Reder** | EN: _Which actor plays the beloved Ragionier Filini?_
+- **`fantozzi-m-02`** Quanti minuti di applausi seguono la mitica sfuriata sulla Corazzata? — *Risposta:* **B) 92 minuti** | EN: _How many minutes of applause follow Fantozzi's rant against Potemkin?_
+- **`fantozzi-m-03`** Che lavoro fa il Megadirettore Galattico con le poltrone in pelle umana? — *Risposta:* **C) Capo supremo della Megaditta** | EN: _What chilling item sits inside the Galactic Mega-Director's office?_
+- **`fantozzi-m-04`** Chi interpreta il ruolo della figlia Mariangela nei primi film? — *Risposta:* **D) Plinio Fernando** | EN: _Which actor famously portrayed Fantozzi's daughter Mariangela?_
+- **`fantozzi-m-05`** Quale bibita ghiacciata beve Fantozzi con la frittatona durante la partita? — *Risposta:* **A) Birra familiare** | EN: _What ice-cold drink accompanies Fantozzi's onion omelet on match night?_
+- **`fantozzi-m-06`** In che occasione Fantozzi prende l'autobus al volo dal balcone? — *Risposta:* **B) Corsa mattutina verso l'ufficio** | EN: _Why does Fantozzi leap from his balcony onto a moving bus?_
+- **`fantozzi-m-07`** Come si chiama la gara di calcio scapoli contro ammogliati? — *Risposta:* **B) Sfida Scapoli-Ammogliati** | EN: _What annual office soccer match ends in a Biblical downpour?_
+- **`fantozzi-m-08`** Chi dirige i primi due celebri film di Fantozzi (1975 e 1976)? — *Risposta:* **C) Luciano Salce** | EN: _Who directed the first two iconic Fantozzi movies (1975 & 1976)?_
+- **`fantozzi-m-09`** Dove si trova la celebre trattoria di lusso dove la Silvani umilia Fantozzi? — *Risposta:* **D) Ristorante Giapponese / Francese** | EN: _What disaster hits Fantozzi's upscale date dinner with Miss Silvani?_
+- **`fantozzi-m-10`** Quale bevanda bollente fa bruciare la lingua a Fantozzi e al duca al casinò? — *Risposta:* **A) Tè / Bomba alla crema** | EN: _What boiling dessert ruins Fantozzi's night out with the bosses?_
+- **`fantozzi-m-11`** Chi interpreta la Signorina Silvani? — *Risposta:* **B) Anna Mazzamauro** | EN: _Which actress portrays Miss Silvani?_
+- **`fantozzi-m-12`** Come si chiama il mitico capo-ufficio appassionato di cinema d'essai? — *Risposta:* **C) Guidobaldo Maria Riccardelli** | EN: _Who is the cinephile manager obsessed with Battleship Potemkin?_
+- **`fantozzi-m-13`** Quale partita guarda Fantozzi quando il pallone rimbalza e gli rovina la serata? — *Risposta:* **D) Italia-Inghilterra** | EN: _Which classic rival does Italy face during Fantozzi's legendary TV match?_
+- **`fantozzi-m-14`** Quale aggettivo usa Fantozzi quando definisce i suoi colleghi di caccia? — *Risposta:* **A) Caccia ai cinghiali / selvaggi** | EN: _What disastrous outdoor trip involves Fantozzi accidentally hitting Filini?_
+- **`fantozzi-m-15`** In quale località sciistica viene inviato per la disastrosa settimana bianca? — *Risposta:* **B) Courmayeur** | EN: _To which Alpine resort do Fantozzi and Silvani head for their disastrous ski trip?_
+- **`fantozzi-m-16`** Chi interpreta la moglie Pina nei film successivi dopo Liù Bosisio? — *Risposta:* **C) Milena Vukotic** | EN: _Who plays Pina Fantozzi in most of the sequels after Liù Bosisio?_
+
+### ADVANCED (18)
+
+- **`fantozzi-a-01`** Come si chiama esattamente il Visconte fanatico del ciclismo? — *Risposta:* **A) Visconte Cobram** | EN: _What is the full name of the fanatical cycling boss?_
+- **`fantozzi-a-02`** Qual è la miscela terribile data a Fantozzi durante la Coppa Cobram? — *Risposta:* **B) Bomba (uova, caffè, anfetamina)** | EN: _What absurd energy drink is handed to riders during the Coppa Cobram?_
+- **`fantozzi-a-03`** Chi era il regista di 'Fantozzi contro tutti' (1980)? — *Risposta:* **C) Neri Parenti** | EN: _Who directed 'Fantozzi contro tutti' (1980) alongside Paolo Villaggio?_
+- **`fantozzi-a-04`** Come si chiama il Duca Conte che porta Fantozzi al casinò come portafortuna? — *Risposta:* **D) Semenzara** | EN: _Which nobleman drags Fantozzi to a casino as his personal lucky charm?_
+- **`fantozzi-a-05`** Come si chiamava lo yacht di lusso della Contessa Serbelloni Mazzanti? — *Risposta:* **A) Turbolenza** | EN: _What was the name of the yacht of the Countess Serbelloni?_
+- **`fantozzi-a-06`** Come si chiama il panettiere amante segreto della moglie Pina? — *Risposta:* **B) Cecco** | EN: _What is the name of the baker who briefly courts Pina Fantozzi?_
+- **`fantozzi-a-07`** Come si chiama la figlia nipote partorita da Mariangela? — *Risposta:* **C) Uga** | EN: _What is the name of Mariangela's newborn baby daughter?_
+- **`fantozzi-a-08`** Chi era il 'Megadirettore Naturale' che gioca a biliardo con Fantozzi? — *Risposta:* **D) Catellani** | EN: _Which boss defeats Fantozzi at an endless game of billiards?_
+- **`fantozzi-a-09`** In quale rivista italiana uscirono per la prima volta i racconti di Fantozzi? — *Risposta:* **A) L'Europeo** | EN: _In which Italian magazine did Fantozzi's stories first appear?_
+- **`fantozzi-a-10`** Qual è il cognome nobiliare completo della Contessa Serbelloni? — *Risposta:* **B) Mazzanti Viendalmare** | EN: _What is the full noble surname of Countess Serbelloni?_
+- **`fantozzi-a-11`** Quanti film ufficiali compongono la saga cinematografica principale di Fantozzi? — *Risposta:* **C) 10** | EN: _How many official feature films make up the main Fantozzi saga?_
+- **`fantozzi-a-12`** Quale esclamazione servile definisce la celebre cortesia comica di Fantozzi? — *Risposta:* **D) Com'è umano lei!** | EN: _What iconic exclamation defines Fantozzi's comic politeness?_
+- **`fantozzi-a-13`** Che animale da compagnia porta al guinzaglio la Contessa Serbelloni Mazzanti? — *Risposta:* **A) Un alano** | EN: _What breed of giant dog runs free on Countess Serbelloni's estate?_
+- **`fantozzi-a-14`** Quale terribile clinica dimagrante frequenta Fantozzi in 'Il secondo tragico'? — *Risposta:* **B) Clinica San Crispino** | EN: _Which harsh spa/clinic humiliates Fantozzi in 'Il secondo tragico'?_
+- **`fantozzi-a-15`** In quale città ha vissuto e lavorato Paolo Villaggio (ispirando la Megaditta)? — *Risposta:* **C) Genova** | EN: _In which Italian city was Paolo Villaggio born?_
+- **`fantozzi-a-16`** Chi interpreta il Megadirettore Balabam nel primo film di Fantozzi? — *Risposta:* **C) Paolo Paoloni** | EN: _Who played the Megadirector Balabam in the first film?_
+- **`fantozzi-a-17`** Quale frase cult conclude il pranzo coi colleghi sul battello? — *Risposta:* **A) Batti lei!** | EN: _What polite-sounding jab does Fantozzi use when challenging Filini to tennis?_
+- **`fantozzi-a-18`** Quale anno uscì l'ultimo film ufficiale 'Fantozzi 2000 - La clonazione'? — *Risposta:* **B) 1999** | EN: _In what year was 'Fantozzi 2000 - La clonazione' released?_
+
+## Cartoni Tristi (50)
+
+### BASIC (16)
+
+- **`tristi-b-01`** In quale cartone animato la mamma di Bambi muore durante una battuta di caccia? — *Risposta:* **A) Bambi** | EN: _In which animated classic does a young deer tragically lose his mother?_
+- **`tristi-b-02`** Quale padre viene travolto dagli gnu nel film 'Il Re Leone'? — *Risposta:* **B) Mufasa** | EN: _Which lion father dies tragically in the stampede in 'The Lion King'?_
+- **`tristi-b-03`** In 'Dumbo', in quale luogo viene rinchiusa la mamma del piccolo elefante? — *Risposta:* **C) In una gabbia** | EN: _Where is Dumbo's mother locked up after defending her baby?_
+- **`tristi-b-04`** Quale bambino giapponese viaggia in Italia cercando la sua mamma? — *Risposta:* **D) Marco** | EN: _Which classic anime boy travels from Genoa to Argentina searching for his mom?_
+- **`tristi-b-05`** Quale dolce orfanella americana ha i capelli biondi a boccoli e le lentiggini? — *Risposta:* **A) Candy Candy** | EN: _Which beloved blonde freckled orphan starred in a classic tearjerker anime?_
+- **`tristi-b-06`** In 'Up' della Pixar, quale sequenza iniziale fa piangere tutti? — *Risposta:* **B) La vita e la scomparsa di Ellie** | EN: _Which opening montage in Pixar's 'Up' leaves viewers in tears?_
+- **`tristi-b-07`** Quale amico immaginario di Riley svanisce nella memoria in 'Inside Out'? — *Risposta:* **C) Bing Bong** | EN: _Which imaginary friend fades away to save Joy in 'Inside Out'?_
+- **`tristi-b-08`** Quale bambina svizzera viene separata dal nonno per andare a Francoforte? — *Risposta:* **D) Heidi** | EN: _Which Swiss Alps girl cries with homesickness when sent to Frankfurt?_
+- **`tristi-b-09`** Come si chiama il cagnolino fedele che aspetta l'arrivo dei personaggi o i due amici in 'Red e Toby'? — *Risposta:* **A) Red (volpe) e Toby (cane)** | EN: _Which two unlikely childhood friends drift apart in 'The Fox and the Hound'?_
+- **`tristi-b-10`** Quale bambino orfano viaggia con il musicista Vitalis e i cani nell'anime 'Remì'? — *Risposta:* **B) Remì** | EN: _Which wandering orphan travels with Vitalis and his dogs in classic anime?_
+- **`tristi-b-11`** In quale film Pixar un robot cerca di salvare una pianta tra le rovine della Terra? — *Risposta:* **C) WALL-E** | EN: _In which lonely Pixar classic does a small robot guard the last green plant?_
+- **`tristi-b-12`** Quale canzone canta Miguel alla bisnonna in 'Coco' facendoci commuovere? — *Risposta:* **D) Remember Me (Ricordami)** | EN: _Which song does Miguel sing to Mama Coco in the film's emotional climax?_
+- **`tristi-b-13`** In 'Toy Story 2', quale cowgirl ricorda quando fu abbandonata da Emily? — *Risposta:* **A) Jessie** | EN: _Which cowgirl doll remembers being outgrown and left behind in 'Toy Story 2'?_
+- **`tristi-b-14`** Quale eroina di anime giapponese viene rinchiusa in soffitta dalla direttrice Miss Minci? — *Risposta:* **B) Lovely Sara** | EN: _Which Victorian orphan girl is forced to live in an attic by Miss Minchin?_
+- **`tristi-b-15`** Quale celebre ragazzo dell'anime perde la vita nel finale tragico di 'Lady Oscar'? — *Risposta:* **C) André (e Oscar)** | EN: _Which iconic heroine dies during the storming of the Bastille in anime?_
+- **`tristi-b-16`** Quale piccolo dinosauro perde la mamma in 'Alla ricerca della Valle Incantata'? — *Risposta:* **D) Piedino (Littlefoot)** | EN: _Which baby dinosaur loses his mother in 'The Land Before Time'?_
+
+### MEDIUM (16)
+
+- **`tristi-m-01`** Come si chiama l'amico amato da Candy Candy che muore cadendo da cavallo? — *Risposta:* **A) Anthony** | EN: _Who is Candy Candy's gentle first love who tragically dies falling off a horse?_
+- **`tristi-m-02`** Quale celebre capolavoro dello Studio Ghibli racconta due fratelli durante la guerra? — *Risposta:* **B) Una tomba per le lucciole** | EN: _Which devastating Studio Ghibli film follows two siblings in wartime Japan?_
+- **`tristi-m-03`** Quale scimmia del circo accarezza Dumbo dondolandolo con la proboscide tra le sbarre? — *Risposta:* **C) La Signora Jumbo** | EN: _Who cradles Dumbo through the bars during 'Baby Mine'?_
+- **`tristi-m-04`** Come si chiama il cane protagonista dell'episodio strappalacrime di 'Futurama'? — *Risposta:* **D) Seymour** | EN: _What is the name of Fry's loyal dog in the heartbreaking 'Futurama' episode?_
+- **`tristi-m-05`** Quale protagonista di anime viene mandata via da casa dopo essere stata adottata in Canada? — *Risposta:* **A) Anna dai capelli rossi** | EN: _Which red-haired orphan girl is almost sent back from Green Gables?_
+- **`tristi-m-06`** Come si chiama il musicista ambulante che muore nella neve proteggendo Remì? — *Risposta:* **B) Signor Vitalis** | EN: _Which kindly street performer freezes in the snow protecting Remi?_
+- **`tristi-m-07`** Quale film d'animazione racconta il viaggio straziante dei conigli alla ricerca di una nuova tana? — *Risposta:* **C) La collina dei conigli** | EN: _Which dark animated classic follows rabbits fleeing the destruction of their warren?_
+- **`tristi-m-08`** Come si chiama la scimmietta di Marco che lo accompagna in Argentina? — *Risposta:* **D) Amedio** | EN: _What is the name of Marco's tiny monkey companion?_
+- **`tristi-m-09`** In 'Big Hero 6', quale fratello maggiore di Hiro perde la vita nell'incendio? — *Risposta:* **A) Tadashi** | EN: _Who is Hiro's beloved older brother lost early in 'Big Hero 6'?_
+- **`tristi-m-10`** Come si chiama la ragazza inferma amica di Heidi a Francoforte? — *Risposta:* **B) Clara** | EN: _What is the name of Heidi's wheelchair-using friend in Frankfurt?_
+- **`tristi-m-11`** Quale anime classico racconta la triste storia del piccolo cane di Nello nelle Fiandre? — *Risposta:* **C) Il fedele Patrasche** | EN: _Which classic anime tells the tragic tale of Nello and his loyal dog?_
+- **`tristi-m-12`** Come si chiama la canzone straziante cantata da Sarah McLachlan per Jessie? — *Risposta:* **D) When She Loved Me** | EN: _Which heartbreaking song plays during Jessie's flashback in 'Toy Story 2'?_
+- **`tristi-m-13`** Quale orso/gigante metallico si sacrifica per la città dicendo 'Superman...'? — *Risposta:* **A) Il Gigante di Ferro** | EN: _Which gentle metal hero sacrifices himself saying 'Superman...'?_
+- **`tristi-m-14`** In 'Toy Story 3', in quale momento tutti i giocattoli si tengono la mano pronti alla fine? — *Risposta:* **B) Nell'inceneritore** | EN: _Where do Woody and his friends hold hands accepting their fate in 'Toy Story 3'?_
+- **`tristi-m-15`** Quale tragico destino colpì nella realtà la piccola doppiatrice di Ducky (Judith Barsi)? — *Risposta:* **C) La sua scomparsa prematura** | EN: _What was the real-life tragedy surrounding young voice actress Judith Barsi (Ducky)?_
+- **`tristi-m-16`** Quale uccellino triste e malinconico di Winnie the Pooh perde spesso la coda? — *Risposta:* **D) Ih-Oh (Eeyore)** | EN: _Which melancholy donkey from Winnie the Pooh keeps losing his tail?_
+
+### ADVANCED (18)
+
+- **`tristi-a-01`** Come si chiama la sorellina minore in 'Una tomba per le lucciole'? — *Risposta:* **A) Setsuko** | EN: _What is the younger sister's name in 'Grave of the Fireflies'?_
+- **`tristi-a-02`** In quale anno uscì 'Una tomba per le lucciole' diretto da Isao Takahata? — *Risposta:* **B) 1988** | EN: _In what year was 'Grave of the Fireflies' released?_
+- **`tristi-a-03`** Come si chiama l'episodio di 'Futurama' con il cane Seymour che aspetta fuori dalla pizzeria? — *Risposta:* **C) Jurassic Bark** | EN: _What is the title of the iconic tearjerker 'Futurama' episode with Seymour?_
+- **`tristi-a-04`** Chi scrisse il romanzo originale 'Senza famiglia' da cui è tratto l'anime 'Remì'? — *Risposta:* **D) Hector Malot** | EN: _Who wrote 'Sans Famille', the novel behind the anime 'Remi'?_
+- **`tristi-a-05`** Nel manga originale di 'Candy Candy', chi muore in un incidente aereo in guerra? — *Risposta:* **A) Stear** | EN: _In the original 'Candy Candy' manga, who dies in a plane crash during the war?_
+- **`tristi-a-06`** Da quale racconto di Edmondo De Amicis ('Cuore') nasce l'anime 'Marco'? — *Risposta:* **B) Dagli Appennini alle Ande** | EN: _Which story from De Amicis's 'Cuore' inspired the anime 'Marco'?_
+- **`tristi-a-07`** Chi canta la celebre ninna nanna 'Baby Mine' nel film originale 'Dumbo' (1941)? — *Risposta:* **C) Betty Noyes (per mamma Jumbo)** | EN: _Which character sings 'Baby Mine' in the original 1941 'Dumbo' film?_
+- **`tristi-a-08`** In quale anno uscì il film originale Disney 'Bambi'? — *Risposta:* **D) 1942** | EN: _In what year was Disney's original 'Bambi' released?_
+- **`tristi-a-09`** Come si chiamano i due protagonisti anziani del toccante film 'Quando soffia il vento'? — *Risposta:* **A) Jim e Hilda** | EN: _Who are the gentle elderly couple in 'When the Wind Blows'?_
+- **`tristi-a-10`** Qual è la vera data in cui muore André nel manga/anime 'Lady Oscar'? — *Risposta:* **B) 13 luglio 1789** | EN: _On what date does André die in 'The Rose of Versailles' (Lady Oscar)?_
+- **`tristi-a-11`** Chi ha composto la commovente colonna sonora di 'Up' vincitrice dell'Oscar? — *Risposta:* **C) Michael Giacchino** | EN: _Who composed the Oscar-winning score for Pixar's 'Up'?_
+- **`tristi-a-12`** Qual è la celebre battuta d'addio di Bing Bong prima di sparire? — *Risposta:* **D) Portala sulla luna per me** | EN: _What is Bing Bong's unforgettable final line in 'Inside Out'?_
+- **`tristi-a-13`** Quale canzone accompagna la malinconica scena di volo in 'The Snowman' (1982)? — *Risposta:* **A) Walking in the Air** | EN: _What song plays over the bittersweet flying scene in 'The Snowman' (1982)?_
+- **`tristi-a-14`** In quale film animato del 1994 un re muore nella gola mentre salva il figlio? — *Risposta:* **B) Il Re Leone** | EN: _In which 1994 Disney classic does a king die in a gorge saving his son?_
+- **`tristi-a-15`** Come si chiama l'orfanella vittoriana di 'Lovely Sara' scritta da Frances Hodgson Burnett? — *Risposta:* **C) Sara Crewe** | EN: _What is the full name of the heroine in 'A Little Princess' / 'Lovely Sara'?_
+- **`tristi-a-16`** Chi ha scritto il romanzo del 1908 'Anna dai capelli rossi'? — *Risposta:* **D) Lucy Maud Montgomery** | EN: _Who authored the 1908 novel 'Anne of Green Gables'?_
+- **`tristi-a-17`** Quale autore inglese firmò 'The Plague Dogs' e 'La collina dei conigli'? — *Risposta:* **A) Richard Adams** | EN: _Who wrote both 'Watership Down' and 'The Plague Dogs'?_
+- **`tristi-a-18`** Qual è la scena finale strappalacrime di 'Il fedele Patrasche' (1975)? — *Risposta:* **B) Nello e Patrasche si addormentano nella cattedrale** | EN: _Where do Nello and Patrasche rest together at the end of 'A Dog of Flanders'?_
+
+## EXTREME — Single-Shot Salvatore (32)
 
 - **`extreme-01`** [Cartoni animati anni 80-90] Come si chiamava il primissimo episodio de 'I Cavalieri dello Zodiaco' trasmesso su Odeon TV? — **A) Pegasus l'invincibile** | EN: _What was the title of the first 'Saint Seiya' episode aired on Italy's Odeon TV?_
 - **`extreme-02`** [Sigle TV] Quale numero di catalogo aveva il 45 giri Five Record di 'Bambino Pinocchio'? — **B) FM 13008** | EN: _What was the Five Record catalog number for 'Bambino Pinocchio'?_
@@ -910,3 +1433,10 @@ Distribuzione posizioni corrette (A/B/C/D): `182 / 182 / 183 / 182`
 - **`extreme-23`** [Cantanti femminili americane] Per quale compagnia petrolifera lavorava Andy Hildebrand prima di inventare l'Auto-Tune? — **C) Exxon** | EN: _For which oil company did Andy Hildebrand work before inventing Auto-Tune?_
 - **`extreme-24`** [Star Trek] Quale numero di stagione ed episodio è 'Space Seed' nella Serie Classica? — **A) Stagione 1, ep. 22** | EN: _Which TOS season and episode number is 'Space Seed'?_
 - **`extreme-25`** [Classici Napoletani] Quanti brani di Eduardo Di Capua furono attribuiti in coautoria a Mazzucchi nel 2002? — **C) 23 brani** | EN: _How many Di Capua songs were co-attributed to Mazzucchi in 2002?_
+- **`ex-26`** [Harry Potter] Come si chiamava il primo proprietario originale del Mantello dell'Invisibilità nei Doni? — **C) Ignotus Peverell** | EN: _Which Peverell brother originally owned the Invisibility Cloak?_
+- **`ex-27`** [Barbie] Qual è il giorno e mese esatto del debutto di Barbie alla Fiera del Giocattolo di New York 1959? — **A) 9 marzo** | EN: _On what exact date did Barbie debut at the 1959 New York Toy Fair?_
+- **`ex-28`** [Logica] Qual è il più piccolo numero positivo divisibile per tutti gli interi da 1 a 10? — **B) 2520** | EN: _What is the smallest positive integer divisible by every integer from 1 to 10?_
+- **`ex-29`** [Matematica] Qual è il valore esatto di e^(i·π) + 1 secondo la celebre identità di Eulero? — **D) 0** | EN: _What is the exact value of e^(i·π) + 1 in Euler's identity?_
+- **`ex-30`** [Grammatica] Quale figura retorica consiste nel citare il contenitore per il contenuto ('bere un bicchiere')? — **A) Metonimia** | EN: _Which figure of speech substitutes a container for its contents ('drink a glass')?_
+- **`ex-31`** [Fantozzi] Come si chiamava l'azienda assicurativa dove lavorò davvero Paolo Villaggio prima del cinema? — **B) Italsider / Cosider** | EN: _At which real Italian industrial company did Paolo Villaggio work before acting?_
+- **`ex-32`** [Cartoni Tristi] Come si chiama il vero nome del villaggio fiammingo vicino ad Anversa dove viveva Nello? — **C) Hoboken** | EN: _Which town near Antwerp is home to Nello in the novel A Dog of Flanders?_

@@ -4,7 +4,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Come si chiama la celebre astronave comandata dal capitano James T. Kirk?",
-    "options": ["USS Enterprise", "Millennium Falcon", "Nostromo", "Battlestar Galactica"],
+    "options": [
+      "USS Enterprise",
+      "Millennium Falcon",
+      "Nostromo",
+      "Battlestar Galactica"
+    ],
     "correct": 0,
     "note": "La USS Enterprise NCC-1701 è l'icona della serie classica del 1966."
   },
@@ -13,7 +18,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Da quale pianeta proviene la specie logica e dalle orecchie a punta di Spock?",
-    "options": ["Romulus", "Vulcano", "Qo'noS", "Bajor"],
+    "options": [
+      "Romulus",
+      "Vulcano",
+      "Qo'noS",
+      "Bajor"
+    ],
     "correct": 1,
     "note": "Spock è metà vulcaniano (padre Sarek) e metà umano (madre Amanda)."
   },
@@ -22,7 +32,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Quale augurio accompagna tradizionalmente il saluto vulcaniano con la mano?",
-    "options": ["Che la forza sia con te", "Verso l'infinito e oltre", "Lunga vita e prosperità", "Pace e onore eterno"],
+    "options": [
+      "Che la forza sia con te",
+      "Verso l'infinito e oltre",
+      "Lunga vita e prosperità",
+      "Pace e onore eterno"
+    ],
     "correct": 2,
     "note": "In inglese 'Live long and prosper', reso celebre da Leonard Nimoy."
   },
@@ -31,7 +46,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Chi è il capitano dell'Enterprise-D in 'Star Trek: The Next Generation'?",
-    "options": ["James T. Kirk", "Benjamin Sisko", "Jonathan Archer", "Jean-Luc Picard"],
+    "options": [
+      "James T. Kirk",
+      "Benjamin Sisko",
+      "Jonathan Archer",
+      "Jean-Luc Picard"
+    ],
     "correct": 3,
     "note": "Interpretato da Patrick Stewart dal 1987 al 1994."
   },
@@ -40,7 +60,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Quale temibile specie cibernetica ripete 'La resistenza è inutile'?",
-    "options": ["I Borg", "I Klingon", "I Romulani", "I Cardassiani"],
+    "options": [
+      "I Borg",
+      "I Klingon",
+      "I Romulani",
+      "I Cardassiani"
+    ],
     "correct": 0,
     "note": "I Borg assimilano individui e tecnologie all'interno della loro mente alveare."
   },
@@ -49,7 +74,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Quale celebre bevanda calda ordina spesso al replicatore il capitano Picard?",
-    "options": ["Caffè americano", "Tè Earl Grey", "Cioccolata calda", "Tisana alla menta"],
+    "options": [
+      "Caffè americano",
+      "Tè Earl Grey",
+      "Cioccolata calda",
+      "Tisana alla menta"
+    ],
     "correct": 1,
     "note": "Celebre la formula: 'Tè. Earl Grey. Caldo.' ('Tea. Earl Grey. Hot.')."
   },
@@ -58,7 +88,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Qual è il cognome del creatore visionario dell'universo 'Star Trek'?",
-    "options": ["George Lucas", "Steven Spielberg", "Gene Roddenberry", "Isaac Asimov"],
+    "options": [
+      "George Lucas",
+      "Steven Spielberg",
+      "Gene Roddenberry",
+      "Isaac Asimov"
+    ],
     "correct": 2,
     "note": "Roddenberry ideò la serie originale andata in onda su NBC nel 1966."
   },
@@ -67,7 +102,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Come si chiama l'androide dalla pelle chiara membro dell'equipaggio di TNG?",
-    "options": ["Spock", "Odo", "Seven of Nine", "Data"],
+    "options": [
+      "Spock",
+      "Odo",
+      "Seven of Nine",
+      "Data"
+    ],
     "correct": 3,
     "note": "Interpretato da Brent Spiner, sogna costantemente di diventare più umano."
   },
@@ -76,7 +116,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Quale specie guerriera celebre per il codice d'onore include il personaggio di Worf?",
-    "options": ["Klingon", "Vulcaniani", "Ferengi", "Andoriani"],
+    "options": [
+      "Klingon",
+      "Vulcaniani",
+      "Ferengi",
+      "Andoriani"
+    ],
     "correct": 0,
     "note": "Worf fu il primo Klingon a servire ufficialmente nella Flotta Stellare."
   },
@@ -85,7 +130,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Chi è il celebre medico di bordo irascibile della serie classica con Kirk?",
-    "options": ["Beverly Crusher", "Leonard 'Bones' McCoy", "Julian Bashir", "Phlox"],
+    "options": [
+      "Beverly Crusher",
+      "Leonard 'Bones' McCoy",
+      "Julian Bashir",
+      "Phlox"
+    ],
     "correct": 1,
     "note": "Celebre la sua battuta: 'Sono un dottore, non un...!'"
   },
@@ -94,7 +144,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Quale iconica frase apre storicamente i titoli di testa di 'Star Trek'?",
-    "options": ["Tanto tempo fa...", "In una galassia lontana", "Spazio, ultima frontiera", "Verso nuove stelle"],
+    "options": [
+      "Tanto tempo fa...",
+      "In una galassia lontana",
+      "Spazio, ultima frontiera",
+      "Verso nuove stelle"
+    ],
     "correct": 2,
     "note": "Introduce la missione quinquennale di esplorazione dell'Enterprise."
   },
@@ -103,7 +158,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Quale capitano guida la USS Voyager nel lungo ritorno verso la Terra?",
-    "options": ["T'Pol", "Kira Nerys", "Beverly Crusher", "Kathryn Janeway"],
+    "options": [
+      "T'Pol",
+      "Kira Nerys",
+      "Beverly Crusher",
+      "Kathryn Janeway"
+    ],
     "correct": 3,
     "note": "Interpretata da Kate Mulgrew, è la prima donna capitano protagonista."
   },
@@ -112,7 +172,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Quale dispositivo di Star Trek permette di spostare istantaneamente persone sui pianeti?",
-    "options": ["Teletrasporto", "Motore a curvatura", "Ponte ologrammi", "Tricorder"],
+    "options": [
+      "Teletrasporto",
+      "Motore a curvatura",
+      "Ponte ologrammi",
+      "Tricorder"
+    ],
     "correct": 0,
     "note": "Il teletrasporto nacque originariamente per ridurre i costi di atterraggio in TV."
   },
@@ -121,7 +186,12 @@
     "theme": "star_trek",
     "level": "basic",
     "text": "Quale nave della serie classica è associata al codice 'NCC-1701'?",
-    "options": ["Voyager", "Enterprise", "Defiant", "Discovery"],
+    "options": [
+      "Voyager",
+      "Enterprise",
+      "Defiant",
+      "Discovery"
+    ],
     "correct": 1,
     "note": "Senza lettere finali: identifica l'Enterprise originale di classe Constitution."
   },
@@ -130,7 +200,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Chi comanda la stazione spaziale in 'Star Trek: Deep Space Nine'?",
-    "options": ["Jonathan Archer", "Kathryn Janeway", "Benjamin Sisko", "Jean-Luc Picard"],
+    "options": [
+      "Jonathan Archer",
+      "Kathryn Janeway",
+      "Benjamin Sisko",
+      "Jean-Luc Picard"
+    ],
     "correct": 2,
     "note": "Interpretato da Avery Brooks, promosso poi da comandante a capitano."
   },
@@ -139,7 +214,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "In quale quadrante della galassia finisce bloccata la USS Voyager?",
-    "options": ["Quadrante Alfa", "Quadrante Beta", "Quadrante Gamma", "Quadrante Delta"],
+    "options": [
+      "Quadrante Alfa",
+      "Quadrante Beta",
+      "Quadrante Gamma",
+      "Quadrante Delta"
+    ],
     "correct": 3,
     "note": "Viene catapultata a 70.000 anni luce dalla Terra."
   },
@@ -148,7 +228,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Cosa vieta la celebre 'Prima Direttiva' della Federazione dei Pianeti Uniti?",
-    "options": ["Interferire con civiltà meno evolute", "Usare armi laser", "Viaggiare nel tempo", "Commerciare con i Ferengi"],
+    "options": [
+      "Interferire con civiltà meno evolute",
+      "Usare armi laser",
+      "Viaggiare nel tempo",
+      "Commerciare con i Ferengi"
+    ],
     "correct": 0,
     "note": "Protegge lo sviluppo naturale delle civiltà che non conoscono la curvatura."
   },
@@ -157,7 +242,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quale capitano comanda la primissima nave terrestre 'Enterprise NX-01'?",
-    "options": ["Christopher Pike", "Jonathan Archer", "James T. Kirk", "Benjamin Sisko"],
+    "options": [
+      "Christopher Pike",
+      "Jonathan Archer",
+      "James T. Kirk",
+      "Benjamin Sisko"
+    ],
     "correct": 1,
     "note": "Interpretato da Scott Bakula nella serie prequel 'Star Trek: Enterprise'."
   },
@@ -166,7 +256,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quale nome ha la razza aliena famosa per la sua ossessione per il profitto?",
-    "options": ["Bajoriani", "Cardassiani", "Ferengi", "Trill"],
+    "options": [
+      "Bajoriani",
+      "Cardassiani",
+      "Ferengi",
+      "Trill"
+    ],
     "correct": 2,
     "note": "I Ferengi seguono le celebri 'Regole dell'Acquisizione'."
   },
@@ -175,7 +270,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quale tecnologia ricrea ambienti e simulazioni tridimensionali realistiche a bordo?",
-    "options": ["Replicatore", "Phaser", "Scudo deflettore", "Ponte ologrammi"],
+    "options": [
+      "Replicatore",
+      "Phaser",
+      "Scudo deflettore",
+      "Ponte ologrammi"
+    ],
     "correct": 3,
     "note": "L'holodeck è usato per svago, addestramento e investigazioni."
   },
@@ -184,7 +284,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quale ufficiale capo ingegnere della serie classica era soprannominato 'Scotty'?",
-    "options": ["Montgomery Scott", "Pavel Chekov", "Hikaru Sulu", "William Riker"],
+    "options": [
+      "Montgomery Scott",
+      "Pavel Chekov",
+      "Hikaru Sulu",
+      "William Riker"
+    ],
     "correct": 0,
     "note": "Famoso per riparare l'Enterprise sempre in tempi impossibili."
   },
@@ -193,7 +298,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quale forma geometrica hanno le gigantesche navi da guerra dei Borg?",
-    "options": ["Sfera d'argento", "Cubo gigante", "Disco piatto", "Piramide nera"],
+    "options": [
+      "Sfera d'argento",
+      "Cubo gigante",
+      "Disco piatto",
+      "Piramide nera"
+    ],
     "correct": 1,
     "note": "Il celebre 'Cubo Borg' esordì in 'The Next Generation'."
   },
@@ -202,7 +312,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quanti anni dura il viaggio effettivo della USS Voyager per rientrare sulla Terra?",
-    "options": ["5 anni", "10 anni", "7 anni", "12 anni"],
+    "options": [
+      "5 anni",
+      "10 anni",
+      "7 anni",
+      "12 anni"
+    ],
     "correct": 2,
     "note": "Avrebbe dovuto impiegarne circa 75 alla massima velocità di curvatura."
   },
@@ -211,7 +326,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quale specie aliena costruì la stazione poi ribattezzata Deep Space Nine?",
-    "options": ["Romulani", "Klingon", "Borg", "Cardassiani"],
+    "options": [
+      "Romulani",
+      "Klingon",
+      "Borg",
+      "Cardassiani"
+    ],
     "correct": 3,
     "note": "La stazione sfruttava il pianeta Bajor durante l'occupazione cardassiana."
   },
@@ -220,7 +340,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quale strumento portatile usa l'equipaggio per scansionare pianeti e parametri vitali?",
-    "options": ["Tricorder", "Combadge", "Phaser", "PADD"],
+    "options": [
+      "Tricorder",
+      "Combadge",
+      "Phaser",
+      "PADD"
+    ],
     "correct": 0,
     "note": "Il tricorder esiste sia in versione scientifica sia in versione medica."
   },
@@ -229,7 +354,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "In quale data esatta debuttò sulla NBC la serie classica di 'Star Trek'?",
-    "options": ["4 luglio 1966", "8 settembre 1966", "1º gennaio 1967", "21 luglio 1969"],
+    "options": [
+      "4 luglio 1966",
+      "8 settembre 1966",
+      "1º gennaio 1967",
+      "21 luglio 1969"
+    ],
     "correct": 1,
     "note": "Il primo episodio regolare trasmesso fu 'Trappola umana' ('The Man Trap')."
   },
@@ -238,7 +368,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Qual è la classe astronavale della USS Enterprise-D in 'The Next Generation'?",
-    "options": ["Classe Constitution", "Classe Intrepid", "Classe Galaxy", "Classe Defiant"],
+    "options": [
+      "Classe Constitution",
+      "Classe Intrepid",
+      "Classe Galaxy",
+      "Classe Defiant"
+    ],
     "correct": 2,
     "note": "Una delle ammiraglie più grandi della Flotta Stellare nel XXIV secolo."
   },
@@ -247,7 +382,12 @@
     "theme": "star_trek",
     "level": "medium",
     "text": "Quale arma tradizionale ricurva usano nei duelli d'onore i guerrieri Klingon?",
-    "options": ["Phaser", "Spada laser", "Lancia ionica", "Bat'leth"],
+    "options": [
+      "Phaser",
+      "Spada laser",
+      "Lancia ionica",
+      "Bat'leth"
+    ],
     "correct": 3,
     "note": "Una celebre lama ricurva impugnata a due mani."
   },
@@ -256,7 +396,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quanti episodi regolari compongono le tre stagioni della Serie Classica (TOS)?",
-    "options": ["79 episodi", "72 episodi", "84 episodi", "66 episodi"],
+    "options": [
+      "79 episodi",
+      "72 episodi",
+      "84 episodi",
+      "66 episodi"
+    ],
     "correct": 0,
     "note": "79 episodi andati in onda su NBC (oltre all'episodio pilota 'The Cage')."
   },
@@ -265,7 +410,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Come si chiamava originariamente la stazione DS9 sotto i Cardassiani?",
-    "options": ["Empok Nor", "Terok Nor", "Karda Prime", "Bajor One"],
+    "options": [
+      "Empok Nor",
+      "Terok Nor",
+      "Karda Prime",
+      "Bajor One"
+    ],
     "correct": 1,
     "note": "Terok Nor fu ribattezzata Deep Space Nine all'arrivo della Federazione."
   },
@@ -274,7 +424,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Qual è il codice di registro ufficiale della USS Voyager comandata da Janeway?",
-    "options": ["NCC-1701-D", "NX-74205", "NCC-74656", "NCC-1031"],
+    "options": [
+      "NCC-1701-D",
+      "NX-74205",
+      "NCC-74656",
+      "NCC-1031"
+    ],
     "correct": 2,
     "note": "Nave di classe Intrepid varata nel 2371."
   },
@@ -283,7 +438,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quale nave prototipo di DS9 ha il numero di registro 'NX-74205'?",
-    "options": ["USS Prometheus", "USS Enterprise-E", "USS Equinox", "USS Defiant"],
+    "options": [
+      "USS Prometheus",
+      "USS Enterprise-E",
+      "USS Equinox",
+      "USS Defiant"
+    ],
     "correct": 3,
     "note": "Progettata inizialmente come vascello da guerra per contrastare i Borg."
   },
@@ -292,7 +452,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quanti episodi totali compongono le 7 stagioni di 'The Next Generation'?",
-    "options": ["162 episodi", "172 episodi", "184 episodi", "178 episodi"],
+    "options": [
+      "162 episodi",
+      "172 episodi",
+      "184 episodi",
+      "178 episodi"
+    ],
     "correct": 3,
     "note": "Trasmessi tra il 1987 e il 1994 prima del passaggio al cinema."
   },
@@ -301,7 +466,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quale lettera dell'alfabeto ebraico ispirò visivamente il saluto vulcaniano di Nimoy?",
-    "options": ["Aleph", "Bet", "Shin", "Mem"],
+    "options": [
+      "Aleph",
+      "Bet",
+      "Shin",
+      "Mem"
+    ],
     "correct": 2,
     "note": "Ripreso dalla benedizione sacerdotale dei Kohanim vista da bambino."
   },
@@ -310,7 +480,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "In quale episodio della Serie Classica apparve per la prima volta il saluto vulcaniano?",
-    "options": ["Trappola umana", "Il duello (Amok Time)", "Animaletti pericolosi", "Uccidere per amore"],
+    "options": [
+      "Trappola umana",
+      "Il duello (Amok Time)",
+      "Animaletti pericolosi",
+      "Uccidere per amore"
+    ],
     "correct": 1,
     "note": "Secondo episodio della seconda stagione (1967), ambientato anche su Vulcano."
   },
@@ -319,7 +494,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quanti anni luce separavano inizialmente la USS Voyager dal Quadrante Alfa?",
-    "options": ["70.000 anni luce", "25.000 anni luce", "100.000 anni luce", "45.000 anni luce"],
+    "options": [
+      "70.000 anni luce",
+      "25.000 anni luce",
+      "100.000 anni luce",
+      "45.000 anni luce"
+    ],
     "correct": 0,
     "note": "Fu scagliata nel Quadrante Delta all'inizio della serie del 1995."
   },
@@ -328,7 +508,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quale numero di registro contraddistingue la nave del capitano Jonathan Archer?",
-    "options": ["NCC-01", "NX-01", "NCC-1701", "NX-1701"],
+    "options": [
+      "NCC-01",
+      "NX-01",
+      "NCC-1701",
+      "NX-1701"
+    ],
     "correct": 1,
     "note": "Prima nave terrestre progettata per raggiungere la velocità di curvatura 5."
   },
@@ -337,7 +522,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quale classe di nave stellare è la USS Enterprise NCC-1701 originale?",
-    "options": ["Classe Galaxy", "Classe Intrepid", "Classe Sovereign", "Classe Constitution"],
+    "options": [
+      "Classe Galaxy",
+      "Classe Intrepid",
+      "Classe Sovereign",
+      "Classe Constitution"
+    ],
     "correct": 3,
     "note": "Rappresenta la spina dorsale esplorativa della Flotta nel XXIII secolo."
   },
@@ -346,7 +536,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quale classe di astronave è invece la USS Voyager (NCC-74656)?",
-    "options": ["Classe Intrepid", "Classe Galaxy", "Classe Defiant", "Classe Constitution"],
+    "options": [
+      "Classe Intrepid",
+      "Classe Galaxy",
+      "Classe Defiant",
+      "Classe Constitution"
+    ],
     "correct": 0,
     "note": "Nave compatta e veloce capace persino di atterrare su un pianeta."
   },
@@ -355,7 +550,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Come si intitola l'episodio pilota originale della Serie Classica rifiutato dalla NBC?",
-    "options": ["The Man Trap", "Where No Man Has Gone", "The Cage (Lo zoo di Talos)", "Mirror, Mirror"],
+    "options": [
+      "The Man Trap",
+      "Where No Man Has Gone",
+      "The Cage (Lo zoo di Talos)",
+      "Mirror, Mirror"
+    ],
     "correct": 2,
     "note": "Presentava il capitano Christopher Pike prima dell'arrivo di Kirk."
   },
@@ -364,7 +564,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Per quale motivo la USS Defiant porta il prefisso 'NX' invece di 'NCC'?",
-    "options": ["È una nave aliena", "Appartiene ai Klingon", "È una nave prototipo", "È una nave mercantile"],
+    "options": [
+      "È una nave aliena",
+      "Appartiene ai Klingon",
+      "È una nave prototipo",
+      "È una nave mercantile"
+    ],
     "correct": 2,
     "note": "Il prefisso NX identifica vascelli sperimentali e prototipi della Flotta."
   },
@@ -373,7 +578,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quale nome ha la benedizione ebraica ricordata da Nimoy per il saluto vulcaniano?",
-    "options": ["Birkat Kohanim", "Kiddush", "Shemà", "Kaddish"],
+    "options": [
+      "Birkat Kohanim",
+      "Kiddush",
+      "Shemà",
+      "Kaddish"
+    ],
     "correct": 0,
     "note": "Recitata dai sacerdoti Kohanim nelle sinagoghe ortodosse."
   },
@@ -382,7 +592,12 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Quale compositore firmò il tema musicale originale di 'Star Trek' del 1966?",
-    "options": ["Jerry Goldsmith", "James Horner", "John Williams", "Alexander Courage"],
+    "options": [
+      "Jerry Goldsmith",
+      "James Horner",
+      "John Williams",
+      "Alexander Courage"
+    ],
     "correct": 3,
     "note": "Alexander Courage compose la celebre fanfara e la melodia vocale del 1966."
   },
@@ -391,8 +606,139 @@
     "theme": "star_trek",
     "level": "advanced",
     "text": "Come si chiamava il primo episodio regolare trasmesso in TV l'8 settembre 1966?",
-    "options": ["Amok Time", "The Man Trap", "Space Seed", "The Trouble with Tribbles"],
+    "options": [
+      "Amok Time",
+      "The Man Trap",
+      "Space Seed",
+      "The Trouble with Tribbles"
+    ],
     "correct": 1,
     "note": "In italiano 'Trappola umana', segnò l'esordio ufficiale di Star Trek."
+  },
+  {
+    "id": "star_trek-b-15",
+    "theme": "star_trek",
+    "level": "basic",
+    "text": "Come si chiama la celebre astronave comandata dal capitano Kirk?",
+    "options": [
+      "USS Enterprise",
+      "Millennium Falcon",
+      "Serenity",
+      "Galactica"
+    ],
+    "correct": 0,
+    "note": "",
+    "text_en": "What is the famous starship commanded by Captain Kirk?",
+    "options_en": [
+      "USS Enterprise",
+      "Millennium Falcon",
+      "Serenity",
+      "Galactica"
+    ]
+  },
+  {
+    "id": "star_trek-b-16",
+    "theme": "star_trek",
+    "level": "basic",
+    "text": "Quale specie aliena dalle orecchie a punta è nota per la logica assoluta?",
+    "options": [
+      "Klingon",
+      "Vulcaniani",
+      "Romulani",
+      "Ferengi"
+    ],
+    "correct": 1,
+    "note": "",
+    "text_en": "Which pointy-eared alien species prioritizes pure logic?",
+    "options_en": [
+      "Klingons",
+      "Vulcans",
+      "Romulans",
+      "Ferengi"
+    ]
+  },
+  {
+    "id": "star_trek-m-15",
+    "theme": "star_trek",
+    "level": "medium",
+    "text": "Come si chiama il celebre saluto vulcaniano di Spock?",
+    "options": [
+      "Che la Forza sia con te",
+      "Qapla'!",
+      "Lunga vita e prosperità",
+      "Resistenza inutile"
+    ],
+    "correct": 2,
+    "note": "",
+    "text_en": "What is Spock's iconic Vulcan blessing?",
+    "options_en": [
+      "May the Force be with you",
+      "Qapla'!",
+      "Live long and prosper",
+      "Resistance is futile"
+    ]
+  },
+  {
+    "id": "star_trek-m-16",
+    "theme": "star_trek",
+    "level": "medium",
+    "text": "Chi interpreta il capitano Jean-Luc Picard in 'The Next Generation'?",
+    "options": [
+      "William Shatner",
+      "Leonard Nimoy",
+      "Brent Spiner",
+      "Patrick Stewart"
+    ],
+    "correct": 3,
+    "note": "",
+    "text_en": "Who portrays Captain Jean-Luc Picard in 'The Next Generation'?",
+    "options_en": [
+      "William Shatner",
+      "Leonard Nimoy",
+      "Brent Spiner",
+      "Patrick Stewart"
+    ]
+  },
+  {
+    "id": "star_trek-a-17",
+    "theme": "star_trek",
+    "level": "advanced",
+    "text": "Qual è il numero di matricola completo della USS Enterprise NCC-...?",
+    "options": [
+      "NCC-1701",
+      "NCC-1707",
+      "NCC-1071",
+      "NCC-1864"
+    ],
+    "correct": 0,
+    "note": "",
+    "text_en": "What is the original registry number of Captain Kirk's Enterprise?",
+    "options_en": [
+      "NCC-1701",
+      "NCC-1707",
+      "NCC-1071",
+      "NCC-1864"
+    ]
+  },
+  {
+    "id": "star_trek-a-18",
+    "theme": "star_trek",
+    "level": "advanced",
+    "text": "Come si chiama il test accademico 'senza via di scampo' affrontato da Kirk?",
+    "options": [
+      "Test Omega",
+      "Kobayashi Maru",
+      "Protocollo Zero",
+      "Prova Q"
+    ],
+    "correct": 1,
+    "note": "",
+    "text_en": "What is the infamous no-win Starfleet Academy simulation?",
+    "options_en": [
+      "Omega Test",
+      "Kobayashi Maru",
+      "Protocol Zero",
+      "Q Trial"
+    ]
   }
 ]

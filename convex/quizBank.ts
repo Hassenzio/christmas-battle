@@ -1,5 +1,5 @@
 // GENERATO AUTOMATICAMENTE da scripts/build-seed.mjs — NON modificare manualmente.
-// Totale domande bilingue validate (IT + EN-US): 729 (16 temi)
+// Totale domande bilingue validate (IT + EN-US): 1182 (23 temi)
 
 export interface QuizQuestion {
   id: string;
@@ -939,6 +939,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "Arrivò in Italia nel 1987 su syndication come Euro TV e TV locali."
   },
   {
+    "id": "cartoni_80_90-b-15",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Come si chiama il gattino blu robot venuto dal futuro in 'Doraemon'?",
+    "options": [
+      "Doraemon",
+      "Nobita",
+      "Totoro",
+      "Koro"
+    ],
+    "text_en": "What is the blue robotic cat from the future in 'Doraemon'?",
+    "options_en": [
+      "Doraemon",
+      "Nobita",
+      "Totoro",
+      "Koro"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cartoni_80_90-b-16",
+    "theme": "cartoni_80_90",
+    "level": "basic",
+    "text": "Quale scimmia pirata o ragazzo di gomma cerca il tesoro in 'One Piece'?",
+    "options": [
+      "Naruto",
+      "Monkey D. Luffy",
+      "Goku",
+      "Inuyasha"
+    ],
+    "text_en": "Who is the stretchy rubber-bodied captain searching for the 'One Piece'?",
+    "options_en": [
+      "Naruto",
+      "Monkey D. Luffy",
+      "Goku",
+      "Inuyasha"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "cartoni_80_90-m-15",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Chi è il celebre ladro gentiluomo con la giacca verde o rossa?",
+    "options": [
+      "Arsène",
+      "Zenigata",
+      "Lupin III",
+      "Jigen"
+    ],
+    "text_en": "Who is the iconic grandson gentleman thief wearing a red or green jacket?",
+    "options_en": [
+      "Arsene",
+      "Zenigata",
+      "Lupin III",
+      "Jigen"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "cartoni_80_90-m-16",
+    "theme": "cartoni_80_90",
+    "level": "medium",
+    "text": "Quale celebre cavaliere di bronzo indossa l'armatura di Pegaso nei 'Cavalieri dello Zodiaco'?",
+    "options": [
+      "Sirio",
+      "Crystal",
+      "Andromeda",
+      "Pegasus (Seiya)"
+    ],
+    "text_en": "Which Bronze Saint wears the Pegasus Cloth in 'Saint Seiya'?",
+    "options_en": [
+      "Shiryu",
+      "Hyoga",
+      "Shun",
+      "Seiya"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "cartoni_80_90-a-17",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Chi ha diretto il capolavoro animato 'Nausicaä della Valle del vento' (1984)?",
+    "options": [
+      "Hayao Miyazaki",
+      "Isao Takahata",
+      "Mamoru Oshii",
+      "Satoshi Kon"
+    ],
+    "text_en": "Who directed the 1984 anime classic 'Nausicaä of the Valley of the Wind'?",
+    "options_en": [
+      "Hayao Miyazaki",
+      "Isao Takahata",
+      "Mamoru Oshii",
+      "Satoshi Kon"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cartoni_80_90-a-18",
+    "theme": "cartoni_80_90",
+    "level": "advanced",
+    "text": "Come si chiama il pianeta distrutto da Freezer casa di Goku e Vegeta?",
+    "options": [
+      "Namecc",
+      "Vegeta",
+      "Sadala",
+      "Terra 2"
+    ],
+    "text_en": "What is the home planet destroyed by Frieza where Goku and Vegeta hail from?",
+    "options_en": [
+      "Namek",
+      "Planet Vegeta",
+      "Sadala",
+      "Earth 2"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "sigle_tv-b-01",
     "theme": "sigle_tv",
     "level": "basic",
@@ -1861,6 +1987,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
     "correct": 1,
     "note": "Nel 1989 andarono in onda le sigle giapponesi ('Makafushigi Adventure!')."
+  },
+  {
+    "id": "sigle_tv-b-15",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale cantante è la regina indiscussa delle sigle dei cartoni Mediaset?",
+    "options": [
+      "Cristina D'Avena",
+      "Laura Pausini",
+      "Giorgia",
+      "Annalisa"
+    ],
+    "text_en": "Who is the undisputed queen of Italian animated TV theme songs?",
+    "options_en": [
+      "Cristina D'Avena",
+      "Laura Pausini",
+      "Giorgia",
+      "Annalisa"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "sigle_tv-b-16",
+    "theme": "sigle_tv",
+    "level": "basic",
+    "text": "Quale duo dei Rembrandts firma la sigla indimenticabile di 'Friends'?",
+    "options": [
+      "I'll Be There",
+      "I'll Be There for You",
+      "Always Friends",
+      "Central Perk Song"
+    ],
+    "text_en": "What is the title of The Rembrandts' iconic 'Friends' theme song?",
+    "options_en": [
+      "I'll Be There",
+      "I'll Be There for You",
+      "Always Friends",
+      "Central Perk Song"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "sigle_tv-m-15",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale sitcom USA si apre con la celebre frase 'Everywhere you look...'?",
+    "options": [
+      "Step by Step",
+      "Family Matters",
+      "Gli amici di papà (Full House)",
+      "Bayside School"
+    ],
+    "text_en": "Which sitcom opens with 'Everywhere you look, everywhere you go...'?",
+    "options_en": [
+      "Step by Step",
+      "Family Matters",
+      "Full House",
+      "Saved by the Bell"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "sigle_tv-m-16",
+    "theme": "sigle_tv",
+    "level": "medium",
+    "text": "Quale sigla di telefilm anni '90 recita 'Io ti salverò / Bayside High'?",
+    "options": [
+      "Beverly Hills 90210",
+      "Dawson's Creek",
+      "Friends",
+      "Bayside School (Saved by the Bell)"
+    ],
+    "text_en": "Which teen sitcom opens with the catchy 'Saved by the Bell' theme?",
+    "options_en": [
+      "Beverly Hills 90210",
+      "Dawson's Creek",
+      "Friends",
+      "Saved by the Bell"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "sigle_tv-a-17",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Quale band ha eseguito 'I Don't Want to Wait', sigla di 'Dawson's Creek'?",
+    "options": [
+      "Paula Cole",
+      "Natalie Imbruglia",
+      "Alanis Morissette",
+      "Jewel"
+    ],
+    "text_en": "Who sang 'I Don't Want to Wait', the iconic theme of 'Dawson's Creek'?",
+    "options_en": [
+      "Paula Cole",
+      "Natalie Imbruglia",
+      "Alanis Morissette",
+      "Jewel"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "sigle_tv-a-18",
+    "theme": "sigle_tv",
+    "level": "advanced",
+    "text": "Chi ha composto la sigla originale orchestrale di 'Star Trek: The Next Generation'?",
+    "options": [
+      "John Williams",
+      "Jerry Goldsmith",
+      "Hans Zimmer",
+      "Danny Elfman"
+    ],
+    "text_en": "Who composed the main theme of 'Star Trek: The Next Generation'?",
+    "options_en": [
+      "John Williams",
+      "Jerry Goldsmith",
+      "Hans Zimmer",
+      "Danny Elfman"
+    ],
+    "correct": 1,
+    "note": ""
   },
   {
     "id": "cantanti_usa-b-01",
@@ -2787,6 +3039,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "Pubblicato il 4 febbraio 1986 dalla A&M Records."
   },
   {
+    "id": "cantanti_usa-b-15",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Quale superstar americana ha lanciato il tour record 'The Eras Tour'?",
+    "options": [
+      "Taylor Swift",
+      "Dua Lipa",
+      "Adele",
+      "Rihanna"
+    ],
+    "text_en": "Which American superstar headlined the record-breaking 'Eras Tour'?",
+    "options_en": [
+      "Taylor Swift",
+      "Dua Lipa",
+      "Adele",
+      "Rihanna"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cantanti_usa-b-16",
+    "theme": "cantanti_usa",
+    "level": "basic",
+    "text": "Chi ha cantato 'Single Ladies' e 'Crazy in Love'?",
+    "options": [
+      "Lady Gaga",
+      "Beyoncé",
+      "Alicia Keys",
+      "Pink"
+    ],
+    "text_en": "Who sang 'Single Ladies' and 'Crazy in Love'?",
+    "options_en": [
+      "Lady Gaga",
+      "Beyoncé",
+      "Alicia Keys",
+      "Pink"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "cantanti_usa-m-15",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Chi è la cantante texana di 'Since U Been Gone' e prima vincitrice di American Idol?",
+    "options": [
+      "Carrie Underwood",
+      "Jennifer Hudson",
+      "Kelly Clarkson",
+      "Miranda Lambert"
+    ],
+    "text_en": "Who won the very first season of 'American Idol' and sang 'Since U Been Gone'?",
+    "options_en": [
+      "Carrie Underwood",
+      "Jennifer Hudson",
+      "Kelly Clarkson",
+      "Miranda Lambert"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "cantanti_usa-m-16",
+    "theme": "cantanti_usa",
+    "level": "medium",
+    "text": "Quale popstar canta 'Poker Face' e ha recitato in 'A Star Is Born'?",
+    "options": [
+      "Katy Perry",
+      "Miley Cyrus",
+      "Ariana Grande",
+      "Lady Gaga"
+    ],
+    "text_en": "Which singer released 'Poker Face' and starred in 'A Star Is Born'?",
+    "options_en": [
+      "Katy Perry",
+      "Miley Cyrus",
+      "Ariana Grande",
+      "Lady Gaga"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "cantanti_usa-a-17",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quale album del 2016 di Beyoncé include il celebre 'Formation'?",
+    "options": [
+      "Lemonade",
+      "B'Day",
+      "Renaissance",
+      "Dangerously in Love"
+    ],
+    "text_en": "Which 2016 visual album by Beyoncé featured the anthem 'Formation'?",
+    "options_en": [
+      "Lemonade",
+      "B'Day",
+      "Renaissance",
+      "Dangerously in Love"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cantanti_usa-a-18",
+    "theme": "cantanti_usa",
+    "level": "advanced",
+    "text": "Quanti singoli consecutivi al #1 Billboard ottenne Katy Perry dall'album 'Teenage Dream'?",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "text_en": "How many consecutive Billboard #1 singles came from Katy Perry's 'Teenage Dream'?",
+    "options_en": [
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "cuccarini_parisi_carra-b-01",
     "theme": "cuccarini_parisi_carra",
     "level": "basic",
@@ -3709,6 +4087,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
     "correct": 1,
     "note": "Interpretato da Frank Sinatra e Trevor Howard, uscì nel 1965."
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-15",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale celebre trasmissione TV condotta da Raffaella Carrà riuniva famiglie da tutto il mondo?",
+    "options": [
+      "Carràmba! Che sorpresa",
+      "Fantastico",
+      "Domenica In",
+      "Buona Domenica"
+    ],
+    "text_en": "Which iconic Italian TV show hosted by Raffaella Carrà reunited families?",
+    "options_en": [
+      "Carràmba! Che sorpresa",
+      "Fantastico",
+      "Domenica In",
+      "Buona Domenica"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cuccarini_parisi_carra-b-16",
+    "theme": "cuccarini_parisi_carra",
+    "level": "basic",
+    "text": "Quale famosa canzone del 1986 è diventata l'inno di Lorella Cuccarini?",
+    "options": [
+      "Cicale",
+      "La notte vola",
+      "Tuca Tuca",
+      "Pedro"
+    ],
+    "text_en": "Which 1989 dance classic became Lorella Cuccarini's signature anthem?",
+    "options_en": [
+      "Cicale",
+      "La notte vola",
+      "Tuca Tuca",
+      "Pedro"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-15",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "Quale coreografo e regista ha scoperto sia Heather Parisi che Lorella Cuccarini?",
+    "options": [
+      "Pippo Baudo",
+      "Corrado",
+      "Antonio Ricci",
+      "Enzo Paolo Turchi"
+    ],
+    "text_en": "Which legendary host launched both Heather Parisi and Lorella Cuccarini?",
+    "options_en": [
+      "Enzo Paolo Turchi",
+      "Corrado",
+      "Pippo Baudo",
+      "Gianni Boncompagni"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "cuccarini_parisi_carra-m-16",
+    "theme": "cuccarini_parisi_carra",
+    "level": "medium",
+    "text": "In quale celebre canzone Raffaella Carrà consiglia di fare l'amore da Trieste in giù?",
+    "options": [
+      "Rumore",
+      "Fiesta",
+      "Ballo ballo",
+      "Tanti auguri"
+    ],
+    "text_en": "Which Raffaella Carrà hit declares 'how nice it is to love from Trieste south'?",
+    "options_en": [
+      "Rumore",
+      "Fiesta",
+      "Ballo ballo",
+      "Tanti auguri"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-17",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "In quale edizione di 'Fantastico' esordì Lorella Cuccarini al fianco di Pippo Baudo?",
+    "options": [
+      "Fantastico 6 (1985)",
+      "Fantastico 4 (1983)",
+      "Fantastico 8 (1987)",
+      "Fantastico 2 (1981)"
+    ],
+    "text_en": "In which season of 'Fantastico' did Lorella Cuccarini debut?",
+    "options_en": [
+      "Fantastico 6 (1985)",
+      "Fantastico 4 (1983)",
+      "Fantastico 8 (1987)",
+      "Fantastico 2 (1981)"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cuccarini_parisi_carra-a-18",
+    "theme": "cuccarini_parisi_carra",
+    "level": "advanced",
+    "text": "Quale canzone di Heather Parisi del 1983 diventò sigla di 'Fantastico 4'?",
+    "options": [
+      "Disco Bambina",
+      "Ceralacca",
+      "Cicale",
+      "Crilù"
+    ],
+    "text_en": "Which 1983 Heather Parisi song became the theme for 'Fantastico 4'?",
+    "options_en": [
+      "Disco Bambina",
+      "Ceralacca",
+      "Cicale",
+      "Crilù"
+    ],
+    "correct": 1,
+    "note": ""
   },
   {
     "id": "friends-b-01",
@@ -4635,6 +5139,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "Mike Hannigan, interpretato da Paul Rudd, conosce Phoebe per caso."
   },
   {
+    "id": "friends-b-15",
+    "theme": "friends",
+    "level": "basic",
+    "text": "Chi è il gemello di Monica nella serie 'Friends'?",
+    "options": [
+      "Ross",
+      "Joey",
+      "Chandler",
+      "Mike"
+    ],
+    "text_en": "Who is Monica's older brother in 'Friends'?",
+    "options_en": [
+      "Ross",
+      "Joey",
+      "Chandler",
+      "Mike"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "friends-b-16",
+    "theme": "friends",
+    "level": "basic",
+    "text": "Qual è il cognome di Rachel nella sitcom?",
+    "options": [
+      "Geller",
+      "Green",
+      "Buffay",
+      "Bing"
+    ],
+    "text_en": "What is Rachel's last name in 'Friends'?",
+    "options_en": [
+      "Geller",
+      "Green",
+      "Buffay",
+      "Bing"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "friends-m-15",
+    "theme": "friends",
+    "level": "medium",
+    "text": "Qual è il celebre panino preferito da Joey che difende a ogni costo?",
+    "options": [
+      "Tofu",
+      "Insalata di cavolo",
+      "Panino con polpette",
+      "Sushi"
+    ],
+    "text_en": "What is Joey's favorite comfort sandwich/food he famously defends?",
+    "options_en": [
+      "Tofu",
+      "Kale salad",
+      "Meatball sub",
+      "Sushi"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "friends-m-16",
+    "theme": "friends",
+    "level": "medium",
+    "text": "Quale celebre attrice premio Oscar appare come sorella maggiore di Rachel (Amy)?",
+    "options": [
+      "Jennifer Aniston",
+      "Julia Roberts",
+      "Reese Witherspoon",
+      "Christina Applegate"
+    ],
+    "text_en": "Who guest-stars as Rachel's hilariously self-absorbed sister Amy?",
+    "options_en": [
+      "Jennifer Aniston",
+      "Julia Roberts",
+      "Reese Witherspoon",
+      "Christina Applegate"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "friends-a-17",
+    "theme": "friends",
+    "level": "advanced",
+    "text": "Quale finta destinazione inventa Chandler pur di lasciare Janice nella Stagione 4?",
+    "options": [
+      "Yemen",
+      "Islanda",
+      "Siberia",
+      "Madagascar"
+    ],
+    "text_en": "To which country does Chandler claim he's moving just to escape Janice?",
+    "options_en": [
+      "Yemen",
+      "Iceland",
+      "Siberia",
+      "Madagascar"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "friends-a-18",
+    "theme": "friends",
+    "level": "advanced",
+    "text": "Come si chiama la scimmia cappuccina adottata da Ross nella prima stagione?",
+    "options": [
+      "Bobo",
+      "Marcel",
+      "George",
+      "Luigi"
+    ],
+    "text_en": "What is the exact breed of Ross's pet monkey Marcel?",
+    "options_en": [
+      "Spider monkey",
+      "Capuchin monkey",
+      "Howler monkey",
+      "Marmoset"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "glee-b-01",
     "theme": "glee",
     "level": "basic",
@@ -5557,6 +6187,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
     "correct": 1,
     "note": "Prende il nome dal 25º presidente degli Stati Uniti, William McKinley."
+  },
+  {
+    "id": "glee-b-15",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Quale celebre brano dei Journey chiude la puntata pilota di 'Glee'?",
+    "options": [
+      "Don't Stop Believin'",
+      "Bohemian Rhapsody",
+      "Thriller",
+      "Smooth Criminal"
+    ],
+    "text_en": "Which Journey anthem closes the iconic pilot episode of 'Glee'?",
+    "options_en": [
+      "Don't Stop Believin'",
+      "Bohemian Rhapsody",
+      "Thriller",
+      "Smooth Criminal"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "glee-b-16",
+    "theme": "glee",
+    "level": "basic",
+    "text": "Qual è la celebre bevanda ghiacciata lanciata spesso in faccia ai membri del club?",
+    "options": [
+      "Milkshake",
+      "Slushie",
+      "Frullato alla menta",
+      "Granita al caffè"
+    ],
+    "text_en": "What icy drink is famously thrown at Glee club members?",
+    "options_en": [
+      "Milkshake",
+      "Slushie",
+      "Mint smoothie",
+      "Iced coffee"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "glee-m-15",
+    "theme": "glee",
+    "level": "medium",
+    "text": "Qual è il nome completo del coro scolastico guidato da Will Schuester?",
+    "options": [
+      "McKinley Voices",
+      "Vocal Adrenaline",
+      "New Directions",
+      "The Warblers"
+    ],
+    "text_en": "What is the name of Will Schuester's McKinley High show choir?",
+    "options_en": [
+      "McKinley Voices",
+      "Vocal Adrenaline",
+      "New Directions",
+      "The Warblers"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "glee-m-16",
+    "theme": "glee",
+    "level": "medium",
+    "text": "In quale città universitaria si trasferisce Rachel Berry nella quarta stagione?",
+    "options": [
+      "Boston",
+      "Chicago",
+      "Los Angeles",
+      "New York"
+    ],
+    "text_en": "To which US city does Rachel Berry move for NYADA in Season 4?",
+    "options_en": [
+      "Boston",
+      "Chicago",
+      "Los Angeles",
+      "New York"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "glee-a-17",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Come si chiama il coro rivale tutto maschile in blazer della Dalton Academy?",
+    "options": [
+      "The Warblers",
+      "Vocal Adrenaline",
+      "Troubletones",
+      "Aural Intensity"
+    ],
+    "text_en": "What is the all-boys rival glee club at Dalton Academy called?",
+    "options_en": [
+      "The Warblers",
+      "Vocal Adrenaline",
+      "Troubletones",
+      "Aural Intensity"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "glee-a-18",
+    "theme": "glee",
+    "level": "advanced",
+    "text": "Quante stagioni totali conta la serie 'Glee' su Fox?",
+    "options": [
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "text_en": "How many total seasons did 'Glee' air on Fox?",
+    "options_en": [
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "correct": 1,
+    "note": ""
   },
   {
     "id": "modern_family-b-01",
@@ -6483,6 +7239,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "Premiata ininterrottamente per le sue prime cinque stagioni."
   },
   {
+    "id": "modern_family-b-15",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Quale attore interpreta il patriarca brontolone Jay Pritchett?",
+    "options": [
+      "Ed O'Neill",
+      "Ty Burrell",
+      "Eric Stonestreet",
+      "Jesse Tyler Ferguson"
+    ],
+    "text_en": "Which actor plays patriarch Jay Pritchett on 'Modern Family'?",
+    "options_en": [
+      "Ed O'Neill",
+      "Ty Burrell",
+      "Eric Stonestreet",
+      "Jesse Tyler Ferguson"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "modern_family-b-16",
+    "theme": "modern_family",
+    "level": "basic",
+    "text": "Come si chiama la cagnolina bulldog francese viziata da Jay?",
+    "options": [
+      "Bella",
+      "Stella",
+      "Daisy",
+      "Luna"
+    ],
+    "text_en": "What is the name of Jay's pampered French Bulldog?",
+    "options_en": [
+      "Bella",
+      "Stella",
+      "Daisy",
+      "Luna"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "modern_family-m-15",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Quale mestiere svolge Phil Dunphy con entusiasmo contagioso?",
+    "options": [
+      "Avvocato",
+      "Ingegnere",
+      "Agente immobiliare",
+      "Dentista"
+    ],
+    "text_en": "What is Phil Dunphy's enthusiastically performed career?",
+    "options_en": [
+      "Lawyer",
+      "Engineer",
+      "Real estate agent",
+      "Dentist"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "modern_family-m-16",
+    "theme": "modern_family",
+    "level": "medium",
+    "text": "Da quale paese del Sud-Est asiatico viene adottata Lily da Mitchell e Cameron?",
+    "options": [
+      "Giappone",
+      "Thailandia",
+      "Cina",
+      "Vietnam"
+    ],
+    "text_en": "From which country do Mitch and Cam adopt their daughter Lily?",
+    "options_en": [
+      "Japan",
+      "Thailand",
+      "China",
+      "Vietnam"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "modern_family-a-17",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Come si chiama il libro di saggezza comica scritto da Phil Dunphy per Luke?",
+    "options": [
+      "Phil's-osophy",
+      "Dad Rules",
+      "Dunphy Guide",
+      "Magic Tricks"
+    ],
+    "text_en": "What is the title of Phil Dunphy's quirky book of life advice for Luke?",
+    "options_en": [
+      "Phil's-osophy",
+      "Dad Rules",
+      "Dunphy Guide",
+      "Magic Tricks"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "modern_family-a-18",
+    "theme": "modern_family",
+    "level": "advanced",
+    "text": "Come si chiama l'alter ego clown di Cameron Tucker?",
+    "options": [
+      "Bozo",
+      "Fizbo",
+      "Bimbo",
+      "Zippo"
+    ],
+    "text_en": "What is Cameron Tucker's beloved clown alter ego named?",
+    "options_en": [
+      "Bozo",
+      "Fizbo",
+      "Bimbo",
+      "Zippo"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "star_trek-b-01",
     "theme": "star_trek",
     "level": "basic",
@@ -7405,6 +8287,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
     "correct": 1,
     "note": "In italiano 'Trappola umana', segnò l'esordio ufficiale di Star Trek."
+  },
+  {
+    "id": "star_trek-b-15",
+    "theme": "star_trek",
+    "level": "basic",
+    "text": "Come si chiama la celebre astronave comandata dal capitano Kirk?",
+    "options": [
+      "USS Enterprise",
+      "Millennium Falcon",
+      "Serenity",
+      "Galactica"
+    ],
+    "text_en": "What is the famous starship commanded by Captain Kirk?",
+    "options_en": [
+      "USS Enterprise",
+      "Millennium Falcon",
+      "Serenity",
+      "Galactica"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "star_trek-b-16",
+    "theme": "star_trek",
+    "level": "basic",
+    "text": "Quale specie aliena dalle orecchie a punta è nota per la logica assoluta?",
+    "options": [
+      "Klingon",
+      "Vulcaniani",
+      "Romulani",
+      "Ferengi"
+    ],
+    "text_en": "Which pointy-eared alien species prioritizes pure logic?",
+    "options_en": [
+      "Klingons",
+      "Vulcans",
+      "Romulans",
+      "Ferengi"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "star_trek-m-15",
+    "theme": "star_trek",
+    "level": "medium",
+    "text": "Come si chiama il celebre saluto vulcaniano di Spock?",
+    "options": [
+      "Che la Forza sia con te",
+      "Qapla'!",
+      "Lunga vita e prosperità",
+      "Resistenza inutile"
+    ],
+    "text_en": "What is Spock's iconic Vulcan blessing?",
+    "options_en": [
+      "May the Force be with you",
+      "Qapla'!",
+      "Live long and prosper",
+      "Resistance is futile"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "star_trek-m-16",
+    "theme": "star_trek",
+    "level": "medium",
+    "text": "Chi interpreta il capitano Jean-Luc Picard in 'The Next Generation'?",
+    "options": [
+      "William Shatner",
+      "Leonard Nimoy",
+      "Brent Spiner",
+      "Patrick Stewart"
+    ],
+    "text_en": "Who portrays Captain Jean-Luc Picard in 'The Next Generation'?",
+    "options_en": [
+      "William Shatner",
+      "Leonard Nimoy",
+      "Brent Spiner",
+      "Patrick Stewart"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "star_trek-a-17",
+    "theme": "star_trek",
+    "level": "advanced",
+    "text": "Qual è il numero di matricola completo della USS Enterprise NCC-...?",
+    "options": [
+      "NCC-1701",
+      "NCC-1707",
+      "NCC-1071",
+      "NCC-1864"
+    ],
+    "text_en": "What is the original registry number of Captain Kirk's Enterprise?",
+    "options_en": [
+      "NCC-1701",
+      "NCC-1707",
+      "NCC-1071",
+      "NCC-1864"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "star_trek-a-18",
+    "theme": "star_trek",
+    "level": "advanced",
+    "text": "Come si chiama il test accademico 'senza via di scampo' affrontato da Kirk?",
+    "options": [
+      "Test Omega",
+      "Kobayashi Maru",
+      "Protocollo Zero",
+      "Prova Q"
+    ],
+    "text_en": "What is the infamous no-win Starfleet Academy simulation?",
+    "options_en": [
+      "Omega Test",
+      "Kobayashi Maru",
+      "Protocol Zero",
+      "Q Trial"
+    ],
+    "correct": 1,
+    "note": ""
   },
   {
     "id": "big_bang_theory-b-01",
@@ -8331,6 +9339,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "Nome completo: Howard Joel Wolowitz (citato anche nella stagione 4)."
   },
   {
+    "id": "big_bang_theory-b-15",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "Quale parola scherzosa usa Sheldon dopo una presa in giro?",
+    "options": [
+      "Bazinga!",
+      "D'oh!",
+      "Boom!",
+      "Eureka!"
+    ],
+    "text_en": "What catchphrase does Sheldon yell after pulling a prank?",
+    "options_en": [
+      "Bazinga!",
+      "D'oh!",
+      "Boom!",
+      "Eureka!"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "big_bang_theory-b-16",
+    "theme": "big_bang_theory",
+    "level": "basic",
+    "text": "In quale città della California vivono Sheldon, Leonard e Penny?",
+    "options": [
+      "San Diego",
+      "Pasadena",
+      "Sacramento",
+      "San Francisco"
+    ],
+    "text_en": "In which California city do Sheldon, Leonard, and Penny live?",
+    "options_en": [
+      "San Diego",
+      "Pasadena",
+      "Sacramento",
+      "San Francisco"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "big_bang_theory-m-15",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "Quale ninna nanna chiede Sheldon quando è malato?",
+    "options": [
+      "Twinkle Twinkle",
+      "Lullaby",
+      "Soft Kitty (Soffice Gattino)",
+      "Rockabye"
+    ],
+    "text_en": "Which comforting song must be sung to Sheldon whenever he is sick?",
+    "options_en": [
+      "Twinkle Twinkle",
+      "Lullaby",
+      "Soft Kitty",
+      "Rockabye"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "big_bang_theory-m-16",
+    "theme": "big_bang_theory",
+    "level": "medium",
+    "text": "In quale celebre negozio lavorano inizialmente Penny e poi Stuart?",
+    "options": [
+      "Central Perk",
+      "Walmart",
+      "Best Buy",
+      "Cheesecake Factory"
+    ],
+    "text_en": "At which famous restaurant chain does Penny work as a waitress?",
+    "options_en": [
+      "Central Perk",
+      "IHOP",
+      "Applebees",
+      "The Cheesecake Factory"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "big_bang_theory-a-17",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Quante volte di fila bussa Sheldon alla porta pronunciando il nome di Penny?",
+    "options": [
+      "Tre volte",
+      "Due volte",
+      "Quattro volte",
+      "Cinque volte"
+    ],
+    "text_en": "How many times does Sheldon knock before saying a person's name?",
+    "options_en": [
+      "Three times",
+      "Twice",
+      "Four times",
+      "Five times"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "big_bang_theory-a-18",
+    "theme": "big_bang_theory",
+    "level": "advanced",
+    "text": "Qual è il nome completo da sposa di Bernadette con Howard?",
+    "options": [
+      "Bernadette Green",
+      "Bernadette Rostenkowski-Wolowitz",
+      "Bernadette Hofstadter",
+      "Bernadette Fowler"
+    ],
+    "text_en": "What is Bernadette's full married surname in 'The Big Bang Theory'?",
+    "options_en": [
+      "Green",
+      "Rostenkowski-Wolowitz",
+      "Hofstadter",
+      "Fowler"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "classici_napoletani-b-01",
     "theme": "classici_napoletani",
     "level": "basic",
@@ -9253,6 +10387,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
     "correct": 1,
     "note": "Mastrocinque diresse molti dei capolavori comici di Totò negli anni '50."
+  },
+  {
+    "id": "classici_napoletani-b-15",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Quale celebre brano napoletano celebra il sole e l'amore nel mondo?",
+    "options": [
+      "'O sole mio",
+      "Volare",
+      "Azzurro",
+      "Marina"
+    ],
+    "text_en": "Which iconic Neapolitan song celebrates the sunshine worldwide?",
+    "options_en": [
+      "'O sole mio",
+      "Volare",
+      "Azzurro",
+      "Marina"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "classici_napoletani-b-16",
+    "theme": "classici_napoletani",
+    "level": "basic",
+    "text": "Chi ha scritto e cantato il classico immortale 'Napule è'?",
+    "options": [
+      "Eduardo De Crescenzo",
+      "Pino Daniele",
+      "Massimo Ranieri",
+      "Renzo Arbore"
+    ],
+    "text_en": "Who wrote and sang the beloved Neapolitan anthem 'Napule è'?",
+    "options_en": [
+      "Eduardo De Crescenzo",
+      "Pino Daniele",
+      "Massimo Ranieri",
+      "Renzo Arbore"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "classici_napoletani-m-15",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale canto famoso nacque nel 1880 per la funicolare del Vesuvio?",
+    "options": [
+      "Tu vuò fà l'americano",
+      "Torna a Surriento",
+      "Funiculì Funiculà",
+      "Malafemmena"
+    ],
+    "text_en": "Which lively 1880 song celebrated Mount Vesuvius's funicular railway?",
+    "options_en": [
+      "Tu vuò fà l'americano",
+      "Torna a Surriento",
+      "Funiculì, Funiculà",
+      "Malafemmena"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "classici_napoletani-m-16",
+    "theme": "classici_napoletani",
+    "level": "medium",
+    "text": "Quale grande attore comico scrisse la struggente canzone 'Malafemmena'?",
+    "options": [
+      "Eduardo De Filippo",
+      "Peppino De Filippo",
+      "Massimo Troisi",
+      "Totò"
+    ],
+    "text_en": "Which legendary Italian comic actor wrote 'Malafemmena'?",
+    "options_en": [
+      "Eduardo De Filippo",
+      "Peppino De Filippo",
+      "Massimo Troisi",
+      "Totò"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "classici_napoletani-a-17",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "Chi ha composto la musica immortale di 'O sole mio nel 1898?",
+    "options": [
+      "Eduardo di Capua",
+      "Ernesto De Curtis",
+      "Luigi Denza",
+      "E.A. Mario"
+    ],
+    "text_en": "Who composed the music for 'O sole mio' in 1898?",
+    "options_en": [
+      "Eduardo di Capua",
+      "Ernesto De Curtis",
+      "Luigi Denza",
+      "E.A. Mario"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "classici_napoletani-a-18",
+    "theme": "classici_napoletani",
+    "level": "advanced",
+    "text": "In quale anno Renato Carosone lanciò 'Tu vuò fà l'americano'?",
+    "options": [
+      "1950",
+      "1956",
+      "1962",
+      "1948"
+    ],
+    "text_en": "In what year did Renato Carosone release 'Tu vuò fà l'americano'?",
+    "options_en": [
+      "1950",
+      "1956",
+      "1962",
+      "1948"
+    ],
+    "correct": 1,
+    "note": ""
   },
   {
     "id": "cocktail_alcolici-b-01",
@@ -10179,6 +11439,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "Prende il nome dalla spiaggia e miniera di Daiquirí vicino a Santiago de Cuba."
   },
   {
+    "id": "cocktail_alcolici-b-15",
+    "theme": "cocktail_alcolici",
+    "level": "basic",
+    "text": "Quale distillato è la base tradizionale del Mojito cubano?",
+    "options": [
+      "Rum bianco",
+      "Vodka",
+      "Gin",
+      "Tequila"
+    ],
+    "text_en": "Which spirit is the traditional base of a Cuban Mojito?",
+    "options_en": [
+      "White rum",
+      "Vodka",
+      "Gin",
+      "Tequila"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cocktail_alcolici-b-16",
+    "theme": "cocktail_alcolici",
+    "level": "basic",
+    "text": "Quali sono i tre ingredienti classici uguali del Negroni?",
+    "options": [
+      "Gin, vodka, lime",
+      "Gin, Campari, vermouth rosso",
+      "Rum, menta, zucchero",
+      "Tequila, triple sec, limone"
+    ],
+    "text_en": "Which three equal parts make up a classic Negroni?",
+    "options_en": [
+      "Gin, vodka, lime",
+      "Gin, Campari, sweet vermouth",
+      "Rum, mint, sugar",
+      "Tequila, triple sec, lemon"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "cocktail_alcolici-m-15",
+    "theme": "cocktail_alcolici",
+    "level": "medium",
+    "text": "Con quale ingrediente si completa tradizionalmente lo Spritz veneto?",
+    "options": [
+      "Acqua tonica",
+      "Succo d'arancia",
+      "Prosecco e splash di soda",
+      "Cola"
+    ],
+    "text_en": "What sparkling wine tops a classic Italian Aperol Spritz?",
+    "options_en": [
+      "Champagne",
+      "Cava",
+      "Prosecco",
+      "Lambrusco"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "cocktail_alcolici-m-16",
+    "theme": "cocktail_alcolici",
+    "level": "medium",
+    "text": "Quale bicchiere basso e largo si usa per servire l'Old Fashioned?",
+    "options": [
+      "Flûte",
+      "Coppa Martini",
+      "Hurricane",
+      "Tumbler basso (Rocks)"
+    ],
+    "text_en": "Which glass traditionally serves an Old Fashioned cocktail?",
+    "options_en": [
+      "Flute",
+      "Martini glass",
+      "Hurricane glass",
+      "Rocks (Lowball) glass"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "cocktail_alcolici-a-17",
+    "theme": "cocktail_alcolici",
+    "level": "advanced",
+    "text": "In quale celebre hotel o bar di Firenze nacque il Negroni nel 1919?",
+    "options": [
+      "Caffè Casoni",
+      "Harry's Bar",
+      "Savoy Bar",
+      "Floridita"
+    ],
+    "text_en": "At which Florence café was the Negroni reportedly invented in 1919?",
+    "options_en": [
+      "Caffè Casoni",
+      "Harry's Bar",
+      "Savoy Bar",
+      "El Floridita"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cocktail_alcolici-a-18",
+    "theme": "cocktail_alcolici",
+    "level": "advanced",
+    "text": "Quale distillato messicano proviene esclusivamente dall'agave blu Weber?",
+    "options": [
+      "Mezcal generico",
+      "Tequila",
+      "Sotol",
+      "Cachaça"
+    ],
+    "text_en": "Which Mexican spirit must legally be distilled from blue Weber agave?",
+    "options_en": [
+      "Generic Mezcal",
+      "Tequila",
+      "Sotol",
+      "Cachaça"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "cucina_italiana-b-01",
     "theme": "cucina_italiana",
     "level": "basic",
@@ -11101,6 +12487,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
     "correct": 3,
     "note": "Nella Sicilia occidentale (Palermo) si dice 'l'arancina' tonda; a est (Catania) 'l'arancino'."
+  },
+  {
+    "id": "cucina_italiana-b-15",
+    "theme": "cucina_italiana",
+    "level": "basic",
+    "text": "Quale formaggio si usa tradizionalmente sulla pasta alla Carbonara romana?",
+    "options": [
+      "Pecorino Romano",
+      "Gorgonzola",
+      "Mozzarella",
+      "Brie"
+    ],
+    "text_en": "Which cheese is traditionally used in Roman Carbonara?",
+    "options_en": [
+      "Pecorino Romano",
+      "Gorgonzola",
+      "Mozzarella",
+      "Brie"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cucina_italiana-b-16",
+    "theme": "cucina_italiana",
+    "level": "basic",
+    "text": "Da quale città italiana nasce la celebre Pizza Margherita?",
+    "options": [
+      "Roma",
+      "Napoli",
+      "Palermo",
+      "Bologna"
+    ],
+    "text_en": "From which Italian city does Pizza Margherita originate?",
+    "options_en": [
+      "Rome",
+      "Naples",
+      "Palermo",
+      "Bologna"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "cucina_italiana-m-15",
+    "theme": "cucina_italiana",
+    "level": "medium",
+    "text": "Quale salume entra nella vera ricetta della pasta all'Amatriciana?",
+    "options": [
+      "Prosciutto cotto",
+      "Salame piccante",
+      "Guanciale",
+      "Speck"
+    ],
+    "text_en": "Which cured pork cheek is used in authentic Amatriciana?",
+    "options_en": [
+      "Cooked ham",
+      "Spicy salami",
+      "Guanciale",
+      "Speck"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "cucina_italiana-m-16",
+    "theme": "cucina_italiana",
+    "level": "medium",
+    "text": "Quale erba aromatica è protagonista assoluta del Pesto alla Genovese?",
+    "options": [
+      "Salvia",
+      "Rosmarino",
+      "Menta",
+      "Basilico"
+    ],
+    "text_en": "Which herb is the star ingredient of classic Genoese pesto?",
+    "options_en": [
+      "Sage",
+      "Rosemary",
+      "Mint",
+      "Basil"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "cucina_italiana-a-17",
+    "theme": "cucina_italiana",
+    "level": "advanced",
+    "text": "Quale spezia dona il tipico colore giallo oro al Risotto alla Milanese?",
+    "options": [
+      "Zafferano",
+      "Curcuma",
+      "Paprika",
+      "Curry"
+    ],
+    "text_en": "Which spice gives Risotto alla Milanese its golden color?",
+    "options_en": [
+      "Saffron",
+      "Turmeric",
+      "Paprika",
+      "Curry"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cucina_italiana-a-18",
+    "theme": "cucina_italiana",
+    "level": "advanced",
+    "text": "Con quale vino liquoroso si bagna tradizionalmente il Savoiardo nel Tiramisù classico?",
+    "options": [
+      "Barolo",
+      "Marsala (o caffè puro)",
+      "Lambrusco",
+      "Prosecco"
+    ],
+    "text_en": "Which historic coffee-soaked biscuit forms the base of classic Tiramisu?",
+    "options_en": [
+      "Amaretto",
+      "Savoiardi (Ladyfingers)",
+      "Cantucci",
+      "Biscotti"
+    ],
+    "correct": 1,
+    "note": ""
   },
   {
     "id": "cucina_cubana-b-01",
@@ -12027,6 +13539,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "La Crema de Vie è la versione cubana tradizionale dell'eggnog natalizio."
   },
   {
+    "id": "cucina_cubana-b-15",
+    "theme": "cucina_cubana",
+    "level": "basic",
+    "text": "Quale tubero tropicale bollito con aglio e lime è popolarissimo a Cuba?",
+    "options": [
+      "Yuca con mojo",
+      "Patata dolce piccante",
+      "Rapa rossa",
+      "Zucca verde"
+    ],
+    "text_en": "Which boiled root veggie topped with garlic-citrus mojo is a Cuban staple?",
+    "options_en": [
+      "Yuca con mojo",
+      "Spicy yam",
+      "Red beet",
+      "Green squash"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cucina_cubana-b-16",
+    "theme": "cucina_cubana",
+    "level": "basic",
+    "text": "Quale dolce morbido al caramello è il dessert più amato nei ristoranti cubani?",
+    "options": [
+      "Tiramisù",
+      "Flan cubano",
+      "Panna cotta",
+      "Cannolo"
+    ],
+    "text_en": "Which silky caramel custard dessert is a favorite across Cuba?",
+    "options_en": [
+      "Tiramisu",
+      "Cuban flan",
+      "Panna cotta",
+      "Cannoli"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "cucina_cubana-m-15",
+    "theme": "cucina_cubana",
+    "level": "medium",
+    "text": "Come si chiama la famosa salsa marinata cubana con aglio, agrumi e olio?",
+    "options": [
+      "Chimichurri",
+      "Guacamole",
+      "Mojo criollo",
+      "Salsa verde"
+    ],
+    "text_en": "What is Cuba's iconic citrus-garlic marinade called?",
+    "options_en": [
+      "Chimichurri",
+      "Guacamole",
+      "Mojo criollo",
+      "Salsa verde"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "cucina_cubana-m-16",
+    "theme": "cucina_cubana",
+    "level": "medium",
+    "text": "Quale bevanda dolce e frizzante al malto è onnipresente a Cuba?",
+    "options": [
+      "Ginger beer",
+      "Kombucha",
+      "Radler",
+      "Malta (es. Hatuey / Bucanero)"
+    ],
+    "text_en": "Which sweet, non-alcoholic dark malt soda is beloved in Cuba?",
+    "options_en": [
+      "Ginger beer",
+      "Kombucha",
+      "Radler",
+      "Malta"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "cucina_cubana-a-17",
+    "theme": "cucina_cubana",
+    "level": "advanced",
+    "text": "Come si chiamano le tipiche crocchette cubane fritte a base di prosciutto o pollo?",
+    "options": [
+      "Croquetas",
+      "Empanadas",
+      "Tostones",
+      "Tamales"
+    ],
+    "text_en": "What are the crispy breaded ham-or-chicken rolls classic in Cuban cafés?",
+    "options_en": [
+      "Croquetas",
+      "Empanadas",
+      "Tostones",
+      "Tamales"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "cucina_cubana-a-18",
+    "theme": "cucina_cubana",
+    "level": "advanced",
+    "text": "Quale celebre piatto unisce riso giallo, pollo, olive, piselli e peperoni?",
+    "options": [
+      "Vaca frita",
+      "Arroz con pollo",
+      "Ajiaco",
+      "Picadillo"
+    ],
+    "text_en": "Which festive Cuban dish cooks saffron-yellow rice with chicken and peas?",
+    "options_en": [
+      "Vaca frita",
+      "Arroz con pollo",
+      "Ajiaco",
+      "Picadillo"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "musical-b-01",
     "theme": "musical",
     "level": "basic",
@@ -12949,6 +14587,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
     "correct": 3,
     "note": "Scritto da Garinei, Giovannini e Iaia Fiastri con le celeberrime musiche di Armando Trovajoli."
+  },
+  {
+    "id": "musical-b-15",
+    "theme": "musical",
+    "level": "basic",
+    "text": "In quale celebre musical si balla e canta 'Summer Nights' e 'Greased Lightnin''?",
+    "options": [
+      "Grease",
+      "Mamma Mia!",
+      "Cats",
+      "Wicked"
+    ],
+    "text_en": "Which hit musical features 'Summer Nights' and 'Greased Lightnin''?",
+    "options_en": [
+      "Grease",
+      "Mamma Mia!",
+      "Cats",
+      "Wicked"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "musical-b-16",
+    "theme": "musical",
+    "level": "basic",
+    "text": "Quale gruppo svedese firma tutte le canzoni del musical 'Mamma Mia!'?",
+    "options": [
+      "Queen",
+      "ABBA",
+      "Roxette",
+      "Bee Gees"
+    ],
+    "text_en": "Which Swedish pop group wrote all the songs for 'Mamma Mia!'?",
+    "options_en": [
+      "Queen",
+      "ABBA",
+      "Roxette",
+      "Bee Gees"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "musical-m-15",
+    "theme": "musical",
+    "level": "medium",
+    "text": "Quale celebre brano di Andrew Lloyd Webber viene cantato da Grizabella in 'Cats'?",
+    "options": [
+      "Don't Cry for Me",
+      "Defying Gravity",
+      "Memory",
+      "Seasons of Love"
+    ],
+    "text_en": "Which soaring ballad does Grizabella sing in 'Cats'?",
+    "options_en": [
+      "Don't Cry for Me",
+      "Defying Gravity",
+      "Memory",
+      "Seasons of Love"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "musical-m-16",
+    "theme": "musical",
+    "level": "medium",
+    "text": "In quale musical di Broadway compare la strega verde Elphaba?",
+    "options": [
+      "The Lion King",
+      "Chicago",
+      "Rent",
+      "Wicked"
+    ],
+    "text_en": "Which hit Broadway musical stars the green-skinned witch Elphaba?",
+    "options_en": [
+      "The Lion King",
+      "Chicago",
+      "Rent",
+      "Wicked"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "musical-a-17",
+    "theme": "musical",
+    "level": "advanced",
+    "text": "Chi ha scritto e composto il rivoluzionario musical hip-hop 'Hamilton'?",
+    "options": [
+      "Lin-Manuel Miranda",
+      "Stephen Sondheim",
+      "Jonathan Larson",
+      "Andrew Lloyd Webber"
+    ],
+    "text_en": "Who wrote and composed the Broadway phenomenon 'Hamilton'?",
+    "options_en": [
+      "Lin-Manuel Miranda",
+      "Stephen Sondheim",
+      "Jonathan Larson",
+      "Andrew Lloyd Webber"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "musical-a-18",
+    "theme": "musical",
+    "level": "advanced",
+    "text": "Quanti minuti ci sono in un anno secondo l'inno 'Seasons of Love' in 'Rent'?",
+    "options": [
+      "365.000",
+      "525.600",
+      "480.000",
+      "600.000"
+    ],
+    "text_en": "How many minutes are in a year according to 'Seasons of Love' in 'Rent'?",
+    "options_en": [
+      "365,000",
+      "525,600",
+      "480,000",
+      "600,000"
+    ],
+    "correct": 1,
+    "note": ""
   },
   {
     "id": "citta_usa-b-01",
@@ -13875,6 +15639,132 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "Si corre ogni primo sabato di maggio all'ippodromo di Churchill Downs a Louisville."
   },
   {
+    "id": "citta_usa-b-15",
+    "theme": "citta_usa",
+    "level": "basic",
+    "text": "In quale città statunitense si trova la Statua della Libertà?",
+    "options": [
+      "New York City",
+      "Boston",
+      "Miami",
+      "Chicago"
+    ],
+    "text_en": "In which US city does the Statue of Liberty stand?",
+    "options_en": [
+      "New York City",
+      "Boston",
+      "Miami",
+      "Chicago"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "citta_usa-b-16",
+    "theme": "citta_usa",
+    "level": "basic",
+    "text": "Qual è la celebre 'Città degli Angeli' in California?",
+    "options": [
+      "San Francisco",
+      "Los Angeles",
+      "Las Vegas",
+      "Seattle"
+    ],
+    "text_en": "Which California metropolis is nicknamed the 'City of Angels'?",
+    "options_en": [
+      "San Francisco",
+      "Los Angeles",
+      "Las Vegas",
+      "Seattle"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "citta_usa-m-15",
+    "theme": "citta_usa",
+    "level": "medium",
+    "text": "In quale città si trova il famoso ponte sospeso rosso Golden Gate?",
+    "options": [
+      "Los Angeles",
+      "Portland",
+      "San Francisco",
+      "Miami"
+    ],
+    "text_en": "Which city is home to the famous red Golden Gate Bridge?",
+    "options_en": [
+      "Los Angeles",
+      "Portland",
+      "San Francisco",
+      "Miami"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "citta_usa-m-16",
+    "theme": "citta_usa",
+    "level": "medium",
+    "text": "Quale città del Nevada è soprannominata la capitale mondiale dei casinò?",
+    "options": [
+      "Reno",
+      "Phoenix",
+      "Denver",
+      "Las Vegas"
+    ],
+    "text_en": "Which Nevada city is famous worldwide for its neon Strip and casinos?",
+    "options_en": [
+      "Reno",
+      "Phoenix",
+      "Denver",
+      "Las Vegas"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "citta_usa-a-17",
+    "theme": "citta_usa",
+    "level": "advanced",
+    "text": "Quale città USA è famosa come la 'Windy City' sul lago Michigan?",
+    "options": [
+      "Chicago",
+      "Detroit",
+      "Cleveland",
+      "Milwaukee"
+    ],
+    "text_en": "Which Great Lakes city is nicknamed the 'Windy City'?",
+    "options_en": [
+      "Chicago",
+      "Detroit",
+      "Cleveland",
+      "Milwaukee"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "citta_usa-a-18",
+    "theme": "citta_usa",
+    "level": "advanced",
+    "text": "Quale città americana ospita la sede storica della NASA (Johnson Space Center)?",
+    "options": [
+      "Orlando",
+      "Houston",
+      "Dallas",
+      "Atlanta"
+    ],
+    "text_en": "Which Texas city hosts NASA's historic Johnson Space Center?",
+    "options_en": [
+      "Orlando",
+      "Houston",
+      "Dallas",
+      "Atlanta"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "storia_arte-b-01",
     "theme": "storia_arte",
     "level": "basic",
@@ -14799,6 +16689,7482 @@ export const QUIZ_BANK: QuizQuestion[] = [
     "note": "Capolavoro assoluto che segnò la svolta prospettica e umana verso il Rinascimento."
   },
   {
+    "id": "storia_arte-b-15",
+    "theme": "storia_arte",
+    "level": "basic",
+    "text": "Chi ha dipinto la celeberrima 'Gioconda' (Monna Lisa)?",
+    "options": [
+      "Leonardo da Vinci",
+      "Michelangelo",
+      "Raffaello",
+      "Caravaggio"
+    ],
+    "text_en": "Who painted the world-famous 'Mona Lisa'?",
+    "options_en": [
+      "Leonardo da Vinci",
+      "Michelangelo",
+      "Raphael",
+      "Caravaggio"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "storia_arte-b-16",
+    "theme": "storia_arte",
+    "level": "basic",
+    "text": "Quale artista olandese ha dipinto 'La notte stellata'?",
+    "options": [
+      "Claude Monet",
+      "Vincent van Gogh",
+      "Pablo Picasso",
+      "Salvador Dalí"
+    ],
+    "text_en": "Which Dutch painter created 'The Starry Night'?",
+    "options_en": [
+      "Claude Monet",
+      "Vincent van Gogh",
+      "Pablo Picasso",
+      "Salvador Dalí"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "storia_arte-m-15",
+    "theme": "storia_arte",
+    "level": "medium",
+    "text": "Quale pittore spagnolo è uno dei padri assoluti del Cubismo con 'Guernica'?",
+    "options": [
+      "Joan Miró",
+      "Salvador Dalí",
+      "Pablo Picasso",
+      "Francisco Goya"
+    ],
+    "text_en": "Which Spanish master painted the anti-war Cubist mural 'Guernica'?",
+    "options_en": [
+      "Joan Miró",
+      "Salvador Dalí",
+      "Pablo Picasso",
+      "Francisco Goya"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "storia_arte-m-16",
+    "theme": "storia_arte",
+    "level": "medium",
+    "text": "In quale museo di Parigi è esposta oggi la Gioconda?",
+    "options": [
+      "Museo d'Orsay",
+      "Pompidou",
+      "Uffizi",
+      "Louvre"
+    ],
+    "text_en": "Which Parisian museum houses the 'Mona Lisa'?",
+    "options_en": [
+      "Musée d'Orsay",
+      "Centre Pompidou",
+      "Uffizi",
+      "The Louvre"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "storia_arte-a-17",
+    "theme": "storia_arte",
+    "level": "advanced",
+    "text": "In quale città italiana si trovano gli affreschi della Cappella Sistina?",
+    "options": [
+      "Città del Vaticano (Roma)",
+      "Firenze",
+      "Venezia",
+      "Milano"
+    ],
+    "text_en": "In which city-state are Michelangelo's Sistine Chapel frescoes located?",
+    "options_en": [
+      "Vatican City",
+      "Florence",
+      "Venice",
+      "Milan"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "storia_arte-a-18",
+    "theme": "storia_arte",
+    "level": "advanced",
+    "text": "Quale artista surrealista ha dipinto gli 'orologi molli' ne 'La persistenza della memoria'?",
+    "options": [
+      "René Magritte",
+      "Salvador Dalí",
+      "Max Ernst",
+      "Paul Klee"
+    ],
+    "text_en": "Which surrealist painted the melting clocks in 'The Persistence of Memory'?",
+    "options_en": [
+      "René Magritte",
+      "Salvador Dalí",
+      "Max Ernst",
+      "Paul Klee"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-b-01",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Come si chiama la scuola di magia e stregoneria frequentata da Harry Potter?",
+    "options": [
+      "Hogwarts",
+      "Beauxbatons",
+      "Durmstrang",
+      "Ilvermorny"
+    ],
+    "text_en": "What is the name of the wizarding school Harry Potter attends?",
+    "options_en": [
+      "Hogwarts",
+      "Beauxbatons",
+      "Durmstrang",
+      "Ilvermorny"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-b-02",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Qual è il nome della civetta bianca di Harry Potter?",
+    "options": [
+      "Errol",
+      "Edvige",
+      "Fawkes",
+      "Pigliatutto"
+    ],
+    "text_en": "What is the name of Harry Potter's snowy white owl?",
+    "options_en": [
+      "Errol",
+      "Hedwig",
+      "Fawkes",
+      "Pigwidgeon"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-b-03",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Da quale binario della stazione di King's Cross parte l'Hogwarts Express?",
+    "options": [
+      "7 ½",
+      "8 ¾",
+      "9 ¾",
+      "10 ¼"
+    ],
+    "text_en": "Which platform at King's Cross does the Hogwarts Express depart from?",
+    "options_en": [
+      "7 ½",
+      "8 ¾",
+      "9 ¾",
+      "10 ¼"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-b-04",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "In quale casa di Hogwarts viene smistato Harry Potter?",
+    "options": [
+      "Tassorosso",
+      "Corvonero",
+      "Serpeverde",
+      "Grifondoro"
+    ],
+    "text_en": "Which Hogwarts house is Harry Potter sorted into?",
+    "options_en": [
+      "Hufflepuff",
+      "Ravenclaw",
+      "Slytherin",
+      "Gryffindor"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-b-05",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Chi sono i due migliori amici di Harry fin dal primo anno a Hogwarts?",
+    "options": [
+      "Ron Weasley e Hermione Granger",
+      "Neville e Luna",
+      "Draco e Tiger",
+      "Fred e George"
+    ],
+    "text_en": "Who are Harry's two best friends starting from his first year?",
+    "options_en": [
+      "Ron Weasley & Hermione Granger",
+      "Neville & Luna",
+      "Draco & Crabbe",
+      "Fred & George"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-b-06",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Come si chiama il preside storico di Hogwarts con la lunga barba bianca?",
+    "options": [
+      "Severus Piton",
+      "Albus Silente",
+      "Rubeus Hagrid",
+      "Remus Lupin"
+    ],
+    "text_en": "Who is the wise bearded headmaster of Hogwarts?",
+    "options_en": [
+      "Severus Snape",
+      "Albus Dumbledore",
+      "Rubeus Hagrid",
+      "Remus Lupin"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-b-07",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Quale sport magico si gioca cavalcando scope volanti?",
+    "options": [
+      "Gobbiglie",
+      "Scacchi magici",
+      "Quidditch",
+      "Duello Arcano"
+    ],
+    "text_en": "What wizarding sport is played riding flying broomsticks?",
+    "options_en": [
+      "Gobstones",
+      "Wizard Chess",
+      "Quidditch",
+      "Arcane Duel"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-b-08",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Come si chiama la pallina d'oro con le ali che il Cercatore deve catturare?",
+    "options": [
+      "Pluffa",
+      "Bolide",
+      "Cioccorana",
+      "Boccino d'Oro"
+    ],
+    "text_en": "What is the winged golden ball a Seeker must catch in Quidditch?",
+    "options_en": [
+      "Quaffle",
+      "Bludger",
+      "Chocolate Frog",
+      "Golden Snitch"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-b-09",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Quale incantesimo apre le porte chiuse a chiave?",
+    "options": [
+      "Alohomora",
+      "Expelliarmus",
+      "Lumos",
+      "Wingardium Leviosa"
+    ],
+    "text_en": "Which spell unlocks locked doors?",
+    "options_en": [
+      "Alohomora",
+      "Expelliarmus",
+      "Lumos",
+      "Wingardium Leviosa"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-b-10",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Come si chiama la cicatrice sulla fronte di Harry Potter?",
+    "options": [
+      "A forma di stella",
+      "A forma di saetta",
+      "A forma di luna",
+      "A forma di serpente"
+    ],
+    "text_en": "What shape is the scar on Harry Potter's forehead?",
+    "options_en": [
+      "A star",
+      "A lightning bolt",
+      "A crescent moon",
+      "A serpent"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-b-11",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Qual è il cognome della famiglia dei cugini babbani di Harry?",
+    "options": [
+      "Malfoy",
+      "Weasley",
+      "Dursley",
+      "Lestrange"
+    ],
+    "text_en": "What is the surname of Harry's Muggle relatives?",
+    "options_en": [
+      "Malfoy",
+      "Weasley",
+      "Dursley",
+      "Lestrange"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-b-12",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Quale gigante buono accompagna Harry a comprare il materiale scolastico?",
+    "options": [
+      "Dobby",
+      "Gazze",
+      "Vernon",
+      "Hagrid"
+    ],
+    "text_en": "Which kind half-giant takes Harry to buy his school supplies?",
+    "options_en": [
+      "Dobby",
+      "Filch",
+      "Vernon",
+      "Hagrid"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-b-13",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Quale animale è il simbolo della casa di Serpeverde?",
+    "options": [
+      "Serpente",
+      "Aquila",
+      "Tasso",
+      "Leone"
+    ],
+    "text_en": "Which animal represents Slytherin house?",
+    "options_en": [
+      "Serpent",
+      "Eagle",
+      "Badger",
+      "Lion"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-b-14",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Come si chiama l'elfo domestico liberato da Harry con un calzino?",
+    "options": [
+      "Kreacher",
+      "Dobby",
+      "Winky",
+      "Hokey"
+    ],
+    "text_en": "Which house-elf does Harry free by tricking Lucius into giving a sock?",
+    "options_en": [
+      "Kreacher",
+      "Dobby",
+      "Winky",
+      "Hokey"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-b-15",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Quale incantesimo accende una luce sulla punta della bacchetta?",
+    "options": [
+      "Nox",
+      "Stupeficium",
+      "Lumos",
+      "Accio"
+    ],
+    "text_en": "Which spell lights up the tip of a wizard's wand?",
+    "options_en": [
+      "Nox",
+      "Stupefy",
+      "Lumos",
+      "Accio"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-b-16",
+    "theme": "harry_potter",
+    "level": "basic",
+    "text": "Di che colore sono i capelli dei fratelli Weasley?",
+    "options": [
+      "Biondi",
+      "Neri",
+      "Castani scuri",
+      "Rossi"
+    ],
+    "text_en": "What hair color do the Weasley siblings famously share?",
+    "options_en": [
+      "Blonde",
+      "Black",
+      "Dark brown",
+      "Red"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-m-01",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Quale creatura si trova al centro del mistero della Camera dei Segreti?",
+    "options": [
+      "Basilisco",
+      "Acromantula",
+      "Ippogrifo",
+      "Drago Ungaro"
+    ],
+    "text_en": "What giant monster lurks inside the Chamber of Secrets?",
+    "options_en": [
+      "Basilisk",
+      "Acromantula",
+      "Hippogriff",
+      "Hungarian Horntail"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-m-02",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Quale incantesimo respinge i Dissennatori evocando un Patronus?",
+    "options": [
+      "Riddikulus",
+      "Expecto Patronum",
+      "Protego",
+      "Sectumsempra"
+    ],
+    "text_en": "Which spell drives away Dementors by summoning a Patronus?",
+    "options_en": [
+      "Riddikulus",
+      "Expecto Patronum",
+      "Protego",
+      "Sectumsempra"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-m-03",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Che forma assume il Patronus corporeo di Harry Potter?",
+    "options": [
+      "Una lontra",
+      "Un lupo",
+      "Un cervo",
+      "Una fenice"
+    ],
+    "text_en": "What animal form does Harry Potter's corporeal Patronus take?",
+    "options_en": [
+      "An otter",
+      "A wolf",
+      "A stag",
+      "A phoenix"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-m-04",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Come si chiama il celebre negozio di bacchette a Diagon Alley?",
+    "options": [
+      "Tiri Vispi Weasley",
+      "Mielandia",
+      "Il Paiolo Magico",
+      "Ollivander"
+    ],
+    "text_en": "What famous wand shop stands in Diagon Alley?",
+    "options_en": [
+      "Weasleys' Wizard Wheezes",
+      "Honeydukes",
+      "The Leaky Cauldron",
+      "Ollivanders"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-m-05",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Quale pozione permette di assumere l'aspetto di un'altra persona?",
+    "options": [
+      "Pozione Polisucco",
+      "Felix Felicis",
+      "Amortentia",
+      "Veritaserum"
+    ],
+    "text_en": "Which potion lets the drinker temporarily take someone else's form?",
+    "options_en": [
+      "Polyjuice Potion",
+      "Felix Felicis",
+      "Amortentia",
+      "Veritaserum"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-m-06",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Come si chiama il gatto di Hermione Granger?",
+    "options": [
+      "Crosta",
+      "Grattastinchi",
+      "Mrs Purr",
+      "Trevor"
+    ],
+    "text_en": "What is Hermione Granger's flat-faced ginger cat named?",
+    "options_en": [
+      "Scabbers",
+      "Crookshanks",
+      "Mrs Norris",
+      "Trevor"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-m-07",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Quale oggetto permette a Hermione di seguire più lezioni contemporaneamente?",
+    "options": [
+      "Pensatoio",
+      "Specchio delle Brame",
+      "Giratempo",
+      "Mappa del Malandrino"
+    ],
+    "text_en": "Which device lets Hermione attend overlapping classes in Year 3?",
+    "options_en": [
+      "Pensieve",
+      "Mirror of Erised",
+      "Time-Turner",
+      "Marauder's Map"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-m-08",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Come si chiama la fenice domestica di Albus Silente?",
+    "options": [
+      "Edvige",
+      "Aragog",
+      "Fiorenzo",
+      "Fanny"
+    ],
+    "text_en": "What is Albus Dumbledore's loyal phoenix named?",
+    "options_en": [
+      "Hedwig",
+      "Aragog",
+      "Firenze",
+      "Fawkes"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-m-09",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Qual è il nome della bevanda schiumosa servita ai Tre Manici di Scopa?",
+    "options": [
+      "Burrobirra",
+      "Succo di mela",
+      "Idromele scuro",
+      "Tè di menta"
+    ],
+    "text_en": "What fizzy drink is famously served at The Three Broomsticks?",
+    "options_en": [
+      "Butterbeer",
+      "Apple cider",
+      "Dark mead",
+      "Mint tea"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-m-10",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Quale parola pronuncia chi vuole rivelare la Mappa del Malandrino?",
+    "options": [
+      "Fatto il misfatto",
+      "Giuro solennemente di non avere buone intenzioni",
+      "Revelio Maxima",
+      "Dissendium"
+    ],
+    "text_en": "What phrase activates the Marauder's Map?",
+    "options_en": [
+      "Mischief managed",
+      "I solemnly swear I am up to no good",
+      "Revelio Maxima",
+      "Dissendium"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-m-11",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Quanti punti vale la cattura del Boccino d'Oro nel Quidditch?",
+    "options": [
+      "50 punti",
+      "100 punti",
+      "150 punti",
+      "200 punti"
+    ],
+    "text_en": "How many points is catching the Golden Snitch worth in Quidditch?",
+    "options_en": [
+      "50 points",
+      "100 points",
+      "150 points",
+      "200 points"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-m-12",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Quale creatura metà aquila e metà cavallo difende Hagrid nel terzo film?",
+    "options": [
+      "Thestral",
+      "Chimera",
+      "Manticora",
+      "Fierobecco"
+    ],
+    "text_en": "What proud Hippogriff does Hagrid introduce in Prisoner of Azkaban?",
+    "options_en": [
+      "Thestral",
+      "Chimera",
+      "Manticore",
+      "Buckbeak"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-m-13",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Qual è il nome vero da babbano di Lord Voldemort?",
+    "options": [
+      "Tom Orvoloson Riddle",
+      "Gellert Grindelwald",
+      "Lucius Malfoy",
+      "Bartemius Crouch"
+    ],
+    "text_en": "What is Lord Voldemort's birth name?",
+    "options_en": [
+      "Tom Marvolo Riddle",
+      "Gellert Grindelwald",
+      "Lucius Malfoy",
+      "Bartemius Crouch"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-m-14",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Come si chiama il villaggio interamente abitato da maghi vicino a Hogwarts?",
+    "options": [
+      "Godric's Hollow",
+      "Hogsmeade",
+      "Little Hangleton",
+      "Ottery St Catchpole"
+    ],
+    "text_en": "What is the all-wizarding village near Hogwarts called?",
+    "options_en": [
+      "Godric's Hollow",
+      "Hogsmeade",
+      "Little Hangleton",
+      "Ottery St Catchpole"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-m-15",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Qual è il nome del cane a tre teste che sorveglia la botola al terzo piano?",
+    "options": [
+      "Zanna",
+      "Felpato",
+      "Fuffi",
+      "Norberto"
+    ],
+    "text_en": "What is the three-headed dog guarding the trapdoor named?",
+    "options_en": [
+      "Fang",
+      "Padfoot",
+      "Fluffy",
+      "Norbert"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-m-16",
+    "theme": "harry_potter",
+    "level": "medium",
+    "text": "Chi insegna Pozioni al sesto anno di Harry al posto di Severus Piton?",
+    "options": [
+      "Minerva McGranitt",
+      "Filius Vitious",
+      "Gilderoy Allock",
+      "Horace Lumacorno"
+    ],
+    "text_en": "Who replaces Severus Snape as Potions Master in Half-Blood Prince?",
+    "options_en": [
+      "Minerva McGonagall",
+      "Filius Flitwick",
+      "Gilderoy Lockhart",
+      "Horace Slughorn"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-a-01",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Quale nucleo magico contiene la bacchetta di Harry in agrifoglio?",
+    "options": [
+      "Piuma di fenice",
+      "Crine di unicorno",
+      "Cordone di cuore di drago",
+      "Pelo di Veela"
+    ],
+    "text_en": "What magical core lies inside Harry's holly wand?",
+    "options_en": [
+      "Phoenix feather",
+      "Unicorn hair",
+      "Dragon heartstring",
+      "Veela hair"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-a-02",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Quanti Horcrux crea volontariamente Voldemort, escluso Harry?",
+    "options": [
+      "Cinque",
+      "Sei",
+      "Sette",
+      "Otto"
+    ],
+    "text_en": "How many Horcruxes did Voldemort intend to create besides Harry?",
+    "options_en": [
+      "Five",
+      "Six",
+      "Seven",
+      "Eight"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-a-03",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Qual è il secondo nome completo di Ron Weasley?",
+    "options": [
+      "Arthur",
+      "Bilius",
+      "Percy",
+      "Charlie"
+    ],
+    "text_en": "What is Ron Weasley's middle name?",
+    "options_en": [
+      "Arthur",
+      "Bilius",
+      "Percy",
+      "Charlie"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-a-04",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Quali tre oggetti compongono i Doni della Morte?",
+    "options": [
+      "Bacchetta di Sambuco, Pietra e Mantello",
+      "Spada, Calice e Diadema",
+      "Giratempo, Specchio e Pensatoio",
+      "Mappa, Pietra Filosofale e Cappello"
+    ],
+    "text_en": "Which three objects make up the Deathly Hallows?",
+    "options_en": [
+      "Elder Wand, Resurrection Stone & Cloak",
+      "Sword, Cup & Diadem",
+      "Time-Turner, Mirror & Pensieve",
+      "Map, Stone & Sorting Hat"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-a-05",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Quale fantasma rappresenta la casa di Corvonero?",
+    "options": [
+      "Nick-Quasi-Senza-Testa",
+      "Frate Grasso",
+      "Dama Grigia",
+      "Barone Sanguinario"
+    ],
+    "text_en": "Which ghost is the resident ghost of Ravenclaw house?",
+    "options_en": [
+      "Nearly Headless Nick",
+      "Fat Friar",
+      "The Grey Lady",
+      "The Bloody Baron"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-a-06",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "In quale città si trova la banca Gringott?",
+    "options": [
+      "Hogsmeade",
+      "Edimburgo",
+      "Dublino",
+      "Londra"
+    ],
+    "text_en": "In which city is Gringotts Wizarding Bank located?",
+    "options_en": [
+      "Hogsmeade",
+      "Edinburgh",
+      "Dublin",
+      "London"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-a-07",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Quale soprannome da Malandrino apparteneva a Remus Lupin?",
+    "options": [
+      "Lunastorta",
+      "Ramoso",
+      "Felpato",
+      "Codaliscia"
+    ],
+    "text_en": "Which Marauder nickname belonged to Remus Lupin?",
+    "options_en": [
+      "Moony",
+      "Prongs",
+      "Padfoot",
+      "Wormtail"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-a-08",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Che lavoro fa il padre di Hermione Granger nel mondo babbano?",
+    "options": [
+      "Medico chirurgo",
+      "Dentista",
+      "Architetto",
+      "Avvocato"
+    ],
+    "text_en": "What is Hermione Granger's parents' Muggle profession?",
+    "options_en": [
+      "Surgeons",
+      "Dentists",
+      "Architects",
+      "Lawyers"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-a-09",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Qual è il numero della camera blindata della Pietra Filosofale alla Gringott?",
+    "options": [
+      "687",
+      "711",
+      "713",
+      "666"
+    ],
+    "text_en": "Which Gringotts vault held the Philosopher's Stone?",
+    "options_en": [
+      "687",
+      "711",
+      "713",
+      "666"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-a-10",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Quale incantesimo usa il professore Snape per curare ferite da Sectumsempra?",
+    "options": [
+      "Episkey",
+      "Reparo",
+      "Ferula",
+      "Vulneris Sanentur"
+    ],
+    "text_en": "What counter-curse does Snape chant to heal Sectumsempra wounds?",
+    "options_en": [
+      "Episkey",
+      "Reparo",
+      "Ferula",
+      "Vulneris Sanentur"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-a-11",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Quale drago deve affrontare Harry nella prima prova del Torneo Tremaghi?",
+    "options": [
+      "Ungaro Spinato",
+      "Svedese Musocorto",
+      "Gallese Verde",
+      "Cinese Palla di Fuoco"
+    ],
+    "text_en": "Which dragon does Harry face in the First Task of the Triwizard Tournament?",
+    "options_en": [
+      "Hungarian Horntail",
+      "Swedish Short-Snout",
+      "Common Welsh Green",
+      "Chinese Fireball"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-a-12",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Come si chiama il cugino magico del prof. Silente che gestisce la Testa di Porco?",
+    "options": [
+      "Percival",
+      "Aberforth",
+      "Kendra",
+      "Ariana"
+    ],
+    "text_en": "Who is Albus Dumbledore's brother who owns the Hog's Head inn?",
+    "options_en": [
+      "Percival",
+      "Aberforth",
+      "Kendra",
+      "Mundungus"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-a-13",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Qual è il nome del fondatore di Tassorosso?",
+    "options": [
+      "Godric",
+      "Salazar",
+      "Helga",
+      "Rowena"
+    ],
+    "text_en": "What is the first name of Hufflepuff's founder?",
+    "options_en": [
+      "Godric",
+      "Salazar",
+      "Helga",
+      "Rowena"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-a-14",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "In quale aula del Ministero si svolge il processo a Harry nel quinto libro?",
+    "options": [
+      "Aula 2",
+      "Aula 5",
+      "Aula 7",
+      "Aula 10"
+    ],
+    "text_en": "What was Harry's trial courtroom number in Order of the Phoenix?",
+    "options_en": [
+      "Courtroom 2",
+      "Courtroom 5",
+      "Courtroom 7",
+      "Courtroom 10"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "hp-a-15",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "In quale data festeggia il compleanno Harry Potter?",
+    "options": [
+      "31 luglio",
+      "1 settembre",
+      "25 dicembre",
+      "31 ottobre"
+    ],
+    "text_en": "When is Harry Potter's birthday?",
+    "options_en": [
+      "July 31",
+      "September 1",
+      "December 25",
+      "October 31"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "hp-a-16",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Chi era il vero padrone della Bacchetta di Sambuco prima che Harry disarmasse Malfoy?",
+    "options": [
+      "Voldemort",
+      "Draco Malfoy",
+      "Grindelwald",
+      "Piton"
+    ],
+    "text_en": "Who actually mastered the Elder Wand right before Harry disarmed them?",
+    "options_en": [
+      "Voldemort",
+      "Draco Malfoy",
+      "Grindelwald",
+      "Snape"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "hp-a-17",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Come si chiama il negozio di dolciumi preferito dagli studenti a Hogsmeade?",
+    "options": [
+      "Zonko",
+      "Tiri Vispi",
+      "Mielandia",
+      "Ghirigoro"
+    ],
+    "text_en": "What is the beloved sweetshop in Hogsmeade called?",
+    "options_en": [
+      "Zonko's",
+      "Weasleys' Wheezes",
+      "Honeydukes",
+      "Flourish & Blotts"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "hp-a-18",
+    "theme": "harry_potter",
+    "level": "advanced",
+    "text": "Quale pozione della fortuna vince Harry durante la prima lezione di Lumacorno?",
+    "options": [
+      "Veritaserum",
+      "Skele-Gro",
+      "Amortentia",
+      "Felix Felicis"
+    ],
+    "text_en": "Which liquid-luck potion does Harry win in Slughorn's first class?",
+    "options_en": [
+      "Veritaserum",
+      "Skele-Gro",
+      "Amortentia",
+      "Felix Felicis"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-01",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "In quale anno è stata lanciata sul mercato la primissima bambola Barbie?",
+    "options": [
+      "1959",
+      "1965",
+      "1972",
+      "1952"
+    ],
+    "text_en": "In what year was the very first Barbie doll released?",
+    "options_en": [
+      "1959",
+      "1965",
+      "1972",
+      "1952"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-02",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Come si chiama lo storico fidanzato di Barbie?",
+    "options": [
+      "Kevin",
+      "Ken",
+      "Max",
+      "Ryan"
+    ],
+    "text_en": "What is Barbie's longtime boyfriend's name?",
+    "options_en": [
+      "Kevin",
+      "Ken",
+      "Max",
+      "Ryan"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-03",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Qual è la storica azienda produttrice di Barbie?",
+    "options": [
+      "Hasbro",
+      "Lego",
+      "Mattel",
+      "Giochi Preziosi"
+    ],
+    "text_en": "Which toy company manufactures Barbie?",
+    "options_en": [
+      "Hasbro",
+      "Lego",
+      "Mattel",
+      "Spin Master"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-04",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Chi ha interpretato Barbie nel film live-action di successo del 2023?",
+    "options": [
+      "Emma Stone",
+      "Scarlett Johansson",
+      "Anne Hathaway",
+      "Margot Robbie"
+    ],
+    "text_en": "Who starred as Barbie in the hit 2023 live-action film?",
+    "options_en": [
+      "Emma Stone",
+      "Scarlett Johansson",
+      "Anne Hathaway",
+      "Margot Robbie"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-05",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Chi ha interpretato Ken nel film 'Barbie' del 2023?",
+    "options": [
+      "Ryan Gosling",
+      "Brad Pitt",
+      "Chris Evans",
+      "Timothée Chalamet"
+    ],
+    "text_en": "Who played Ken in the 2023 'Barbie' movie?",
+    "options_en": [
+      "Ryan Gosling",
+      "Brad Pitt",
+      "Chris Evans",
+      "Timothée Chalamet"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-06",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Qual è il colore simbolo indiscusso del mondo di Barbie?",
+    "options": [
+      "Azzurro",
+      "Rosa",
+      "Giallo",
+      "Verde"
+    ],
+    "text_en": "What is Barbie's unmistakable signature color?",
+    "options_en": [
+      "Blue",
+      "Pink",
+      "Yellow",
+      "Green"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-07",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Come si chiama la celebre villa rosa di Barbie?",
+    "options": [
+      "Castello Reale",
+      "Villa Splendida",
+      "Dreamhouse",
+      "Casa Arcobaleno"
+    ],
+    "text_en": "What is Barbie's iconic pink mansion called?",
+    "options_en": [
+      "Royal Castle",
+      "Wonder Villa",
+      "Dreamhouse",
+      "Rainbow House"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-08",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Qual è il nome di battesimo completo di Barbie?",
+    "options": [
+      "Barbara Ann Smith",
+      "Barbara Rose Carter",
+      "Barbara May Stone",
+      "Barbara Millicent Roberts"
+    ],
+    "text_en": "What is Barbie's full canonical name?",
+    "options_en": [
+      "Barbara Ann Smith",
+      "Barbara Rose Carter",
+      "Barbara May Stone",
+      "Barbara Millicent Roberts"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-09",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Come si chiama il gruppo pop che cantava 'Barbie Girl' nel 1997?",
+    "options": [
+      "Aqua",
+      "Spice Girls",
+      "Ace of Base",
+      "Vengaboys"
+    ],
+    "text_en": "Which pop group released 'Barbie Girl' in 1997?",
+    "options_en": [
+      "Aqua",
+      "Spice Girls",
+      "Ace of Base",
+      "Vengaboys"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-10",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Che costume indossava la prima Barbie del 1959?",
+    "options": [
+      "Abito da sposa rosa",
+      "Costume intero zebrato bianco e nero",
+      "Tuta spaziale",
+      "Tailleur blu"
+    ],
+    "text_en": "What outfit did the original 1959 Barbie wear?",
+    "options_en": [
+      "Pink wedding gown",
+      "Black-and-white zebra swimsuit",
+      "Space suit",
+      "Blue blazer"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-11",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Quale auto cabriolet è più famosa tra gli accessori storici di Barbie?",
+    "options": [
+      "Ferrari F40",
+      "Porsche 911",
+      "Corvette rosa",
+      "Fiat 500"
+    ],
+    "text_en": "Which classic convertible car is most iconic for Barbie?",
+    "options_en": [
+      "Ferrari F40",
+      "Porsche 911",
+      "Pink Corvette",
+      "Fiat 500"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-12",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "In quale film Pixar appaiono Barbie e Ken come personaggi comici?",
+    "options": [
+      "Monsters & Co.",
+      "Up",
+      "Inside Out",
+      "Toy Story 3"
+    ],
+    "text_en": "In which Pixar movie do Barbie and Ken appear as memorable characters?",
+    "options_en": [
+      "Monsters, Inc.",
+      "Up",
+      "Inside Out",
+      "Toy Story 3"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-13",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Come si chiama la regista del film 'Barbie' del 2023?",
+    "options": [
+      "Greta Gerwig",
+      "Sofia Coppola",
+      "Patty Jenkins",
+      "Nora Ephron"
+    ],
+    "text_en": "Who directed the 2023 'Barbie' movie?",
+    "options_en": [
+      "Greta Gerwig",
+      "Sofia Coppola",
+      "Patty Jenkins",
+      "Nora Ephron"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-14",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Quale famoso camper di Barbie è diventato un giocattolo iconico?",
+    "options": [
+      "Roulotte Blu",
+      "DreamCamper",
+      "Van Verde",
+      "Bus Pop"
+    ],
+    "text_en": "What is Barbie's famous pink motorhome toy called?",
+    "options_en": [
+      "Blue Trailer",
+      "DreamCamper",
+      "Green Van",
+      "Pop Bus"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-15",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Quale canzone di Billie Eilish per 'Barbie' ha vinto l'Oscar 2024?",
+    "options": [
+      "Bad Guy",
+      "Happier Than Ever",
+      "What Was I Made For?",
+      "Ocean Eyes"
+    ],
+    "text_en": "Which Billie Eilish song from 'Barbie' won the 2024 Oscar?",
+    "options_en": [
+      "Bad Guy",
+      "Happier Than Ever",
+      "What Was I Made For?",
+      "Ocean Eyes"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-b-16",
+    "theme": "barbie",
+    "level": "basic",
+    "text": "Come si chiama il mondo magico abitato dalle Barbie nel film del 2023?",
+    "options": [
+      "Pink City",
+      "Dreamville",
+      "Barbie World",
+      "Barbieland"
+    ],
+    "text_en": "What is the magical home world of the Barbies in the 2023 film?",
+    "options_en": [
+      "Pink City",
+      "Dreamville",
+      "Barbie World",
+      "Barbieland"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-01",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Chi ha creato Barbie ispirandosi alla figlia Barbara?",
+    "options": [
+      "Ruth Handler",
+      "Walt Disney",
+      "George Lucas",
+      "Ole Kirk Christiansen"
+    ],
+    "text_en": "Who created Barbie and named her after her daughter Barbara?",
+    "options_en": [
+      "Ruth Handler",
+      "Walt Disney",
+      "George Lucas",
+      "Ole Kirk Christiansen"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-02",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Come si chiama la sorella minore più famosa di Barbie?",
+    "options": [
+      "Chelsea",
+      "Skipper",
+      "Stacie",
+      "Kelly"
+    ],
+    "text_en": "Who is Barbie's oldest and most famous younger sister?",
+    "options_en": [
+      "Chelsea",
+      "Skipper",
+      "Stacie",
+      "Kelly"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-03",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Qual è l'anno in cui Ken ha debuttato ufficialmente sul mercato?",
+    "options": [
+      "1959",
+      "1960",
+      "1961",
+      "1964"
+    ],
+    "text_en": "In what year did Ken officially debut?",
+    "options_en": [
+      "1959",
+      "1960",
+      "1961",
+      "1964"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-04",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "In quale città della California si trova il luogo iconico legato a Barbie?",
+    "options": [
+      "San Diego",
+      "Santa Monica",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "text_en": "Which California beach city is famously tied to Barbie's lifestyle?",
+    "options_en": [
+      "San Diego",
+      "Santa Monica",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-05",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Qual è la professione spaziale di Barbie lanciata già nel 1965?",
+    "options": [
+      "Astronauta",
+      "Chirurga",
+      "Pilota di F1",
+      "Chef"
+    ],
+    "text_en": "Which space career did Barbie take on as early as 1965?",
+    "options_en": [
+      "Astronaut",
+      "Surgeon",
+      "F1 Driver",
+      "Chef"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-06",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Quale celebre ballata comica canta Ryan Gosling nel film del 2023?",
+    "options": [
+      "Pink Power",
+      "I'm Just Ken",
+      "Kenergy",
+      "Beach Boy"
+    ],
+    "text_en": "Which power ballad does Ryan Gosling sing in the 2023 film?",
+    "options_en": [
+      "Pink Power",
+      "I'm Just Ken",
+      "Kenergy",
+      "Beach Boy"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-07",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Chi interpreta 'Barbie Stramba' nel film di Greta Gerwig?",
+    "options": [
+      "Issa Rae",
+      "America Ferrera",
+      "Kate McKinnon",
+      "Dua Lipa"
+    ],
+    "text_en": "Who plays 'Weird Barbie' in Greta Gerwig's film?",
+    "options_en": [
+      "Issa Rae",
+      "America Ferrera",
+      "Kate McKinnon",
+      "Dua Lipa"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-08",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Qual è la prima vera amica storica lanciata per Barbie nel 1963?",
+    "options": [
+      "Teresa",
+      "Christie",
+      "Raquelle",
+      "Midge"
+    ],
+    "text_en": "Who was Barbie's very first best-friend doll introduced in 1963?",
+    "options_en": [
+      "Teresa",
+      "Christie",
+      "Raquelle",
+      "Midge"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-09",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Quale animale da compagnia è più spesso associato a Barbie?",
+    "options": [
+      "Cane",
+      "Coccodrillo",
+      "Pappagallo",
+      "Riccio"
+    ],
+    "text_en": "Which pet is most often paired with Barbie?",
+    "options_en": [
+      "Dog",
+      "Crocodile",
+      "Parrot",
+      "Hedgehog"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-10",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Che lavoro fa il personaggio di Will Ferrell nel film 'Barbie'?",
+    "options": [
+      "Regista",
+      "CEO della Mattel",
+      "Sindaco di Malibu",
+      "Stilista"
+    ],
+    "text_en": "What role does Will Ferrell play in the 2023 'Barbie' movie?",
+    "options_en": [
+      "Film director",
+      "CEO of Mattel",
+      "Mayor of Malibu",
+      "Stylist"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-11",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "In quale balletto classico debutta il primo film animato 3D di Barbie del 2001?",
+    "options": [
+      "Il Lago dei Cigni",
+      "Cenerentola",
+      "Lo Schiaccianoci",
+      "Giselle"
+    ],
+    "text_en": "Which classic ballet inspired Barbie's very first 3D animated film (2001)?",
+    "options_en": [
+      "Swan Lake",
+      "Cinderella",
+      "The Nutcracker",
+      "Giselle"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-12",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Qual è il cognome di Ken?",
+    "options": [
+      "Roberts",
+      "Malibu",
+      "Grant",
+      "Carson"
+    ],
+    "text_en": "What is Ken's official last name?",
+    "options_en": [
+      "Roberts",
+      "Malibu",
+      "Grant",
+      "Carson"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-13",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Quale cantante interpreta la Barbie Sirena nel film del 2023?",
+    "options": [
+      "Dua Lipa",
+      "Nicki Minaj",
+      "Taylor Swift",
+      "Lizzo"
+    ],
+    "text_en": "Which pop star appears as Mermaid Barbie in the 2023 film?",
+    "options_en": [
+      "Dua Lipa",
+      "Nicki Minaj",
+      "Taylor Swift",
+      "Lizzo"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-14",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Come si chiama l'amico maldestro di Ken presente nel film del 2023?",
+    "options": [
+      "Scott",
+      "Allan",
+      "Todd",
+      "Derek"
+    ],
+    "text_en": "Who is Ken's quirky buddy featured in the 2023 film?",
+    "options_en": [
+      "Scott",
+      "Allan",
+      "Todd",
+      "Derek"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-15",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Con quale frase si apre la storica sfilata di carriere di Barbie?",
+    "options": [
+      "Be Happy",
+      "Live Pink",
+      "You Can Be Anything",
+      "Dream Big Only"
+    ],
+    "text_en": "What is Barbie's famous empowering slogan?",
+    "options_en": [
+      "Be Happy",
+      "Live Pink",
+      "You Can Be Anything",
+      "Dream Big Only"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-m-16",
+    "theme": "barbie",
+    "level": "medium",
+    "text": "Quale attrice tiene il celebre monologo sulla pressione delle donne nel film 2023?",
+    "options": [
+      "Margot Robbie",
+      "Rhea Perlman",
+      "Helen Mirren",
+      "America Ferrera"
+    ],
+    "text_en": "Who delivers the famous monologue about expectations on women in the 2023 film?",
+    "options_en": [
+      "Margot Robbie",
+      "Rhea Perlman",
+      "Helen Mirren",
+      "America Ferrera"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-01",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "A quale bambola tedesca si ispirò Ruth Handler per creare Barbie?",
+    "options": [
+      "Bild Lilli",
+      "Susi",
+      "Babsi",
+      "Steffi Love"
+    ],
+    "text_en": "Which German fashion doll inspired Ruth Handler to create Barbie?",
+    "options_en": [
+      "Bild Lilli",
+      "Susi",
+      "Babsi",
+      "Steffi Love"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-02",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "In quale città fittizia del Wisconsin è ambientata la giovinezza di Barbie?",
+    "options": [
+      "Springfield",
+      "Willows",
+      "Riverdale",
+      "Stars Hollow"
+    ],
+    "text_en": "What fictional Wisconsin town is Barbie canonically from?",
+    "options_en": [
+      "Springfield",
+      "Willows",
+      "Riverdale",
+      "Stars Hollow"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-03",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Qual è la voce narrante inglese del film 'Barbie' del 2023?",
+    "options": [
+      "Meryl Streep",
+      "Emma Thompson",
+      "Helen Mirren",
+      "Judi Dench"
+    ],
+    "text_en": "Who provides the narration for the 2023 'Barbie' movie?",
+    "options_en": [
+      "Meryl Streep",
+      "Emma Thompson",
+      "Helen Mirren",
+      "Judi Dench"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-04",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "In quale anno uscì la Barbie 'Totally Hair', la più venduta di sempre?",
+    "options": [
+      "1985",
+      "1989",
+      "1995",
+      "1992"
+    ],
+    "text_en": "In what year did 'Totally Hair Barbie', the best-selling Barbie ever, launch?",
+    "options_en": [
+      "1985",
+      "1989",
+      "1995",
+      "1992"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-05",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quanti incassi globali circa ha superato il film 'Barbie' (2023)?",
+    "options": [
+      "Oltre 1,4 miliardi di dollari",
+      "500 milioni",
+      "750 milioni",
+      "950 milioni"
+    ],
+    "text_en": "Roughly how much did 'Barbie' (2023) gross worldwide?",
+    "options_en": [
+      "Over $1.4 billion",
+      "$500 million",
+      "$750 million",
+      "$950 million"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-06",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Chi era il compagno di classe di 'Barbie' nel breve periodo dal 2004 al 2006 (sostituto di Ken)?",
+    "options": [
+      "Brad",
+      "Blaine",
+      "Steve",
+      "Kurt"
+    ],
+    "text_en": "What Australian surfer briefly replaced Ken as Barbie's boyfriend in 2004?",
+    "options_en": [
+      "Brad",
+      "Blaine",
+      "Steve",
+      "Kurt"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-07",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quanti anni aveva Barbie al suo esordio come 'modella teen' nel 1959?",
+    "options": [
+      "16 anni",
+      "21 anni",
+      "19 anni",
+      "25 anni"
+    ],
+    "text_en": "In 1959, what age was Barbie officially marketed as?",
+    "options_en": [
+      "16",
+      "21",
+      "19",
+      "25"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-08",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quale codice Pantone identifica il famoso rosa Barbie ufficiale?",
+    "options": [
+      "Pantone 100 C",
+      "Pantone 340 C",
+      "Pantone 286 C",
+      "Pantone 219 C"
+    ],
+    "text_en": "Which Pantone code defines signature Barbie Pink?",
+    "options_en": [
+      "Pantone 100 C",
+      "Pantone 340 C",
+      "Pantone 286 C",
+      "Pantone 219 C"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-09",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quale attrice interpreta Ruth Handler nel film del 2023?",
+    "options": [
+      "Rhea Perlman",
+      "Bette Midler",
+      "Jane Fonda",
+      "Sally Field"
+    ],
+    "text_en": "Who portrays Barbie's creator Ruth Handler in the 2023 film?",
+    "options_en": [
+      "Rhea Perlman",
+      "Bette Midler",
+      "Jane Fonda",
+      "Sally Field"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-10",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "In quale anno uscì la prima Barbie dotata di casa dei sogni in cartone?",
+    "options": [
+      "1959",
+      "1962",
+      "1968",
+      "1971"
+    ],
+    "text_en": "In what year was the first cardboard Barbie Dreamhouse released?",
+    "options_en": [
+      "1959",
+      "1962",
+      "1968",
+      "1971"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-11",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quante bambole Barbie furono vendute circa nel suo primo anno (1959)?",
+    "options": [
+      "50.000",
+      "150.000",
+      "350.000",
+      "1 milione"
+    ],
+    "text_en": "How many Barbie dolls were reportedly sold during her first year (1959)?",
+    "options_en": [
+      "50,000",
+      "150,000",
+      "350,000",
+      "1 million"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-12",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quale marchio di scarpe collaborò nel film 2023 per il dilemma 'tacco o ciabatta'?",
+    "options": [
+      "Crocs",
+      "Nike",
+      "Adidas",
+      "Birkenstock"
+    ],
+    "text_en": "Which sandal brand symbolizes the 'real world' choice in the 2023 film?",
+    "options_en": [
+      "Crocs",
+      "Nike",
+      "Adidas",
+      "Birkenstock"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-13",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quale anno segnò l'ingresso della linea 'Fashionistas' con più forme fisiche?",
+    "options": [
+      "2016",
+      "2009",
+      "2012",
+      "2020"
+    ],
+    "text_en": "In what year did Mattel introduce Curvy, Tall, and Petite Barbie bodies?",
+    "options_en": [
+      "2016",
+      "2009",
+      "2012",
+      "2020"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-14",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Chi firmò insieme a Mark Ronson il brano 'Dance the Night' di Dua Lipa?",
+    "options": [
+      "Pharrell Williams",
+      "Andrew Wyatt",
+      "Jack Antonoff",
+      "Max Martin"
+    ],
+    "text_en": "Who co-produced Dua Lipa's 'Dance the Night' alongside Mark Ronson?",
+    "options_en": [
+      "Pharrell Williams",
+      "Andrew Wyatt",
+      "Jack Antonoff",
+      "Max Martin"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-15",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Che prezzo aveva la prima Barbie del 1959 nei negozi americani?",
+    "options": [
+      "1 dollaro",
+      "10 dollari",
+      "3 dollari",
+      "7 dollari"
+    ],
+    "text_en": "What was the retail price of the original 1959 Barbie in the US?",
+    "options_en": [
+      "$1",
+      "$10",
+      "$3",
+      "$7"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-16",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quale sorella di Barbie sostituì la piccola Kelly dal 2010?",
+    "options": [
+      "Skipper",
+      "Stacie",
+      "Krissy",
+      "Chelsea"
+    ],
+    "text_en": "Which sister name replaced Kelly starting in 2010?",
+    "options_en": [
+      "Skipper",
+      "Stacie",
+      "Krissy",
+      "Chelsea"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-17",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "In quale film animato Barbie interpreta sia la principessa Erika che Anneliese?",
+    "options": [
+      "La Principessa e la Povera",
+      "Rapunzel",
+      "L'Isola delle Principesse",
+      "Le 12 Principesse"
+    ],
+    "text_en": "In which animated movie does Barbie play both Anneliese and Erika?",
+    "options_en": [
+      "The Princess and the Pauper",
+      "Rapunzel",
+      "Island Princess",
+      "12 Dancing Princesses"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "barbie-a-18",
+    "theme": "barbie",
+    "level": "advanced",
+    "text": "Quale anno fu candidata Barbie Presidente per la prima volta?",
+    "options": [
+      "1984",
+      "1992",
+      "2000",
+      "2008"
+    ],
+    "text_en": "In what year did Barbie first run for President of the United States?",
+    "options_en": [
+      "1984",
+      "1992",
+      "2000",
+      "2008"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-b-01",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Qual è il numero successivo nella sequenza: 2, 4, 6, 8, ...?",
+    "options": [
+      "10",
+      "9",
+      "11",
+      "12"
+    ],
+    "text_en": "What comes next in the sequence: 2, 4, 6, 8, ...?",
+    "options_en": [
+      "10",
+      "9",
+      "11",
+      "12"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-b-02",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Quale pesa di più: 1 kg di ferro o 1 kg di piume?",
+    "options": [
+      "1 kg di ferro",
+      "Pesano uguale",
+      "1 kg di piume",
+      "Dipende dal volume"
+    ],
+    "text_en": "Which is heavier: 1 kg of iron or 1 kg of feathers?",
+    "options_en": [
+      "1 kg of iron",
+      "They weigh the same",
+      "1 kg of feathers",
+      "Depends on volume"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-b-03",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Un contadino ha 17 pecore; tutte tranne 9 scappano. Quante ne restano?",
+    "options": [
+      "8",
+      "17",
+      "9",
+      "0"
+    ],
+    "text_en": "A farmer has 17 sheep; all but 9 run away. How many remain?",
+    "options_en": [
+      "8",
+      "17",
+      "9",
+      "0"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-b-04",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Quanti mesi dell'anno hanno almeno 28 giorni?",
+    "options": [
+      "1",
+      "6",
+      "11",
+      "Tutti e 12"
+    ],
+    "text_en": "How many months of the year have at least 28 days?",
+    "options_en": [
+      "1",
+      "6",
+      "11",
+      "All 12"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-b-05",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Se sorpassi il secondo in una gara di corsa, in che posizione sei ora?",
+    "options": [
+      "Secondo",
+      "Primo",
+      "Terzo",
+      "Quarto"
+    ],
+    "text_en": "If you overtake the person in 2nd place in a race, what place are you in?",
+    "options_en": [
+      "2nd",
+      "1st",
+      "3rd",
+      "4th"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-b-06",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Qual è il numero successivo: 5, 10, 15, 20, ...?",
+    "options": [
+      "24",
+      "25",
+      "30",
+      "22"
+    ],
+    "text_en": "What number comes next: 5, 10, 15, 20, ...?",
+    "options_en": [
+      "24",
+      "25",
+      "30",
+      "22"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-b-07",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Quale parola è l'intrusa: Mela, Pera, Banana, Carota?",
+    "options": [
+      "Mela",
+      "Pera",
+      "Carota",
+      "Banana"
+    ],
+    "text_en": "Which item does NOT belong: Apple, Pear, Banana, Carrot?",
+    "options_en": [
+      "Apple",
+      "Pear",
+      "Carrot",
+      "Banana"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-b-08",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Cosa sale sempre ma non scende mai?",
+    "options": [
+      "La temperatura",
+      "Un ascensore",
+      "Un aereo",
+      "L'età"
+    ],
+    "text_en": "What always goes up and never comes down?",
+    "options_en": [
+      "Temperature",
+      "An elevator",
+      "An airplane",
+      "Your age"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-b-09",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Quale numero manca: 1, 3, 5, ?, 9?",
+    "options": [
+      "7",
+      "6",
+      "8",
+      "4"
+    ],
+    "text_en": "Which number is missing: 1, 3, 5, ?, 9?",
+    "options_en": [
+      "7",
+      "6",
+      "8",
+      "4"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-b-10",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Se ieri era lunedì, che giorno sarà domani?",
+    "options": [
+      "Martedì",
+      "Mercoledì",
+      "Giovedì",
+      "Domenica"
+    ],
+    "text_en": "If yesterday was Monday, what day is tomorrow?",
+    "options_en": [
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Sunday"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-b-11",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Quale oggetto ha molte dita ma non può afferrare nulla?",
+    "options": [
+      "La forchetta",
+      "Il pettine",
+      "Il guanto",
+      "La tastiera"
+    ],
+    "text_en": "What has five fingers but is not alive?",
+    "options_en": [
+      "A fork",
+      "A comb",
+      "A glove",
+      "A keyboard"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-b-12",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Qual è la metà di 2 più 2?",
+    "options": [
+      "2",
+      "4",
+      "1",
+      "3"
+    ],
+    "text_en": "What is half of 2 plus 2?",
+    "options_en": [
+      "2",
+      "4",
+      "1",
+      "3"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-b-13",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Quanti angoli ha un triangolo se ne tagli via uno con un taglio dritto?",
+    "options": [
+      "4",
+      "2",
+      "1",
+      "5"
+    ],
+    "text_en": "If you slice one corner straight off a triangle, how many corners remain?",
+    "options_en": [
+      "4",
+      "2",
+      "1",
+      "5"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-b-14",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Il padre di Marco ha 3 figli: Qui, Quo e...?",
+    "options": [
+      "Qua",
+      "Marco",
+      "Luca",
+      "Paperino"
+    ],
+    "text_en": "Mary's father has 3 daughters: May, June, and...?",
+    "options_en": [
+      "April",
+      "Mary",
+      "July",
+      "Lily"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-b-15",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Se il medico ti dà 3 pillole da prendere ogni mezz'ora, quanto dura la cura?",
+    "options": [
+      "Un'ora e mezza",
+      "Due ore",
+      "Un'ora",
+      "Mezz'ora"
+    ],
+    "text_en": "A doctor gives you 3 pills to take every 30 min. How long until all are taken?",
+    "options_en": [
+      "90 minutes",
+      "2 hours",
+      "1 hour",
+      "30 minutes"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-b-16",
+    "theme": "logica",
+    "level": "basic",
+    "text": "Quale lettera segue nella serie: A, C, E, G, ...?",
+    "options": [
+      "H",
+      "J",
+      "K",
+      "I"
+    ],
+    "text_en": "Which letter comes next: A, C, E, G, ...?",
+    "options_en": [
+      "H",
+      "J",
+      "K",
+      "I"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-m-01",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Quale numero continua la serie: 2, 4, 8, 16, ...?",
+    "options": [
+      "32",
+      "24",
+      "20",
+      "30"
+    ],
+    "text_en": "What comes next in the sequence: 2, 4, 8, 16, ...?",
+    "options_en": [
+      "32",
+      "24",
+      "20",
+      "30"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-m-02",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Una mazza e una palla costano 1,10€. La mazza costa 1€ più della palla. Quanto costa la palla?",
+    "options": [
+      "0,10€",
+      "0,05€",
+      "0,15€",
+      "0,20€"
+    ],
+    "text_en": "A bat and ball cost $1.10; the bat costs $1 more than the ball. How much is the ball?",
+    "options_en": [
+      "$0.10",
+      "$0.05",
+      "$0.15",
+      "$0.20"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-m-03",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Quale numero completa la serie di Fibonacci: 1, 1, 2, 3, 5, 8, ...?",
+    "options": [
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "text_en": "What continues the Fibonacci sequence: 1, 1, 2, 3, 5, 8, ...?",
+    "options_en": [
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-m-04",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Se 5 macchine fanno 5 pezzi in 5 minuti, quanto impiegano 100 macchine per 100 pezzi?",
+    "options": [
+      "100 minuti",
+      "20 minuti",
+      "1 minuto",
+      "5 minuti"
+    ],
+    "text_en": "If 5 machines make 5 widgets in 5 min, how long for 100 machines to make 100?",
+    "options_en": [
+      "100 min",
+      "20 min",
+      "1 min",
+      "5 min"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-m-05",
+    "theme": "logica",
+    "level": "medium",
+    "text": "In una stanza buia hai un fiammifero, una candela, una stufa e una lampada. Cosa accendi prima?",
+    "options": [
+      "Il fiammifero",
+      "La candela",
+      "La stufa",
+      "La lampada"
+    ],
+    "text_en": "You enter a dark room with a match, candle, stove, and lamp. What do you light first?",
+    "options_en": [
+      "The match",
+      "The candle",
+      "The stove",
+      "The lamp"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-m-06",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Anna è più alta di Bea. Bea è più alta di Carlo. Chi è la più bassa?",
+    "options": [
+      "Anna",
+      "Carlo",
+      "Bea",
+      "Impossibile dirlo"
+    ],
+    "text_en": "Anna is taller than Bea. Bea is taller than Carl. Who is shortest?",
+    "options_en": [
+      "Anna",
+      "Carl",
+      "Bea",
+      "Cannot tell"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-m-07",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Un lago raddoppia ogni giorno la superficie delle ninfee. In 48 giorni è pieno: quando era a metà?",
+    "options": [
+      "24° giorno",
+      "46° giorno",
+      "47° giorno",
+      "40° giorno"
+    ],
+    "text_en": "Lily pads double daily and fill a pond in 48 days. When is it half full?",
+    "options_en": [
+      "Day 24",
+      "Day 46",
+      "Day 47",
+      "Day 40"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-m-08",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Se sorpassi l'ultimo in una gara... è possibile?",
+    "options": [
+      "Sì, diventi ultimo",
+      "Sì, diventi penultimo",
+      "Sì, vinci",
+      "No, è impossibile"
+    ],
+    "text_en": "Is it possible to overtake the person in last place in a straight race?",
+    "options_en": [
+      "Yes, you're last",
+      "Yes, second-last",
+      "Yes, you win",
+      "No, impossible"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-m-09",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Quale numero continua: 1, 4, 9, 16, 25, ...?",
+    "options": [
+      "36",
+      "30",
+      "32",
+      "49"
+    ],
+    "text_en": "What number comes next: 1, 4, 9, 16, 25, ...?",
+    "options_en": [
+      "36",
+      "30",
+      "32",
+      "49"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-m-10",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Quante volte compare la cifra 9 contando da 1 a 100?",
+    "options": [
+      "11",
+      "20",
+      "19",
+      "10"
+    ],
+    "text_en": "How many times does the digit 9 appear when counting from 1 to 100?",
+    "options_en": [
+      "11",
+      "20",
+      "19",
+      "10"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-m-11",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Un gallo depone un uovo sul comignolo tra est e ovest. Da che lato rotola?",
+    "options": [
+      "Est",
+      "Ovest",
+      "I galli non depongono uova",
+      "Resta fermo"
+    ],
+    "text_en": "A rooster lays an egg on a slanted roof. Which side does it roll down?",
+    "options_en": [
+      "East",
+      "West",
+      "Roosters don't lay eggs",
+      "Neither, stays put"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-m-12",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Se tutti i Blop sono Flim e nessun Flim è Zog, quale frase è sicuramente vera?",
+    "options": [
+      "Qualche Blop è Zog",
+      "Tutti gli Zog sono Blop",
+      "Qualche Zog è Flim",
+      "Nessun Blop è Zog"
+    ],
+    "text_en": "If all Blops are Flims and no Flim is a Zog, which MUST be true?",
+    "options_en": [
+      "Some Blops are Zogs",
+      "All Zogs are Blops",
+      "Some Zogs are Flims",
+      "No Blop is a Zog"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-m-13",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Ho città senza case, foreste senza alberi e acqua senza pesci. Che cosa sono?",
+    "options": [
+      "Una mappa",
+      "Un quadro",
+      "Un sogno",
+      "Una nuvola"
+    ],
+    "text_en": "I have cities with no houses, forests with no trees, water with no fish. What am I?",
+    "options_en": [
+      "A map",
+      "A painting",
+      "A dream",
+      "A cloud"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-m-14",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Una lumaca sale 3m di giorno e scende 2m di notte. In che giorno esce da un pozzo di 10m?",
+    "options": [
+      "10° giorno",
+      "8° giorno",
+      "9° giorno",
+      "7° giorno"
+    ],
+    "text_en": "A snail climbs 3m by day and slips 2m nightly in a 10m well. When does it exit?",
+    "options_en": [
+      "Day 10",
+      "Day 8",
+      "Day 9",
+      "Day 7"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-m-15",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Se A=1, B=2, C=3, quanto vale la parola 'APE'?",
+    "options": [
+      "20",
+      "18",
+      "22",
+      "24"
+    ],
+    "text_en": "If A=1, B=2, C=3, what is the sum of 'ACE'?",
+    "options_en": [
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-m-16",
+    "theme": "logica",
+    "level": "medium",
+    "text": "Tre gatti catturano 3 topi in 3 minuti. Quanti gatti servono per 100 topi in 100 minuti?",
+    "options": [
+      "100",
+      "33",
+      "10",
+      "3"
+    ],
+    "text_en": "3 cats catch 3 mice in 3 min. How many cats catch 100 mice in 100 min?",
+    "options_en": [
+      "100",
+      "33",
+      "10",
+      "3"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-a-01",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Quale numero continua: 3, 6, 11, 18, 27, ...?",
+    "options": [
+      "38",
+      "36",
+      "35",
+      "40"
+    ],
+    "text_en": "What number comes next: 3, 6, 11, 18, 27, ...?",
+    "options_en": [
+      "38",
+      "36",
+      "35",
+      "40"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-a-02",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Quanti tagli dritti minimi servono per dividere una torta tonda in 8 fette uguali?",
+    "options": [
+      "4",
+      "3",
+      "2",
+      "5"
+    ],
+    "text_en": "Minimum straight knife cuts to split a round cake into 8 equal pieces?",
+    "options_en": [
+      "4",
+      "3",
+      "2",
+      "5"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-a-03",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Un orologio segna le 3:15. Che angolo formano la lancetta delle ore e quella dei minuti?",
+    "options": [
+      "0°",
+      "15°",
+      "7,5°",
+      "10°"
+    ],
+    "text_en": "At 3:15, what exact angle separates the hour and minute hands?",
+    "options_en": [
+      "0°",
+      "15°",
+      "7.5°",
+      "10°"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-a-04",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Hai 10 paia di calzini neri e 10 paia bianchi al buio. Quanti ne peschi per un paio sicuro?",
+    "options": [
+      "2",
+      "11",
+      "21",
+      "3"
+    ],
+    "text_en": "With 10 black and 10 white socks loose in the dark, min picks for a matching pair?",
+    "options_en": [
+      "2",
+      "11",
+      "21",
+      "3"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-a-05",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Quale numero completa: 2, 6, 12, 20, 30, ...?",
+    "options": [
+      "42",
+      "40",
+      "38",
+      "44"
+    ],
+    "text_en": "What comes next: 2, 6, 12, 20, 30, ...?",
+    "options_en": [
+      "42",
+      "40",
+      "38",
+      "44"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-a-06",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "In un torneo a eliminazione diretta con 64 giocatori, quante partite servono per il campione?",
+    "options": [
+      "64",
+      "63",
+      "32",
+      "62"
+    ],
+    "text_en": "In a 64-player single-elimination tournament, how many matches total?",
+    "options_en": [
+      "64",
+      "63",
+      "32",
+      "62"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-a-07",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Qual è il minimo di pesate su bilancia a due piatti per trovare 1 moneta falsa leggera su 9?",
+    "options": [
+      "4",
+      "3",
+      "2",
+      "1"
+    ],
+    "text_en": "Minimum balance weighings to find 1 lighter fake coin out of 9?",
+    "options_en": [
+      "4",
+      "3",
+      "2",
+      "1"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-a-08",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Che giorno è il domani dell'altro ieri rispetto a oggi?",
+    "options": [
+      "Oggi",
+      "Domani",
+      "Due giorni fa",
+      "Ieri"
+    ],
+    "text_en": "What is the day after the day before yesterday relative to today?",
+    "options_en": [
+      "Today",
+      "Tomorrow",
+      "Two days ago",
+      "Yesterday"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-a-09",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Quale numero continua la serie dei numeri primi: 11, 13, 17, 19, ...?",
+    "options": [
+      "23",
+      "21",
+      "25",
+      "27"
+    ],
+    "text_en": "Next prime number in: 11, 13, 17, 19, ...?",
+    "options_en": [
+      "23",
+      "21",
+      "25",
+      "27"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-a-10",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Un padre ha 40 anni e il figlio 10. Tra quanti anni il padre avrà il doppio del figlio?",
+    "options": [
+      "15",
+      "20",
+      "25",
+      "30"
+    ],
+    "text_en": "A father is 40 and his son is 10. In how many years is the father twice as old?",
+    "options_en": [
+      "15",
+      "20",
+      "25",
+      "30"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-a-11",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Se 'se A allora B' è vera e 'B è falsa', cosa possiamo dedurre con certezza?",
+    "options": [
+      "A è vera",
+      "Nulla",
+      "A è falsa",
+      "A e B vere"
+    ],
+    "text_en": "If 'A implies B' is true and B is false, what MUST be true?",
+    "options_en": [
+      "A is true",
+      "Nothing",
+      "A is false",
+      "Both are true"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-a-12",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Qual è la somma di tutti i numeri interi da 1 a 100?",
+    "options": [
+      "4950",
+      "5000",
+      "5100",
+      "5050"
+    ],
+    "text_en": "What is the sum of all integers from 1 to 100?",
+    "options_en": [
+      "4950",
+      "5000",
+      "5100",
+      "5050"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-a-13",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Quante persone minime in una stanza per avere la certezza di 2 nati lo stesso mese?",
+    "options": [
+      "13",
+      "12",
+      "14",
+      "25"
+    ],
+    "text_en": "Minimum people in a room to guarantee 2 share the same birth month?",
+    "options_en": [
+      "13",
+      "12",
+      "14",
+      "25"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-a-14",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Un mattone pesa 1 kg più mezzo mattone. Quanto pesa un mattone intero?",
+    "options": [
+      "1,5 kg",
+      "2 kg",
+      "2,5 kg",
+      "3 kg"
+    ],
+    "text_en": "A brick weighs 1 kg plus half a brick. How much does one brick weigh?",
+    "options_en": [
+      "1.5 kg",
+      "2 kg",
+      "2.5 kg",
+      "3 kg"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "logica-a-15",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Quanti quadrati in totale ci sono disegnati su una griglia 2×2?",
+    "options": [
+      "4",
+      "6",
+      "5",
+      "8"
+    ],
+    "text_en": "How many total squares exist in a 2×2 grid?",
+    "options_en": [
+      "4",
+      "6",
+      "5",
+      "8"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "logica-a-16",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Quale numero continua: 1, 2, 6, 24, 120, ...?",
+    "options": [
+      "240",
+      "480",
+      "600",
+      "720"
+    ],
+    "text_en": "What continues the factorial sequence: 1, 2, 6, 24, 120, ...?",
+    "options_en": [
+      "240",
+      "480",
+      "600",
+      "720"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "logica-a-17",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Se 5 persone si stringono la mano una volta ciascuna con tutte, quante strette in totale?",
+    "options": [
+      "10",
+      "20",
+      "15",
+      "12"
+    ],
+    "text_en": "If 5 people each shake hands with every other person once, how many handshakes?",
+    "options_en": [
+      "10",
+      "20",
+      "15",
+      "12"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "logica-a-18",
+    "theme": "logica",
+    "level": "advanced",
+    "text": "Qual è la radice cubica di 64 più la radice quadrata di 16?",
+    "options": [
+      "6",
+      "8",
+      "10",
+      "12"
+    ],
+    "text_en": "What is the cube root of 64 plus the square root of 16?",
+    "options_en": [
+      "6",
+      "8",
+      "10",
+      "12"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-b-01",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto fa 7 × 8?",
+    "options": [
+      "56",
+      "54",
+      "48",
+      "64"
+    ],
+    "text_en": "What is 7 × 8?",
+    "options_en": [
+      "56",
+      "54",
+      "48",
+      "64"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-b-02",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto fa 15 + 27?",
+    "options": [
+      "41",
+      "42",
+      "43",
+      "39"
+    ],
+    "text_en": "What is 15 + 27?",
+    "options_en": [
+      "41",
+      "42",
+      "43",
+      "39"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-b-03",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto fa 100 − 37?",
+    "options": [
+      "67",
+      "73",
+      "63",
+      "53"
+    ],
+    "text_en": "What is 100 − 37?",
+    "options_en": [
+      "67",
+      "73",
+      "63",
+      "53"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-b-04",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto fa 81 ÷ 9?",
+    "options": [
+      "7",
+      "8",
+      "10",
+      "9"
+    ],
+    "text_en": "What is 81 ÷ 9?",
+    "options_en": [
+      "7",
+      "8",
+      "10",
+      "9"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-b-05",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanti gradi misura un angolo retto?",
+    "options": [
+      "90°",
+      "45°",
+      "180°",
+      "360°"
+    ],
+    "text_en": "How many degrees are in a right angle?",
+    "options_en": [
+      "90°",
+      "45°",
+      "180°",
+      "360°"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-b-06",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Qual è il numero primo più piccolo?",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "0"
+    ],
+    "text_en": "What is the smallest prime number?",
+    "options_en": [
+      "1",
+      "2",
+      "3",
+      "0"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-b-07",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto vale il 50% di 120?",
+    "options": [
+      "50",
+      "40",
+      "60",
+      "80"
+    ],
+    "text_en": "What is 50% of 120?",
+    "options_en": [
+      "50",
+      "40",
+      "60",
+      "80"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-b-08",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Qual è il perimetro di un quadrato con lato 6 cm?",
+    "options": [
+      "18 cm",
+      "36 cm",
+      "12 cm",
+      "24 cm"
+    ],
+    "text_en": "What is the perimeter of a square with side 6 cm?",
+    "options_en": [
+      "18 cm",
+      "36 cm",
+      "12 cm",
+      "24 cm"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-b-09",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto fa 12 × 5?",
+    "options": [
+      "60",
+      "50",
+      "65",
+      "55"
+    ],
+    "text_en": "What is 12 × 5?",
+    "options_en": [
+      "60",
+      "50",
+      "65",
+      "55"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-b-10",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Qual è la radice quadrata di 49?",
+    "options": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "text_en": "What is the square root of 49?",
+    "options_en": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-b-11",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanti lati ha un esagono?",
+    "options": [
+      "5",
+      "7",
+      "6",
+      "8"
+    ],
+    "text_en": "How many sides does a hexagon have?",
+    "options_en": [
+      "5",
+      "7",
+      "6",
+      "8"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-b-12",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto fa 3³ (3 elevato alla terza)?",
+    "options": [
+      "9",
+      "18",
+      "24",
+      "27"
+    ],
+    "text_en": "What is 3³ (3 cubed)?",
+    "options_en": [
+      "9",
+      "18",
+      "24",
+      "27"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-b-13",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Qual è la somma degli angoli interni di un triangolo?",
+    "options": [
+      "180°",
+      "90°",
+      "270°",
+      "360°"
+    ],
+    "text_en": "What is the sum of the interior angles of a triangle?",
+    "options_en": [
+      "180°",
+      "90°",
+      "270°",
+      "360°"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-b-14",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto fa 0,5 + 0,25?",
+    "options": [
+      "0,55",
+      "0,75",
+      "0,85",
+      "1,25"
+    ],
+    "text_en": "What is 0.5 + 0.25?",
+    "options_en": [
+      "0.55",
+      "0.75",
+      "0.85",
+      "1.25"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-b-15",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Qual è l'area di un rettangolo lungo 8 cm e alto 4 cm?",
+    "options": [
+      "12 cm²",
+      "24 cm²",
+      "32 cm²",
+      "40 cm²"
+    ],
+    "text_en": "What is the area of an 8 cm by 4 cm rectangle?",
+    "options_en": [
+      "12 cm²",
+      "24 cm²",
+      "32 cm²",
+      "40 cm²"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-b-16",
+    "theme": "matematica",
+    "level": "basic",
+    "text": "Quanto fa 144 ÷ 12?",
+    "options": [
+      "10",
+      "11",
+      "14",
+      "12"
+    ],
+    "text_en": "What is 144 ÷ 12?",
+    "options_en": [
+      "10",
+      "11",
+      "14",
+      "12"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-m-01",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Quanto fa 2 + 3 × 4 (rispettando le precedenze)?",
+    "options": [
+      "14",
+      "20",
+      "24",
+      "11"
+    ],
+    "text_en": "What is 2 + 3 × 4 using order of operations?",
+    "options_en": [
+      "14",
+      "20",
+      "24",
+      "11"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-m-02",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Qual è il 15% di 200?",
+    "options": [
+      "25",
+      "30",
+      "35",
+      "40"
+    ],
+    "text_en": "What is 15% of 200?",
+    "options_en": [
+      "25",
+      "30",
+      "35",
+      "40"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-m-03",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Quanto vale x se 3x − 5 = 16?",
+    "options": [
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "text_en": "Solve for x: 3x − 5 = 16.",
+    "options_en": [
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-m-04",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Quanto fa 2⁵?",
+    "options": [
+      "16",
+      "24",
+      "64",
+      "32"
+    ],
+    "text_en": "What is 2⁵?",
+    "options_en": [
+      "16",
+      "24",
+      "64",
+      "32"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-m-05",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Qual è l'area di un triangolo con base 10 cm e altezza 6 cm?",
+    "options": [
+      "30 cm²",
+      "60 cm²",
+      "16 cm²",
+      "36 cm²"
+    ],
+    "text_en": "What is the area of a triangle with base 10 cm and height 6 cm?",
+    "options_en": [
+      "30 cm²",
+      "60 cm²",
+      "16 cm²",
+      "36 cm²"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-m-06",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Qual è il minimo comune multiplo tra 6 e 8?",
+    "options": [
+      "12",
+      "24",
+      "48",
+      "18"
+    ],
+    "text_en": "What is the least common multiple (LCM) of 6 and 8?",
+    "options_en": [
+      "12",
+      "24",
+      "48",
+      "18"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-m-07",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Quanto fa 3/4 + 1/2?",
+    "options": [
+      "1",
+      "1 e 1/8",
+      "1 e 1/4",
+      "1 e 1/2"
+    ],
+    "text_en": "What is 3/4 + 1/2?",
+    "options_en": [
+      "1",
+      "1 1/8",
+      "1 1/4",
+      "1 1/2"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-m-08",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Se un'auto va a 90 km/h costanti, quanta strada fa in 40 minuti?",
+    "options": [
+      "45 km",
+      "50 km",
+      "75 km",
+      "60 km"
+    ],
+    "text_en": "At a steady 90 km/h, how far does a car travel in 40 minutes?",
+    "options_en": [
+      "45 km",
+      "50 km",
+      "75 km",
+      "60 km"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-m-09",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Quanto fa la radice quadrata di 225?",
+    "options": [
+      "15",
+      "14",
+      "16",
+      "25"
+    ],
+    "text_en": "What is the square root of 225?",
+    "options_en": [
+      "15",
+      "14",
+      "16",
+      "25"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-m-10",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Qual è il valore approssimato di Pi greco (π) a due decimali?",
+    "options": [
+      "3,12",
+      "3,14",
+      "3,16",
+      "3,18"
+    ],
+    "text_en": "What is Pi (π) rounded to two decimal places?",
+    "options_en": [
+      "3.12",
+      "3.14",
+      "3.16",
+      "3.18"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-m-11",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Quanto fa (−6) × (−7)?",
+    "options": [
+      "−42",
+      "−13",
+      "42",
+      "13"
+    ],
+    "text_en": "What is (−6) × (−7)?",
+    "options_en": [
+      "−42",
+      "−13",
+      "42",
+      "13"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-m-12",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Quante facce ha un dodecaedro regolare?",
+    "options": [
+      "8",
+      "10",
+      "20",
+      "12"
+    ],
+    "text_en": "How many faces does a regular dodecahedron have?",
+    "options_en": [
+      "8",
+      "10",
+      "20",
+      "12"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-m-13",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Quanto fa 18 × 11?",
+    "options": [
+      "198",
+      "188",
+      "191",
+      "208"
+    ],
+    "text_en": "What is 18 × 11?",
+    "options_en": [
+      "198",
+      "188",
+      "191",
+      "208"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-m-14",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Un articolo costa 80€ scontato del 25%. Qual è il prezzo finale?",
+    "options": [
+      "55€",
+      "60€",
+      "65€",
+      "70€"
+    ],
+    "text_en": "An $80 item is 25% off. What is the sale price?",
+    "options_en": [
+      "$55",
+      "$60",
+      "$65",
+      "$70"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-m-15",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Qual è il massimo comun divisore (MCD) di 24 e 36?",
+    "options": [
+      "6",
+      "8",
+      "12",
+      "18"
+    ],
+    "text_en": "What is the greatest common divisor (GCD) of 24 and 36?",
+    "options_en": [
+      "6",
+      "8",
+      "12",
+      "18"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-m-16",
+    "theme": "matematica",
+    "level": "medium",
+    "text": "Se i cateti di un triangolo rettangolo sono 3 e 4, quanto misura l'ipotenusa?",
+    "options": [
+      "6",
+      "7",
+      "4,5",
+      "5"
+    ],
+    "text_en": "In a right triangle with legs 3 and 4, what is the hypotenuse?",
+    "options_en": [
+      "6",
+      "7",
+      "4.5",
+      "5"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-a-01",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quanto fa log₁₀(1000)?",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "10"
+    ],
+    "text_en": "What is log₁₀(1000)?",
+    "options_en": [
+      "3",
+      "2",
+      "4",
+      "10"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-a-02",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Qual è la derivata di f(x) = x³?",
+    "options": [
+      "x²",
+      "3x²",
+      "3x",
+      "2x³"
+    ],
+    "text_en": "What is the derivative of f(x) = x³?",
+    "options_en": [
+      "x²",
+      "3x²",
+      "3x",
+      "2x³"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-a-03",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quanto vale 5! (fattoriale di 5)?",
+    "options": [
+      "25",
+      "60",
+      "120",
+      "150"
+    ],
+    "text_en": "What is 5! (5 factorial)?",
+    "options_en": [
+      "25",
+      "60",
+      "120",
+      "150"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-a-04",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Qual è la somma degli angoli interni di un pentagono?",
+    "options": [
+      "360°",
+      "450°",
+      "720°",
+      "540°"
+    ],
+    "text_en": "What is the sum of the interior angles of a pentagon?",
+    "options_en": [
+      "360°",
+      "450°",
+      "720°",
+      "540°"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-a-05",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Qual è il valore di sin(90°)?",
+    "options": [
+      "1",
+      "0",
+      "−1",
+      "0,5"
+    ],
+    "text_en": "What is the value of sin(90°)?",
+    "options_en": [
+      "1",
+      "0",
+      "−1",
+      "0.5"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-a-06",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quanto fa 2⁶ + 3²?",
+    "options": [
+      "70",
+      "73",
+      "75",
+      "68"
+    ],
+    "text_en": "What is 2⁶ + 3²?",
+    "options_en": [
+      "70",
+      "73",
+      "75",
+      "68"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-a-07",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "In quanti modi diversi puoi mettere in fila 4 persone?",
+    "options": [
+      "12",
+      "16",
+      "24",
+      "20"
+    ],
+    "text_en": "In how many different ways can 4 people stand in a line?",
+    "options_en": [
+      "12",
+      "16",
+      "24",
+      "20"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-a-08",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Qual è la probabilità di fare testa almeno una volta lanciando 2 monete?",
+    "options": [
+      "1/4",
+      "1/2",
+      "2/3",
+      "3/4"
+    ],
+    "text_en": "What is the probability of getting at least one heads in 2 coin flips?",
+    "options_en": [
+      "1/4",
+      "1/2",
+      "2/3",
+      "3/4"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-a-09",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quanto vale il determinante della matrice [[3, 2], [1, 4]]?",
+    "options": [
+      "10",
+      "14",
+      "12",
+      "6"
+    ],
+    "text_en": "What is the determinant of the 2×2 matrix [[3, 2], [1, 4]]?",
+    "options_en": [
+      "10",
+      "14",
+      "12",
+      "6"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-a-10",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Qual è il volume di un cubo con spigolo di 5 cm?",
+    "options": [
+      "75 cm³",
+      "125 cm³",
+      "150 cm³",
+      "100 cm³"
+    ],
+    "text_en": "What is the volume of a cube with edge length 5 cm?",
+    "options_en": [
+      "75 cm³",
+      "125 cm³",
+      "150 cm³",
+      "100 cm³"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-a-11",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quanto vale la radice quadrata di 625?",
+    "options": [
+      "15",
+      "20",
+      "25",
+      "35"
+    ],
+    "text_en": "What is the square root of 625?",
+    "options_en": [
+      "15",
+      "20",
+      "25",
+      "35"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-a-12",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Qual è il coefficiente binomiale C(5, 2)?",
+    "options": [
+      "5",
+      "8",
+      "12",
+      "10"
+    ],
+    "text_en": "What is the binomial coefficient C(5, 2)?",
+    "options_en": [
+      "5",
+      "8",
+      "12",
+      "10"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-a-13",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Qual è il valore approssimato del numero di Eulero (e) a due decimali?",
+    "options": [
+      "2,72",
+      "2,54",
+      "2,82",
+      "3,01"
+    ],
+    "text_en": "What is Euler's number (e) rounded to two decimal places?",
+    "options_en": [
+      "2.72",
+      "2.54",
+      "2.82",
+      "3.01"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-a-14",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quanto fa 17² (17 al quadrato)?",
+    "options": [
+      "279",
+      "289",
+      "299",
+      "269"
+    ],
+    "text_en": "What is 17² (17 squared)?",
+    "options_en": [
+      "279",
+      "289",
+      "299",
+      "269"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "math-a-15",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quanto vale la somma infinita 1 + 1/2 + 1/4 + 1/8 + ...?",
+    "options": [
+      "1,5",
+      "1,75",
+      "2",
+      "4"
+    ],
+    "text_en": "What is the infinite geometric sum 1 + 1/2 + 1/4 + 1/8 + ...?",
+    "options_en": [
+      "1.5",
+      "1.75",
+      "2",
+      "4"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "math-a-16",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Se i cateti sono 5 e 12, quanto misura l'ipotenusa?",
+    "options": [
+      "15",
+      "14",
+      "16",
+      "13"
+    ],
+    "text_en": "In a right triangle with legs 5 and 12, what is the hypotenuse?",
+    "options_en": [
+      "15",
+      "14",
+      "16",
+      "13"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "math-a-17",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quanto fa 7⁰ (qualsiasi numero diverso da 0 alla zero)?",
+    "options": [
+      "1",
+      "0",
+      "7",
+      "Non definito"
+    ],
+    "text_en": "What is 7⁰ (any nonzero number to the power of zero)?",
+    "options_en": [
+      "1",
+      "0",
+      "7",
+      "Undefined"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "math-a-18",
+    "theme": "matematica",
+    "level": "advanced",
+    "text": "Quante diagonali ha un esagono?",
+    "options": [
+      "6",
+      "9",
+      "12",
+      "8"
+    ],
+    "text_en": "How many diagonals does a hexagon have?",
+    "options_en": [
+      "6",
+      "9",
+      "12",
+      "8"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-b-01",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Qual è il plurale corretto di 'l'uomo'?",
+    "options": [
+      "Gli uomini",
+      "I uomi",
+      "Gli uomi",
+      "Le uome"
+    ],
+    "text_en": "What is the correct plural of 'child'?",
+    "options_en": [
+      "Children",
+      "Childs",
+      "Childes",
+      "Childrens"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-b-02",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Quale parola richiede l'apostrofo davanti a sé?",
+    "options": [
+      "Un amico",
+      "Un'amica",
+      "Un albero",
+      "Uno zaino"
+    ],
+    "text_en": "Which sentence uses the correct article?",
+    "options_en": [
+      "A apple",
+      "An apple",
+      "An banana",
+      "A hour"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-b-03",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Qual è il sinonimo esatto di 'allegro'?",
+    "options": [
+      "Triste",
+      "Cupo",
+      "Gioioso",
+      "Lento"
+    ],
+    "text_en": "Which word is a synonym of 'happy'?",
+    "options_en": [
+      "Sad",
+      "Gloomy",
+      "Joyful",
+      "Slow"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-b-04",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Quale parola è scritta in modo CORRETTO?",
+    "options": [
+      "Qore",
+      "Quore",
+      "Curoe",
+      "Cuore"
+    ],
+    "text_en": "Which word is spelled CORRECTLY?",
+    "options_en": [
+      "Recieve",
+      "Definately",
+      "Separet",
+      "Friend"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-b-05",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "In 'Il gatto dorme sul divano', qual è il verbo?",
+    "options": [
+      "dorme",
+      "gatto",
+      "divano",
+      "Il"
+    ],
+    "text_en": "In 'The cat sleeps on the sofa', which word is the verb?",
+    "options_en": [
+      "sleeps",
+      "cat",
+      "sofa",
+      "the"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-b-06",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Qual è il contrario di 'veloce'?",
+    "options": [
+      "Alto",
+      "Lento",
+      "Forte",
+      "Chiaro"
+    ],
+    "text_en": "What is the antonym of 'fast'?",
+    "options_en": [
+      "Tall",
+      "Slow",
+      "Strong",
+      "Bright"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-b-07",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Quale tra queste è una congiunzione?",
+    "options": [
+      "Tavolo",
+      "Corro",
+      "Ma",
+      "Bello"
+    ],
+    "text_en": "Which of these is a conjunction?",
+    "options_en": [
+      "Table",
+      "Run",
+      "But",
+      "Pretty"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-b-08",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Quale frase usa correttamente 'c'è'?",
+    "options": [
+      "C'è ne sono tanti",
+      "C'e un cane",
+      "Ce un cane",
+      "C'è un cane"
+    ],
+    "text_en": "Which sentence uses 'their' correctly?",
+    "options_en": [
+      "Their going home",
+      "Look over their",
+      "Its their car too",
+      "It is their car"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-b-09",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Qual è il participio passato del verbo 'fare'?",
+    "options": [
+      "Fatto",
+      "Faciuto",
+      "Farò",
+      "Facevo"
+    ],
+    "text_en": "What is the past participle of 'go'?",
+    "options_en": [
+      "Gone",
+      "Goed",
+      "Went",
+      "Going"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-b-10",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Quante vocali esistono nell'alfabeto italiano?",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "text_en": "How many vowels are in the standard English alphabet?",
+    "options_en": [
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-b-11",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Quale parola è un aggettivo qualificativo?",
+    "options": [
+      "Sedia",
+      "Correre",
+      "Luminoso",
+      "Sempre"
+    ],
+    "text_en": "Which word is an adjective?",
+    "options_en": [
+      "Chair",
+      "Run",
+      "Bright",
+      "Always"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-b-12",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Qual è il plurale di 'la mano'?",
+    "options": [
+      "Le mane",
+      "I mani",
+      "Gli mani",
+      "Le mani"
+    ],
+    "text_en": "What is the plural of 'mouse' (the animal)?",
+    "options_en": [
+      "Mouses",
+      "Mices",
+      "Mouse",
+      "Mice"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-b-13",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Come si divide correttamente in sillabe 'scuola'?",
+    "options": [
+      "scuo-la",
+      "scu-o-la",
+      "s-cuo-la",
+      "scuol-a"
+    ],
+    "text_en": "Which punctuation mark ends a direct question?",
+    "options_en": [
+      "Question mark",
+      "Period",
+      "Comma",
+      "Semicolon"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-b-14",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Quale tra questi è un articolo determinativo?",
+    "options": [
+      "Un",
+      "Gli",
+      "Uno",
+      "Una"
+    ],
+    "text_en": "Which of these is a definite article?",
+    "options_en": [
+      "A",
+      "The",
+      "An",
+      "Some"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-b-15",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Qual è il passato remoto di 'io essere' (1ª pers. sing.)?",
+    "options": [
+      "Ero",
+      "Sono stato",
+      "Fui",
+      "Sarò"
+    ],
+    "text_en": "What is the simple past of 'eat'?",
+    "options_en": [
+      "Eaten",
+      "Eated",
+      "Ate",
+      "Eating"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-b-16",
+    "theme": "grammatica",
+    "level": "basic",
+    "text": "Quale forma è corretta: 'un po'' o 'un pò'?",
+    "options": [
+      "un pò",
+      "un p'o",
+      "un po",
+      "un po'"
+    ],
+    "text_en": "Which contraction is spelled correctly?",
+    "options_en": [
+      "Don,t",
+      "Cant",
+      "Wont'",
+      "Don't"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-m-01",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Quale frase usa correttamente 'qual è'?",
+    "options": [
+      "Qual è il tuo nome?",
+      "Qual'è il tuo nome?",
+      "Quale è il nome tuo'",
+      "Quàl è il tuo nome?"
+    ],
+    "text_en": "Which sentence uses 'it's' correctly?",
+    "options_en": [
+      "It's raining today",
+      "The dog wagged it's tail",
+      "Its going to snow",
+      "I lost it's key"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-m-02",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "In 'Marco ha mangiato una mela', che complemento è 'una mela'?",
+    "options": [
+      "Termine",
+      "Oggetto",
+      "Specificazione",
+      "Luogo"
+    ],
+    "text_en": "In 'Mark ate an apple', what is 'an apple'?",
+    "options_en": [
+      "Subject",
+      "Direct object",
+      "Adverb",
+      "Pronoun"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-m-03",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Qual è la forma corretta?",
+    "options": [
+      "A me mi piace",
+      "Ho sceso le scale",
+      "Mi piace la neve",
+      "Gli ho detto a loro"
+    ],
+    "text_en": "Which sentence is grammatically correct?",
+    "options_en": [
+      "She don't like tea",
+      "He go every day",
+      "She doesn't like tea",
+      "They was happy"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-m-04",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Quale parola è scritta correttamente con l'accento giusto?",
+    "options": [
+      "Perché no / Perchè",
+      "Piùtosto",
+      "E' bello",
+      "Perché"
+    ],
+    "text_en": "Which word is a homophone of 'flour'?",
+    "options_en": [
+      "Floor",
+      "Four",
+      "Flare",
+      "Flower"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-m-05",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Che modo verbale è 'che egli sia'?",
+    "options": [
+      "Congiuntivo presente",
+      "Condizionale presente",
+      "Indicativo futuro",
+      "Imperativo"
+    ],
+    "text_en": "Which sentence uses the passive voice?",
+    "options_en": [
+      "The cake was baked by Sam",
+      "Sam baked the cake",
+      "Sam will bake cake",
+      "Sam bakes daily"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-m-06",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Qual è il superlativo assoluto di 'buono'?",
+    "options": [
+      "Molto buonissimo",
+      "Ottimo",
+      "Migliore",
+      "Buonissimo solo"
+    ],
+    "text_en": "What is the superlative form of 'good'?",
+    "options_en": [
+      "Goodest",
+      "Best",
+      "Better",
+      "Most good"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-m-07",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "In 'Parla piano', che parte del discorso è 'piano'?",
+    "options": [
+      "Nome",
+      "Aggettivo",
+      "Avverbio",
+      "Pronome"
+    ],
+    "text_en": "In 'She speaks softly', what part of speech is 'softly'?",
+    "options_en": [
+      "Noun",
+      "Adjective",
+      "Adverb",
+      "Pronoun"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-m-08",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Qual è il plurale corretto di 'la valigia'?",
+    "options": [
+      "Le valigge",
+      "Le valigiee",
+      "I valigi",
+      "Le valigie"
+    ],
+    "text_en": "What is the plural of 'criterion'?",
+    "options_en": [
+      "Criterions",
+      "Criterias",
+      "Criterion",
+      "Criteria"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-m-09",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Quale frase usa correttamente il congiuntivo?",
+    "options": [
+      "Penso che tu abbia ragione",
+      "Penso che tu hai ragione",
+      "Spero che vieni presto",
+      "Credo che è giusto"
+    ],
+    "text_en": "Which sentence uses the subjunctive correctly?",
+    "options_en": [
+      "If I were you, I'd go",
+      "If I was you, I'd go",
+      "If I am you, I'd go",
+      "If I be you, I'd go"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-m-10",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Come si scrive correttamente la parola che indica la parte di una nave?",
+    "options": [
+      "Coscienza",
+      "Prua",
+      "Prua'",
+      "Prua e coscienza"
+    ],
+    "text_en": "Which word is spelled CORRECTLY?",
+    "options_en": [
+      "Seperate",
+      "Definitely",
+      "Occured",
+      "Accomodate"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-m-11",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Quale complemento risponde alla domanda 'di chi / di che cosa'?",
+    "options": [
+      "Termine",
+      "Tempo",
+      "Specificazione",
+      "Causa"
+    ],
+    "text_en": "Which word is a possessive pronoun?",
+    "options_en": [
+      "Him",
+      "Her",
+      "Hers",
+      "She"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-m-12",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Quale verbo è INTRANSITIVO?",
+    "options": [
+      "Leggere",
+      "Scrivere",
+      "Mangiare",
+      "Dormire"
+    ],
+    "text_en": "Which verb is typically INTRANSITIVE?",
+    "options_en": [
+      "Read",
+      "Write",
+      "Eat",
+      "Sleep"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-m-13",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Quale parola contiene un dittongo?",
+    "options": [
+      "Fiore",
+      "Paese",
+      "Poeta",
+      "Maestro"
+    ],
+    "text_en": "Which word contains a prefix meaning 'again'?",
+    "options_en": [
+      "Rewrite",
+      "Unhappy",
+      "Preview",
+      "Disagree"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-m-14",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Qual è il plurale corretto di 'il braccio' riferito al corpo umano?",
+    "options": [
+      "I bracci",
+      "Le braccia",
+      "Le braccie",
+      "I braccia"
+    ],
+    "text_en": "What is the plural of 'octopus' in standard modern English?",
+    "options_en": [
+      "Octopi only",
+      "Octopuses",
+      "Octopodeses",
+      "Octopusies"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-m-15",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "Quale tra queste è una parola sdrucciola?",
+    "options": [
+      "Città",
+      "Amore",
+      "Tàvolo",
+      "Caffè"
+    ],
+    "text_en": "Which word is a compound noun?",
+    "options_en": [
+      "Quickly",
+      "Beautiful",
+      "Sunflower",
+      "Running"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-m-16",
+    "theme": "grammatica",
+    "level": "medium",
+    "text": "In 'Gli ho dato un libro', 'gli' significa...?",
+    "options": [
+      "A lei",
+      "A loro",
+      "Da loro",
+      "A lui"
+    ],
+    "text_en": "Which pronoun replaces the subject in 'Sarah called Tom'?",
+    "options_en": [
+      "Her",
+      "Him",
+      "Them",
+      "She"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-a-01",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Quale figura retorica è 'Sei un leone' (senza 'come')?",
+    "options": [
+      "Metafora",
+      "Similitudine",
+      "Allitterazione",
+      "Iperbole"
+    ],
+    "text_en": "Which figure of speech is 'Time is a thief'?",
+    "options_en": [
+      "Metaphor",
+      "Simile",
+      "Alliteration",
+      "Onomatopoeia"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-a-02",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Quale parola contiene uno iato e NON un dittongo?",
+    "options": [
+      "Piede",
+      "Paura",
+      "Uovo",
+      "Cuore"
+    ],
+    "text_en": "What is an oxymoron?",
+    "options_en": [
+      "A rhyme scheme",
+      "A self-contradictory phrase",
+      "An exaggeration",
+      "A repeated sound"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-a-03",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Che cos'è un palindromo come 'otto' o 'radar'?",
+    "options": [
+      "Un verbo irregolare",
+      "Una parola straniera",
+      "Una parola uguale letta al contrario",
+      "Un sinonimo antico"
+    ],
+    "text_en": "What is a palindrome like 'racecar' or 'madam'?",
+    "options_en": [
+      "An irregular verb",
+      "A loanword",
+      "A word reading the same backward",
+      "An archaic synonym"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-a-04",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Qual è il periodo ipotetico della 3ª tipologia (irrealtà nel passato)?",
+    "options": [
+      "Se piove, resto",
+      "Se piovesse, resterei",
+      "Se pioveva, resto",
+      "Se avesse piovuto, sarei restato"
+    ],
+    "text_en": "Which sentence is a 3rd conditional (past unreal)?",
+    "options_en": [
+      "If it rains, I stay",
+      "If it rained, I'd stay",
+      "If it rains, I stayed",
+      "If it had rained, I would have stayed"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-a-05",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Qual è il plurale corretto di 'il dito' (insieme delle dita della mano)?",
+    "options": [
+      "Le dita",
+      "I diti",
+      "Le ditie",
+      "I dita"
+    ],
+    "text_en": "What is the plural of 'phenomenon'?",
+    "options_en": [
+      "Phenomena",
+      "Phenomenons",
+      "Phenomeni",
+      "Phenomenas"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-a-06",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Come si chiama il verbo che accompagna un altro verbo formando i tempi composti?",
+    "options": [
+      "Modale",
+      "Ausiliare",
+      "Servile",
+      "Impersonale"
+    ],
+    "text_en": "What is a word like 'quickly' modifying an adjective or verb?",
+    "options_en": [
+      "Preposition",
+      "Adverb",
+      "Interjection",
+      "Determiner"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-a-07",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Che figura retorica è 'Ho mille cose da fare oggi'?",
+    "options": [
+      "Ossìmoro",
+      "Metafora",
+      "Iperbole",
+      "Litote"
+    ],
+    "text_en": "Which device is 'I have a million things to do'?",
+    "options_en": [
+      "Oxymoron",
+      "Metaphor",
+      "Hyperbole",
+      "Litotes"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-a-08",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Qual è l'ortografia corretta del verbo derivato da 'cosciente'?",
+    "options": [
+      "Coscenza",
+      "Coscenzia",
+      "Coscienzia",
+      "Coscienza"
+    ],
+    "text_en": "Which word is spelled CORRECTLY?",
+    "options_en": [
+      "Supercede",
+      "Embarass",
+      "Mischievious",
+      "Conscience"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-a-09",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Che cos'è la 'litote' (es. 'non è affatto brutto')?",
+    "options": [
+      "Affermazione negando il contrario",
+      "Esagerazione estrema",
+      "Contrasto tra due parole",
+      "Ripetizione iniziale"
+    ],
+    "text_en": "What is litotes (e.g., 'not a bad idea')?",
+    "options_en": [
+      "Affirming by negating the opposite",
+      "Extreme exaggeration",
+      "A comparison with 'like'",
+      "Repeated consonant"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-a-10",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Quale parola è BISDRUCCIOLA (accento sulla quartultima sillaba)?",
+    "options": [
+      "Tavolo",
+      "Telefònagli",
+      "Città",
+      "Salotto"
+    ],
+    "text_en": "Which sentence uses a dangling modifier?",
+    "options_en": [
+      "After eating, Sam left",
+      "Walking home, the sky turned dark",
+      "Sam walked home quickly",
+      "Dark clouds gathered fast"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-a-11",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Qual è il gerundio passato del verbo 'leggere'?",
+    "options": [
+      "Leggendo",
+      "Letto",
+      "Avendo letto",
+      "Aver letto"
+    ],
+    "text_en": "Which is a perfect gerund of 'read'?",
+    "options_en": [
+      "Reading",
+      "Have read",
+      "Having read",
+      "To have read"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-a-12",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Quale tra queste è una preposizione impropria?",
+    "options": [
+      "Di",
+      "A",
+      "Con",
+      "Sopra"
+    ],
+    "text_en": "Which word functions as a subordinating conjunction?",
+    "options_en": [
+      "And",
+      "But",
+      "Or",
+      "Although"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-a-13",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Come si chiama il fenomeno per cui una sillaba si unisce a 'la' dando 'l'amica'?",
+    "options": [
+      "Elisione",
+      "Troncamento",
+      "Dieresi",
+      "Sinalefe"
+    ],
+    "text_en": "Which clause CANNOT stand alone as a sentence?",
+    "options_en": [
+      "Dependent clause",
+      "Independent clause",
+      "Main clause",
+      "Simple sentence"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-a-14",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Quale figura retorica è 'ghiaccio bollente'?",
+    "options": [
+      "Allitterazione",
+      "Ossìmoro",
+      "Anacoluto",
+      "Sineddoche"
+    ],
+    "text_en": "Which figure of speech is 'deafening silence'?",
+    "options_en": [
+      "Alliteration",
+      "Oxymoron",
+      "Anacoluthon",
+      "Synecdoche"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "gram-a-15",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Qual è la forma corretta per la 3ª persona singolare congiuntivo di 'dare'?",
+    "options": [
+      "Dii",
+      "Desse",
+      "Dia",
+      "Dasse"
+    ],
+    "text_en": "Which word means 'using few words concisely'?",
+    "options_en": [
+      "Verbose",
+      "Rambling",
+      "Laconic",
+      "Redundant"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "gram-a-16",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Qual è il plurale corretto di 'il ciliegio' (l'albero)?",
+    "options": [
+      "Le ciliegie",
+      "I cilieggie",
+      "Le ciliege",
+      "I ciliegi"
+    ],
+    "text_en": "Which punctuation mark properly introduces a formal list?",
+    "options_en": [
+      "Semicolon",
+      "Hyphen",
+      "Apostrophe",
+      "Colon"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "gram-a-17",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Che complemento è 'a piedi' in 'Vado a scuola a piedi'?",
+    "options": [
+      "Mezzo / Modo",
+      "Causa",
+      "Fine",
+      "Compagnia"
+    ],
+    "text_en": "In 'She arrived with enthusiasm', 'with enthusiasm' is an adverbial of...?",
+    "options_en": [
+      "Manner",
+      "Time",
+      "Place",
+      "Frequency"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "gram-a-18",
+    "theme": "grammatica",
+    "level": "advanced",
+    "text": "Quale parola è scritta nel modo corretto?",
+    "options": [
+      "Aereoporto",
+      "Aeroporto",
+      "Aereporto",
+      "Aeropórto"
+    ],
+    "text_en": "Which word is correctly spelled?",
+    "options_en": [
+      "Airoplane",
+      "Accommodation",
+      "Accomodation",
+      "Acomodation"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-01",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Quale grande attore ha creato e interpretato il ragionier Ugo Fantozzi?",
+    "options": [
+      "Paolo Villaggio",
+      "Alberto Sordi",
+      "Nino Manfredi",
+      "Lino Banfi"
+    ],
+    "text_en": "Which Italian comic actor created and starred as Ugo Fantozzi?",
+    "options_en": [
+      "Paolo Villaggio",
+      "Alberto Sordi",
+      "Nino Manfredi",
+      "Lino Banfi"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-02",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Come si chiama la moglie paziente di Ugo Fantozzi?",
+    "options": [
+      "Silvani",
+      "Pina",
+      "Filomena",
+      "Teresa"
+    ],
+    "text_en": "What is Ugo Fantozzi's long-suffering wife named?",
+    "options_en": [
+      "Silvani",
+      "Pina",
+      "Filomena",
+      "Teresa"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-03",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Come si chiama la bruttissima figlia di Fantozzi?",
+    "options": [
+      "Giovanna",
+      "Carla",
+      "Mariangela",
+      "Lucia"
+    ],
+    "text_en": "What is the name of Fantozzi's notoriously unlucky daughter?",
+    "options_en": [
+      "Giovanna",
+      "Carla",
+      "Mariangela",
+      "Lucia"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-04",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Quale fenomeno meteorologico perseguita solo Fantozzi in vacanza?",
+    "options": [
+      "Tornado di sabbia",
+      "Sole cocente",
+      "Grandine di giugno",
+      "Nuvola dell'impiegato"
+    ],
+    "text_en": "What weather curse follows only Fantozzi everywhere on vacation?",
+    "options_en": [
+      "Sandstorm",
+      "Heatwave",
+      "June hail",
+      "Personal raincloud"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-05",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Per quale celebre film Fantozzi grida 'È una cagata pazzesca!'?",
+    "options": [
+      "La corazzata Potëmkin",
+      "Casablanca",
+      "Quarto Potere",
+      "Metropolis"
+    ],
+    "text_en": "Which classic film does Fantozzi famously denounce as terrible?",
+    "options_en": [
+      "Battleship Potemkin",
+      "Casablanca",
+      "Citizen Kane",
+      "Metropolis"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-06",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Come si chiama la collega di cui Fantozzi è eternamente innamorato?",
+    "options": [
+      "Signorina Bruni",
+      "Signorina Silvani",
+      "Contessa Serbelloni",
+      "Pina"
+    ],
+    "text_en": "Who is the coworker Fantozzi is hopelessly in love with?",
+    "options_en": [
+      "Miss Bruni",
+      "Miss Silvani",
+      "Countess Serbelloni",
+      "Pina"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-07",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Che titolo professionale ha Ugo Fantozzi?",
+    "options": [
+      "Ingegnere",
+      "Avvocato",
+      "Ragioniere",
+      "Dottore"
+    ],
+    "text_en": "What is Ugo Fantozzi's humble job title?",
+    "options_en": [
+      "Engineer",
+      "Lawyer",
+      "Accountant (Ragioniere)",
+      "Doctor"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-08",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Come si chiama il collega strambo e servile amico di Fantozzi?",
+    "options": [
+      "Calboni",
+      "Cobram",
+      "Catellani",
+      "Filini"
+    ],
+    "text_en": "Who is Fantozzi's eccentric, nearsighted coworker and friend?",
+    "options_en": [
+      "Calboni",
+      "Cobram",
+      "Catellani",
+      "Filini"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-09",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Che automobile umile e scassata guida storicamente Fantozzi?",
+    "options": [
+      "Bianchina",
+      "Ferrari 308",
+      "Mercedes 190",
+      "Alfa Giulia"
+    ],
+    "text_en": "What tiny, battered classic car does Fantozzi drive?",
+    "options_en": [
+      "Autobianchi Bianchina",
+      "Ferrari 308",
+      "Mercedes 190",
+      "Alfa Giulia"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-10",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Quale sport si gioca con la mitica 'Coppa Cobram' organizzata dal capo?",
+    "options": [
+      "Calcio",
+      "Ciclismo",
+      "Tennis",
+      "Nuoto"
+    ],
+    "text_en": "Which punishing sport is played in the infamous 'Coppa Cobram'?",
+    "options_en": [
+      "Soccer",
+      "Cycling",
+      "Tennis",
+      "Swimming"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-11",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Come si chiama il collega vanitoso rivale in amore di Fantozzi?",
+    "options": [
+      "Filini",
+      "Pizzicori",
+      "Calboni",
+      "Mazzanti"
+    ],
+    "text_en": "Who is the arrogant coworker rivaling Fantozzi for Miss Silvani?",
+    "options_en": [
+      "Filini",
+      "Pizzicori",
+      "Calboni",
+      "Mazzanti"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-12",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Qual è la squadra per cui Fantozzi guarda la partita con frittatona di cipolle?",
+    "options": [
+      "Juventus",
+      "Milan",
+      "Inter",
+      "Nazionale Italiana"
+    ],
+    "text_en": "Which team's match does Fantozzi watch with onion omelet and beer?",
+    "options_en": [
+      "Juventus",
+      "AC Milan",
+      "Inter Milan",
+      "Italy National Team"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-13",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Qual è il numero di matricola celebre di Fantozzi in azienda?",
+    "options": [
+      "1001/bis",
+      "007/a",
+      "777/x",
+      "500/z"
+    ],
+    "text_en": "What is Fantozzi's famous employee badge number?",
+    "options_en": [
+      "1001/bis",
+      "007/a",
+      "777/x",
+      "500/z"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-14",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Quale piatto esagerato mangia Fantozzi guardando la partita in poltrona?",
+    "options": [
+      "Sushi",
+      "Frittatona di cipolle",
+      "Pizza hawaiana",
+      "Tiramisù"
+    ],
+    "text_en": "What iconic dish does Fantozzi eat during the big TV match?",
+    "options_en": [
+      "Sushi",
+      "Giant onion omelet",
+      "Hawaiian pizza",
+      "Tiramisu"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-15",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "Dove lavorano Fantozzi e Filini?",
+    "options": [
+      "Banca Centrale",
+      "Fabbrica di giocattoli",
+      "Megaditta",
+      "Comune di Roma"
+    ],
+    "text_en": "What is the giant corporation where Fantozzi works called?",
+    "options_en": [
+      "Central Bank",
+      "Toy Factory",
+      "The Megaditta",
+      "Rome City Hall"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-b-16",
+    "theme": "fantozzi",
+    "level": "basic",
+    "text": "In quale anno uscì al cinema il primo film 'Fantozzi'?",
+    "options": [
+      "1970",
+      "1980",
+      "1983",
+      "1975"
+    ],
+    "text_en": "In what year was the original 'Fantozzi' movie released?",
+    "options_en": [
+      "1970",
+      "1980",
+      "1983",
+      "1975"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-01",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Chi interpreta il ragionier Filini accanto a Paolo Villaggio?",
+    "options": [
+      "Gigi Reder",
+      "Giusy Raspani",
+      "Giuseppe Anatrelli",
+      "Plinio Fernando"
+    ],
+    "text_en": "Which actor plays the beloved Ragionier Filini?",
+    "options_en": [
+      "Gigi Reder",
+      "Giusy Raspani",
+      "Giuseppe Anatrelli",
+      "Plinio Fernando"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-02",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Quanti minuti di applausi seguono la mitica sfuriata sulla Corazzata?",
+    "options": [
+      "15 minuti",
+      "92 minuti",
+      "45 minuti",
+      "60 minuti"
+    ],
+    "text_en": "How many minutes of applause follow Fantozzi's rant against Potemkin?",
+    "options_en": [
+      "15 minutes",
+      "92 minutes",
+      "45 minutes",
+      "60 minutes"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-03",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Che lavoro fa il Megadirettore Galattico con le poltrone in pelle umana?",
+    "options": [
+      "Chef",
+      "Pilota",
+      "Capo supremo della Megaditta",
+      "Avvocato"
+    ],
+    "text_en": "What chilling item sits inside the Galactic Mega-Director's office?",
+    "options_en": [
+      "A marble statue",
+      "A gold desk",
+      "An armchair in human leather",
+      "A giant aquarium"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-04",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Chi interpreta il ruolo della figlia Mariangela nei primi film?",
+    "options": [
+      "Liù Bosisio",
+      "Anna Mazzamauro",
+      "Mila Vukotic",
+      "Plinio Fernando"
+    ],
+    "text_en": "Which actor famously portrayed Fantozzi's daughter Mariangela?",
+    "options_en": [
+      "Liù Bosisio",
+      "Anna Mazzamauro",
+      "Mila Vukotic",
+      "Plinio Fernando"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-05",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Quale bibita ghiacciata beve Fantozzi con la frittatona durante la partita?",
+    "options": [
+      "Birra familiare",
+      "Aranciata amara",
+      "Spumante",
+      "Caffè freddo"
+    ],
+    "text_en": "What ice-cold drink accompanies Fantozzi's onion omelet on match night?",
+    "options_en": [
+      "Family-size beer",
+      "Bitter orange soda",
+      "Sparkling wine",
+      "Iced coffee"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-06",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "In che occasione Fantozzi prende l'autobus al volo dal balcone?",
+    "options": [
+      "Vacanza al mare",
+      "Corsa mattutina verso l'ufficio",
+      "Appuntamento con Silvani",
+      "Gita in montagna"
+    ],
+    "text_en": "Why does Fantozzi leap from his balcony onto a moving bus?",
+    "options_en": [
+      "Beach holiday",
+      "Morning rush to work",
+      "Date with Silvani",
+      "Mountain trip"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-07",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Come si chiama la gara di calcio scapoli contro ammogliati?",
+    "options": [
+      "Coppa Cobram",
+      "Sfida Scapoli-Ammogliati",
+      "Trofeo Megaditta",
+      "Derby del Ragioniere"
+    ],
+    "text_en": "What annual office soccer match ends in a Biblical downpour?",
+    "options_en": [
+      "Coppa Cobram",
+      "Bachelors vs. Married Men",
+      "Megaditta Cup",
+      "Accountants Derby"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-08",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Chi dirige i primi due celebri film di Fantozzi (1975 e 1976)?",
+    "options": [
+      "Dino Risi",
+      "Mario Monicelli",
+      "Luciano Salce",
+      "Neri Parenti"
+    ],
+    "text_en": "Who directed the first two iconic Fantozzi movies (1975 & 1976)?",
+    "options_en": [
+      "Dino Risi",
+      "Mario Monicelli",
+      "Luciano Salce",
+      "Neri Parenti"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-09",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Dove si trova la celebre trattoria di lusso dove la Silvani umilia Fantozzi?",
+    "options": [
+      "Ristorante Da Ciro",
+      "Osteria del Porto",
+      "Locanda Rosa",
+      "Ristorante Giapponese / Francese"
+    ],
+    "text_en": "What disaster hits Fantozzi's upscale date dinner with Miss Silvani?",
+    "options_en": [
+      "Power outage",
+      "Wrong restaurant",
+      "Fire alarm",
+      "Eating a live lobster/polenta"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-10",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Quale bevanda bollente fa bruciare la lingua a Fantozzi e al duca al casinò?",
+    "options": [
+      "Tè / Bomba alla crema",
+      "Caffè corretto",
+      "Brodo",
+      "Cioccolata"
+    ],
+    "text_en": "What boiling dessert ruins Fantozzi's night out with the bosses?",
+    "options_en": [
+      "Cream puff / Tomato too hot",
+      "Spiked coffee",
+      "Broth",
+      "Hot chocolate"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-11",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Chi interpreta la Signorina Silvani?",
+    "options": [
+      "Milena Vukotic",
+      "Anna Mazzamauro",
+      "Liù Bosisio",
+      "Franca Valeri"
+    ],
+    "text_en": "Which actress portrays Miss Silvani?",
+    "options_en": [
+      "Milena Vukotic",
+      "Anna Mazzamauro",
+      "Liù Bosisio",
+      "Franca Valeri"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-12",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Come si chiama il mitico capo-ufficio appassionato di cinema d'essai?",
+    "options": [
+      "Visconte Cobram",
+      "Duca Conte Semenzara",
+      "Guidobaldo Maria Riccardelli",
+      "Megadirettore Clamoroso"
+    ],
+    "text_en": "Who is the cinephile manager obsessed with Battleship Potemkin?",
+    "options_en": [
+      "Viscount Cobram",
+      "Duke Count Semenzara",
+      "Guidobaldo Maria Riccardelli",
+      "Clamorous Mega-Director"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-13",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Quale partita guarda Fantozzi quando il pallone rimbalza e gli rovina la serata?",
+    "options": [
+      "Italia-Brasile",
+      "Italia-Germania",
+      "Italia-Francia",
+      "Italia-Inghilterra"
+    ],
+    "text_en": "Which classic rival does Italy face during Fantozzi's legendary TV match?",
+    "options_en": [
+      "Brazil",
+      "Germany",
+      "France",
+      "England"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-14",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Quale aggettivo usa Fantozzi quando definisce i suoi colleghi di caccia?",
+    "options": [
+      "Caccia ai cinghiali / selvaggi",
+      "Tennis d'élite",
+      "Golf inglese",
+      "Sci alpino"
+    ],
+    "text_en": "What disastrous outdoor trip involves Fantozzi accidentally hitting Filini?",
+    "options_en": [
+      "Hunting trip",
+      "Sailing trip",
+      "Golf match",
+      "Scuba diving"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-15",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "In quale località sciistica viene inviato per la disastrosa settimana bianca?",
+    "options": [
+      "Cortina",
+      "Courmayeur",
+      "Madonna di Campiglio",
+      "Bormio"
+    ],
+    "text_en": "To which Alpine resort do Fantozzi and Silvani head for their disastrous ski trip?",
+    "options_en": [
+      "Cortina",
+      "Courmayeur",
+      "Madonna di Campiglio",
+      "Bormio"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-m-16",
+    "theme": "fantozzi",
+    "level": "medium",
+    "text": "Chi interpreta la moglie Pina nei film successivi dopo Liù Bosisio?",
+    "options": [
+      "Anna Mazzamauro",
+      "Sandra Milo",
+      "Milena Vukotic",
+      "Monica Vitti"
+    ],
+    "text_en": "Who plays Pina Fantozzi in most of the sequels after Liù Bosisio?",
+    "options_en": [
+      "Anna Mazzamauro",
+      "Sandra Milo",
+      "Milena Vukotic",
+      "Monica Vitti"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-01",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Come si chiama esattamente il Visconte fanatico del ciclismo?",
+    "options": [
+      "Visconte Cobram",
+      "Visconte Catellani",
+      "Visconte Balabam",
+      "Visconte Semenzara"
+    ],
+    "text_en": "What is the full name of the fanatical cycling boss?",
+    "options_en": [
+      "Viscount Cobram",
+      "Viscount Catellani",
+      "Viscount Balabam",
+      "Viscount Semenzara"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-02",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Qual è la miscela terribile data a Fantozzi durante la Coppa Cobram?",
+    "options": [
+      "Caffè e limone",
+      "Bomba (uova, caffè, anfetamina)",
+      "Acqua tonica e sale",
+      "Vino rosso caldo"
+    ],
+    "text_en": "What absurd energy drink is handed to riders during the Coppa Cobram?",
+    "options_en": [
+      "Coffee & lemon",
+      "The Bomb (egg/coffee/pep)",
+      "Tonic & salt",
+      "Mulled wine"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-03",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Chi era il regista di 'Fantozzi contro tutti' (1980)?",
+    "options": [
+      "Luciano Salce",
+      "Dino Risi",
+      "Neri Parenti",
+      "Steno"
+    ],
+    "text_en": "Who directed 'Fantozzi contro tutti' (1980) alongside Paolo Villaggio?",
+    "options_en": [
+      "Luciano Salce",
+      "Dino Risi",
+      "Neri Parenti",
+      "Steno"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-04",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Come si chiama il Duca Conte che porta Fantozzi al casinò come portafortuna?",
+    "options": [
+      "Balabam",
+      "Riccardelli",
+      "Catellani",
+      "Semenzara"
+    ],
+    "text_en": "Which nobleman drags Fantozzi to a casino as his personal lucky charm?",
+    "options_en": [
+      "Balabam",
+      "Riccardelli",
+      "Catellani",
+      "Duke Count Semenzara"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-05",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Come si chiamava lo yacht di lusso della Contessa Serbelloni Mazzanti?",
+    "options": [
+      "Turbolenza",
+      "Stella Polare",
+      "Corazzata",
+      "Sogno Blu"
+    ],
+    "text_en": "What was the name of the yacht of the Countess Serbelloni?",
+    "options_en": [
+      "Turbolenza",
+      "Stella Polare",
+      "Corazzata",
+      "Sogno Blu"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-06",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Come si chiama il panettiere amante segreto della moglie Pina?",
+    "options": [
+      "Geometra Calboni",
+      "Cecco",
+      "Tullio",
+      "Gino"
+    ],
+    "text_en": "What is the name of the baker who briefly courts Pina Fantozzi?",
+    "options_en": [
+      "Calboni",
+      "Cecco",
+      "Tullio",
+      "Gino"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-07",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Come si chiama la figlia nipote partorita da Mariangela?",
+    "options": [
+      "Pinuccia",
+      "Lucia",
+      "Uga",
+      "Ginetta"
+    ],
+    "text_en": "What is the name of Mariangela's newborn baby daughter?",
+    "options_en": [
+      "Pinuccia",
+      "Lucia",
+      "Uga",
+      "Ginetta"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-08",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Chi era il 'Megadirettore Naturale' che gioca a biliardo con Fantozzi?",
+    "options": [
+      "Riccardelli",
+      "Cobram",
+      "Semenzara",
+      "Catellani"
+    ],
+    "text_en": "Which boss defeats Fantozzi at an endless game of billiards?",
+    "options_en": [
+      "Riccardelli",
+      "Cobram",
+      "Semenzara",
+      "Catellani"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-09",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "In quale rivista italiana uscirono per la prima volta i racconti di Fantozzi?",
+    "options": [
+      "L'Europeo",
+      "Panorama",
+      "Epoca",
+      "Linus"
+    ],
+    "text_en": "In which Italian magazine did Fantozzi's stories first appear?",
+    "options_en": [
+      "L'Europeo",
+      "Panorama",
+      "Epoca",
+      "Linus"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-10",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Qual è il cognome nobiliare completo della Contessa Serbelloni?",
+    "options": [
+      "Riccardelli",
+      "Mazzanti Viendalmare",
+      "Catellani",
+      "Balabam"
+    ],
+    "text_en": "What is the full noble surname of Countess Serbelloni?",
+    "options_en": [
+      "Riccardelli",
+      "Mazzanti Viendalmare",
+      "Catellani",
+      "Balabam"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-11",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Quanti film ufficiali compongono la saga cinematografica principale di Fantozzi?",
+    "options": [
+      "7",
+      "8",
+      "10",
+      "12"
+    ],
+    "text_en": "How many official feature films make up the main Fantozzi saga?",
+    "options_en": [
+      "7",
+      "8",
+      "10",
+      "12"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-12",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Quale esclamazione servile definisce la celebre cortesia comica di Fantozzi?",
+    "options": [
+      "Mamma mia!",
+      "Che bello!",
+      "Perfetto!",
+      "Com'è umano lei!"
+    ],
+    "text_en": "What iconic exclamation defines Fantozzi's comic politeness?",
+    "options_en": [
+      "Mamma mia!",
+      "Che bello!",
+      "Perfetto!",
+      "Com'è umano lei!"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-13",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Che animale da compagnia porta al guinzaglio la Contessa Serbelloni Mazzanti?",
+    "options": [
+      "Un alano",
+      "Un barboncino",
+      "Un siamese",
+      "Un pappagallo"
+    ],
+    "text_en": "What breed of giant dog runs free on Countess Serbelloni's estate?",
+    "options_en": [
+      "Great Dane",
+      "Poodle",
+      "Siamese",
+      "Parrot"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-14",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Quale terribile clinica dimagrante frequenta Fantozzi in 'Il secondo tragico'?",
+    "options": [
+      "Alpine Spa",
+      "Clinica San Crispino",
+      "Villa Serena",
+      "Terme d'Oro"
+    ],
+    "text_en": "Which harsh spa/clinic humiliates Fantozzi in 'Il secondo tragico'?",
+    "options_en": [
+      "Alpine Spa",
+      "Clinica San Crispino",
+      "Villa Serena",
+      "Terme d'Oro"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-15",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "In quale città ha vissuto e lavorato Paolo Villaggio (ispirando la Megaditta)?",
+    "options": [
+      "Torino",
+      "Napoli",
+      "Genova",
+      "Venezia"
+    ],
+    "text_en": "In which Italian city was Paolo Villaggio born?",
+    "options_en": [
+      "Turin",
+      "Naples",
+      "Genoa",
+      "Venice"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-16",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Chi interpreta il Megadirettore Balabam nel primo film di Fantozzi?",
+    "options": [
+      "Gigi Reder",
+      "Giusy Raspani",
+      "Paolo Paoloni",
+      "Giuseppe Anatrelli"
+    ],
+    "text_en": "Who played the Megadirector Balabam in the first film?",
+    "options_en": [
+      "Gigi Reder",
+      "Giusy Raspani",
+      "Paolo Paoloni",
+      "Giuseppe Anatrelli"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-17",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Quale frase cult conclude il pranzo coi colleghi sul battello?",
+    "options": [
+      "Batti lei!",
+      "Cin cin!",
+      "Viva il capo!",
+      "Alla salute!"
+    ],
+    "text_en": "What polite-sounding jab does Fantozzi use when challenging Filini to tennis?",
+    "options_en": [
+      "Batti lei! (You serve!)",
+      "Good luck!",
+      "Checkmate!",
+      "Touché!"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "fantozzi-a-18",
+    "theme": "fantozzi",
+    "level": "advanced",
+    "text": "Quale anno uscì l'ultimo film ufficiale 'Fantozzi 2000 - La clonazione'?",
+    "options": [
+      "1997",
+      "1999",
+      "2001",
+      "2003"
+    ],
+    "text_en": "In what year was 'Fantozzi 2000 - La clonazione' released?",
+    "options_en": [
+      "1997",
+      "1999",
+      "2001",
+      "2003"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-01",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "In quale cartone animato la mamma di Bambi muore durante una battuta di caccia?",
+    "options": [
+      "Bambi",
+      "Dumbo",
+      "Il Re Leone",
+      "Red e Toby"
+    ],
+    "text_en": "In which animated classic does a young deer tragically lose his mother?",
+    "options_en": [
+      "Bambi",
+      "Dumbo",
+      "The Lion King",
+      "The Fox and the Hound"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-02",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale padre viene travolto dagli gnu nel film 'Il Re Leone'?",
+    "options": [
+      "Scar",
+      "Mufasa",
+      "Simba",
+      "Rafiki"
+    ],
+    "text_en": "Which lion father dies tragically in the stampede in 'The Lion King'?",
+    "options_en": [
+      "Scar",
+      "Mufasa",
+      "Simba",
+      "Rafiki"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-03",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "In 'Dumbo', in quale luogo viene rinchiusa la mamma del piccolo elefante?",
+    "options": [
+      "In una stalla",
+      "Su un treno",
+      "In una gabbia",
+      "Nel fiume"
+    ],
+    "text_en": "Where is Dumbo's mother locked up after defending her baby?",
+    "options_en": [
+      "A barn",
+      "A train",
+      "A cage",
+      "By the river"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-04",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale bambino giapponese viaggia in Italia cercando la sua mamma?",
+    "options": [
+      "Heidi",
+      "Candy",
+      "Remì",
+      "Marco"
+    ],
+    "text_en": "Which classic anime boy travels from Genoa to Argentina searching for his mom?",
+    "options_en": [
+      "Heidi",
+      "Candy",
+      "Remi",
+      "Marco"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-05",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale dolce orfanella americana ha i capelli biondi a boccoli e le lentiggini?",
+    "options": [
+      "Candy Candy",
+      "Georgie",
+      "Pollon",
+      "Mila"
+    ],
+    "text_en": "Which beloved blonde freckled orphan starred in a classic tearjerker anime?",
+    "options_en": [
+      "Candy Candy",
+      "Georgie",
+      "Pollon",
+      "Mila"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-06",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "In 'Up' della Pixar, quale sequenza iniziale fa piangere tutti?",
+    "options": [
+      "Il lancio dei palloncini",
+      "La vita e la scomparsa di Ellie",
+      "Il cane parlante",
+      "La casa nella tempesta"
+    ],
+    "text_en": "Which opening montage in Pixar's 'Up' leaves viewers in tears?",
+    "options_en": [
+      "Balloon launch",
+      "Carl and Ellie's life together",
+      "Talking dog",
+      "House in storm"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-07",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale amico immaginario di Riley svanisce nella memoria in 'Inside Out'?",
+    "options": [
+      "Gioia",
+      "Paura",
+      "Bing Bong",
+      "Rabbia"
+    ],
+    "text_en": "Which imaginary friend fades away to save Joy in 'Inside Out'?",
+    "options_en": [
+      "Joy",
+      "Fear",
+      "Bing Bong",
+      "Anger"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-08",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale bambina svizzera viene separata dal nonno per andare a Francoforte?",
+    "options": [
+      "Clara",
+      "Georgie",
+      "Charlotte",
+      "Heidi"
+    ],
+    "text_en": "Which Swiss Alps girl cries with homesickness when sent to Frankfurt?",
+    "options_en": [
+      "Clara",
+      "Georgie",
+      "Charlotte",
+      "Heidi"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-09",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Come si chiama il cagnolino fedele che aspetta l'arrivo dei personaggi o i due amici in 'Red e Toby'?",
+    "options": [
+      "Red (volpe) e Toby (cane)",
+      "Pluto e Pippo",
+      "Balto e Jenna",
+      "Lilli e il Vagabondo"
+    ],
+    "text_en": "Which two unlikely childhood friends drift apart in 'The Fox and the Hound'?",
+    "options_en": [
+      "Tod and Copper",
+      "Pluto and Goofy",
+      "Balto and Jenna",
+      "Lady and Tramp"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-10",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale bambino orfano viaggia con il musicista Vitalis e i cani nell'anime 'Remì'?",
+    "options": [
+      "Marco",
+      "Remì",
+      "Lino",
+      "Peter"
+    ],
+    "text_en": "Which wandering orphan travels with Vitalis and his dogs in classic anime?",
+    "options_en": [
+      "Marco",
+      "Remi",
+      "Lino",
+      "Peter"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-11",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "In quale film Pixar un robot cerca di salvare una pianta tra le rovine della Terra?",
+    "options": [
+      "Ratatouille",
+      "Soul",
+      "WALL-E",
+      "Coco"
+    ],
+    "text_en": "In which lonely Pixar classic does a small robot guard the last green plant?",
+    "options_en": [
+      "Ratatouille",
+      "Soul",
+      "WALL-E",
+      "Coco"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-12",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale canzone canta Miguel alla bisnonna in 'Coco' facendoci commuovere?",
+    "options": [
+      "Let It Go",
+      "Hakuna Matata",
+      "When She Loved Me",
+      "Remember Me (Ricordami)"
+    ],
+    "text_en": "Which song does Miguel sing to Mama Coco in the film's emotional climax?",
+    "options_en": [
+      "Let It Go",
+      "Hakuna Matata",
+      "When She Loved Me",
+      "Remember Me"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-13",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "In 'Toy Story 2', quale cowgirl ricorda quando fu abbandonata da Emily?",
+    "options": [
+      "Jessie",
+      "Bo Peep",
+      "Barbie",
+      "Trixie"
+    ],
+    "text_en": "Which cowgirl doll remembers being outgrown and left behind in 'Toy Story 2'?",
+    "options_en": [
+      "Jessie",
+      "Bo Peep",
+      "Barbie",
+      "Trixie"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-14",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale eroina di anime giapponese viene rinchiusa in soffitta dalla direttrice Miss Minci?",
+    "options": [
+      "Candy",
+      "Lovely Sara",
+      "Georgie",
+      "Anna"
+    ],
+    "text_en": "Which Victorian orphan girl is forced to live in an attic by Miss Minchin?",
+    "options_en": [
+      "Candy",
+      "Princess Sara",
+      "Georgie",
+      "Anne"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-15",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale celebre ragazzo dell'anime perde la vita nel finale tragico di 'Lady Oscar'?",
+    "options": [
+      "Girodelle",
+      "Fersen",
+      "André (e Oscar)",
+      "Luigi XVI"
+    ],
+    "text_en": "Which iconic heroine dies during the storming of the Bastille in anime?",
+    "options_en": [
+      "Girodelle",
+      "Fersen",
+      "Lady Oscar & André",
+      "Louis XVI"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-b-16",
+    "theme": "cartoni_tristi",
+    "level": "basic",
+    "text": "Quale piccolo dinosauro perde la mamma in 'Alla ricerca della Valle Incantata'?",
+    "options": [
+      "Petrie",
+      "Spike",
+      "Cera",
+      "Piedino (Littlefoot)"
+    ],
+    "text_en": "Which baby dinosaur loses his mother in 'The Land Before Time'?",
+    "options_en": [
+      "Petrie",
+      "Spike",
+      "Cera",
+      "Littlefoot"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-01",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Come si chiama l'amico amato da Candy Candy che muore cadendo da cavallo?",
+    "options": [
+      "Anthony",
+      "Terence",
+      "Stear",
+      "Archibald"
+    ],
+    "text_en": "Who is Candy Candy's gentle first love who tragically dies falling off a horse?",
+    "options_en": [
+      "Anthony",
+      "Terry",
+      "Stear",
+      "Archibald"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-02",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Quale celebre capolavoro dello Studio Ghibli racconta due fratelli durante la guerra?",
+    "options": [
+      "Il mio vicino Totoro",
+      "Una tomba per le lucciole",
+      "Kiki",
+      "Ponyo"
+    ],
+    "text_en": "Which devastating Studio Ghibli film follows two siblings in wartime Japan?",
+    "options_en": [
+      "My Neighbor Totoro",
+      "Grave of the Fireflies",
+      "Kiki's Delivery Service",
+      "Ponyo"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-03",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Quale scimmia del circo accarezza Dumbo dondolandolo con la proboscide tra le sbarre?",
+    "options": [
+      "Terk",
+      "Kala",
+      "La Signora Jumbo",
+      "Nala"
+    ],
+    "text_en": "Who cradles Dumbo through the bars during 'Baby Mine'?",
+    "options_en": [
+      "Terk",
+      "Kala",
+      "Mrs. Jumbo",
+      "Nala"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-04",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Come si chiama il cane protagonista dell'episodio strappalacrime di 'Futurama'?",
+    "options": [
+      "Santa's Little Helper",
+      "Brian",
+      "Snoopy",
+      "Seymour"
+    ],
+    "text_en": "What is the name of Fry's loyal dog in the heartbreaking 'Futurama' episode?",
+    "options_en": [
+      "Santa's Little Helper",
+      "Brian",
+      "Snoopy",
+      "Seymour"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-05",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Quale protagonista di anime viene mandata via da casa dopo essere stata adottata in Canada?",
+    "options": [
+      "Anna dai capelli rossi",
+      "Georgie",
+      "Charlotte",
+      "Lotti"
+    ],
+    "text_en": "Which red-haired orphan girl is almost sent back from Green Gables?",
+    "options_en": [
+      "Anne of Green Gables",
+      "Georgie",
+      "Charlotte",
+      "Lotti"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-06",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Come si chiama il musicista ambulante che muore nella neve proteggendo Remì?",
+    "options": [
+      "Mattia",
+      "Signor Vitalis",
+      "Joli-Coeur",
+      "Capi"
+    ],
+    "text_en": "Which kindly street performer freezes in the snow protecting Remi?",
+    "options_en": [
+      "Mattia",
+      "Signor Vitalis",
+      "Joli-Coeur",
+      "Capi"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-07",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Quale film d'animazione racconta il viaggio straziante dei conigli alla ricerca di una nuova tana?",
+    "options": [
+      "Bambi",
+      "Red e Toby",
+      "La collina dei conigli",
+      "Balto"
+    ],
+    "text_en": "Which dark animated classic follows rabbits fleeing the destruction of their warren?",
+    "options_en": [
+      "Bambi",
+      "Fox and Hound",
+      "Watership Down",
+      "Balto"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-08",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Come si chiama la scimmietta di Marco che lo accompagna in Argentina?",
+    "options": [
+      "Abu",
+      "Boots",
+      "Marcel",
+      "Amedio"
+    ],
+    "text_en": "What is the name of Marco's tiny monkey companion?",
+    "options_en": [
+      "Abu",
+      "Boots",
+      "Marcel",
+      "Amedio"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-09",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "In 'Big Hero 6', quale fratello maggiore di Hiro perde la vita nell'incendio?",
+    "options": [
+      "Tadashi",
+      "GoGo",
+      "Wasabi",
+      "Fred"
+    ],
+    "text_en": "Who is Hiro's beloved older brother lost early in 'Big Hero 6'?",
+    "options_en": [
+      "Tadashi",
+      "GoGo",
+      "Wasabi",
+      "Fred"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-10",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Come si chiama la ragazza inferma amica di Heidi a Francoforte?",
+    "options": [
+      "Sophie",
+      "Clara",
+      "Rottenmeier",
+      "Peter"
+    ],
+    "text_en": "What is the name of Heidi's wheelchair-using friend in Frankfurt?",
+    "options_en": [
+      "Sophie",
+      "Clara",
+      "Rottenmeier",
+      "Peter"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-11",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Quale anime classico racconta la triste storia del piccolo cane di Nello nelle Fiandre?",
+    "options": [
+      "Lassie",
+      "Remì",
+      "Il fedele Patrasche",
+      "Belle e Sebastien"
+    ],
+    "text_en": "Which classic anime tells the tragic tale of Nello and his loyal dog?",
+    "options_en": [
+      "Lassie",
+      "Remi",
+      "A Dog of Flanders",
+      "Belle & Sebastian"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-12",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Come si chiama la canzone straziante cantata da Sarah McLachlan per Jessie?",
+    "options": [
+      "My Heart Will Go On",
+      "Baby Mine",
+      "Remember Me",
+      "When She Loved Me"
+    ],
+    "text_en": "Which heartbreaking song plays during Jessie's flashback in 'Toy Story 2'?",
+    "options_en": [
+      "My Heart Will Go On",
+      "Baby Mine",
+      "Remember Me",
+      "When She Loved Me"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-13",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Quale orso/gigante metallico si sacrifica per la città dicendo 'Superman...'?",
+    "options": [
+      "Il Gigante di Ferro",
+      "Baymax",
+      "WALL-E",
+      "R2-D2"
+    ],
+    "text_en": "Which gentle metal hero sacrifices himself saying 'Superman...'?",
+    "options_en": [
+      "The Iron Giant",
+      "Baymax",
+      "WALL-E",
+      "R2-D2"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-14",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "In 'Toy Story 3', in quale momento tutti i giocattoli si tengono la mano pronti alla fine?",
+    "options": [
+      "Nel camion",
+      "Nell'inceneritore",
+      "Nella scuola",
+      "Nel parco"
+    ],
+    "text_en": "Where do Woody and his friends hold hands accepting their fate in 'Toy Story 3'?",
+    "options_en": [
+      "In a truck",
+      "In the incinerator",
+      "At daycare",
+      "In a park"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-15",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Quale tragico destino colpì nella realtà la piccola doppiatrice di Ducky (Judith Barsi)?",
+    "options": [
+      "Si trasferì",
+      "Smise di recitare",
+      "La sua scomparsa prematura",
+      "Perse la voce"
+    ],
+    "text_en": "What was the real-life tragedy surrounding young voice actress Judith Barsi (Ducky)?",
+    "options_en": [
+      "She moved away",
+      "She quit acting",
+      "Her tragic passing",
+      "She lost her voice"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-m-16",
+    "theme": "cartoni_tristi",
+    "level": "medium",
+    "text": "Quale uccellino triste e malinconico di Winnie the Pooh perde spesso la coda?",
+    "options": [
+      "Tappo",
+      "Pimpi",
+      "Tigro",
+      "Ih-Oh (Eeyore)"
+    ],
+    "text_en": "Which melancholy donkey from Winnie the Pooh keeps losing his tail?",
+    "options_en": [
+      "Rabbit",
+      "Piglet",
+      "Tigger",
+      "Eeyore"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-01",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Come si chiama la sorellina minore in 'Una tomba per le lucciole'?",
+    "options": [
+      "Setsuko",
+      "Seita",
+      "Chihiro",
+      "Sophie"
+    ],
+    "text_en": "What is the younger sister's name in 'Grave of the Fireflies'?",
+    "options_en": [
+      "Setsuko",
+      "Seita",
+      "Chihiro",
+      "Sophie"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-02",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "In quale anno uscì 'Una tomba per le lucciole' diretto da Isao Takahata?",
+    "options": [
+      "1984",
+      "1988",
+      "1992",
+      "1995"
+    ],
+    "text_en": "In what year was 'Grave of the Fireflies' released?",
+    "options_en": [
+      "1984",
+      "1988",
+      "1992",
+      "1995"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-03",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Come si chiama l'episodio di 'Futurama' con il cane Seymour che aspetta fuori dalla pizzeria?",
+    "options": [
+      "Luck of the Fryrish",
+      "The Sting",
+      "Jurassic Bark",
+      "Game of Tones"
+    ],
+    "text_en": "What is the title of the iconic tearjerker 'Futurama' episode with Seymour?",
+    "options_en": [
+      "Luck of the Fryrish",
+      "The Sting",
+      "Jurassic Bark",
+      "Game of Tones"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-04",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Chi scrisse il romanzo originale 'Senza famiglia' da cui è tratto l'anime 'Remì'?",
+    "options": [
+      "Edmondo De Amicis",
+      "Victor Hugo",
+      "Charles Dickens",
+      "Hector Malot"
+    ],
+    "text_en": "Who wrote 'Sans Famille', the novel behind the anime 'Remi'?",
+    "options_en": [
+      "Edmondo De Amicis",
+      "Victor Hugo",
+      "Charles Dickens",
+      "Hector Malot"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-05",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Nel manga originale di 'Candy Candy', chi muore in un incidente aereo in guerra?",
+    "options": [
+      "Stear",
+      "Anthony",
+      "Archibald",
+      "Terence"
+    ],
+    "text_en": "In the original 'Candy Candy' manga, who dies in a plane crash during the war?",
+    "options_en": [
+      "Stear",
+      "Anthony",
+      "Archibald",
+      "Terry"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-06",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Da quale racconto di Edmondo De Amicis ('Cuore') nasce l'anime 'Marco'?",
+    "options": [
+      "La piccola vedetta",
+      "Dagli Appennini alle Ande",
+      "Il piccolo scrivano",
+      "Sangue romagnolo"
+    ],
+    "text_en": "Which story from De Amicis's 'Cuore' inspired the anime 'Marco'?",
+    "options_en": [
+      "Little Scout",
+      "From the Apennines to the Andes",
+      "Little Scribe",
+      "Brave Heart"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-07",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Chi canta la celebre ninna nanna 'Baby Mine' nel film originale 'Dumbo' (1941)?",
+    "options": [
+      "Timoteo",
+      "Il direttore del circo",
+      "Betty Noyes (per mamma Jumbo)",
+      "Dumbo stesso"
+    ],
+    "text_en": "Which character sings 'Baby Mine' in the original 1941 'Dumbo' film?",
+    "options_en": [
+      "Timothy Mouse",
+      "Ringmaster",
+      "Betty Noyes (for Mrs. Jumbo)",
+      "Dumbo himself"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-08",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "In quale anno uscì il film originale Disney 'Bambi'?",
+    "options": [
+      "1937",
+      "1940",
+      "1945",
+      "1942"
+    ],
+    "text_en": "In what year was Disney's original 'Bambi' released?",
+    "options_en": [
+      "1937",
+      "1940",
+      "1945",
+      "1942"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-09",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Come si chiamano i due protagonisti anziani del toccante film 'Quando soffia il vento'?",
+    "options": [
+      "Jim e Hilda",
+      "Carl e Ellie",
+      "Tom e Mary",
+      "Bill e Sue"
+    ],
+    "text_en": "Who are the gentle elderly couple in 'When the Wind Blows'?",
+    "options_en": [
+      "Jim and Hilda",
+      "Carl and Ellie",
+      "Tom and Mary",
+      "Bill and Sue"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-10",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Qual è la vera data in cui muore André nel manga/anime 'Lady Oscar'?",
+    "options": [
+      "4 luglio 1789",
+      "13 luglio 1789",
+      "14 luglio 1790",
+      "1 agosto 1789"
+    ],
+    "text_en": "On what date does André die in 'The Rose of Versailles' (Lady Oscar)?",
+    "options_en": [
+      "July 4, 1789",
+      "July 13, 1789",
+      "July 14, 1790",
+      "August 1, 1789"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-11",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Chi ha composto la commovente colonna sonora di 'Up' vincitrice dell'Oscar?",
+    "options": [
+      "Alan Menken",
+      "Hans Zimmer",
+      "Michael Giacchino",
+      "John Williams"
+    ],
+    "text_en": "Who composed the Oscar-winning score for Pixar's 'Up'?",
+    "options_en": [
+      "Alan Menken",
+      "Hans Zimmer",
+      "Michael Giacchino",
+      "John Williams"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-12",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Qual è la celebre battuta d'addio di Bing Bong prima di sparire?",
+    "options": [
+      "Non dimenticarmi",
+      "Arrivederci amici",
+      "Vola verso casa",
+      "Portala sulla luna per me"
+    ],
+    "text_en": "What is Bing Bong's unforgettable final line in 'Inside Out'?",
+    "options_en": [
+      "Don't forget me",
+      "Goodbye friends",
+      "Fly back home",
+      "Take her to the moon for me"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-13",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Quale canzone accompagna la malinconica scena di volo in 'The Snowman' (1982)?",
+    "options": [
+      "Walking in the Air",
+      "Silent Night",
+      "Snowflakes Fall",
+      "White Winter"
+    ],
+    "text_en": "What song plays over the bittersweet flying scene in 'The Snowman' (1982)?",
+    "options_en": [
+      "Walking in the Air",
+      "Silent Night",
+      "Snowflakes Fall",
+      "White Winter"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-14",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "In quale film animato del 1994 un re muore nella gola mentre salva il figlio?",
+    "options": [
+      "Pocahontas",
+      "Il Re Leone",
+      "Aladdin",
+      "Il Gobbo di Notre Dame"
+    ],
+    "text_en": "In which 1994 Disney classic does a king die in a gorge saving his son?",
+    "options_en": [
+      "Pocahontas",
+      "The Lion King",
+      "Aladdin",
+      "Hunchback"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-15",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Come si chiama l'orfanella vittoriana di 'Lovely Sara' scritta da Frances Hodgson Burnett?",
+    "options": [
+      "Anne Shirley",
+      "Clara",
+      "Sara Crewe",
+      "Emily"
+    ],
+    "text_en": "What is the full name of the heroine in 'A Little Princess' / 'Lovely Sara'?",
+    "options_en": [
+      "Anne Shirley",
+      "Clara",
+      "Sara Crewe",
+      "Emily"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-16",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Chi ha scritto il romanzo del 1908 'Anna dai capelli rossi'?",
+    "options": [
+      "Louisa May Alcott",
+      "Frances Burnett",
+      "Eleanor Porter",
+      "Lucy Maud Montgomery"
+    ],
+    "text_en": "Who authored the 1908 novel 'Anne of Green Gables'?",
+    "options_en": [
+      "Louisa May Alcott",
+      "Frances Burnett",
+      "Eleanor Porter",
+      "Lucy Maud Montgomery"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-17",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Quale autore inglese firmò 'The Plague Dogs' e 'La collina dei conigli'?",
+    "options": [
+      "Richard Adams",
+      "George Orwell",
+      "Roald Dahl",
+      "C.S. Lewis"
+    ],
+    "text_en": "Who wrote both 'Watership Down' and 'The Plague Dogs'?",
+    "options_en": [
+      "Richard Adams",
+      "George Orwell",
+      "Roald Dahl",
+      "C.S. Lewis"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "tristi-a-18",
+    "theme": "cartoni_tristi",
+    "level": "advanced",
+    "text": "Qual è la scena finale strappalacrime di 'Il fedele Patrasche' (1975)?",
+    "options": [
+      "Patrasche torna a casa",
+      "Nello e Patrasche si addormentano nella cattedrale",
+      "Nello diventa pittore",
+      "Partono per Londra"
+    ],
+    "text_en": "Where do Nello and Patrasche rest together at the end of 'A Dog of Flanders'?",
+    "options_en": [
+      "At home",
+      "Inside Antwerp Cathedral",
+      "In Paris",
+      "On a train"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
     "id": "extreme-01",
     "theme": "cartoni_80_90",
     "level": "extreme",
@@ -15322,6 +24688,153 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
     "correct": 2,
     "note": "Tra questi, oltre a ''O sole mio', anche 'Maria Marì' e 'I' te vurria vasà'."
+  },
+  {
+    "id": "ex-26",
+    "theme": "harry_potter",
+    "level": "extreme",
+    "text": "Come si chiamava il primo proprietario originale del Mantello dell'Invisibilità nei Doni?",
+    "options": [
+      "Antioch Peverell",
+      "Cadmus Peverell",
+      "Ignotus Peverell",
+      "Salazar Serpeverde"
+    ],
+    "text_en": "Which Peverell brother originally owned the Invisibility Cloak?",
+    "options_en": [
+      "Antioch Peverell",
+      "Cadmus Peverell",
+      "Ignotus Peverell",
+      "Salazar Slytherin"
+    ],
+    "correct": 2,
+    "note": ""
+  },
+  {
+    "id": "ex-27",
+    "theme": "barbie",
+    "level": "extreme",
+    "text": "Qual è il giorno e mese esatto del debutto di Barbie alla Fiera del Giocattolo di New York 1959?",
+    "options": [
+      "9 marzo",
+      "14 febbraio",
+      "1 giugno",
+      "22 ottobre"
+    ],
+    "text_en": "On what exact date did Barbie debut at the 1959 New York Toy Fair?",
+    "options_en": [
+      "March 9",
+      "February 14",
+      "June 1",
+      "October 22"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "ex-28",
+    "theme": "logica",
+    "level": "extreme",
+    "text": "Qual è il più piccolo numero positivo divisibile per tutti gli interi da 1 a 10?",
+    "options": [
+      "1260",
+      "2520",
+      "5040",
+      "1680"
+    ],
+    "text_en": "What is the smallest positive integer divisible by every integer from 1 to 10?",
+    "options_en": [
+      "1260",
+      "2520",
+      "5040",
+      "1680"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "ex-29",
+    "theme": "matematica",
+    "level": "extreme",
+    "text": "Qual è il valore esatto di e^(i·π) + 1 secondo la celebre identità di Eulero?",
+    "options": [
+      "1",
+      "−1",
+      "i",
+      "0"
+    ],
+    "text_en": "What is the exact value of e^(i·π) + 1 in Euler's identity?",
+    "options_en": [
+      "1",
+      "−1",
+      "i",
+      "0"
+    ],
+    "correct": 3,
+    "note": ""
+  },
+  {
+    "id": "ex-30",
+    "theme": "grammatica",
+    "level": "extreme",
+    "text": "Quale figura retorica consiste nel citare il contenitore per il contenuto ('bere un bicchiere')?",
+    "options": [
+      "Metonimia",
+      "Sineddoche",
+      "Litote",
+      "Anastrofe"
+    ],
+    "text_en": "Which figure of speech substitutes a container for its contents ('drink a glass')?",
+    "options_en": [
+      "Metonymy",
+      "Synecdoche",
+      "Litotes",
+      "Anastrophe"
+    ],
+    "correct": 0,
+    "note": ""
+  },
+  {
+    "id": "ex-31",
+    "theme": "fantozzi",
+    "level": "extreme",
+    "text": "Come si chiamava l'azienda assicurativa dove lavorò davvero Paolo Villaggio prima del cinema?",
+    "options": [
+      "Generali",
+      "Italsider / Cosider",
+      "FIAT",
+      "Olivetti"
+    ],
+    "text_en": "At which real Italian industrial company did Paolo Villaggio work before acting?",
+    "options_en": [
+      "Generali",
+      "Cosider (Italsider)",
+      "FIAT",
+      "Olivetti"
+    ],
+    "correct": 1,
+    "note": ""
+  },
+  {
+    "id": "ex-32",
+    "theme": "cartoni_tristi",
+    "level": "extreme",
+    "text": "Come si chiama il vero nome del villaggio fiammingo vicino ad Anversa dove viveva Nello?",
+    "options": [
+      "Bruges",
+      "Gand",
+      "Hoboken",
+      "Lovanio"
+    ],
+    "text_en": "Which town near Antwerp is home to Nello in the novel A Dog of Flanders?",
+    "options_en": [
+      "Bruges",
+      "Ghent",
+      "Hoboken",
+      "Leuven"
+    ],
+    "correct": 2,
+    "note": ""
   }
 ];
 

@@ -155,6 +155,13 @@ const THEME_EN: Record<string, string> = {
   musical: 'Musicals',
   citta_usa: 'US Cities',
   storia_arte: 'Art History',
+  harry_potter: 'Harry Potter',
+  barbie: 'Barbie',
+  logica: 'Logic Puzzles',
+  matematica: 'Math',
+  grammatica: 'Grammar',
+  fantozzi: 'Fantozzi',
+  cartoni_tristi: 'Tearjerker Cartoons',
 };
 
 export function locTheme(theme: string, lang: Lang) {
@@ -184,9 +191,9 @@ export function locStage(stage: number, lang: Lang) {
 }
 
 const LEVEL_EN: Record<QuizLevel, { points: string; desc: string }> = {
-  basic: { points: '0.5', desc: '0.5 GIFT REVERSE' },
-  medium: { points: '1', desc: '1 GIFT REVERSE' },
-  advanced: { points: '3', desc: '3 GIFT REVERSE' },
+  basic: { points: '+2 🎁', desc: '+2 PRIZE + speed bonus' },
+  medium: { points: '+4 🎁', desc: '+4 PRIZE + speed bonus' },
+  advanced: { points: '+7 🎁', desc: '+7 PRIZE + speed bonus' },
 };
 
 export function locLevel(lvl: QuizLevel, lang: Lang) {

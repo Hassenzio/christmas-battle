@@ -74,7 +74,7 @@ function describeEvent(ev: EventLogItem, chars: Character[], lang: Lang): { icon
     case 'manual_adjust':
       return {
         icon: '🛠️',
-        text: `${cname(p.character_id)}: ${Number(p.d_premio ?? 0) >= 0 ? '+' : ''}${p.d_premio ?? 0} ${en ? 'PRIZE' : 'PREMIO'}, ${Number(p.d_mana ?? 0) >= 0 ? '+' : ''}${p.d_mana ?? 0} MANA (${String(p.reason ?? '')})`,
+        text: `${cname(p.character_id)}: ${Number(p.d_premio ?? 0) >= 0 ? '+' : ''}${p.d_premio ?? 0} ${en ? 'PRIZE' : 'PREMIO'}, ${Number(p.d_mana ?? 0) >= 0 ? '+' : ''}${p.d_mana ?? 0} MANA${p.d_gift_reverse ? `, ${Number(p.d_gift_reverse) >= 0 ? '+' : ''}${p.d_gift_reverse}% GR` : ''} (${String(p.reason ?? '')})`,
       };
     case 'final_ceremony_started':
       return { icon: '🏆', text: en ? 'Final Ceremony started!' : 'Cerimonia Finale iniziata!' };
@@ -89,20 +89,38 @@ function describeEvent(ev: EventLogItem, chars: Character[], lang: Lang): { icon
             ? `${cname(p.character_id)} chose ${String(p.choice ?? '').replaceAll('_', ' ')}!`
             : `${cname(p.character_id)} ha scelto ${String(p.choice ?? '').replaceAll('_', ' ')}!`,
       };
+    case 'topic_pool_selected': {
+      const list = Array.isArray(p.themes) ? p.themes.length : 6;
+      return {
+        icon: '🗂️',
+        text: en
+          ? `${p.character_id ? cname(p.character_id) : 'Host'} locked ${list} topics for this round!`
+          : `${p.character_id ? cname(p.character_id) : 'Il Master'} ha scelto i ${list} argomenti della manche!`,
+      };
+    }
+    case 'gr_step_pct_changed':
+      return {
+        icon: '🔄',
+        text: en
+          ? `GIFT REVERSE charge per streak hit set to +${String(p.gr_step_pct ?? 25)}%`
+          : `Carica GIFT REVERSE per risposta esatta impostata a +${String(p.gr_step_pct ?? 25)}%`,
+      };
     case 'gift_reverse_launched':
       return {
         icon: '🎁',
         text: en
-          ? `${cname(p.character_id)} launched GIFT REVERSE (Tier ${String(p.tier ?? 1)})! Game frozen & all bars reset!`
-          : `${cname(p.character_id)} ha lanciato GIFT REVERSE (Soglia ${String(p.tier ?? 1)})! Gioco congelato e barre azzerate!`,
+          ? `${cname(p.character_id)} launched GIFT REVERSE (Level ${String(p.tier ?? 1)})! Game frozen!`
+          : `${cname(p.character_id)} ha lanciato GIFT REVERSE (Livello ${String(p.tier ?? 1)})! Gioco congelato!`,
       };
     case 'gift_reverse_targets_chosen': {
       const targets = Array.isArray(p.target_characters) ? p.target_characters.map(cname).join(', ') : '';
+      const resLbl = p.resource === 'mana' ? '⚡ MANA' : en ? '🎁 PRIZE' : '🎁 PREMIO';
+      const amt = p.stolen !== undefined ? `${String(p.stolen)} ` : '';
       return {
         icon: '⇄',
         text: en
-          ? `${cname(p.caster_character)} swaps 1 gift each with: ${targets}!`
-          : `${cname(p.caster_character)} scambia 1 regalo a testa con: ${targets}!`,
+          ? `${cname(p.caster_character)} stole ${amt}${resLbl} from ${targets}!`
+          : `${cname(p.caster_character)} ha rubato ${amt}${resLbl} a ${targets}!`,
       };
     }
     case 'gift_reverse_resumed':

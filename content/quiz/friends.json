@@ -4,7 +4,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Come si chiama la caffetteria di New York in cui si ritrovano i protagonisti di 'Friends'?",
-    "options": ["Central Perk", "MacLaren's Pub", "Luke's Diner", "Monk's Café"],
+    "options": [
+      "Central Perk",
+      "MacLaren's Pub",
+      "Luke's Diner",
+      "Monk's Café"
+    ],
     "correct": 0,
     "note": "Il celebre divano arancione si trova al Central Perk nel Greenwich Village."
   },
@@ -13,7 +18,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Quale professione svolge Ross Geller all'interno della serie?",
-    "options": ["Architetto", "Paleontologo", "Biologo marino", "Archeologo"],
+    "options": [
+      "Architetto",
+      "Paleontologo",
+      "Biologo marino",
+      "Archeologo"
+    ],
     "correct": 1,
     "note": "Ross lavora al museo di storia naturale e poi insegna all'università."
   },
@@ -22,7 +32,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Qual è la celebre canzone comica più amata di Phoebe Buffay?",
-    "options": ["Sticky Shoes", "Little Black Curly Hair", "Smelly Cat", "Crusty Old Man"],
+    "options": [
+      "Sticky Shoes",
+      "Little Black Curly Hair",
+      "Smelly Cat",
+      "Crusty Old Man"
+    ],
     "correct": 2,
     "note": "'Smelly Cat' ('Gatto rognoso' / 'puzzolente') è l'inno di Phoebe al Central Perk."
   },
@@ -31,7 +46,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Quale famoso oggetto pende dallo spioncino sulla porta viola di Monica?",
-    "options": ["Uno specchio tondo", "Un cuore rosso", "Un cappello da chef", "Una cornice gialla"],
+    "options": [
+      "Uno specchio tondo",
+      "Un cuore rosso",
+      "Un cappello da chef",
+      "Una cornice gialla"
+    ],
     "correct": 3,
     "note": "La cornice gialla è diventata uno dei simboli visivi assoluti della sitcom."
   },
@@ -40,7 +60,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Qual è il tormentone tipico con cui Joey Tribbiani approccia le ragazze?",
-    "options": ["How you doin'?", "Suit up!", "Bazinga!", "What's up, doc?"],
+    "options": [
+      "How you doin'?",
+      "Suit up!",
+      "Bazinga!",
+      "What's up, doc?"
+    ],
     "correct": 0,
     "note": "Tradotto in italiano spesso come 'Come va?', è il marchio di fabbrica di Joey."
   },
@@ -49,7 +74,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Quale animale domestico esotico adotta Ross nella prima stagione?",
-    "options": ["Un'iguana", "Una scimmietta", "Un furetto", "Un pappagallo"],
+    "options": [
+      "Un'iguana",
+      "Una scimmietta",
+      "Un furetto",
+      "Un pappagallo"
+    ],
     "correct": 1,
     "note": "La scimmietta cappuccina Marcel, poi ceduta allo zoo di San Diego."
   },
@@ -58,7 +88,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Quante stagioni totali compone la sitcom americana 'Friends'?",
-    "options": ["8 stagioni", "9 stagioni", "10 stagioni", "12 stagioni"],
+    "options": [
+      "8 stagioni",
+      "9 stagioni",
+      "10 stagioni",
+      "12 stagioni"
+    ],
     "correct": 2,
     "note": "In onda su NBC dal settembre 1994 al maggio 2004 (236 episodi)."
   },
@@ -67,7 +102,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Quale regola ferrea ripete Joey quando qualcuno allunga la mano sul suo piatto?",
-    "options": ["Paga tu il conto", "Non toccare le patatine", "Io ordino il dolce", "Joey non condivide il cibo"],
+    "options": [
+      "Paga tu il conto",
+      "Non toccare le patatine",
+      "Io ordino il dolce",
+      "Joey non condivide il cibo"
+    ],
     "correct": 3,
     "note": "'Joey doesn't share food!' è uno degli slogan più celebri del personaggio."
   },
@@ -76,7 +116,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Quale lavoro svolge Monica Geller durante la serie?",
-    "options": ["Chef", "Pasticcera", "Giornalista", "Stylist"],
+    "options": [
+      "Chef",
+      "Pasticcera",
+      "Giornalista",
+      "Stylist"
+    ],
     "correct": 0,
     "note": "Maniaca della pulizia e della perfezione, diventa capo chef a New York."
   },
@@ -85,7 +130,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "In quale città europea si svolge il matrimonio finito male tra Ross ed Emily?",
-    "options": ["Parigi", "Londra", "Roma", "Dublino"],
+    "options": [
+      "Parigi",
+      "Londra",
+      "Roma",
+      "Dublino"
+    ],
     "correct": 1,
     "note": "All'altare Ross pronuncia per errore il nome di Rachel al posto di Emily."
   },
@@ -94,7 +144,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Come si chiama la storica ex di Chandler celebre per il suo 'Oh. My. God!'?",
-    "options": ["Kathy", "Jill", "Janice", "Mona"],
+    "options": [
+      "Kathy",
+      "Jill",
+      "Janice",
+      "Mona"
+    ],
     "correct": 2,
     "note": "Janice è celebre per la voce nasale e la risata inconfondibile."
   },
@@ -103,7 +158,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Come si chiama la figlia nata dall'amore tra Ross e Rachel?",
-    "options": ["Ella", "Chloe", "Sophia", "Emma"],
+    "options": [
+      "Ella",
+      "Chloe",
+      "Sophia",
+      "Emma"
+    ],
     "correct": 3,
     "note": "Emma Geller-Green nasce alla fine dell'ottava stagione."
   },
@@ -112,7 +172,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Quale urlo ripete Ross trascinando un divano lungo le scale nel celebre episodio?",
-    "options": ["Pivot!", "Freeze!", "Stop!", "Jump!"],
+    "options": [
+      "Pivot!",
+      "Freeze!",
+      "Stop!",
+      "Jump!"
+    ],
     "correct": 0,
     "note": "Tradotto spesso 'Ruota!' / 'Gira!', urlato a Rachel e Chandler."
   },
@@ -121,7 +186,12 @@
     "theme": "friends",
     "level": "basic",
     "text": "Quali due buffi animali adottano insieme Chandler e Joey?",
-    "options": ["Un cane e un gatto", "Un pulcino e un'anatra", "Due coniglietti", "Un criceto e una tartaruga"],
+    "options": [
+      "Un cane e un gatto",
+      "Un pulcino e un'anatra",
+      "Due coniglietti",
+      "Un criceto e una tartaruga"
+    ],
     "correct": 1,
     "note": "'The Chick and the Duck' diventano la mascotte del loro appartamento."
   },
@@ -130,7 +200,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Come si chiama il cameriere dai capelli biondo platino innamorato di Rachel?",
-    "options": ["Eddie", "Richard", "Gunther", "Barry"],
+    "options": [
+      "Eddie",
+      "Richard",
+      "Gunther",
+      "Barry"
+    ],
     "correct": 2,
     "note": "Gunther (James Michael Tyler) lavora al Central Perk per tutta la serie."
   },
@@ -139,7 +214,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Quanti divorzi colleziona complessivamente Ross Geller nel corso della serie?",
-    "options": ["Due", "Quattro", "Cinque", "Tre"],
+    "options": [
+      "Due",
+      "Quattro",
+      "Cinque",
+      "Tre"
+    ],
     "correct": 3,
     "note": "Divorzia da Carol Willick, Emily Waltham e Rachel Green."
   },
@@ -148,7 +228,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Come si chiama la sorella gemella 'cattiva' di Phoebe Buffay?",
-    "options": ["Ursula", "Amy", "Jill", "Mindy"],
+    "options": [
+      "Ursula",
+      "Amy",
+      "Jill",
+      "Mindy"
+    ],
     "correct": 0,
     "note": "Interpretata anch'essa da Lisa Kudrow, era nata nella sitcom 'Mad About You'."
   },
@@ -157,7 +242,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Quale personaggio celebra ufficialmente il matrimonio tra Monica e Chandler?",
-    "options": ["Ross", "Joey", "Rachel", "Gunther"],
+    "options": [
+      "Ross",
+      "Joey",
+      "Rachel",
+      "Gunther"
+    ],
     "correct": 1,
     "note": "Joey si fa ordinare sacerdote online per poter celebrare le nozze."
   },
@@ -166,7 +256,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Come si chiama il ruolo del neurochirurgo interpretato da Joey in 'Days of Our Lives'?",
-    "options": ["Dr. Richard Burke", "Dr. Ken Adams", "Dr. Drake Ramoray", "Dr. Hans Zimmer"],
+    "options": [
+      "Dr. Richard Burke",
+      "Dr. Ken Adams",
+      "Dr. Drake Ramoray",
+      "Dr. Hans Zimmer"
+    ],
     "correct": 2,
     "note": "Muore cadendo nella tromba dell'ascensore e torna dopo un trapianto di cervello."
   },
@@ -175,7 +270,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "In quale città americana Ross e Rachel si sposano ubriachi in una cappella?",
-    "options": ["Miami", "Atlantic City", "Reno", "Las Vegas"],
+    "options": [
+      "Miami",
+      "Atlantic City",
+      "Reno",
+      "Las Vegas"
+    ],
     "correct": 3,
     "note": "Il celebre finale della quinta stagione porta al terzo divorzio di Ross."
   },
@@ -184,7 +284,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Quale falso nome usa abitualmente Phoebe quando inventa un'identità segreta?",
-    "options": ["Regina Phalange", "Karen Green", "Susan Bunch", "Janice Litman"],
+    "options": [
+      "Regina Phalange",
+      "Karen Green",
+      "Susan Bunch",
+      "Janice Litman"
+    ],
     "correct": 0,
     "note": "Lo usa anche nel finale di serie parlando della 'falange sinistra' dell'aereo."
   },
@@ -193,7 +298,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "In quale episodio speciale Brad Pitt recita come guest star (Will Colbert)?",
-    "options": ["Capodanno", "Il Ringraziamento", "Natale", "San Valentino"],
+    "options": [
+      "Capodanno",
+      "Il Ringraziamento",
+      "Natale",
+      "San Valentino"
+    ],
     "correct": 1,
     "note": "Stagione 8 ep. 9 ('Il club segreto' / 'The One with the Rumor')."
   },
@@ -202,7 +312,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Quale nuovo settore lavorativo sceglie Chandler dopo il licenziamento nella stagione 9?",
-    "options": ["Giornalismo", "Ristorazione", "Pubblicità", "Finanza"],
+    "options": [
+      "Giornalismo",
+      "Ristorazione",
+      "Pubblicità",
+      "Finanza"
+    ],
     "correct": 2,
     "note": "Inizia come stagista non retribuito per poi diventare copywriter."
   },
@@ -211,7 +326,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Come si chiama il figlio maschio di Ross avuto dalla prima moglie Carol?",
-    "options": ["Jack", "Mike", "Charlie", "Ben"],
+    "options": [
+      "Jack",
+      "Mike",
+      "Charlie",
+      "Ben"
+    ],
     "correct": 3,
     "note": "Ben nasce nel finale della prima stagione ed è cresciuto da Carol e Susan."
   },
@@ -220,7 +340,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Quale famosa canzone viene ripetuta da Marcel, la scimmietta di Ross?",
-    "options": ["The Lion Sleeps Tonight", "I'll Be There for You", "Stayin' Alive", "My Heart Will Go On"],
+    "options": [
+      "The Lion Sleeps Tonight",
+      "I'll Be There for You",
+      "Stayin' Alive",
+      "My Heart Will Go On"
+    ],
     "correct": 0,
     "note": "Marcel la mette continuamente sul lettore CD di Ross."
   },
@@ -229,7 +354,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Qual è il nome del gioco d'appartamento al posto del tavolo da pranzo tra Joey e Chandler?",
-    "options": ["Ping pong", "Biliardino", "Biliardo", "Freccette"],
+    "options": [
+      "Ping pong",
+      "Biliardino",
+      "Biliardo",
+      "Freccette"
+    ],
     "correct": 1,
     "note": "Il celebre foosball table viene poi distrutto da Monica nel finale di serie."
   },
@@ -238,7 +368,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Quale falso nome o alter ego usa Joey come controparte di Regina Phalange?",
-    "options": ["Hans Ramoray", "Bob Loblaw", "Ken Adams", "Mike Hannigan"],
+    "options": [
+      "Hans Ramoray",
+      "Bob Loblaw",
+      "Ken Adams",
+      "Mike Hannigan"
+    ],
     "correct": 2,
     "note": "Ken Adams è il nome fittizio ricorrente preferito da Joey."
   },
@@ -247,7 +382,12 @@
     "theme": "friends",
     "level": "medium",
     "text": "Quale grande casa di moda offre a Rachel la sua carriera di successo dopo il caffè?",
-    "options": ["Gucci", "Calvin Klein", "Versace", "Ralph Lauren"],
+    "options": [
+      "Gucci",
+      "Calvin Klein",
+      "Versace",
+      "Ralph Lauren"
+    ],
     "correct": 3,
     "note": "Rachel lavora per anni da Ralph Lauren prima di ricevere un'offerta da Parigi."
   },
@@ -256,7 +396,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Qual è il bizzarro secondo nome di Chandler Bing rivelato nella serie?",
-    "options": ["Muriel", "Eustace", "Arthur", "Bernard"],
+    "options": [
+      "Muriel",
+      "Eustace",
+      "Arthur",
+      "Bernard"
+    ],
     "correct": 0,
     "note": "Nome completo del personaggio: Chandler Muriel Bing."
   },
@@ -265,7 +410,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Quali sono i numeri definitivi degli appartamenti di Monica/Rachel e Joey/Chandler?",
-    "options": ["4 e 5", "20 e 19", "12 e 11", "7 e 8"],
+    "options": [
+      "4 e 5",
+      "20 e 19",
+      "12 e 11",
+      "7 e 8"
+    ],
     "correct": 1,
     "note": "Erano 5 e 4 nei primissimi episodi, poi cambiati in 20 e 19 per coerenza col piano."
   },
@@ -274,7 +424,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Quale parola inventata urla Rachel nel quiz della stagione 4 sul lavoro di Chandler?",
-    "options": ["Data-guru", "Analysizer", "Transponster", "Transponder"],
+    "options": [
+      "Data-guru",
+      "Analysizer",
+      "Transponster",
+      "Transponder"
+    ],
     "correct": 2,
     "note": "In 'The One with the Embryos' (s4e12) fa perdere l'appartamento alle ragazze."
   },
@@ -283,7 +438,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Quali sono i nomi dei tre gemelli che Phoebe dà alla luce per il fratello Frank Jr.?",
-    "options": ["Ben, Emma e Jack", "Luke, Leia e Han", "Leo, Maya e Sam", "Frank Jr. Jr., Leslie, Chandler"],
+    "options": [
+      "Ben, Emma e Jack",
+      "Luke, Leia e Han",
+      "Leo, Maya e Sam",
+      "Frank Jr. Jr., Leslie, Chandler"
+    ],
     "correct": 3,
     "note": "E Chandler, nonostante il nome maschile, si rivela essere una femminuccia."
   },
@@ -292,7 +452,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Quanti episodi totali compongono le dieci stagioni di 'Friends'?",
-    "options": ["228 episodi", "240 episodi", "212 episodi", "236 episodi"],
+    "options": [
+      "228 episodi",
+      "240 episodi",
+      "212 episodi",
+      "236 episodi"
+    ],
     "correct": 3,
     "note": "Conclusa il 6 maggio 2004 con il doppio episodio 'The Last One'."
   },
@@ -301,7 +466,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "In quale città dell'Oklahoma viene mandato Chandler a lavorare nella stagione 9?",
-    "options": ["Oklahoma City", "Norman", "Tulsa", "Wichita"],
+    "options": [
+      "Oklahoma City",
+      "Norman",
+      "Tulsa",
+      "Wichita"
+    ],
     "correct": 2,
     "note": "Nell'episodio 'The One with Christmas in Tulsa' (s9e10) si licenzia."
   },
@@ -310,7 +480,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Quale era la definizione ufficiale del primo lavoro impiegatizio di Chandler?",
-    "options": ["Account executive", "Statistical analysis", "Junior copywriter", "IT procurement head"],
+    "options": [
+      "Account executive",
+      "Statistical analysis",
+      "Junior copywriter",
+      "IT procurement head"
+    ],
     "correct": 1,
     "note": "Per esteso: 'statistical analysis and data reconfiguration'."
   },
@@ -319,7 +494,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Come si chiamava il club segreto fondato al liceo da Ross e Will Colbert (Brad Pitt)?",
-    "options": ["I Hate Rachel Green Club", "No Girls Allowed", "Dinosaur Nerds Club", "Anti-Prom Committee"],
+    "options": [
+      "I Hate Rachel Green Club",
+      "No Girls Allowed",
+      "Dinosaur Nerds Club",
+      "Anti-Prom Committee"
+    ],
     "correct": 0,
     "note": "Rivelato nell'episodio 9 dell'ottava stagione durante il Ringraziamento."
   },
@@ -328,7 +508,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "In quale celebre sitcom preesistente debuttò il personaggio di Ursula Buffay?",
-    "options": ["Seinfeld", "Mad About You", "Frasier", "Will & Grace"],
+    "options": [
+      "Seinfeld",
+      "Mad About You",
+      "Frasier",
+      "Will & Grace"
+    ],
     "correct": 1,
     "note": "In Italia 'Innamorati pazzi', dove Ursula era una cameriera distratta."
   },
@@ -337,7 +522,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Come si chiama il gemello 'cattivo' inventato da Joey per 'Days of Our Lives'?",
-    "options": ["Drake Jr.", "Ken Ramoray", "Mark Ramoray", "Hans Ramoray"],
+    "options": [
+      "Drake Jr.",
+      "Ken Ramoray",
+      "Mark Ramoray",
+      "Hans Ramoray"
+    ],
     "correct": 3,
     "note": "Joey lo inventa per difendersi da una fan convinta che lui sia un vero medico."
   },
@@ -346,7 +536,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Quale cognome ha la prima moglie di Ross, Carol?",
-    "options": ["Willick", "Waltham", "Bunch", "Litman"],
+    "options": [
+      "Willick",
+      "Waltham",
+      "Bunch",
+      "Litman"
+    ],
     "correct": 0,
     "note": "Carol Willick divorzia da Ross e vive poi con la compagna Susan Bunch."
   },
@@ -355,7 +550,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "In quale data esatta andò in onda negli USA il finale di serie 'The Last One'?",
-    "options": ["22 settembre 2004", "15 aprile 2004", "6 maggio 2004", "18 maggio 2003"],
+    "options": [
+      "22 settembre 2004",
+      "15 aprile 2004",
+      "6 maggio 2004",
+      "18 maggio 2003"
+    ],
     "correct": 2,
     "note": "Ultimo appuntamento televisivo della decima stagione su NBC."
   },
@@ -364,7 +564,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Qual è il secondo nome di Rachel Green citato nella serie?",
-    "options": ["Lynn", "Marie", "Karen", "Rose"],
+    "options": [
+      "Lynn",
+      "Marie",
+      "Karen",
+      "Rose"
+    ],
     "correct": 2,
     "note": "Il suo nome completo è Rachel Karen Green."
   },
@@ -373,7 +578,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "In quale episodio (numero e stagione) i ragazzi si giocano l'appartamento col quiz?",
-    "options": ["Stagione 4, ep. 12", "Stagione 3, ep. 16", "Stagione 5, ep. 8", "Stagione 2, ep. 24"],
+    "options": [
+      "Stagione 4, ep. 12",
+      "Stagione 3, ep. 16",
+      "Stagione 5, ep. 8",
+      "Stagione 2, ep. 24"
+    ],
     "correct": 0,
     "note": "'The One with the Embryos' (s4e12), arbitrato da Ross."
   },
@@ -382,7 +592,12 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Quale cognome ha la seconda moglie di Ross, la britannica Emily?",
-    "options": ["Willick", "Whitman", "Windsor", "Waltham"],
+    "options": [
+      "Willick",
+      "Whitman",
+      "Windsor",
+      "Waltham"
+    ],
     "correct": 3,
     "note": "Emily Waltham sposa Ross a Londra nel finale della quarta stagione."
   },
@@ -391,8 +606,139 @@
     "theme": "friends",
     "level": "advanced",
     "text": "Come si chiama il marito che Phoebe Buffay sposa nella decima stagione?",
-    "options": ["David", "Mike Hannigan", "Duncan", "Gary"],
+    "options": [
+      "David",
+      "Mike Hannigan",
+      "Duncan",
+      "Gary"
+    ],
     "correct": 1,
     "note": "Mike Hannigan, interpretato da Paul Rudd, conosce Phoebe per caso."
+  },
+  {
+    "id": "friends-b-15",
+    "theme": "friends",
+    "level": "basic",
+    "text": "Chi è il gemello di Monica nella serie 'Friends'?",
+    "options": [
+      "Ross",
+      "Joey",
+      "Chandler",
+      "Mike"
+    ],
+    "correct": 0,
+    "note": "",
+    "text_en": "Who is Monica's older brother in 'Friends'?",
+    "options_en": [
+      "Ross",
+      "Joey",
+      "Chandler",
+      "Mike"
+    ]
+  },
+  {
+    "id": "friends-b-16",
+    "theme": "friends",
+    "level": "basic",
+    "text": "Qual è il cognome di Rachel nella sitcom?",
+    "options": [
+      "Geller",
+      "Green",
+      "Buffay",
+      "Bing"
+    ],
+    "correct": 1,
+    "note": "",
+    "text_en": "What is Rachel's last name in 'Friends'?",
+    "options_en": [
+      "Geller",
+      "Green",
+      "Buffay",
+      "Bing"
+    ]
+  },
+  {
+    "id": "friends-m-15",
+    "theme": "friends",
+    "level": "medium",
+    "text": "Qual è il celebre panino preferito da Joey che difende a ogni costo?",
+    "options": [
+      "Tofu",
+      "Insalata di cavolo",
+      "Panino con polpette",
+      "Sushi"
+    ],
+    "correct": 2,
+    "note": "",
+    "text_en": "What is Joey's favorite comfort sandwich/food he famously defends?",
+    "options_en": [
+      "Tofu",
+      "Kale salad",
+      "Meatball sub",
+      "Sushi"
+    ]
+  },
+  {
+    "id": "friends-m-16",
+    "theme": "friends",
+    "level": "medium",
+    "text": "Quale celebre attrice premio Oscar appare come sorella maggiore di Rachel (Amy)?",
+    "options": [
+      "Jennifer Aniston",
+      "Julia Roberts",
+      "Reese Witherspoon",
+      "Christina Applegate"
+    ],
+    "correct": 3,
+    "note": "",
+    "text_en": "Who guest-stars as Rachel's hilariously self-absorbed sister Amy?",
+    "options_en": [
+      "Jennifer Aniston",
+      "Julia Roberts",
+      "Reese Witherspoon",
+      "Christina Applegate"
+    ]
+  },
+  {
+    "id": "friends-a-17",
+    "theme": "friends",
+    "level": "advanced",
+    "text": "Quale finta destinazione inventa Chandler pur di lasciare Janice nella Stagione 4?",
+    "options": [
+      "Yemen",
+      "Islanda",
+      "Siberia",
+      "Madagascar"
+    ],
+    "correct": 0,
+    "note": "",
+    "text_en": "To which country does Chandler claim he's moving just to escape Janice?",
+    "options_en": [
+      "Yemen",
+      "Iceland",
+      "Siberia",
+      "Madagascar"
+    ]
+  },
+  {
+    "id": "friends-a-18",
+    "theme": "friends",
+    "level": "advanced",
+    "text": "Come si chiama la scimmia cappuccina adottata da Ross nella prima stagione?",
+    "options": [
+      "Bobo",
+      "Marcel",
+      "George",
+      "Luigi"
+    ],
+    "correct": 1,
+    "note": "",
+    "text_en": "What is the exact breed of Ross's pet monkey Marcel?",
+    "options_en": [
+      "Spider monkey",
+      "Capuchin monkey",
+      "Howler monkey",
+      "Marmoset"
+    ]
   }
 ]

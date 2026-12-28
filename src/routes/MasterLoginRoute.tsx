@@ -20,9 +20,10 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
   const [quizzes, setQuizzes] = useState(5);
   const [includeFinal, setIncludeFinal] = useState(true);
   const [manaThreshold, setManaThreshold] = useState(10);
-  const [giftReverseThreshold, setGiftReverseThreshold] = useState(4);
-  const [giftReverseT2, setGiftReverseT2] = useState(8);
-  const [giftReverseT3, setGiftReverseT3] = useState(12);
+  const giftReverseThreshold = 4;
+  const giftReverseT2 = 8;
+  const giftReverseT3 = 12;
+  const [grStepPct, setGrStepPct] = useState(25);
   const [roundTimeSec, setRoundTimeSec] = useState(10);
   const [includeMinigame, setIncludeMinigame] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -48,6 +49,7 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               manaThreshold,
               roundTimeSec,
               includeMinigame,
+              grStepPct,
               giftReverseThreshold,
               giftReverseT2,
               giftReverseT3,
@@ -176,43 +178,37 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               <div className="stepper-row">
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{t('⚡ Soglia MANA', '⚡ MANA Threshold')}</div>
-                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Da 6 a 20 (ricarica scalata anti-loop)', '6 to 20 (scaled anti-loop recharge)')}</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Da 6 a 25 (ricarica per correttezza e velocità)', '6 to 25 (earned by accuracy & speed)')}</div>
                 </div>
                 <div className="stepper-ctrl">
                   <button type="button" className="stepper-btn" disabled={manaThreshold <= 6} onClick={() => setManaThreshold((m) => Math.max(6, m - 1))} aria-label={t('Riduci soglia MANA', 'Decrease MANA threshold')}>−</button>
                   <strong className="txt-outline" style={{ minInlineSize: 28, textAlign: 'center', fontSize: '1.15rem', color: '#7BDFF2' }}>{manaThreshold}</strong>
-                  <button type="button" className="stepper-btn" disabled={manaThreshold >= 20} onClick={() => setManaThreshold((m) => Math.min(20, m + 1))} aria-label={t('Aumenta soglia MANA', 'Increase MANA threshold')}>+</button>
+                  <button type="button" className="stepper-btn" disabled={manaThreshold >= 25} onClick={() => setManaThreshold((m) => Math.min(25, m + 1))} aria-label={t('Aumenta soglia MANA', 'Increase MANA threshold')}>+</button>
                 </div>
               </div>
 
               <div className="stepper-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{t('🎁 Soglie GIFT REVERSE (3 tappe)', '🎁 GIFT REVERSE Tiers (3 milestones)')}</div>
-                  <div className="muted" style={{ fontSize: '0.68rem' }}>{t('1 regalo · 2 regali · 3 regali (dalla 2ª manche)', '1 gift · 2 gifts · 3 gifts (from Round 2)')}</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{t('🔄 % GIFT REVERSE per risposta esatta', '🔄 GIFT REVERSE % per correct answer')}</div>
+                  <div className="muted" style={{ fontSize: '0.68rem' }}>{t('Barra 0–300% (3 livelli). Errore azzera solo il segmento incompleto.', '0–300% bar (3 levels). Wrong answer resets only the incomplete segment.')}</div>
                 </div>
-                <div className="grid-3" style={{ gap: 6 }}>
-                  {([
-                    ['S1', giftReverseThreshold, (v: number) => {
-                      const n = Math.max(2, Math.min(30, v));
-                      setGiftReverseThreshold(n);
-                      if (giftReverseT2 <= n) setGiftReverseT2(n + 1);
-                      if (giftReverseT3 <= Math.max(giftReverseT2, n + 1)) setGiftReverseT3(Math.max(giftReverseT2, n + 1) + 1);
-                    }],
-                    ['S2', giftReverseT2, (v: number) => {
-                      const n = Math.max(giftReverseThreshold + 1, Math.min(35, v));
-                      setGiftReverseT2(n);
-                      if (giftReverseT3 <= n) setGiftReverseT3(n + 1);
-                    }],
-                    ['S3', giftReverseT3, (v: number) => setGiftReverseT3(Math.max(giftReverseT2 + 1, Math.min(40, v)))],
-                  ] as const).map(([lbl, val, setVal]) => (
-                    <div key={lbl} className="col center" style={{ gap: 3, background: 'rgba(6,15,34,0.65)', borderRadius: 10, padding: '5px 4px' }}>
-                      <span style={{ fontSize: '0.66rem', fontWeight: 800, color: '#FFE98A' }}>{lbl}</span>
-                      <div className="row" style={{ gap: 3, alignItems: 'center' }}>
-                        <button type="button" className="stepper-btn" style={{ inlineSize: 28, blockSize: 28, minInlineSize: 28, minBlockSize: 28, fontSize: '0.9rem' }} onClick={() => setVal(val - 1)} aria-label={t(`Riduci ${lbl}`, `Decrease ${lbl}`)}>−</button>
-                        <strong style={{ minInlineSize: 18, textAlign: 'center', fontSize: '0.9rem', color: '#fff' }}>{val}</strong>
-                        <button type="button" className="stepper-btn" style={{ inlineSize: 28, blockSize: 28, minInlineSize: 28, minBlockSize: 28, fontSize: '0.9rem' }} onClick={() => setVal(val + 1)} aria-label={t(`Aumenta ${lbl}`, `Increase ${lbl}`)}>+</button>
-                      </div>
-                    </div>
+                <div className="row" style={{ gap: 5, flexWrap: 'wrap' }}>
+                  {[20, 25, 34, 50, 100].map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      className="pill"
+                      style={{
+                        minBlockSize: 38,
+                        paddingInline: 10,
+                        background: grStepPct === pct ? '#F4C430' : 'rgba(255,255,255,0.1)',
+                        color: grStepPct === pct ? '#0A1428' : '#fff',
+                        fontSize: '0.74rem',
+                      }}
+                      onClick={() => setGrStepPct(pct)}
+                    >
+                      +{pct}%
+                    </button>
                   ))}
                 </div>
               </div>
@@ -220,12 +216,12 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               <div className="stepper-row">
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{t('⏱️ Tempo risposta quiz', '⏱️ Quiz timer')}</div>
-                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Modificabile in ogni manche (5–60 s)', 'Adjustable every round (5–60 s)')}</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Modificabile in Stand-By (5–120 s)', 'Adjustable in Stand-By (5–120 s)')}</div>
                 </div>
                 <div className="stepper-ctrl">
-                  <button type="button" className="stepper-btn" disabled={roundTimeSec <= 5} onClick={() => setRoundTimeSec((s) => Math.max(5, s - 1))} aria-label={t('Riduci tempo quiz', 'Decrease quiz timer')}>−</button>
-                  <strong className="txt-outline" style={{ minInlineSize: 30, textAlign: 'center', fontSize: '1.1rem', color: '#FFE98A' }}>{roundTimeSec}s</strong>
-                  <button type="button" className="stepper-btn" disabled={roundTimeSec >= 60} onClick={() => setRoundTimeSec((s) => Math.min(60, s + 5))} aria-label={t('Aumenta tempo quiz', 'Increase quiz timer')}>+</button>
+                  <button type="button" className="stepper-btn" disabled={roundTimeSec <= 5} onClick={() => setRoundTimeSec((s) => Math.max(5, s - 5))} aria-label={t('Riduci tempo quiz', 'Decrease quiz timer')}>−</button>
+                  <strong className="txt-outline" style={{ minInlineSize: 36, textAlign: 'center', fontSize: '1.1rem', color: '#FFE98A' }}>{roundTimeSec}s</strong>
+                  <button type="button" className="stepper-btn" disabled={roundTimeSec >= 120} onClick={() => setRoundTimeSec((s) => Math.min(120, s + 5))} aria-label={t('Aumenta tempo quiz', 'Increase quiz timer')}>+</button>
                 </div>
               </div>
 

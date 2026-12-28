@@ -13,6 +13,7 @@ interface QuizCardProps {
   allowedMs: number;
   baseDurationMs?: number;
   boostActive?: boolean;
+  grStepPct?: number;
   myAnswer: MyAnswer | null;
   closed: boolean;
   isShotCaster?: boolean;
@@ -30,6 +31,7 @@ export function QuizCard({
   allowedMs,
   baseDurationMs = 10000,
   boostActive = false,
+  grStepPct = 25,
   myAnswer,
   closed,
   isShotCaster = false,
@@ -246,17 +248,32 @@ export function QuizCard({
               ✓ {t('Risposta registrata!', 'Answer locked in!')} ({(myAnswer.elapsed_ms / 1000).toFixed(2)} s) — {t('Attendi la chiusura...', 'Waiting to close...')}
             </span>
           ) : isCorrectAnswer ? (
-            <span>
-              🎉 {t('ESATTO!', 'CORRECT!')} {(myAnswer.elapsed_ms / 1000).toFixed(2)} s
-              {question.kind === 'normal'
-                ? ` · +${Number(myAnswer.minidoni ?? 0).toLocaleString(lang === 'en' ? 'en-US' : 'it-IT')} GIFT REVERSE`
-                : t(' · +1 MANA donato al caster', ' · +1 MANA gifted to caster')}
-            </span>
+            <div className="col center" style={{ gap: 4 }}>
+              <span>
+                🎉 {t('ESATTO!', 'CORRECT!')} {(myAnswer.elapsed_ms / 1000).toFixed(2)} s
+                {myAnswer.speed_rank ? ` · ${lang === 'en' ? `#${myAnswer.speed_rank} fastest` : `${myAnswer.speed_rank}° tra i corretti`}` : ''}
+              </span>
+              {question.kind === 'normal' ? (
+                <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 5, fontSize: '0.82rem' }}>
+                  <span className="pill" style={{ background: '#0A1428', color: '#FFE98A' }}>+{myAnswer.premio_awarded ?? 0} 🎁 {t('PREMIO', 'PRIZE')}</span>
+                  <span className="pill" style={{ background: '#0A1428', color: '#7BDFF2' }}>+{myAnswer.mana_awarded ?? 0} ⚡ MANA</span>
+                  <span className="pill" style={{ background: '#0A1428', color: '#42c97d' }}>+{grStepPct}% 🔄 GR</span>
+                </div>
+              ) : (
+                <span style={{ fontSize: '0.82rem' }}>{t('Difeso! 0 MANA persi · +1 MANA al caster', 'Defended! 0 MANA lost · +1 MANA to caster')}</span>
+              )}
+            </div>
           ) : (
-            <span>
-              😅 {myAnswer.choice === null ? t('Tempo scaduto!', "Time's up!") : t('Risposta errata!', 'Wrong answer!')}{' '}
-              {question.kind === 'normal' ? '0 GIFT REVERSE' : t('Perdi fino a 3 PREMIO', 'Lose up to 3 PRIZE')}
-            </span>
+            <div className="col center" style={{ gap: 3 }}>
+              <span>
+                😅 {myAnswer.choice === null ? t('Tempo scaduto!', "Time's up!") : t('Risposta errata!', 'Wrong answer!')}
+              </span>
+              <span style={{ fontSize: '0.8rem' }}>
+                {question.kind === 'normal'
+                  ? t('0 🎁 · 0 ⚡ · segmento GR incompleto azzerato', '0 🎁 · 0 ⚡ · incomplete GR segment reset')
+                  : t('Perdi fino a 3 PREMIO (vanno al caster)', 'Lose up to 3 PRIZE (go to caster)')}
+              </span>
+            </div>
           )}
         </div>
       )}

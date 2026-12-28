@@ -8,6 +8,7 @@ import { OpeningSequence } from '../components/OpeningSequence';
 import { OpeningSleighPhase } from '../components/OpeningSleighPhase';
 import { QrPanel } from '../components/QrPanel';
 import { RevealCeremony } from '../components/RevealCeremony';
+import { TopicPoolSelector } from '../components/TopicPoolSelector';
 import { api, sessionStore } from '../lib/api';
 import { portraitUrl } from '../lib/constants';
 import { remainingMs } from '../lib/clock';
@@ -33,6 +34,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const [adjPlayer, setAdjPlayer] = useState<string>('');
   const [adjPremio, setAdjPremio] = useState<string>('0');
   const [adjMana, setAdjMana] = useState<string>('0');
+  const [adjGr, setAdjGr] = useState<string>('0');
   const [adjReason, setAdjReason] = useState<string>('');
   const [rem, setRem] = useState(0);
   const [dismissedPowerId, setDismissedPowerId] = useState<string | null>(null);
@@ -166,7 +168,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     const startId = window.setTimeout(() => {
       tryClose();
       intervalId = window.setInterval(tryClose, 2000);
-    }, 9200);
+    }, 10800);
     return () => {
       window.clearTimeout(startId);
       if (intervalId !== null) window.clearInterval(intervalId);
@@ -186,17 +188,21 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     const deadline =
       snapshot?.game.phase === 'opening_countdown' || snapshot?.game.phase === 'opening_live'
         ? snapshot.game.opening_deadline
-        : snapshot?.game.phase === 'topic_pick'
-          ? snapshot.game.topic_pick_deadline
-          : snapshot?.game.phase === 'question_prep'
-            ? snapshot.game.q_prep_deadline
-            : snapshot?.game.phase === 'question_live'
-              ? snapshot.game.q_deadline
-              : snapshot?.game.phase === 'question_closed' && snapshot.game.q_kind !== 'shot'
-                ? snapshot.game.q_closed_deadline
-                : snapshot?.game.phase === 'mana_window'
-                  ? snapshot.game.mana_window_until
-                  : null;
+        : snapshot?.game.phase === 'round_topic_pool'
+          ? snapshot.game.pool_pick_deadline
+          : snapshot?.game.phase === 'minigame_tutorial'
+            ? snapshot.game.minigame_tutorial_deadline
+            : snapshot?.game.phase === 'topic_pick'
+              ? snapshot.game.topic_pick_deadline
+              : snapshot?.game.phase === 'question_prep'
+                ? snapshot.game.q_prep_deadline
+                : snapshot?.game.phase === 'question_live'
+                  ? snapshot.game.q_deadline
+                  : snapshot?.game.phase === 'question_closed' && snapshot.game.q_kind !== 'shot'
+                    ? snapshot.game.q_closed_deadline
+                    : snapshot?.game.phase === 'mana_window'
+                      ? snapshot.game.mana_window_until
+                      : null;
     if (!deadline) {
       setRem(0);
       return;
@@ -207,6 +213,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   }, [
     snapshot?.game.phase,
     snapshot?.game.opening_deadline,
+    snapshot?.game.pool_pick_deadline,
+    snapshot?.game.minigame_tutorial_deadline,
     snapshot?.game.topic_pick_deadline,
     snapshot?.game.q_prep_deadline,
     snapshot?.game.q_deadline,
@@ -278,6 +286,18 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
       autoKeyRef.current = null;
     }
 
+    if (game.phase === 'round_topic_pool') {
+      const delay = Math.max(150, remainingMs(game.pool_pick_deadline) + 300);
+      const id = window.setTimeout(() => fireOnce((tok) => api.masterResolveTopicPool(tok)), delay);
+      return () => window.clearTimeout(id);
+    }
+
+    if (game.phase === 'minigame_tutorial') {
+      const delay = Math.max(150, remainingMs(game.minigame_tutorial_deadline) + 200);
+      const id = window.setTimeout(() => fireOnce((tok) => api.masterStartMinigame(tok)), delay);
+      return () => window.clearTimeout(id);
+    }
+
     if (game.phase === 'topic_pick') {
       const delay = Math.max(150, remainingMs(game.topic_pick_deadline) + 250);
       const id = window.setTimeout(() => fireOnce((tok) => api.masterResolveTopic(tok)), delay);
@@ -315,6 +335,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     snapshot?.game.qkey,
     snapshot?.game.q_index,
     snapshot?.game.q_kind,
+    snapshot?.game.pool_pick_deadline,
+    snapshot?.game.minigame_tutorial_deadline,
     snapshot?.game.topic_pick_deadline,
     snapshot?.game.q_prep_deadline,
     snapshot?.game.q_deadline,
@@ -366,13 +388,17 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const includeMinigame = game.include_minigame ?? true;
   const totalRounds = game.total_rounds ?? 26;
   const manaThreshold = game.mana_threshold ?? 10;
+  const grStepPct = Math.max(10, Math.min(100, game.gr_step_pct ?? 25));
   const giftReverseT1 = game.gift_reverse_threshold ?? 4;
   const giftReverseT2 = Math.max(giftReverseT1 + 1, game.gift_reverse_t2 ?? Math.max(giftReverseT1 + 1, 8));
   const giftReverseT3 = Math.max(giftReverseT2 + 1, game.gift_reverse_t3 ?? Math.max(giftReverseT2 + 1, 12));
   const grTargets = game.gift_reverse_targets ?? [];
   const grPickingTargets = game.phase === 'gift_reverse' && grTargets.length === 0;
   const grActiveTier = Math.max(1, Math.min(3, Math.floor(game.gift_reverse_tier ?? 1)));
-  const grRequiredCount = Math.min(grActiveTier, Math.max(1, players.length - 1));
+  const grRequiredCount = 1;
+  const availablePoolTopics = (game.round_topic_pool ?? []).filter(
+    (k) => !(game.round_used_topics ?? []).includes(k),
+  );
   const queuedPowers = power_events.filter((e) => e.status === 'queued');
   const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
   const playingPower =
@@ -503,20 +529,129 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
       <main className="cb-content" style={{ paddingBottom: 32, gap: 10 }}>
         {game.paused && (
           <div
-            className="toy-card col center"
+            className="toy-card col"
             style={{
-              position: 'sticky',
-              top: 6,
-              zIndex: 28,
               borderColor: '#FFE98A',
-              background: 'linear-gradient(180deg, #b38300, #5e4300)',
+              background: 'linear-gradient(180deg, rgba(120, 82, 0, 0.96), rgba(45, 30, 0, 0.98))',
               padding: 10,
               gap: 8,
             }}
           >
-            <strong style={{ fontSize: '0.88rem', color: '#FFE98A' }}>
-              {t('⏸️ PARTITA IN PAUSA', '⏸️ GAME PAUSED')}
-            </strong>
+            <div className="row-between">
+              <strong style={{ fontSize: '0.88rem', color: '#FFE98A' }}>
+                {t('⏸️ STAND-BY MASTER · VARIABILI LIVE', '⏸️ HOST STAND-BY · LIVE VARIABLES')}
+              </strong>
+              <button
+                type="button"
+                className="pill"
+                disabled={busy}
+                style={{ background: '#F4C430', color: '#0A1428', minBlockSize: 36, fontWeight: 900 }}
+                onClick={() => run(api.masterTogglePause)}
+              >
+                {t('▶ RIPRENDI', '▶ RESUME')}
+              </button>
+            </div>
+
+            <div className="col" style={{ gap: 4 }}>
+              <div className="row-between" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                <span>{t('⏱️ Tempo quiz (5–120 s)', '⏱️ Quiz timer (5–120 s)')}</span>
+                <strong style={{ color: '#FFE98A' }}>{roundTimeSec}s</strong>
+              </div>
+              <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+                {[10, 15, 20, 30, 45, 60, 90, 120].map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    disabled={busy}
+                    className="pill"
+                    style={{
+                      minBlockSize: 34,
+                      paddingInline: 8,
+                      fontSize: '0.72rem',
+                      background: roundTimeSec === sec ? '#F4C430' : 'rgba(255,255,255,0.12)',
+                      color: roundTimeSec === sec ? '#0A1428' : '#fff',
+                    }}
+                    onClick={() => run((tok) => api.masterSetRoundTime(tok, sec))}
+                  >
+                    {sec}s
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="col" style={{ gap: 4 }}>
+              <div className="row-between" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                <span>{t('🔄 % GIFT REVERSE per esatta', '🔄 GIFT REVERSE % per correct')}</span>
+                <strong style={{ color: '#42c97d' }}>+{grStepPct}%</strong>
+              </div>
+              <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+                {[20, 25, 34, 50, 100].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    disabled={busy}
+                    className="pill"
+                    style={{
+                      minBlockSize: 34,
+                      paddingInline: 8,
+                      fontSize: '0.72rem',
+                      background: grStepPct === pct ? '#42c97d' : 'rgba(255,255,255,0.12)',
+                      color: grStepPct === pct ? '#0A1428' : '#fff',
+                    }}
+                    onClick={() => run((tok) => api.masterSetGrStepPct(tok, pct))}
+                  >
+                    +{pct}%
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="row-between" style={{ gap: 6 }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700 }}>{t('⚡ Soglia MANA', '⚡ MANA Threshold')}</span>
+              <div className="stepper-ctrl">
+                <button type="button" className="stepper-btn" style={{ inlineSize: 32, blockSize: 32, minInlineSize: 32, minBlockSize: 32 }} disabled={busy || manaThreshold <= 6} onClick={() => run((tok) => api.masterSetManaThreshold(tok, manaThreshold - 1))}>−</button>
+                <strong style={{ minInlineSize: 26, textAlign: 'center', color: '#7BDFF2' }}>{manaThreshold}</strong>
+                <button type="button" className="stepper-btn" style={{ inlineSize: 32, blockSize: 32, minInlineSize: 32, minBlockSize: 32 }} disabled={busy || manaThreshold >= 25} onClick={() => run((tok) => api.masterSetManaThreshold(tok, manaThreshold + 1))}>+</button>
+              </div>
+            </div>
+
+            <div className="col" style={{ gap: 4 }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700 }}>{t('🛠️ Assegna rapido PREMIO / MANA / GR%', '🛠️ Quick award PRIZE / MANA / GR%')}</span>
+              <select className="cb-input" style={{ paddingBlock: 6 }} value={adjPlayer} onChange={(e) => setAdjPlayer(e.target.value)}>
+                <option value="">{t('Seleziona giocatore...', 'Select player...')}</option>
+                {players.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {characters.find((c) => c.id === p.character_id)?.short_name} (🎁{p.premio} · ⚡{p.mana} · 🔄{p.gift_reverse ?? 0}%)
+                  </option>
+                ))}
+              </select>
+              <div className="grid-3" style={{ gap: 4 }}>
+                <input className="cb-input" style={{ paddingBlock: 6, fontSize: '0.78rem' }} type="number" placeholder="Δ 🎁" value={adjPremio} onChange={(e) => setAdjPremio(e.target.value)} />
+                <input className="cb-input" style={{ paddingBlock: 6, fontSize: '0.78rem' }} type="number" placeholder="Δ ⚡" value={adjMana} onChange={(e) => setAdjMana(e.target.value)} />
+                <input className="cb-input" style={{ paddingBlock: 6, fontSize: '0.78rem' }} type="number" placeholder="Δ GR%" value={adjGr} onChange={(e) => setAdjGr(e.target.value)} />
+              </div>
+              <button
+                type="button"
+                className="toy-btn toy-btn-blue"
+                style={{ minBlockSize: 40, fontSize: '0.82rem' }}
+                disabled={!adjPlayer || busy}
+                onClick={() =>
+                  run((tok) =>
+                    api.masterAdjust(
+                      tok,
+                      adjPlayer,
+                      adjPremio ? Number(adjPremio) || 0 : 0,
+                      Number(adjMana) || 0,
+                      adjReason || t('Stand-By Master', 'Host Stand-By'),
+                      Number(adjGr) || 0,
+                    ),
+                  )
+                }
+              >
+                {t('APPLICA ORA', 'APPLY NOW')}
+              </button>
+            </div>
+
             <button
               type="button"
               className="toy-btn toy-btn-gold"
@@ -667,7 +802,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   <button
                     type="button"
                     className="stepper-btn"
-                    disabled={busy || manaThreshold >= 20}
+                    disabled={busy || manaThreshold >= 25}
                     onClick={() => run((tok) => api.masterSetManaThreshold(tok, manaThreshold + 1))}
                     aria-label={t('Aumenta soglia MANA', 'Increase MANA threshold')}
                   >
@@ -774,6 +909,59 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             </div>
 
             <div className="toy-card col" style={{ gap: 8 }}>
+              <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#42c97d' }}>
+                {t('🔄 % GIFT REVERSE per risposta esatta', '🔄 GIFT REVERSE % per correct answer')}
+              </h2>
+              <div className="muted" style={{ fontSize: '0.76rem' }}>
+                {t(
+                  'Barra 0–300% (L1: 5🎁/4⚡, L2: 10🎁/7⚡, L3: 15🎁/10⚡). Un errore azzera SOLO il segmento incompleto.',
+                  '0–300% bar (L1: 5🎁/4⚡, L2: 10🎁/7⚡, L3: 15🎁/10⚡). Wrong answer resets ONLY the incomplete segment.',
+                )}
+              </div>
+              <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                {[20, 25, 34, 50, 100].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    disabled={busy}
+                    className="pill"
+                    style={{
+                      minBlockSize: 40,
+                      paddingInline: 12,
+                      background: grStepPct === pct ? '#42c97d' : 'rgba(255,255,255,0.1)',
+                      color: grStepPct === pct ? '#0A1428' : '#fff',
+                      fontSize: '0.78rem',
+                    }}
+                    onClick={() => run((tok) => api.masterSetGrStepPct(tok, pct))}
+                  >
+                    +{pct}%
+                  </button>
+                ))}
+              </div>
+              <div className="row" style={{ gap: 5, flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.76rem', width: '100%' }}>{t('⏱️ Tempo risposta quiz (5–120 s)', '⏱️ Quiz timer (5–120 s)')}</strong>
+                {[10, 15, 20, 30, 45, 60, 90, 120].map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    disabled={busy}
+                    className="pill"
+                    style={{
+                      minBlockSize: 36,
+                      paddingInline: 10,
+                      background: roundTimeSec === sec ? '#F4C430' : 'rgba(255,255,255,0.1)',
+                      color: roundTimeSec === sec ? '#0A1428' : '#fff',
+                      fontSize: '0.74rem',
+                    }}
+                    onClick={() => run((tok) => api.masterSetRoundTime(tok, sec))}
+                  >
+                    {sec}s
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="toy-card col" style={{ gap: 8 }}>
               <h2 className="txt-outline" style={{ fontSize: '1.15rem', color: '#FFE98A' }}>
                 {t('🛠️ Correzione manuale punti', '🛠️ Manual Score Adjustment')}
               </h2>
@@ -781,13 +969,14 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 <option value="">{t('Seleziona giocatore...', 'Select player...')}</option>
                 {players.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {characters.find((c) => c.id === p.character_id)?.short_name} (🎁 {p.premio} / ⚡ {p.mana})
+                    {characters.find((c) => c.id === p.character_id)?.short_name} (🎁 {p.premio} / ⚡ {p.mana} / 🔄 {p.gift_reverse ?? 0}%)
                   </option>
                 ))}
               </select>
-              <div className="grid-2">
+              <div className="grid-3" style={{ gap: 6 }}>
                 <input className="cb-input" type="number" placeholder={t('Δ PREMIO', 'Δ PRIZE')} value={adjPremio} onChange={(e) => setAdjPremio(e.target.value)} />
                 <input className="cb-input" type="number" placeholder="Δ MANA" value={adjMana} onChange={(e) => setAdjMana(e.target.value)} />
+                <input className="cb-input" type="number" placeholder="Δ GR %" value={adjGr} onChange={(e) => setAdjGr(e.target.value)} />
               </div>
               <input className="cb-input" placeholder={t('Motivo (es. bonus tecnico)', 'Reason (e.g. bonus)')} value={adjReason} onChange={(e) => setAdjReason(e.target.value)} />
               <button
@@ -796,7 +985,14 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 disabled={!adjPlayer || busy}
                 onClick={() =>
                   run((tok) =>
-                    api.masterAdjust(tok, adjPlayer, Number(adjPremio) || 0, Number(adjMana) || 0, adjReason || t('Correzione Master', 'Host adjustment')),
+                    api.masterAdjust(
+                      tok,
+                      adjPlayer,
+                      adjPremio ? Number(adjPremio) || 0 : 0,
+                      Number(adjMana) || 0,
+                      adjReason || t('Correzione Master', 'Host adjustment'),
+                      Number(adjGr) || 0,
+                    ),
                   )
                 }
               >
@@ -1001,7 +1197,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     <strong style={{ color: '#FFE98A' }}>{roundTimeSec} s</strong>
                   </div>
                   <div className="row" style={{ gap: 5, justifyContent: 'center', flexWrap: 'wrap' }}>
-                    {[8, 10, 15, 20, 30].map((sec) => (
+                    {[10, 15, 20, 30, 45, 60, 90, 120].map((sec) => (
                       <button
                         key={sec}
                         type="button"
@@ -1075,7 +1271,51 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               </div>
             )}
 
-            {/* TOPIC / MINI-GAME PICK (3 seconds inside central track) */}
+            {/* ROUND START: 6-TOPIC POOL PICKER (23 themes) */}
+            {game.phase === 'round_topic_pool' && (
+              <TopicPoolSelector
+                pickerPlayerId={game.pool_picker_player_id ?? null}
+                selectedTopics={game.round_topic_pool ?? []}
+                deadline={game.pool_pick_deadline ?? null}
+                players={players}
+                characters={characters}
+                roundNumber={game.round}
+                stageNumber={game.stage}
+                isFirstRound={game.stage === 1 && game.round === 1 && game.completed_rounds === 0}
+                isMaster
+                busy={busy}
+                onMasterResolve={() => run((tok) => api.masterResolveTopicPool(tok))}
+              />
+            )}
+
+            {/* MINI-GAME CALM TUTORIAL (9s before timer starts) */}
+            {game.phase === 'minigame_tutorial' && (
+              <div className="toy-card col center cb-phase-enter" style={{ gap: 10 }}>
+                <span className="pill" style={{ background: '#9D4EDD', color: '#fff' }}>
+                  📖 {t('BRIEFING MINI-GAME (9s · TIMER FERMO)', 'MINI-GAME BRIEFING (9s · TIMER PAUSED)')}
+                </span>
+                <div className="txt-outline-lg" style={{ fontSize: '1.6rem', color: '#FFE98A' }}>
+                  ⏱️ {Math.max(0, Math.ceil(rem / 1000))} s
+                </div>
+                <p className="muted" style={{ fontSize: '0.82rem' }}>
+                  {t(
+                    'Tutti i giocatori stanno leggendo le 3 istruzioni prima che inizi il timer reale del mini-game.',
+                    'All players are reading the 3 calm steps before the real mini-game timer starts.',
+                  )}
+                </p>
+                <button
+                  type="button"
+                  className="toy-btn toy-btn-green"
+                  disabled={busy}
+                  style={{ inlineSize: '100%' }}
+                  onClick={() => run(api.masterStartMinigame)}
+                >
+                  {t('🚀 AVVIA MINI-GAME ORA', '🚀 START MINI-GAME NOW')}
+                </button>
+              </div>
+            )}
+
+            {/* TOPIC / MINI-GAME PICK (7 seconds inside central track) */}
             {game.phase === 'topic_pick' && (
               <div className="col cb-phase-enter" style={{ gap: 10 }}>
                 <Board
@@ -1090,6 +1330,7 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                     pickerPlayerId: game.topic_picker_player_id ?? null,
                     deadline: game.topic_pick_deadline ?? null,
                     isMePicker: false,
+                    availableTopics: availablePoolTopics,
                   }}
                 />
                 <button
@@ -1628,6 +1869,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
           casterId={game.gift_reverse_caster_id}
           tier={grActiveTier}
           targetIds={grTargets}
+          resource={game.gift_reverse_resource ?? null}
+          stolen={game.gift_reverse_stolen ?? null}
           players={players}
           characters={characters}
           isMaster

@@ -26,11 +26,16 @@ const fn = {
   masterCloseOpening: makeFunctionReference<'mutation'>('game:masterCloseOpening'),
   masterFinishOpening: makeFunctionReference<'mutation'>('game:masterFinishOpening'),
   masterSetRoundTime: makeFunctionReference<'mutation'>('game:masterSetRoundTime'),
+  masterSetGrStepPct: makeFunctionReference<'mutation'>('game:masterSetGrStepPct'),
   masterPrepare: makeFunctionReference<'mutation'>('game:masterPrepare'),
+  toggleRoundPoolTopic: makeFunctionReference<'mutation'>('game:toggleRoundPoolTopic'),
+  confirmRoundTopicPool: makeFunctionReference<'mutation'>('game:confirmRoundTopicPool'),
+  masterResolveTopicPool: makeFunctionReference<'mutation'>('game:masterResolveTopicPool'),
   chooseTopic: makeFunctionReference<'mutation'>('game:chooseTopic'),
   masterResolveTopic: makeFunctionReference<'mutation'>('game:masterResolveTopic'),
   chooseLevel: makeFunctionReference<'mutation'>('game:chooseLevel'),
   masterGo: makeFunctionReference<'mutation'>('game:masterGo'),
+  masterStartMinigame: makeFunctionReference<'mutation'>('game:masterStartMinigame'),
   submitAnswer: makeFunctionReference<'mutation'>('game:submitAnswer'),
   submitMinigame: makeFunctionReference<'mutation'>('game:submitMinigame'),
   masterClose: makeFunctionReference<'mutation'>('game:masterClose'),
@@ -145,7 +150,7 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(rejoinAfter.rejoined).toBe(true);
   });
 
-  it('A1 + A2 + manche completa (PREMIO 7..1, MANA 7..3 esclusi ultimi 2, ripeti quiz, pausa)', async () => {
+  it('v5.0: manche completa (PREMIO base+velocità solo corretti, MANA 4/3/2/1 solo corretti, ripeti quiz, pausa)', async () => {
     const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
       p_pin: '2512',
       p_include_minigame: false,
@@ -163,14 +168,15 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(closedOverall.phase).toBe('round_intro');
 
     const levels: Record<string, string> = {
-      giovanni: 'advanced',
-      elvira: 'medium',
-      roberto: 'medium',
-      angelo: 'basic',
-      salvatore: 'basic',
-      marco: 'basic',
-      humberto: 'basic',
+      giovanni: 'advanced', // base +7
+      elvira: 'medium', // base +4
+      roberto: 'medium', // base +4
+      angelo: 'basic', // base +2
+      salvatore: 'basic', // base +2
+      marco: 'basic', // wrong -> 0 PREMIO, 0 MANA
+      humberto: 'basic', // timeout -> 0 PREMIO, 0 MANA
     };
+    // Correct answers fastest->slowest: salvatore (1.0s), elvira (1.2s), giovanni (3.0s), angelo (4.0s), roberto (4.5s)
     const delaysMs: Record<string, number> = {
       giovanni: 3000,
       elvira: 1200,
@@ -183,7 +189,9 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
 
     for (let q = 1; q <= 5; q++) {
       const prepRes = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
-      if (prepRes.phase === 'topic_pick') {
+      if (prepRes.phase === 'round_topic_pool') {
+        await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+      } else if (prepRes.phase === 'topic_pick') {
         await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
       }
       for (const c of CHARS) {
@@ -227,12 +235,16 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       expect(livePSnap.me.answer.correct).toBeNull();
       expect(livePSnap.me.answer.minidoni).toBeNull();
 
-      await t.mutation(fn.masterClose, { p_master_token: master_token });
+      const closeRes = (await t.mutation(fn.masterClose, { p_master_token: master_token })) as any;
+      // v5.0 winner priority: Correct -> Highest Level (Giovanni ADVANCED) -> Fastest
+      expect(closeRes.winner_player_id).toBe(players.giovanni.player_id);
 
-      // Dopo chiusura, esito visibile!
+      // Dopo chiusura, esito e breakdown v5.0 visibili!
       const closedPSnap = (await t.query(fn.getSnapshot, { game_id, token: players.giovanni.token })) as any;
       expect(closedPSnap.me.answer.correct).toBe(true);
-      expect(closedPSnap.me.answer.minidoni).toBe(3);
+      expect(closedPSnap.me.answer.speed_rank).toBe(3); // salvatore #1, elvira #2, giovanni #3
+      expect(closedPSnap.me.answer.premio_awarded).toBe(8); // adv 7 + 3rd speed 1
+      expect(closedPSnap.me.answer.mana_awarded).toBe(2); // 3rd fastest correct
     }
 
     await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
@@ -243,19 +255,21 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       statsByChar[p.character_id] = st;
     }
 
-    expect(statsByChar.giovanni.premio_gain).toBe(7);
-    expect(statsByChar.elvira.premio_gain).toBe(6);
-    expect(statsByChar.roberto.premio_gain).toBe(5);
-    expect(statsByChar.salvatore.premio_gain).toBe(4);
-    expect(statsByChar.angelo.premio_gain).toBe(3);
-    expect(statsByChar.marco.premio_gain).toBe(2);
-    expect(statsByChar.humberto.premio_gain).toBe(1);
+    // Per-question * 5 quizzes (no double-counting at round end!)
+    expect(statsByChar.giovanni.premio_gain).toBe(40); // (7+1)*5
+    expect(statsByChar.elvira.premio_gain).toBe(30); // (4+2)*5
+    expect(statsByChar.salvatore.premio_gain).toBe(25); // (2+3)*5
+    expect(statsByChar.roberto.premio_gain).toBe(20); // (4+0)*5
+    expect(statsByChar.angelo.premio_gain).toBe(10); // (2+0)*5
+    expect(statsByChar.marco.premio_gain).toBe(0);
+    expect(statsByChar.humberto.premio_gain).toBe(0);
 
-    expect(statsByChar.salvatore.mana_gain).toBe(7);
-    expect(statsByChar.elvira.mana_gain).toBe(6);
-    expect(statsByChar.giovanni.mana_gain).toBe(5);
-    expect(statsByChar.angelo.mana_gain).toBe(4);
-    expect(statsByChar.roberto.mana_gain).toBe(3);
+    // MANA: 1st +4, 2nd +3, 3rd +2, 4th+ +1 among correct only; wrong/timeout = 0
+    expect(statsByChar.salvatore.mana_gain).toBe(20); // 4*5
+    expect(statsByChar.elvira.mana_gain).toBe(15); // 3*5
+    expect(statsByChar.giovanni.mana_gain).toBe(10); // 2*5
+    expect(statsByChar.angelo.mana_gain).toBe(5); // 1*5
+    expect(statsByChar.roberto.mana_gain).toBe(5); // 1*5
     expect(statsByChar.marco.mana_gain).toBe(0);
     expect(statsByChar.humberto.mana_gain).toBe(0);
   });
@@ -355,21 +369,25 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const aEv = (await t.mutation(fn.usePower, { p_token: players.angelo.token, p_targets: [], p_copied_power: null })) as any;
     await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: aEv.event_id });
 
-    // 5. Marco boost
+    // 5. Marco boost (v5.0: stacking via boost_player_ids)
     const mEv = (await t.mutation(fn.usePower, { p_token: players.marco.token, p_targets: [], p_copied_power: null })) as any;
     after = await getP();
     expect(after.snap.game.boost_round_key).toBe('1-2');
+    expect(after.snap.game.boost_player_ids).toContain(players.marco.player_id);
     await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: mEv.event_id });
 
-    // 6. Salvatore shot (istantaneo!)
+    // 6. Salvatore shot (istantaneo — difensore corretto perde 0 MANA!)
     const sEv = (await t.mutation(fn.usePower, { p_token: players.salvatore.token, p_targets: [], p_copied_power: null })) as any;
     expect(sEv.shot).toBe(true);
     const shotSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    const gioManaBeforeShot = shotSnap.players.find((x: any) => x.character_id === 'giovanni').mana;
     await t.mutation(fn.submitAnswer, {
       p_token: players.giovanni.token,
       p_choice: shotSnap.master_preview.correct.extreme,
     });
     await t.mutation(fn.masterCloseShot, { p_master_token: master_token });
+    const afterShot = await getP();
+    expect(afterShot.p.giovanni.mana).toBe(gioManaBeforeShot); // 0 MANA persi!
     await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: sEv.event_id });
 
     // 7. Humberto copia Elvira
@@ -382,27 +400,50 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const afterH = await getP();
     const expected = Math.min(beforeH.p.giovanni.premio, 10);
     expect(afterH.p.giovanni.premio).toBe(beforeH.p.giovanni.premio - expected);
+    const hEvDoc = afterH.snap.power_events.find((e: any) => e.id === hEv.event_id);
+    expect(Array.isArray(hEvDoc?.result?.impacts)).toBe(true);
+    expect(hEvDoc.result.impacts.length).toBeGreaterThanOrEqual(2);
     await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: hEv.event_id });
     expect((await getP()).snap.game.phase).toBe('round_results');
 
-    // Boost Marco attivo in 1-2
+    // Boost Marco attivo in 1-2 (+ verifica Marco in round_intro + stacking con Humberto copy!)
     await t.mutation(fn.masterNext, { p_master_token: master_token });
-    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    await t.run(async (ctx) => {
+      await ctx.db.patch(game_id, { boost_player_id: null, boost_player_ids: [], boost_round_key: null });
+      await ctx.db.patch(players.marco.player_id, { mana: 12, power_used_round_key: null });
+      await ctx.db.patch(players.humberto.player_id, { mana: 12, power_used_round_key: null });
+    });
+    const mIntroEv = (await t.mutation(fn.usePower, { p_token: players.marco.token, p_targets: [], p_copied_power: null })) as any;
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: mIntroEv.event_id });
+    const hIntroEv = (await t.mutation(fn.usePower, { p_token: players.humberto.token, p_targets: [], p_copied_power: 'marco' })) as any;
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: hIntroEv.event_id });
+    const stackedSnap = (await getP()).snap;
+    expect(stackedSnap.game.boost_round_key).toBe('1-2');
+    expect(stackedSnap.game.boost_player_ids).toContain(players.marco.player_id);
+    expect(stackedSnap.game.boost_player_ids).toContain(players.humberto.player_id);
+    const prepR2 = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    if (prepR2.phase === 'round_topic_pool') {
+      await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+    }
     await t.mutation(fn.masterGo, { p_master_token: master_token });
     const gBoost = (await t.query(fn.getSnapshot, { game_id, token: players.giovanni.token })) as any;
     const mBoost = (await t.query(fn.getSnapshot, { game_id, token: players.marco.token })) as any;
+    const hBoost = (await t.query(fn.getSnapshot, { game_id, token: players.humberto.token })) as any;
     expect(gBoost.me.allowed_ms).toBe(5000);
     expect(mBoost.me.allowed_ms).toBe(15000);
+    expect(hBoost.me.allowed_ms).toBe(15000);
     await t.mutation(fn.masterClose, { p_master_token: master_token });
 
-    // Finale x2 + nessuna finestra MANA
+    // Finale x2 + nessuna finestra MANA (5 quiz advanced solo: (7+3)*2 = 20 each * 5 = 100!)
     await t.run(async (ctx) => {
-      await ctx.db.patch(game_id, { stage: 6, round: 1, q_index: 0, q_kind: 'normal', phase: 'round_intro' });
+      await ctx.db.patch(game_id, { stage: 6, round: 1, q_index: 0, q_kind: 'normal', phase: 'round_intro', round_topic_pool: [], round_used_topics: [] });
     });
     const preFin = (await getP()).p.giovanni.premio;
     for (let q = 1; q <= 5; q++) {
       const prepFin = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
-      if (prepFin.phase === 'topic_pick') {
+      if (prepFin.phase === 'round_topic_pool') {
+        await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+      } else if (prepFin.phase === 'topic_pick') {
         await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
       }
       const lvlRes = (await t.mutation(fn.chooseLevel, { p_token: players.giovanni.token, p_level: 'basic' })) as any;
@@ -417,7 +458,7 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     }
     await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
     const postFin = (await getP()).p.giovanni.premio;
-    expect(postFin - preFin).toBe(14);
+    expect(postFin - preFin).toBe(100); // 5 * (7 base + 3 speed) * 2 final
     await expect(t.mutation(fn.masterOpenMana, { p_master_token: master_token, p_seconds: 30 })).rejects.toThrow(/Tappa Finale/);
   });
 
@@ -485,7 +526,9 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
 
     for (let q = 1; q <= 3; q++) {
       const pRes = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
-      if (pRes.phase === 'topic_pick') {
+      if (pRes.phase === 'round_topic_pool') {
+        await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+      } else if (pRes.phase === 'topic_pick') {
         await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
       }
       await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'medium' });
@@ -495,8 +538,9 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       s = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
       expect(s.chosen_count).toBe(2);
       await t.mutation(fn.masterGo, { p_master_token: master_token });
-      await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: 0 });
-      await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: 0 });
+      const ms = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+      await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: ms.master_preview.correct.medium });
+      await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: (ms.master_preview.correct.basic + 1) % 4 });
       await t.mutation(fn.masterClose, { p_master_token: master_token });
     }
 
@@ -505,10 +549,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const fin = (await t.mutation(fn.masterFinishRound, { p_master_token: master_token })) as any;
     expect(fin.ok).toBe(true);
 
-    // 2 giocatori adattivo: il 1° prende +7 MANA (non 0!)
+    // v5.0: p1 risponde esatto 3 volte (1° ogni volta -> 3 * 4 = 12 MANA), p2 sbaglia sempre -> 0 MANA
     const snapAfter = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     const totalMana = snapAfter.players.reduce((acc: number, p: any) => acc + p.mana, 0);
-    expect(totalMana).toBe(7);
+    expect(totalMana).toBe(12);
 
     // Ordine di svelamento top_down e svelamento diretto per player_id
     await t.mutation(fn.masterSetRevealOrder, { p_master_token: master_token, p_order: 'top_down' });
@@ -523,8 +567,8 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(rev2.revealed_id).toBe(p1.player_id);
     expect(rev2.reveal_step).toBe(2);
 
-    // Master abbassa soglia MANA live a 7 -> chi ha 7 MANA può attivare il potere SENZA apertura Master!
-    const winner = snapAfter.players.find((p: any) => p.mana === 7);
+    // Master abbassa soglia MANA live a 7 -> chi ha 12 MANA può attivare il potere SENZA apertura Master!
+    const winner = snapAfter.players.find((p: any) => p.mana === 12);
     const loser = snapAfter.players.find((p: any) => p.mana === 0);
     const winnerToken = winner.character_id === 'giovanni' ? p1.token : p2.token;
     await t.mutation(fn.masterSetManaThreshold, { p_master_token: master_token, p_threshold: 7 });
@@ -538,9 +582,9 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(snapAfterPow.game.mana_threshold).toBe(7);
     expect(snapAfterPow.game.phase).toBe('power_playing');
     const winnerAfter = snapAfterPow.players.find((p: any) => p.id === winner.id);
-    // Esecuzione ISTANTANEA con scaling anti-loop: soglia 7 -> Giovanni +5 / Elvira +4 (mai loop infinito!)
-    const expectedMana = winner.character_id === 'giovanni' ? 5 : 4;
-    expect(winnerAfter.mana).toBe(expectedMana);
+    // 12 - 7 (costo) + refund anti-loop
+    const expectedRefund = winner.character_id === 'giovanni' ? 5 : 4;
+    expect(winnerAfter.mana).toBe(12 - 7 + expectedRefund);
     await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: powRes.event_id });
     expect(((await t.query(fn.getSnapshot, { game_id, token: master_token })) as any).game.phase).toBe('round_results');
 
@@ -580,17 +624,20 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
     await t.mutation(fn.masterStart, { p_master_token: master_token });
 
-    // Master imposta tempo quiz personalizzato per la manche -> 15 s
-    await t.mutation(fn.masterSetRoundTime, { p_master_token: master_token, p_seconds: 15 });
-    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    // Master imposta tempo quiz personalizzato (Stand-By) -> 45 s
+    await t.mutation(fn.masterSetRoundTime, { p_master_token: master_token, p_seconds: 45 });
+    const pQuiz = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    if (pQuiz.phase === 'round_topic_pool') {
+      await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+    }
     await t.mutation(fn.masterGo, { p_master_token: master_token });
     const sQuiz = (await t.query(fn.getSnapshot, { game_id, token: p1.token })) as any;
-    expect(sQuiz.me.allowed_ms).toBe(15000);
+    expect(sQuiz.me.allowed_ms).toBe(45000);
     await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: 0 });
     await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: 0 });
     await t.mutation(fn.masterClose, { p_master_token: master_token });
 
-    // Slot 2 = Mini-Game!
+    // Slot 2 = Mini-Game! (v5.0: prima tutorial calmo 9s, poi timer reale)
     const prepMg = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
     expect(prepMg.kind).toBe('minigame');
     if (prepMg.phase === 'topic_pick') {
@@ -598,7 +645,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     }
     await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'advanced' });
     await t.mutation(fn.chooseLevel, { p_token: p2.token, p_level: 'basic' });
-    const goMg = (await t.mutation(fn.masterGo, { p_master_token: master_token })) as any;
+    const tutMg = (await t.mutation(fn.masterGo, { p_master_token: master_token })) as any;
+    expect(tutMg.kind).toBe('minigame_tutorial');
+    expect(tutMg.duration_sec).toBe(9);
+    const goMg = (await t.mutation(fn.masterStartMinigame, { p_master_token: master_token })) as any;
     expect(goMg.duration_sec).toBeGreaterThanOrEqual(30);
 
     const sMg = (await t.query(fn.getSnapshot, { game_id, token: p1.token })) as any;
@@ -633,7 +683,9 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     // 3 quiz normali
     for (let i = 0; i < 3; i++) {
       const pr = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
-      if (pr.phase === 'topic_pick') {
+      if (pr.phase === 'round_topic_pool') {
+        await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+      } else if (pr.phase === 'topic_pick') {
         await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
       }
       await t.mutation(fn.masterGo, { p_master_token: master_token });
@@ -648,6 +700,7 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
     }
     await t.mutation(fn.masterGo, { p_master_token: master_token });
+    await t.mutation(fn.masterStartMinigame, { p_master_token: master_token });
     await t.mutation(fn.submitMinigame, { p_token: p1.token, p_solved: true });
     await t.mutation(fn.submitMinigame, { p_token: p2.token, p_solved: false });
     await t.mutation(fn.masterClose, { p_master_token: master_token });
@@ -670,9 +723,9 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(masterSnap.master_preview).toBeNull();
   });
 
-  it('v3.0 bilingue: 16 temi, 729 domande con text_en e 4 options_en distinte + shuffle allineato', async () => {
+  it('v5.0 bilingue: 23 temi, 1182 domande con text_en e 4 options_en distinte + shuffle allineato', async () => {
     const themes = new Set(QUIZ_BANK.map((q) => q.theme));
-    expect(themes.size).toBe(16);
+    expect(themes.size).toBe(23);
     for (const reqTheme of [
       'cocktail_alcolici',
       'cucina_italiana',
@@ -680,10 +733,17 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       'musical',
       'citta_usa',
       'storia_arte',
+      'harry_potter',
+      'barbie',
+      'logica',
+      'matematica',
+      'grammatica',
+      'fantozzi',
+      'cartoni_tristi',
     ]) {
       expect(themes.has(reqTheme)).toBe(true);
     }
-    expect(QUIZ_BANK.length).toBe(729);
+    expect(QUIZ_BANK.length).toBe(1182);
     for (const q of QUIZ_BANK) {
       expect(typeof q.text_en).toBe('string');
       expect((q.text_en ?? '').trim().length).toBeGreaterThan(5);
@@ -704,7 +764,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
     const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
     await t.mutation(fn.masterStart, { p_master_token: master_token });
-    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    const pr = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    if (pr.phase === 'round_topic_pool') {
+      await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+    }
     await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'basic' });
     await t.mutation(fn.chooseLevel, { p_token: p2.token, p_level: 'basic' });
     await t.mutation(fn.masterGo, { p_master_token: master_token });
@@ -720,7 +783,7 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(v.options_en[cIdx]).toBe(orig!.options_en[orig!.correct]);
   });
 
-  it('v4.0: scelta argomento/minigame 3s dal vincitore + GIFT REVERSE (soglia, 2ª manche, freeze, azzeramento globale)', async () => {
+  it('v5.0: mazzo da 6 su 23 argomenti + GIFT REVERSE streak (reset solo segmento incompleto, furto esclusivo PREMIO/MANA, reset solo lanciatore)', async () => {
     const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
       p_pin: '2512',
       p_stages_count: 1,
@@ -728,115 +791,130 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       p_quizzes_per_round: 2,
       p_include_final: false,
       p_include_minigame: true,
-      p_gift_reverse_threshold: 3,
+      p_gr_step_pct: 50,
     })) as any;
 
     const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
     const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
     await t.mutation(fn.masterStart, { p_master_token: master_token });
 
-    // 1ª domanda assoluta -> tema casuale diretto (nessun topic_pick!)
-    const q1Prep = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
-    expect(q1Prep.phase).toBeUndefined();
+    // Inizio Manche 1 -> apre `round_topic_pool` (selezione 6 argomenti tra 23!)
+    const poolPrep = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    expect(poolPrep.phase).toBe('round_topic_pool');
+    const selected6 = ['harry_potter', 'barbie', 'logica', 'matematica', 'grammatica', 'fantozzi'];
+    const poolRes = (await t.mutation(fn.confirmRoundTopicPool, {
+      p_token: poolPrep.picker_id === p1.player_id ? p1.token : p2.token,
+      p_themes: selected6,
+    })) as any;
+    expect(poolRes.ok).toBe(true);
+    expect(poolRes.pool).toEqual(selected6);
+
     await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'advanced' });
     await t.mutation(fn.chooseLevel, { p_token: p2.token, p_level: 'medium' });
     await t.mutation(fn.masterGo, { p_master_token: master_token });
     const ms1 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
 
-    // Giovanni risponde esatto più veloce di Elvira -> guadagna +3 GIFT REVERSE e la mano!
-    await t.run(async (ctx) => {
-      await ctx.db.patch(game_id, { q_opened_at: Date.now() - 1200 });
-    });
+    // Giovanni esatto (+50% GR), Elvira esatto (+50% GR). Giovanni vince per livello (ADVANCED > MEDIUM)!
+    await t.run(async (ctx) => ctx.db.patch(game_id, { q_opened_at: Date.now() - 2500 }));
     await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: ms1.master_preview.correct.advanced });
-    await t.run(async (ctx) => {
-      await ctx.db.patch(game_id, { q_opened_at: Date.now() - 3500 });
-    });
+    await t.run(async (ctx) => ctx.db.patch(game_id, { q_opened_at: Date.now() - 1000 }));
     await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: ms1.master_preview.correct.medium });
     const close1 = (await t.mutation(fn.masterClose, { p_master_token: master_token })) as any;
     expect(close1.winner_player_id).toBe(p1.player_id);
 
-    // GIFT REVERSE bloccato nella 1ª manche anche con barra piena!
-    await expect(t.mutation(fn.launchGiftReverse, { p_token: p1.token })).rejects.toThrow(/2ª manche/);
-
-    // 2ª domanda -> topic_pick aperto con Giovanni come picker!
+    // 2ª domanda -> topic_pick dal mazzo di 6 (escluso quello già usato)!
     const q2Prep = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
     expect(q2Prep.phase).toBe('topic_pick');
     expect(q2Prep.picker_id).toBe(p1.player_id);
-    await expect(
-      t.mutation(fn.chooseTopic, { p_token: p2.token, p_choice: 'cucina_cubana' }),
-    ).rejects.toThrow(/Non hai la mano/);
-    const chosen2 = (await t.mutation(fn.chooseTopic, { p_token: p1.token, p_choice: 'cucina_cubana' })) as any;
-    expect(chosen2.theme).toBe('cucina_cubana');
+    await expect(t.mutation(fn.chooseTopic, { p_token: p2.token, p_choice: 'fantozzi' })).rejects.toThrow(/Non hai la mano/);
+    const chosen2 = (await t.mutation(fn.chooseTopic, { p_token: p1.token, p_choice: 'fantozzi' })) as any;
+    expect(chosen2.theme).toBe('fantozzi');
 
     await t.mutation(fn.chooseLevel, { p_token: p1.token, p_level: 'basic' });
     await t.mutation(fn.masterGo, { p_master_token: master_token });
     const ms2 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
-    expect(ms2.master_preview.theme).toBe('cucina_cubana');
+    expect(ms2.master_preview.theme).toBe('fantozzi');
+    // p1 esatto (+50% -> 100% L1!), p2 sbaglia (segmento incompleto 50% -> 0%!)
     await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: ms2.master_preview.correct.basic });
     await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: (ms2.master_preview.correct.basic + 1) % 4 });
     await t.mutation(fn.masterClose, { p_master_token: master_token });
 
-    // Mini-Game -> topic_pick con kind='minigame', Giovanni sceglie 'uno'!
+    const sAfterQ2 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(sAfterQ2.players.find((x: any) => x.id === p1.player_id).gift_reverse).toBe(100);
+    expect(sAfterQ2.players.find((x: any) => x.id === p2.player_id).gift_reverse).toBe(0);
+
+    // p2 è a 0% -> GIFT REVERSE rifiutato (serve almeno Livello 1 = 100%)
+    await expect(t.mutation(fn.launchGiftReverse, { p_token: p2.token })).rejects.toThrow(/Livello 1/);
+
+    // Mini-Game -> tutorial 9s -> start -> finish round
     const mgPrep = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
     expect(mgPrep.phase).toBe('topic_pick');
     expect(mgPrep.kind).toBe('minigame');
-    const chosenMg = (await t.mutation(fn.chooseTopic, { p_token: p1.token, p_choice: 'uno' })) as any;
-    expect(chosenMg.theme).toBe('uno');
+    await t.mutation(fn.chooseTopic, { p_token: p1.token, p_choice: 'uno' });
     await t.mutation(fn.masterGo, { p_master_token: master_token });
-    await t.mutation(fn.submitMinigame, { p_token: p1.token, p_solved: true });
+    await t.mutation(fn.masterStartMinigame, { p_master_token: master_token });
+    // p1 ora a 100% e sbaglia -> resta a 100% (segmento completo protetto)! p2 fa +50%!
+    await t.mutation(fn.submitMinigame, { p_token: p1.token, p_solved: false });
     await t.mutation(fn.submitMinigame, { p_token: p2.token, p_solved: true });
     await t.mutation(fn.masterClose, { p_master_token: master_token });
     await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
 
-    // Passa alla 2ª manche!
+    // Verifica protezione del segmento completato di p1 (100%) e barra di p2 (50%)
+    const sFinR1 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(sFinR1.players.find((x: any) => x.id === p1.player_id).gift_reverse).toBe(100);
+    expect(sFinR1.players.find((x: any) => x.id === p2.player_id).gift_reverse).toBe(50);
+
+    // Master Stand-By: modifica % GIFT REVERSE e assegna +100% a p1 (arriva a 200% = Livello 2!)
+    await t.mutation(fn.masterSetGrStepPct, { p_master_token: master_token, p_step_pct: 34 });
+    await t.mutation(fn.masterAdjust, {
+      p_master_token: master_token,
+      p_player_id: p1.player_id,
+      p_d_premio: 0,
+      p_d_mana: 0,
+      p_d_gift_reverse: 100,
+      p_reason: 'Stand-By test L2',
+    });
+
+    // Passa alla 2ª manche e lancia GIFT REVERSE L2 rubando SOLO PREMIO (fino a 10)!
     await t.mutation(fn.masterNext, { p_master_token: master_token });
-
-    // Master imposta le 3 soglie GIFT REVERSE (3 / 4 / 6); Giovanni ha 4 -> Soglia 2!
-    await t.mutation(fn.masterSetGiftReverseThresholds, { p_master_token: master_token, p_t1: 3, p_t2: 4, p_t3: 6 });
-    const p1SnapBefore = (await t.query(fn.getSnapshot, { game_id, token: p1.token })) as any;
-    expect(p1SnapBefore.me.gift_reverse).toBe(4);
-    expect(p1SnapBefore.game.gift_reverse_threshold).toBe(3);
-    expect(p1SnapBefore.game.gift_reverse_t2).toBe(4);
-    expect(p1SnapBefore.game.gift_reverse_t3).toBe(6);
-
-    // Avvia Q1 di manche 2 e congela a metà domanda con GIFT REVERSE!
-    const r2q1 = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
-    if (r2q1.phase === 'topic_pick') {
-      await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
-    }
-    await t.mutation(fn.masterGo, { p_master_token: master_token });
-    const beforeFreeze = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
-    const deadlineBefore = new Date(beforeFreeze.game.q_deadline).getTime();
+    const sBeforeGr = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(sBeforeGr.game.gr_step_pct).toBe(34);
+    const p1Before = sBeforeGr.players.find((x: any) => x.id === p1.player_id);
+    const p2Before = sBeforeGr.players.find((x: any) => x.id === p2.player_id);
+    expect(p1Before.gift_reverse).toBe(200);
 
     const launched = (await t.mutation(fn.launchGiftReverse, { p_token: p1.token })) as any;
     expect(launched.ok).toBe(true);
-    expect(launched.return_phase).toBe('question_live');
     expect(launched.tier).toBe(2);
 
+    // Solo p1 (caster) torna a 0%; p2 conserva il suo 50%!
     const frozenSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
-    expect(frozenSnap.game.phase).toBe('gift_reverse');
-    expect(frozenSnap.game.gift_reverse_tier).toBe(2);
-    expect(frozenSnap.game.gift_reverse_targets).toEqual([]);
-    // TUTTI i giocatori azzerati a 0!
-    for (const pl of frozenSnap.players) {
-      expect(pl.gift_reverse).toBe(0);
-    }
+    expect(frozenSnap.players.find((x: any) => x.id === p1.player_id).gift_reverse).toBe(0);
+    expect(frozenSnap.players.find((x: any) => x.id === p2.player_id).gift_reverse).toBe(50);
 
-    // Conferma bersagli sulla pista (con 2 giocatori totali, required = min(2, 1) = 1 avversario!)
     await expect(
-      t.mutation(fn.confirmGiftReverseTargets, { p_token: p2.token, p_targets: [p1.player_id] }),
+      t.mutation(fn.confirmGiftReverseTargets, { p_token: p2.token, p_targets: [p1.player_id], p_resource: 'premio' }),
     ).rejects.toThrow(/Solo chi ha lanciato/);
-    const conf = (await t.mutation(fn.confirmGiftReverseTargets, { p_token: p1.token, p_targets: [p2.player_id] })) as any;
+    const conf = (await t.mutation(fn.confirmGiftReverseTargets, {
+      p_token: p1.token,
+      p_targets: [p2.player_id],
+      p_resource: 'premio',
+    })) as any;
     expect(conf.ok).toBe(true);
-    expect(conf.targets).toEqual([p2.player_id]);
+    expect(conf.resource).toBe('premio');
+    const expectedSteal = Math.min(10, p2Before.premio);
+    expect(conf.stolen).toBe(expectedSteal);
 
-    // Master riavvia -> torna esattamente a question_live con deadline traslata in avanti e stato GR pulito!
+    const afterSteal = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(afterSteal.players.find((x: any) => x.id === p1.player_id).premio).toBe(p1Before.premio + expectedSteal);
+    expect(afterSteal.players.find((x: any) => x.id === p2.player_id).premio).toBe(p2Before.premio - expectedSteal);
+    // MANA invariati (risorsa esclusiva!)
+    expect(afterSteal.players.find((x: any) => x.id === p1.player_id).mana).toBe(p1Before.mana);
+    expect(afterSteal.players.find((x: any) => x.id === p2.player_id).mana).toBe(p2Before.mana);
+
     await t.mutation(fn.masterResumeGiftReverse, { p_master_token: master_token });
-    const resumedSnap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
-    expect(resumedSnap.game.phase).toBe('question_live');
-    expect(resumedSnap.game.gift_reverse_tier).toBeNull();
-    expect(resumedSnap.game.gift_reverse_targets).toEqual([]);
-    expect(new Date(resumedSnap.game.q_deadline).getTime()).toBeGreaterThanOrEqual(deadlineBefore);
+    const resumed = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(resumed.game.phase).toBe('round_intro');
   });
 
   it('Regressione a2363cbca760862d: chiusura mini-game mentre in pausa auto-riprende e non va in Server Error', async () => {
@@ -851,16 +929,20 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
     const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
     await t.mutation(fn.masterStart, { p_master_token: master_token });
-    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    const pr1 = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    if (pr1.phase === 'round_topic_pool') {
+      await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+    }
     await t.mutation(fn.masterGo, { p_master_token: master_token });
     await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: 0 });
     await t.mutation(fn.submitAnswer, { p_token: p2.token, p_choice: 0 });
     await t.mutation(fn.masterClose, { p_master_token: master_token });
 
-    // Mini-game
+    // Mini-game (tutorial -> live)
     const mg = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
     if (mg.phase === 'topic_pick') await t.mutation(fn.masterResolveTopic, { p_master_token: master_token });
     await t.mutation(fn.masterGo, { p_master_token: master_token });
+    await t.mutation(fn.masterStartMinigame, { p_master_token: master_token });
 
     // Metti in pausa durante mini-game
     await t.mutation(fn.masterTogglePause, { p_master_token: master_token });
@@ -1014,7 +1096,10 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     });
 
     // 6) Verifica timer 7s per visione risultato esatto (q_closed_deadline) e 7s per scelta argomento (topic_pick_deadline)
-    await t.mutation(fn.masterPrepare, { p_master_token: master_token });
+    const p1Op = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    expect(p1Op.phase).toBe('round_topic_pool');
+    expect(p1Op.picker_id).toBe(pl.elvira.player_id); // Vincitore opening sleigh sceglie i 6 argomenti di Manche 1!
+    await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
     await t.mutation(fn.masterGo, { p_master_token: master_token });
     const ms1 = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
     await t.mutation(fn.submitAnswer, { p_token: pl.elvira.token, p_choice: ms1.master_preview.correct.basic });
