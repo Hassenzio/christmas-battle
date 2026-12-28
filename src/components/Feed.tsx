@@ -45,7 +45,7 @@ function describeEvent(ev: EventLogItem, chars: Character[], lang: Lang): { icon
           : `Manche ${p.stage}.${p.round} conclusa! PREMIO e MANA assegnati${p.multiplier === 2 ? ' (×2!)' : ''}.`,
       };
     case 'reveal_winner':
-      return { icon: '👑', text: en ? '1st place revealed!' : 'Primo posto svelato!' };
+      return { icon: '👑', text: en ? '1st place announced!' : 'Primo posto annunciato!' };
     case 'overall_opened':
       return { icon: '📊', text: en ? 'Overall standings opened by host' : 'Classifica generale aperta dal Master' };
     case 'mana_window_opened':
@@ -132,8 +132,111 @@ function describeEvent(ev: EventLogItem, chars: Character[], lang: Lang): { icon
       return {
         icon: '🎁',
         text: en
-          ? `GIFT REVERSE threshold set to ${String(p.gift_reverse_threshold ?? 6)}`
-          : `Soglia GIFT REVERSE impostata a ${String(p.gift_reverse_threshold ?? 6)}`,
+          ? `GIFT REVERSE thresholds set to ${String(p.gift_reverse_threshold ?? 4)} / ${String(p.t2 ?? 8)} / ${String(p.t3 ?? 12)}`
+          : `Soglie GIFT REVERSE impostate a ${String(p.gift_reverse_threshold ?? 4)} / ${String(p.t2 ?? 8)} / ${String(p.t3 ?? 12)}`,
+      };
+    case 'gauntlet_triggered': {
+      const k = p.kind === 'gold' ? '👑 GOLD' : p.kind === 'team_vs_team' ? '🛡️ TEAM' : '🥊 1v1';
+      return {
+        icon: '⚔️',
+        text: en
+          ? `GAUNTLET OF CHALLENGE (${k}) at tile #${String(p.tile ?? '?')} triggered by ${cname(p.activator_character)}!`
+          : `GUANTO DI SFIDA (${k}) alla casella #${String(p.tile ?? '?')} attivato da ${cname(p.activator_character)}!`,
+      };
+    }
+    case 'gauntlet_teams_set':
+      return {
+        icon: '🛡️',
+        text: en
+          ? `Gauntlet teams locked: ${p.mode === 'team_vs_team' ? `Team A (${p.team_a}) vs Team B (${p.team_b})` : '1 vs 1 duel'}!`
+          : `Squadre Guanto confermate: ${p.mode === 'team_vs_team' ? `Team A (${p.team_a}) vs Team B (${p.team_b})` : 'sfida 1 vs 1'}!`,
+      };
+    case 'gauntlet_game_chosen': {
+      const names: Record<string, [string, string]> = {
+        topo: ['Cattura il Topo', 'Catch the Mouse'],
+        wizard: ['HP Funky Wizard', 'HP Funky Wizard'],
+        taboo: ['Tabù Time', 'Taboo Time'],
+        ostacoli: ['Corsa ad Ostacoli / Staffetta', 'Hurdle Race / Relay'],
+      };
+      const pair = names[String(p.minigame ?? '')];
+      const lbl = pair ? (en ? pair[1] : pair[0]) : String(p.minigame ?? '');
+      return {
+        icon: '🎮',
+        text: en ? `Gauntlet game selected: ${lbl}!` : `Sfida del Guanto scelta: ${lbl}!`,
+      };
+    }
+    case 'gauntlet_started':
+      return {
+        icon: '🔥',
+        text: en
+          ? `Gauntlet challenge LIVE (${String(p.duration_sec ?? 120)}s)!`
+          : `Sfida del Guanto IN CORSO (${String(p.duration_sec ?? 120)} s)!`,
+      };
+    case 'taboo_buzz':
+      return {
+        icon: '🚨',
+        text: en
+          ? `TABOO BUZZER! Team ${String(p.team ?? '?')} steps back −1 tile!`
+          : `BUZZER TABÙ! Team ${String(p.team ?? '?')} arretra di −1 casella!`,
+      };
+    case 'gauntlet_finished': {
+      const winLbl =
+        p.winner_side === 'tie'
+          ? (en ? 'EPIC TIE' : 'PAREGGIO EPICO')
+          : `TEAM ${String(p.winner_side ?? '?')}`;
+      return {
+        icon: p.is_gold ? '👑' : '🏆',
+        text: en
+          ? `Gauntlet finished (${String(p.minigame ?? '')}) — Winner: ${winLbl}!`
+          : `Guanto concluso (${String(p.minigame ?? '')}) — Vincitore: ${winLbl}!`,
+      };
+    }
+    case 'custom_character_created':
+      return {
+        icon: '🧸',
+        text: en
+          ? `New custom Funko pawn created: ${String(p.name ?? '')}!`
+          : `Nuova pedina Funko custom creata: ${String(p.name ?? '')}!`,
+      };
+    case 'custom_mode_updated':
+      return {
+        icon: '⚙️',
+        text: en
+          ? `Custom Mode ${p.custom_mode ? `ON (${String(p.declared_players_count ?? 9)} players)` : 'OFF'}`
+          : `Modalità Custom ${p.custom_mode ? `ATTIVA (${String(p.declared_players_count ?? 9)} giocatori)` : 'DISATTIVATA'}`,
+      };
+    case 'milestones_updated':
+      return {
+        icon: '📍',
+        text: en
+          ? `Gauntlet milestones moved to tiles: ${Array.isArray(p.tiles) ? p.tiles.join(', ') : ''}`
+          : `Traguardi Guanto aggiornati sulle caselle: ${Array.isArray(p.tiles) ? p.tiles.join(', ') : ''}`,
+      };
+    case 'round_time_changed':
+      return {
+        icon: '⏱️',
+        text: en
+          ? `Quiz response timer set to ${String(p.round_time_sec ?? 10)}s`
+          : `Tempo risposta quiz impostato a ${String(p.round_time_sec ?? 10)} s`,
+      };
+    case 'mana_threshold_changed':
+      return {
+        icon: '⚡',
+        text: en
+          ? `MANA threshold set to ${String(p.mana_threshold ?? 10)}`
+          : `Soglia MANA impostata a ${String(p.mana_threshold ?? 10)}`,
+      };
+    case 'game_reset':
+      return {
+        icon: '♻️',
+        text: en
+          ? `Game reset to lobby by host (${String(p.players ?? 0)} players)`
+          : `Partita azzerata dal Master (${String(p.players ?? 0)} giocatori)`,
+      };
+    case 'game_ended_by_master':
+      return {
+        icon: '🏁',
+        text: en ? 'Game ended by host!' : 'Partita conclusa dal Master!',
       };
     case 'game_finished':
       return { icon: '🎉', text: en ? 'Christmas Battle complete!' : 'Christmas Battle conclusa!' };

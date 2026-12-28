@@ -145,13 +145,17 @@ export function ObstacleRelayGame({
     const step = 2.6 + (myFinished ? 0 : speedRef.current * 0.16);
     const nextProg = Math.min(100, Math.round((progressRef.current + step) * 10) / 10);
     const nextScore = scoreRef.current + 2;
+    progressRef.current = nextProg;
+    scoreRef.current = nextScore;
     setProgress(nextProg);
     setScore(nextScore);
     if (nextProg >= 100 && token) {
       sfx.fanfare();
       haptics.success();
-      void api.gauntletSyncScore(token, nextScore + 25, 100, true).catch(() => undefined);
-      setScore(nextScore + 25);
+      const bonusScore = nextScore + 25;
+      scoreRef.current = bonusScore;
+      void api.gauntletSyncScore(token, bonusScore, 100, true).catch(() => undefined);
+      setScore(bonusScore);
     }
   };
 

@@ -1467,4 +1467,211 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(closedG.stage).toBe(1);
     expect(closedG.round).toBe(2);
   });
+
+  it('v6.0.1 audit fixes: F1 tie-break Staffetta, F3 GR block in gauntlet, F4 taboo 1v1 block, F5 next_turn auth, F6 mana cap 25, F7 curve, F9 trap decrease', async () => {
+    // 1) F4 + F3 + F6 + F9 in a 1v1 milestone game
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 2,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: false,
+      p_milestones: [
+        { id: 'm1', tile: 5, kind: 'one_vs_one' },
+        { id: 'm2', tile: 18, kind: 'team_vs_team' },
+        { id: 'm3', tile: 26, kind: 'gold' },
+        { id: 'm4', tile: 34, kind: 'one_vs_one' },
+        { id: 'm5', tile: 42, kind: 'team_vs_team' },
+        { id: 'm6', tile: 50, kind: 'gold' },
+      ],
+    })) as any;
+
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
+    const p3 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'roberto', p_token: null })) as any;
+    const p4 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'angelo', p_token: null })) as any;
+    const p5 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'salvatore', p_token: null })) as any;
+
+    // F6: Master MANA threshold cap is 25 (no longer 20)
+    const mtRes = (await t.mutation(fn.masterSetManaThreshold, { p_master_token: master_token, p_threshold: 25 })) as any;
+    expect(mtRes.mana_threshold).toBe(25);
+    await t.mutation(fn.masterSetManaThreshold, { p_master_token: master_token, p_threshold: 10 });
+
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    // Give p1 100% GR so we can test F3 block inside gauntlet_*
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: p1.player_id, p_d_premio: 0, p_d_mana: 0, p_d_gift_reverse: 100 });
+
+    // Complete round 1 so p1 crosses tile 5 -> gauntlet_setup (1v1)
+    const prep = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    if (prep.phase === 'round_topic_pool') await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+    const ms = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: ms.master_preview.correct.basic });
+    await t.mutation(fn.masterClose, { p_master_token: master_token });
+    await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
+
+    const tr = (await t.mutation(fn.masterNext, { p_master_token: master_token })) as any;
+    expect(tr.phase).toBe('gauntlet_setup');
+
+    // F3: Gift Reverse blocked during gauntlet_setup
+    await expect(t.mutation(fn.launchGiftReverse, { p_token: p1.token })).rejects.toThrow(/non attivabile/);
+
+    // F4: Tabù blocked in 1v1
+    await t.mutation(fn.gauntletSelectRivals, { p_token: p1.token, p_selected_ids: [p2.player_id] });
+    await expect(t.mutation(fn.gauntletSelectMinigame, { p_token: p1.token, p_minigame: 'taboo' })).rejects.toThrow(/Team vs Team/i);
+
+    // Choose topo -> start gauntlet_live
+    await t.mutation(fn.gauntletSelectMinigame, { p_token: p1.token, p_minigame: 'topo' });
+    await t.mutation(fn.masterStartGauntlet, { p_master_token: master_token });
+
+    // F3: Gift Reverse also blocked during gauntlet_live
+    await expect(t.mutation(fn.launchGiftReverse, { p_token: p1.token })).rejects.toThrow(/non attivabile/);
+
+    // F9: gauntletSyncScore allows legitimate trap decrease (10 -> 8)
+    await t.mutation(fn.gauntletSyncScore, { p_token: p1.token, p_score: 10 });
+    await t.mutation(fn.gauntletSyncScore, { p_token: p1.token, p_score: 8 });
+    const sTrap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(sTrap.gauntlet_scores.find((r: any) => r.player_id === p1.player_id).score).toBe(8);
+
+    // F10: gauntlet_triggered event is logged in feed
+    expect(sTrap.events.some((e: any) => e.type === 'gauntlet_triggered')).toBe(true);
+    await t.mutation(fn.masterFinishGauntlet, { p_master_token: master_token });
+    await t.mutation(fn.masterCloseGauntlet, { p_master_token: master_token });
+
+    // 2) F1 + F5 in a 2v3 Team vs Team game (Staffetta tie-break & Tabù next_turn auth)
+    const g2 = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 2,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: false,
+      p_milestones: [
+        { id: 'm1', tile: 5, kind: 'team_vs_team' },
+        { id: 'm2', tile: 18, kind: 'one_vs_one' },
+        { id: 'm3', tile: 26, kind: 'gold' },
+        { id: 'm4', tile: 34, kind: 'one_vs_one' },
+        { id: 'm5', tile: 42, kind: 'team_vs_team' },
+        { id: 'm6', tile: 50, kind: 'gold' },
+      ],
+    })) as any;
+    const a1 = (await t.mutation(fn.joinGame, { p_code: g2.code, p_character_id: 'bepi', p_token: null })) as any;
+    const a2 = (await t.mutation(fn.joinGame, { p_code: g2.code, p_character_id: 'enzo', p_token: null })) as any;
+    const b1 = (await t.mutation(fn.joinGame, { p_code: g2.code, p_character_id: 'marco', p_token: null })) as any;
+    const b2 = (await t.mutation(fn.joinGame, { p_code: g2.code, p_character_id: 'humberto', p_token: null })) as any;
+    const b3 = (await t.mutation(fn.joinGame, { p_code: g2.code, p_character_id: 'giovanni', p_token: null })) as any;
+
+    await t.mutation(fn.masterStart, { p_master_token: g2.master_token });
+    const pr2 = (await t.mutation(fn.masterPrepare, { p_master_token: g2.master_token })) as any;
+    if (pr2.phase === 'round_topic_pool') await t.mutation(fn.masterResolveTopicPool, { p_master_token: g2.master_token });
+    await t.mutation(fn.masterGo, { p_master_token: g2.master_token });
+    const ms2 = (await t.query(fn.getSnapshot, { game_id: g2.game_id, token: g2.master_token })) as any;
+    await t.mutation(fn.submitAnswer, { p_token: a1.token, p_choice: ms2.master_preview.correct.basic });
+    await t.mutation(fn.masterClose, { p_master_token: g2.master_token });
+    await t.mutation(fn.masterFinishRound, { p_master_token: g2.master_token });
+    await t.mutation(fn.masterNext, { p_master_token: g2.master_token });
+
+    // Team A (2 runners: a1, a2) vs Team B (3 runners: b1, b2, b3)
+    await t.mutation(fn.gauntletSelectRivals, { p_token: a1.token, p_selected_ids: [a2.player_id] });
+    await t.mutation(fn.gauntletSelectMinigame, { p_token: a1.token, p_minigame: 'ostacoli' });
+    await t.mutation(fn.masterStartGauntlet, { p_master_token: g2.master_token });
+
+    // Both teams finish 100%, Team B has HIGHER raw sum (300 vs 200) but Team A finished EARLIER!
+    await t.mutation(fn.gauntletSyncScore, { p_token: a1.token, p_score: 100, p_progress: 100, p_finished_leg: true });
+    await t.mutation(fn.gauntletSyncScore, { p_token: a2.token, p_score: 100, p_progress: 100, p_finished_leg: true });
+    await t.mutation(fn.gauntletSyncScore, { p_token: b1.token, p_score: 100, p_progress: 100, p_finished_leg: true });
+    await t.mutation(fn.gauntletSyncScore, { p_token: b2.token, p_score: 100, p_progress: 100, p_finished_leg: true });
+    await t.mutation(fn.gauntletSyncScore, { p_token: b3.token, p_score: 100, p_progress: 100, p_finished_leg: true });
+    await t.run(async (ctx) => {
+      const rows = await (ctx.db as any)
+        .query('gauntlet_scores')
+        .withIndex('by_game_milestone', (q: any) => q.eq('game_id', g2.game_id).eq('milestone_id', 'm1'))
+        .collect();
+      for (const r of rows) {
+        const isA = r.player_id === a1.player_id || r.player_id === a2.player_id;
+        await ctx.db.patch(r._id, { updated_at: isA ? 1000 : 2000 });
+      }
+    });
+    const finRelay = (await t.mutation(fn.masterFinishGauntlet, { p_master_token: g2.master_token })) as any;
+    expect(finRelay.results.winner_side).toBe('A'); // Earlier finish beats larger raw team sum!
+    await t.mutation(fn.masterCloseGauntlet, { p_master_token: g2.master_token });
+
+    // 3) F5: Tabù next_turn authorization (opponent rejected before deadline)
+    const g3 = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 2,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: false,
+      p_milestones: [
+        { id: 'm1', tile: 5, kind: 'team_vs_team' },
+        { id: 'm2', tile: 18, kind: 'one_vs_one' },
+        { id: 'm3', tile: 26, kind: 'gold' },
+        { id: 'm4', tile: 34, kind: 'one_vs_one' },
+        { id: 'm5', tile: 42, kind: 'team_vs_team' },
+        { id: 'm6', tile: 50, kind: 'gold' },
+      ],
+    })) as any;
+    const t1 = (await t.mutation(fn.joinGame, { p_code: g3.code, p_character_id: 'giovanni', p_token: null })) as any;
+    const t2 = (await t.mutation(fn.joinGame, { p_code: g3.code, p_character_id: 'elvira', p_token: null })) as any;
+    const t3 = (await t.mutation(fn.joinGame, { p_code: g3.code, p_character_id: 'roberto', p_token: null })) as any;
+    const t4 = (await t.mutation(fn.joinGame, { p_code: g3.code, p_character_id: 'marco', p_token: null })) as any;
+    await t.mutation(fn.masterStart, { p_master_token: g3.master_token });
+    const pr3 = (await t.mutation(fn.masterPrepare, { p_master_token: g3.master_token })) as any;
+    if (pr3.phase === 'round_topic_pool') await t.mutation(fn.masterResolveTopicPool, { p_master_token: g3.master_token });
+    await t.mutation(fn.masterGo, { p_master_token: g3.master_token });
+    const ms3 = (await t.query(fn.getSnapshot, { game_id: g3.game_id, token: g3.master_token })) as any;
+    await t.mutation(fn.submitAnswer, { p_token: t1.token, p_choice: ms3.master_preview.correct.basic });
+    await t.mutation(fn.masterClose, { p_master_token: g3.master_token });
+    await t.mutation(fn.masterFinishRound, { p_master_token: g3.master_token });
+    await t.mutation(fn.masterNext, { p_master_token: g3.master_token });
+    await t.mutation(fn.gauntletSelectRivals, { p_token: t1.token, p_selected_ids: [t2.player_id] });
+    await t.mutation(fn.gauntletSelectMinigame, { p_token: t1.token, p_minigame: 'taboo' });
+    await t.mutation(fn.masterStartGauntlet, { p_master_token: g3.master_token });
+
+    // t3 is opponent and clock has NOT expired -> next_turn must be rejected
+    await expect(t.mutation(fn.gauntletTabooAction, { p_token: t3.token, p_action: 'next_turn' })).rejects.toThrow(/cambiare turno/);
+    // t1 is active clue giver -> allowed!
+    const okTurn = (await t.mutation(fn.gauntletTabooAction, { p_token: t1.token, p_action: 'next_turn' })) as any;
+    expect(okTurn.active_team).toBe('B');
+
+    // 4) F7: custom_mode with declared_players_count=10 but only 2 joined players scales on ACTUAL players.length (2), NOT 10!
+    const g4 = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 1,
+      p_rounds_per_stage: 1,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: false,
+      p_custom_mode: true,
+      p_declared_players_count: 10,
+      p_milestones: [
+        { id: 'm1', tile: 53, kind: 'one_vs_one' },
+        { id: 'm2', tile: 54, kind: 'team_vs_team' },
+        { id: 'm3', tile: 55, kind: 'gold' },
+        { id: 'm4', tile: 56, kind: 'one_vs_one' },
+        { id: 'm5', tile: 57, kind: 'team_vs_team' },
+        { id: 'm6', tile: 58, kind: 'gold' },
+      ],
+    })) as any;
+    const c1 = (await t.mutation(fn.joinGame, { p_code: g4.code, p_character_id: 'giovanni', p_token: null })) as any;
+    await t.mutation(fn.joinGame, { p_code: g4.code, p_character_id: 'elvira', p_token: null });
+    await t.mutation(fn.masterStart, { p_master_token: g4.master_token });
+    const pr4 = (await t.mutation(fn.masterPrepare, { p_master_token: g4.master_token })) as any;
+    if (pr4.phase === 'round_topic_pool') await t.mutation(fn.masterResolveTopicPool, { p_master_token: g4.master_token });
+    await t.mutation(fn.masterGo, { p_master_token: g4.master_token });
+    const ms4 = (await t.query(fn.getSnapshot, { game_id: g4.game_id, token: g4.master_token })) as any;
+    await t.mutation(fn.submitAnswer, { p_token: c1.token, p_choice: ms4.master_preview.correct.basic });
+    await t.mutation(fn.masterClose, { p_master_token: g4.master_token });
+    const s4 = (await t.query(fn.getSnapshot, { game_id: g4.game_id, token: g4.master_token })) as any;
+    const c1Row = s4.players.find((p: any) => p.id === c1.player_id);
+    // basic (2) + speedRank 1 for 2 actual players (3) = 5 PREMIO, mana = 4 (if inflated to 10 it would be 6 PREMIO / 5 MANA!)
+    expect(c1Row.premio).toBe(5);
+    expect(c1Row.mana).toBe(4);
+
+    // Keep unused vars referenced cleanly
+    expect([p3.player_id, p4.player_id, p5.player_id, t4.player_id].length).toBe(4);
+  });
 });

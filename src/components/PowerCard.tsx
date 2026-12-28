@@ -11,6 +11,7 @@ interface PowerCardProps {
   players: Player[];
   characters: Character[];
   onUsePower: (targets: string[], copiedPower?: CharacterId | null) => Promise<void>;
+  onTestPower?: (targets: string[], copiedPower?: CharacterId | null) => void;
   onClose?: () => void;
 }
 
@@ -22,6 +23,7 @@ export function PowerCard({
   players,
   characters,
   onUsePower,
+  onTestPower,
   onClose,
 }: PowerCardProps) {
   const { lang, t } = useLang();
@@ -271,6 +273,21 @@ export function PowerCard({
                 ? t('LANCIO...', 'FIRING...')
                 : t(`⚡ LANCIA POTERE ORA! (-${threshold} MANA)`, `⚡ UNLEASH POWER! (-${threshold} MANA)`)}
       </button>
+
+      {onTestPower && (
+        <button
+          type="button"
+          className="toy-btn toy-btn-blue"
+          onClick={() => {
+            haptics.light();
+            sfx.tap();
+            onTestPower(targets, copiedPower);
+          }}
+          style={{ inlineSize: '100%', fontSize: '0.84rem', minBlockSize: 40, paddingBlock: 6 }}
+        >
+          {t('🧪 TESTA IL TUO POTERE (Anteprima 0 MANA)', '🧪 TEST YOUR POWER (0 MANA Preview)')}
+        </button>
+      )}
     </div>
   );
 }

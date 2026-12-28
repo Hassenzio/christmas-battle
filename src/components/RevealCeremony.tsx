@@ -114,7 +114,7 @@ export function RevealCeremony({
       ? t('🏆 PODIO FINALE', '🏆 FINAL PODIUM')
       : kind === 'overall'
         ? t('📊 CLASSIFICA GENERALE', '📊 OVERALL STANDINGS')
-        : t('🎭 SVELAMENTO MANCHE', '🎭 ROUND REVEAL');
+        : t('🎭 CLASSIFICA MANCHE', '🎭 ROUND STANDINGS');
 
   return (
     <div className="col" style={{ gap: 12 }}>
@@ -140,8 +140,8 @@ export function RevealCeremony({
           </h2>
           <p className="muted">
             {revealOrder === 'top_down'
-              ? t(`Il Master sta per svelare la classifica dal 1° al ${n}° posto!`, `Host is revealing standings from 1st to #${n}!`)
-              : t(`Il Master sta per svelare la classifica dal ${n}° al 1° posto!`, `Host is revealing standings from #${n} to 1st!`)}
+              ? t(`Il Master sta per annunciare la classifica dal 1° al ${n}° posto!`, `Host is announcing standings from 1st to #${n}!`)
+              : t(`Il Master sta per annunciare la classifica dal ${n}° al 1° posto!`, `Host is announcing standings from #${n} to 1st!`)}
           </p>
         </div>
       ) : (

@@ -286,7 +286,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     const slotsPerRound = game.slots_per_round ?? quizzesPerRound;
     const totalPlayers = players.length;
     const expectedAnswers = game.q_kind === 'shot' ? Math.max(1, totalPlayers - 1) : totalPlayers;
-    const stepKey = `${game.phase}:${game.qkey ?? ''}:${game.q_index}`;
+    const stepKey =
+      game.phase === 'gauntlet_live'
+        ? `${game.phase}:${game.active_gauntlet?.milestone_id ?? ''}:${game.active_gauntlet?.taboo_state?.active_team ?? ''}:${game.active_gauntlet?.taboo_state?.turn_deadline ?? game.active_gauntlet?.deadline ?? ''}`
+        : `${game.phase}:${game.qkey ?? ''}:${game.q_index}`;
 
     const fireOnce = (fn: (tok: string) => Promise<unknown>) => {
       if (autoKeyRef.current === stepKey || inFlightRef.current) return;
@@ -440,7 +443,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     (k) => !(game.round_used_topics ?? []).includes(k),
   );
   const queuedPowers = power_events.filter((e) => e.status === 'queued');
-  const activeBoostId = game.boost_round_key === `${game.stage}-${game.round}` ? game.boost_player_id : null;
+  const activeBoostId =
+    game.boost_round_key === `${game.stage}-${game.round}`
+      ? (game.boost_player_id ?? game.boost_player_ids?.[0] ?? null)
+      : null;
   const playingPower =
     (game.phase === 'power_playing' || (game.phase === 'question_closed' && game.q_kind === 'shot')) &&
     game.current_power_event_id
@@ -1663,18 +1669,18 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                       style={{ inlineSize: '100%' }}
                     >
                       {!nextCandidate
-                        ? t('✓ SVELAMENTO COMPLETATO', '✓ REVEAL COMPLETE')
+                        ? t('✓ CLASSIFICA COMPLETA', '✓ STANDINGS COMPLETE')
                         : t(
-                            `🥁 SVELA ${nextCandidate.pos}° POSTO (${revealedIds.length + 1}/${players.length})`,
-                            `🥁 REVEAL #${nextCandidate.pos} (${revealedIds.length + 1}/${players.length})`,
+                            `🥁 ANNUNCIA ${nextCandidate.pos}° POSTO (${revealedIds.length + 1}/${players.length})`,
+                            `🥁 ANNOUNCE #${nextCandidate.pos} (${revealedIds.length + 1}/${players.length})`,
                           )}
                     </button>
 
-                    {/* Free-pick direct reveal (Master ONLY) */}
+                    {/* Free-pick direct announcement (Master ONLY) */}
                     {unrevealed.length > 1 && (
                       <div className="col" style={{ gap: 5 }}>
                         <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#FFE98A' }}>
-                          {t('Oppure svela direttamente chi vuoi (solo Master):', 'Or reveal anyone directly (Host only):')}
+                          {t('Oppure mostra direttamente chi vuoi (solo Master):', 'Or show anyone directly (Host only):')}
                         </div>
                         <div className="row" style={{ flexWrap: 'wrap', gap: 5 }}>
                           {unrevealed.map((item) => (

@@ -182,7 +182,7 @@ function basePremioForLevel(level: string): number {
 }
 
 function speedBonusPremio(speedRank: number, effectivePlayers = 7, customMode = false): number {
-  if (!customMode && effectivePlayers <= 7) {
+  if (!customMode) {
     if (speedRank === 1) return 3;
     if (speedRank === 2) return 2;
     if (speedRank === 3) return 1;
@@ -202,7 +202,7 @@ function speedBonusPremio(speedRank: number, effectivePlayers = 7, customMode = 
 }
 
 function manaForSpeedRank(speedRank: number, effectivePlayers = 7, customMode = false): number {
-  if (!customMode && effectivePlayers <= 7) {
+  if (!customMode) {
     if (speedRank === 1) return 4;
     if (speedRank === 2) return 3;
     if (speedRank === 3) return 2;
@@ -2588,9 +2588,7 @@ export const masterClose = mutationGeneric({
       .filter((a: Doc<'answers'>) => a.correct)
       .sort((a: Doc<'answers'>, b: Doc<'answers'>) => a.elapsed_ms - b.elapsed_ms || a.answered_at - b.answered_at);
 
-    const effectiveN = game.custom_mode
-      ? Math.max(2, Math.min(12, Math.floor(game.declared_players_count ?? players.length)))
-      : players.length;
+    const effectiveN = Math.max(2, players.length);
     const isCustomMode = Boolean(game.custom_mode);
     for (let i = 0; i < correctBySpeed.length; i++) {
       const a = correctBySpeed[i];
@@ -2650,7 +2648,7 @@ export const masterClose = mutationGeneric({
       (a: Doc<'answers'>, b: Doc<'answers'>) =>
         levelWeight(b.level) - levelWeight(a.level) || a.elapsed_ms - b.elapsed_ms || a.answered_at - b.answered_at,
     );
-    const winnerPlayerId = winnerSorted[0]?.player_id ?? null;
+    const winnerPlayerId = winnerSorted[0]?.player_id ?? game.last_question_winner_id ?? null;
 
     if (game.q_kind === 'minigame') {
       await recomputeRoundStats(ctx, game._id, game.stage, game.round);
@@ -2850,7 +2848,7 @@ export const masterRevealNext = mutationGeneric({
   handler: async (ctx, { p_master_token, p_player_id }) => {
     const game = await assertMaster(ctx, p_master_token);
     if (!['round_results', 'overall_reveal', 'final_ceremony'].includes(game.phase)) {
-      throw new ConvexError('Nessuna classifica da svelare');
+      throw new ConvexError('Nessuna classifica da annunciare');
     }
     const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
     const kind = game.reveal_kind ?? (game.phase === 'final_ceremony' ? 'final' : game.phase === 'overall_reveal' ? 'overall' : 'round');
@@ -2953,7 +2951,7 @@ export const masterSetManaThreshold = mutationGeneric({
   args: { p_master_token: v.string(), p_threshold: v.number() },
   handler: async (ctx, { p_master_token, p_threshold }) => {
     const game = await assertMaster(ctx, p_master_token);
-    const val = Math.max(6, Math.min(20, Math.floor(p_threshold)));
+    const val = Math.max(6, Math.min(25, Math.floor(p_threshold)));
     await ctx.db.patch(game._id, { mana_threshold: val, updated_at: Date.now() });
     await logEvent(ctx, game._id, 'mana_threshold_changed', { mana_threshold: val });
     return { ok: true, mana_threshold: val };
@@ -3010,7 +3008,7 @@ export const launchGiftReverse = mutationGeneric({
     const game = await ctx.db.get(player.game_id);
     if (!game) throw new ConvexError('Partita non trovata');
     if (game.paused) throw new ConvexError('La partita è in pausa');
-    if (['lobby', 'opening_countdown', 'opening_live', 'opening_ceremony', 'round_topic_pool', 'minigame_tutorial', 'power_playing', 'finished', 'gift_reverse'].includes(game.phase)) {
+    if (['lobby', 'opening_countdown', 'opening_live', 'opening_ceremony', 'round_topic_pool', 'minigame_tutorial', 'power_playing', 'gauntlet_setup', 'gauntlet_tutorial', 'gauntlet_live', 'gauntlet_results', 'finished', 'gift_reverse'].includes(game.phase)) {
       throw new ConvexError('GIFT REVERSE non attivabile in questa fase');
     }
     const val = player.gift_reverse ?? 0;
@@ -3160,7 +3158,7 @@ export const masterOpenMana = mutationGeneric({
     if (game.paused) throw new ConvexError('La partita è in pausa');
     if (game.stage >= 6) throw new ConvexError('Nessuna finestra MANA dopo la Tappa Finale');
     if (!['round_results', 'overall_reveal'].includes(game.phase)) {
-      throw new ConvexError('La finestra MANA si apre dopo lo svelamento della manche');
+      throw new ConvexError('La finestra MANA si apre dopo la classifica della manche');
     }
     const rkey = roundKey(game.stage, game.round);
     const stats = await ctx.db
@@ -4632,6 +4630,9 @@ export const gauntletSelectMinigame = mutationGeneric({
     if (!ag.resolved_mode || ag.team_a_ids.length === 0 || ag.team_b_ids.length === 0) {
       throw new ConvexError('Definisci prima avversari e squadre');
     }
+    if (p_minigame === 'taboo' && ag.resolved_mode === 'one_vs_one') {
+      throw new ConvexError('Tabù Time è disponibile solo in modalità Team vs Team');
+    }
 
     // Pulisce eventuali righe precedenti per questo traguardo e inizializza gauntlet_scores
     const oldRows = await ctx.db
@@ -4759,16 +4760,20 @@ export const gauntletSyncScore = mutationGeneric({
     if (!row) return { ok: false, reason: 'not_participant' };
 
     const safeScore = Math.max(0, Math.min(2000, Math.round(p_score)));
+    // Consente penalità legittime (es. trappola -2 in Cattura il Topo) ma limita salti anomali verso l'alto
+    const nextScore = Math.min(row.score + 80, safeScore);
     const safeProgress =
       p_progress !== undefined ? Math.max(0, Math.min(100, Math.round(p_progress))) : row.progress;
-    const finishedLeg = Boolean(p_finished_leg || safeProgress >= 100 || row.finished_leg);
+    const nextProgress = Math.max(row.progress, safeProgress);
+    const finishedLeg = Boolean(p_finished_leg || nextProgress >= 100 || row.finished_leg);
+    const changed = nextScore !== row.score || nextProgress !== row.progress || finishedLeg !== row.finished_leg;
     await ctx.db.patch(row._id, {
-      score: Math.max(row.score, safeScore),
-      progress: Math.max(row.progress, safeProgress),
+      score: nextScore,
+      progress: nextProgress,
       finished_leg: finishedLeg,
-      updated_at: Date.now(),
+      updated_at: changed ? Date.now() : row.updated_at,
     });
-    return { ok: true, score: Math.max(row.score, safeScore), progress: Math.max(row.progress, safeProgress), finished_leg: finishedLeg };
+    return { ok: true, score: nextScore, progress: nextProgress, finished_leg: finishedLeg };
   },
 });
 
@@ -4852,6 +4857,13 @@ export const gauntletTabooAction = mutationGeneric({
       ts.current_card_id = nextCard;
       ts.used_card_ids = [...ts.used_card_ids.slice(-80), nextCard];
     } else if (p_action === 'next_turn') {
+      const canSwitch =
+        isMaster ||
+        callerPlayer?._id === clueGiverId ||
+        (now >= (ts.turn_deadline ?? 0) && Boolean(callerPlayer && oppIds.includes(callerPlayer._id)));
+      if (!canSwitch) {
+        throw new ConvexError('Solo il Master, il suggeritore attivo o la squadra avversaria (a clessidra scaduta) possono cambiare turno');
+      }
       if (ts.active_team === 'A') {
         ts.clue_giver_idx_a = (ts.clue_giver_idx_a + 1) % Math.max(1, ag.team_a_ids.length);
         ts.active_team = 'B';
@@ -4919,8 +4931,30 @@ export const masterFinishGauntlet = mutationGeneric({
       teamBNorm = Math.round((teamBTotal / Math.max(1, bIds.length)) * 10) / 10;
     }
 
-    const winnerSide: 'A' | 'B' | 'tie' =
-      teamANorm > teamBNorm ? 'A' : teamBNorm > teamANorm ? 'B' : teamATotal > teamBTotal ? 'A' : teamBTotal > teamATotal ? 'B' : 'tie';
+    let winnerSide: 'A' | 'B' | 'tie' = 'tie';
+    if (ag.minigame === 'ostacoli') {
+      if (teamANorm > teamBNorm) winnerSide = 'A';
+      else if (teamBNorm > teamANorm) winnerSide = 'B';
+      else {
+        // Tie-breaker equo per Staffetta sbilanciata: vince chi ha finito prima, poi la media score
+        const allFinA = aIds.length > 0 && aIds.every((id) => Boolean(rowByPlayer.get(id)?.finished_leg));
+        const allFinB = bIds.length > 0 && bIds.every((id) => Boolean(rowByPlayer.get(id)?.finished_leg));
+        const lastTimeA = Math.max(0, ...aIds.map((id) => rowByPlayer.get(id)?.updated_at ?? 0));
+        const lastTimeB = Math.max(0, ...bIds.map((id) => rowByPlayer.get(id)?.updated_at ?? 0));
+        const avgScoreA = aIds.reduce((acc, id) => acc + (rowByPlayer.get(id)?.score ?? 0), 0) / Math.max(1, aIds.length);
+        const avgScoreB = bIds.reduce((acc, id) => acc + (rowByPlayer.get(id)?.score ?? 0), 0) / Math.max(1, bIds.length);
+        if (allFinA && allFinB && lastTimeA !== lastTimeB) {
+          winnerSide = lastTimeA < lastTimeB ? 'A' : 'B';
+        } else if (avgScoreA !== avgScoreB) {
+          winnerSide = avgScoreA > avgScoreB ? 'A' : 'B';
+        } else {
+          winnerSide = 'tie';
+        }
+      }
+    } else {
+      winnerSide =
+        teamANorm > teamBNorm ? 'A' : teamBNorm > teamANorm ? 'B' : teamATotal > teamBTotal ? 'A' : teamBTotal > teamATotal ? 'B' : 'tie';
+    }
 
     const winIds = winnerSide === 'A' ? aIds : winnerSide === 'B' ? bIds : [];
     let mvpPlayerId: string | null = null;
@@ -5057,6 +5091,12 @@ export const masterCloseGauntlet = mutationGeneric({
           },
           updated_at: Date.now(),
         });
+        await logEvent(ctx, game._id, 'gauntlet_triggered', {
+          milestone_id: nextCrossed.id,
+          tile: nextCrossed.tile,
+          kind: nextCrossed.kind,
+          activator_character: activator.character_id,
+        });
         return { ok: true, phase: 'gauntlet_setup', milestone: nextCrossed.id };
       }
     }
@@ -5074,6 +5114,7 @@ export const masterCloseGauntlet = mutationGeneric({
         prev_revealed_player_ids: [],
         updated_at: Date.now(),
       });
+      await logEvent(ctx, game._id, 'final_ceremony_started', {});
       return { ok: true, phase: 'final_ceremony' };
     }
 

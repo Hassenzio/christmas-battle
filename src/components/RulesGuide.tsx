@@ -82,7 +82,7 @@ export function RulesGuide({
             {([
               ['gioco', t('🎯 Gioco', '🎯 Game')],
               ['punti', t('🏆 Punti', '🏆 Scoring')],
-              ['poteri', t('⚡ 7 Poteri', '⚡ 7 Powers')],
+              ['poteri', t('⚡ Poteri', '⚡ Powers')],
               ['minigame', '🎮 Mini-Game'],
             ] as const).map(([id, label]) => (
               <button
@@ -142,11 +142,11 @@ export function RulesGuide({
                 </p>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
-                <strong style={{ color: '#7BDFF2' }}>{t('🥁 Svelamento e Pista', '🥁 Reveal & Track')}</strong>
+                <strong style={{ color: '#7BDFF2' }}>{t('🥁 Proclamazione e Pista', '🥁 Standings & Track')}</strong>
                 <p>
                   {t(
-                    'La classifica è gestita solo dal Master: allo svelamento completo di ogni manche tornate automaticamente sulla pista per vedere i salti delle pedine!',
-                    'Standings are controlled only by the host: once a round reveal finishes, everyone returns automatically to the track!',
+                    'La classifica è gestita solo dal Master: al termine dell’annuncio completo di ogni manche tornate automaticamente sulla pista per vedere i salti delle pedine!',
+                    'Standings are controlled only by the host: once a round announcement finishes, everyone returns automatically to the track!',
                   )}
                 </p>
               </div>
@@ -165,15 +165,15 @@ export function RulesGuide({
                 </p>
                 <ul style={{ margin: '6px 0 0 18px', display: 'flex', flexDirection: 'column', gap: 3 }}>
                   <li><strong>BASIC:</strong> +2 🎁 · <strong>MEDIUM:</strong> +4 🎁 · <strong>ADVANCED:</strong> +7 🎁</li>
-                  <li><strong>{t('Bonus velocità (tra corretti):', 'Speed bonus (correct only):')}</strong> 1° +3 · 2° +2 · 3° +1 🎁</li>
+                  <li><strong>{t('Bonus velocità (tra corretti):', 'Speed bonus (correct only):')}</strong> 1° +3 · 2° +2 · 3° +1 🎁 {t('(scalato in Modalità Custom)', '(scaled in Custom Mode)')}</li>
                 </ul>
               </div>
               <div style={{ background: 'rgba(6,15,34,0.75)', borderRadius: 12, padding: 10 }}>
                 <strong style={{ color: '#c084fc' }}>{t('⚡ PUNTI MANA (solo risposte corrette)', '⚡ MANA POINTS (correct answers only)')}</strong>
                 <p>
                   {t(
-                    'Distribuiti solo tra chi risponde giusto, dal più veloce al meno veloce: 1° +4 ⚡ · 2° +3 ⚡ · 3° +2 ⚡ · dal 4° corretto +1 ⚡.',
-                    'Awarded only to correct players ordered fastest to slowest: 1st +4 ⚡ · 2nd +3 ⚡ · 3rd +2 ⚡ · 4th+ correct +1 ⚡.',
+                    'Distribuiti solo tra chi risponde giusto, dal più veloce al meno veloce: 1° +4 ⚡ · 2° +3 ⚡ · 3° +2 ⚡ · dal 4° corretto +1 ⚡ (scalato in Modalità Custom).',
+                    'Awarded only to correct players ordered fastest to slowest: 1st +4 ⚡ · 2nd +3 ⚡ · 3rd +2 ⚡ · 4th+ correct +1 ⚡ (scaled in Custom Mode).',
                   )}
                 </p>
               </div>

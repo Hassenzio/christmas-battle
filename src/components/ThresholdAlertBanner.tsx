@@ -123,7 +123,7 @@ export function ThresholdAlertBanner({
           ? canUseManaNow
             ? t('✅ UTILIZZABILE ADESSO! Sei in pausa tra manche.', '✅ USABLE RIGHT NOW! Between rounds.')
             : t('🕒 Utilizzabile tra una manche e l’altra (Pausa Manche / Classifica / Finestra MANA).', '🕒 Usable between rounds (Round Break / Standings / MANA Window).')
-          : t('🚨 UTILIZZABILE SUBITO in qualsiasi momento! Congela la partita per scambiare PREMIO o MANA.', '🚨 USABLE IMMEDIATELY anytime! Freezes the match to swap PRIZE or MANA.')}
+          : t('🚨 UTILIZZABILE IN PARTITA (esclusi Opening, Mazzo 6 temi e Guanto)! Congela il gioco per scambiare PREMIO o MANA.', '🚨 USABLE DURING PLAY (except Opening, 6-Topic Pool & Gauntlet)! Freezes the match to swap PRIZE or MANA.')}
       </div>
 
       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>

@@ -13,6 +13,8 @@ interface MangaSequenceProps {
   characters: Character[];
   manaThreshold?: number;
   isMaster?: boolean;
+  exitLabel?: string;
+  previewBadge?: string;
   onFinish?: () => void;
   onMasterExit?: () => void;
 }
@@ -30,6 +32,8 @@ export function MangaSequence({
   characters,
   manaThreshold = 10,
   isMaster = false,
+  exitLabel,
+  previewBadge,
   onFinish,
   onMasterExit,
 }: MangaSequenceProps) {
@@ -384,6 +388,30 @@ export function MangaSequence({
       aria-label={`Potere attivato da ${casterChar?.name ?? ''}`}
     >
       <Confetti active={burstOn} />
+
+      {previewBadge && (
+        <div
+          className="pill"
+          style={{
+            position: 'absolute',
+            top: 'max(10px, env(safe-area-inset-top, 0px))',
+            left: 10,
+            zIndex: 45,
+            background: '#7C3AED',
+            borderColor: '#FFE98A',
+            color: '#FFE98A',
+            fontSize: '0.68rem',
+            fontWeight: 900,
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+            maxInlineSize: 'calc(100% - 125px)',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {previewBadge}
+        </div>
+      )}
 
       {/* Master-only unmistakable top-right skip button */}
       {isMaster && (
@@ -862,7 +890,7 @@ export function MangaSequence({
       />
 
       {/* Top banner with 3-step indicator + power name + unique battle cry pill */}
-      <div className="col" style={{ position: 'relative', zIndex: 5, inlineSize: '100%', gap: 6 }}>
+      <div className="col" style={{ position: 'relative', zIndex: 5, inlineSize: '100%', gap: 6, marginTop: previewBadge ? 44 : 0 }}>
         <div
           className="row"
           style={{
@@ -873,7 +901,7 @@ export function MangaSequence({
             borderRadius: 99,
             padding: '4px 8px',
             alignSelf: 'center',
-            maxInlineSize: '82%',
+            maxInlineSize: previewBadge ? '96%' : '82%',
             flexWrap: 'wrap',
           }}
         >
@@ -1113,7 +1141,7 @@ export function MangaSequence({
             flexShrink: 0,
           }}
         >
-          ← {t('TORNA ALLA CONSOLE MASTER', 'BACK TO HOST CONSOLE')}
+          ← {exitLabel ?? t('TORNA ALLA CONSOLE MASTER', 'BACK TO HOST CONSOLE')}
         </button>
       )}
     </div>

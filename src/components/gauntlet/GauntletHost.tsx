@@ -110,8 +110,18 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
   const scores = snapshot.gauntlet_scores ?? [];
   const scoreById = new Map(scores.map((s) => [s.player_id, s]));
   const sumSide = (ids: string[]) => ids.reduce((acc, id) => acc + (scoreById.get(id)?.score ?? 0), 0);
-  const liveScoreA = ag.minigame === 'taboo' && ag.taboo_state ? ag.taboo_state.pos_a * 10 + ag.taboo_state.guessed_a : sumSide(ag.team_a_ids);
-  const liveScoreB = ag.minigame === 'taboo' && ag.taboo_state ? ag.taboo_state.pos_b * 10 + ag.taboo_state.guessed_b : sumSide(ag.team_b_ids);
+  const liveScoreA =
+    ag.minigame === 'taboo' && ag.taboo_state
+      ? ag.taboo_state.pos_a * 10 + ag.taboo_state.guessed_a
+      : ag.minigame === 'ostacoli'
+        ? `${Math.round(ag.team_a_ids.reduce((acc, id) => acc + (scoreById.get(id)?.progress ?? 0), 0) / Math.max(1, ag.team_a_ids.length))}%`
+        : sumSide(ag.team_a_ids);
+  const liveScoreB =
+    ag.minigame === 'taboo' && ag.taboo_state
+      ? ag.taboo_state.pos_b * 10 + ag.taboo_state.guessed_b
+      : ag.minigame === 'ostacoli'
+        ? `${Math.round(ag.team_b_ids.reduce((acc, id) => acc + (scoreById.get(id)?.progress ?? 0), 0) / Math.max(1, ag.team_b_ids.length))}%`
+        : sumSide(ag.team_b_ids);
   const elapsedSec = Math.max(0, ag.duration_sec - Math.ceil(remMs / 1000));
   const mm = String(Math.floor(Math.max(0, remMs) / 60000)).padStart(2, '0');
   const ss = String(Math.floor((Math.max(0, remMs) % 60000) / 1000)).padStart(2, '0');
@@ -244,29 +254,33 @@ export function GauntletHost({ snapshot, isMaster, myToken, masterToken }: Gaunt
             <div className="grid-2" style={{ gap: 8 }}>
               {GAME_ORDER.map((gid) => {
                 const gmeta = GAUNTLET_GAME_META[gid];
+                const disabledTaboo = gid === 'taboo' && !isTeam;
                 return (
                   <button
                     key={gid}
                     type="button"
-                    disabled={busy}
+                    disabled={busy || disabledTaboo}
                     onClick={() => chooseMinigame(gid)}
                     style={{
-                      background: 'rgba(10,20,40,0.85)',
-                      border: `2.5px solid ${gmeta.color}`,
+                      background: disabledTaboo ? 'rgba(15,23,42,0.55)' : 'rgba(10,20,40,0.85)',
+                      border: `2.5px solid ${disabledTaboo ? '#475569' : gmeta.color}`,
                       borderRadius: 14,
                       padding: 10,
                       textAlign: 'left',
                       color: '#fff',
-                      cursor: 'pointer',
+                      opacity: disabledTaboo ? 0.55 : 1,
+                      cursor: disabledTaboo ? 'not-allowed' : 'pointer',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 4,
                     }}
                   >
                     <span style={{ fontSize: '1.5rem' }}>{gmeta.emoji}</span>
-                    <b style={{ fontSize: '0.8rem', color: gmeta.color }}>{lang === 'en' ? gmeta.nameEn : gmeta.nameIt}</b>
+                    <b style={{ fontSize: '0.8rem', color: disabledTaboo ? '#94A3B8' : gmeta.color }}>{lang === 'en' ? gmeta.nameEn : gmeta.nameIt}</b>
                     <span style={{ fontSize: '0.66rem', color: '#CBD5E1', lineHeight: 1.25 }}>
-                      {lang === 'en' ? gmeta.descEn : gmeta.descIt}
+                      {disabledTaboo
+                        ? t('Disponibile solo in modalità Team vs Team', 'Available in Team vs Team mode only')
+                        : (lang === 'en' ? gmeta.descEn : gmeta.descIt)}
                     </span>
                   </button>
                 );

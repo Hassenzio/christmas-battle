@@ -22,9 +22,10 @@ import { api, sessionStore } from '../lib/api';
 import { avatarUrl, registerCustomCharacterUrls } from '../lib/constants';
 import { haptics } from '../lib/haptics';
 import { useLang } from '../lib/i18n';
+import { buildPowerPreviewEvent } from '../lib/powerPreview';
 import { sfx, unlockAudio } from '../lib/sfx';
 import { useGameSnapshot } from '../lib/store';
-import type { CharacterId, QuizLevel, Snapshot } from '../lib/types';
+import type { CharacterId, PowerEvent, QuizLevel, Snapshot } from '../lib/types';
 
 interface PlayerRouteProps {
   code: string;
@@ -49,6 +50,7 @@ export function PlayerRoute({
   const [boardSheetOpen, setBoardSheetOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [charSheetOpen, setCharSheetOpen] = useState(false);
+  const [previewPowerEvent, setPreviewPowerEvent] = useState<PowerEvent | null>(null);
   const [thresholdAlert, setThresholdAlert] = useState<{ kind: 'mana' | 'gr'; grTier?: number } | null>(null);
   const prevManaReadyRef = useRef(false);
   const prevGrTierRef = useRef(0);
@@ -429,7 +431,7 @@ export function PlayerRoute({
   const canLaunchGiftReverse =
     myGrTier >= 1 &&
     !game.paused &&
-    !['lobby', 'opening_countdown', 'opening_live', 'opening_ceremony', 'round_topic_pool', 'minigame_tutorial', 'power_playing', 'finished', 'gift_reverse'].includes(game.phase);
+    !['lobby', 'opening_countdown', 'opening_live', 'opening_ceremony', 'round_topic_pool', 'minigame_tutorial', 'power_playing', 'gauntlet_setup', 'gauntlet_tutorial', 'gauntlet_live', 'gauntlet_results', 'finished', 'gift_reverse'].includes(game.phase);
   const grTargets = game.gift_reverse_targets ?? [];
   const grPickingTargets = game.phase === 'gift_reverse' && grTargets.length === 0;
   const grActiveTier = Math.max(1, Math.min(3, Math.floor(game.gift_reverse_tier ?? 1)));
@@ -498,7 +500,7 @@ export function PlayerRoute({
     centerPulse = true;
     onCenter = () => handleTabChange('power');
   } else if (game.phase === 'round_results' || game.phase === 'overall_reveal' || game.phase === 'final_ceremony') {
-    centerLabel = t('SVELAMENTO 🎭', 'REVEAL 🎭');
+    centerLabel = t('CLASSIFICA 🎭', 'STANDINGS 🎭');
     centerVariant = 'gold';
     onCenter = () => {
       setBoardSheetOpen(false);
@@ -750,7 +752,7 @@ export function PlayerRoute({
                   {t('Pronto', 'Ready')}, {myChar?.short_name}!
                 </div>
                 <div className="muted" style={{ fontSize: '0.8rem' }}>
-                  {t('Giocatori connessi:', 'Players joined:')} <strong>{players.length} / 7</strong> · {t('Attendi il via!', 'Wait for start!')}
+                  {t('Giocatori connessi:', 'Players joined:')} <strong>{players.length} / {game.custom_mode ? (game.declared_players_count ?? characters.length) : characters.length}</strong> · {t('Attendi il via!', 'Wait for start!')}
                 </div>
               </div>
             </div>
@@ -954,6 +956,22 @@ export function PlayerRoute({
               players={players}
               characters={characters}
               onUsePower={handleUsePower}
+              onTestPower={(targets, copiedPower) => {
+                const mePl = players.find((p) => p.id === me.id);
+                if (!mePl) return;
+                setPreviewPowerEvent(
+                  buildPowerPreviewEvent({
+                    caster: mePl,
+                    players,
+                    characters,
+                    manaThreshold,
+                    copiedPower,
+                    chosenTargets: targets,
+                    roundTimeSec: game.round_time_sec ?? 10,
+                    lang,
+                  }),
+                );
+              }}
             />
             {power_events.some((e) => e.status === 'queued') && (
               <div className="toy-card center" style={{ padding: 10, fontSize: '0.86rem' }}>
@@ -1032,6 +1050,22 @@ export function PlayerRoute({
                 players={players}
                 characters={characters}
                 onUsePower={handleUsePower}
+                onTestPower={(targets, copiedPower) => {
+                  const mePl = players.find((p) => p.id === me.id);
+                  if (!mePl) return;
+                  setPreviewPowerEvent(
+                    buildPowerPreviewEvent({
+                      caster: mePl,
+                      players,
+                      characters,
+                      manaThreshold,
+                      copiedPower,
+                      chosenTargets: targets,
+                      roundTimeSec: game.round_time_sec ?? 10,
+                      lang,
+                    }),
+                  );
+                }}
                 onClose={() => setTab('board')}
               />
             )}
@@ -1059,6 +1093,20 @@ export function PlayerRoute({
             power_used_window: null,
             answered_qkey: null,
             chosen_level_qkey: null,
+          }}
+          onTestPower={() => {
+            const mePl = players.find((p) => p.id === me.id);
+            if (!mePl) return;
+            setPreviewPowerEvent(
+              buildPowerPreviewEvent({
+                caster: mePl,
+                players,
+                characters,
+                manaThreshold,
+                roundTimeSec: game.round_time_sec ?? 10,
+                lang,
+              }),
+            );
           }}
           onClose={() => setCharSheetOpen(false)}
         />
@@ -1106,6 +1154,21 @@ export function PlayerRoute({
           characters={characters}
           manaThreshold={manaThreshold}
           onFinish={handlePowerFinish}
+        />
+      )}
+
+      {previewPowerEvent && (
+        <MangaSequence
+          key={previewPowerEvent.id}
+          event={previewPowerEvent}
+          players={players}
+          characters={characters}
+          manaThreshold={manaThreshold}
+          isMaster
+          previewBadge={`🧪 ${t('SIMULAZIONE · 0 MANA', 'PREVIEW · 0 MANA')}`}
+          exitLabel={t('CHIUDI ANTEPRIMA', 'CLOSE PREVIEW')}
+          onFinish={() => setPreviewPowerEvent(null)}
+          onMasterExit={() => setPreviewPowerEvent(null)}
         />
       )}
 

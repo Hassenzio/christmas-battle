@@ -424,7 +424,13 @@ export function Board({
   const stageMeta = locStage(currentStage, lang);
 
   return (
-    <div className="board-wrap" aria-label={t('Tabellone pista natalizia a 7 corsie', '7-lane holiday game track')}>
+    <div
+      className="board-wrap"
+      aria-label={t(
+        `Tabellone pista natalizia a ${effectiveLaneCount} corsie`,
+        `${effectiveLaneCount}-lane holiday game track`,
+      )}
+    >
       <div className="board-svg-stage" style={{ aspectRatio: '380 / 600' }}>
         {/* Floating translucent glass header bar inside board to maximize vertical track height */}
         <div

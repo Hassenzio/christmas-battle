@@ -1,6 +1,6 @@
 import { computeBoardPositions } from '../lib/board';
 import { avatarUrl } from '../lib/constants';
-import { locCharacter, locMangaSpec, useLang } from '../lib/i18n';
+import { locCharacter, locMangaSpec, scaledManaRefund, useLang } from '../lib/i18n';
 import type { Character, Game, Player } from '../lib/types';
 
 interface CharacterSheetModalProps {
@@ -8,10 +8,11 @@ interface CharacterSheetModalProps {
   players: Player[];
   characters: Character[];
   myPlayer: Player;
+  onTestPower?: () => void;
   onClose: () => void;
 }
 
-export function CharacterSheetModal({ game, players, characters, myPlayer, onClose }: CharacterSheetModalProps) {
+export function CharacterSheetModal({ game, players, characters, myPlayer, onTestPower, onClose }: CharacterSheetModalProps) {
   const { lang, t } = useLang();
   const manaThreshold = game.mana_threshold ?? 10;
   const rawChar = characters.find((c) => c.id === myPlayer.character_id);
@@ -27,39 +28,80 @@ export function CharacterSheetModal({ game, players, characters, myPlayer, onClo
   const grPct = myPlayer.gift_reverse ?? 0;
   const grTier = grPct >= 300 ? 3 : grPct >= 200 ? 2 : grPct >= 100 ? 1 : 0;
 
-  // Live attack simulation ("Se lo lanci ora:")
+  // Simulazione live fedele al backend (inclusi BEPI, ENZO con drenaggio MANA, ricariche scalate e tutti gli archetipi custom_*)
   let simNote = '';
   if (ch.id === 'bepi') {
+    const r5 = scaledManaRefund(5, manaThreshold);
     const top2 = opponents.slice(0, 2);
     const total = top2.reduce((acc, o) => acc + Math.min(o.premio, 4), 0);
     const names = top2.map((o) => `${characters.find((c) => c.id === o.character_id)?.short_name ?? '?'} (−${Math.min(o.premio, 4)}🎁)`).join(', ');
-    simNote = t(`Preleveresti +${total} 🎁 dai leader: ${names || 'nessuno'}.`, `You'd steal +${total} 🎁 from top rivals: ${names || 'none'}.`);
+    simNote = t(`Preleveresti +${total} 🎁 dai leader: ${names || 'nessuno'} (+${r5} ⚡ MANA).`, `You'd steal +${total} 🎁 from top rivals: ${names || 'none'} (+${r5} ⚡ MANA).`);
   } else if (ch.id === 'enzo') {
     const leaderPremio = Math.max(0, ...opponents.map((o) => o.premio));
     const lines = opponents.slice(0, 4).map((o) => {
       const loss = leaderPremio > 0 && o.premio > 0 ? Math.min(o.premio, o.premio >= leaderPremio ? 14 : Math.max(1, Math.round(14 * (o.premio / leaderPremio)))) : 0;
       return `${characters.find((c) => c.id === o.character_id)?.short_name ?? '?'} −${loss}🎁`;
     });
-    simNote = t(`Cancellazione attuale: ${lines.join(' · ') || 'nessuno'}.`, `Current erasure: ${lines.join(' · ') || 'none'}.`);
+    const drainTot = opponents.slice(0, 3).reduce((acc, o) => acc + Math.min(o.mana, 2), 0);
+    const cap = Math.max(1, manaThreshold - 2);
+    const gain = Math.min(cap, scaledManaRefund(3, manaThreshold) + Math.min(4, drainTot));
+    simNote = t(
+      `Annulla: ${lines.join(' · ') || 'nessuno'} · drena fino a ${drainTot}⚡ da 3 rivali (+${gain}⚡ per te).`,
+      `Erase: ${lines.join(' · ') || 'none'} · drain up to ${drainTot}⚡ from 3 rivals (+${gain}⚡ to you).`,
+    );
   } else if (ch.id === 'angelo') {
     const total = opponents.reduce((acc, o) => acc + Math.min(o.premio, 2), 0);
     simNote = t(`Rubi +${total} 🎁 totali da ${opponents.length} avversari.`, `Steal +${total} 🎁 total across ${opponents.length} rivals.`);
   } else if (ch.id === 'elvira') {
+    const r5 = scaledManaRefund(5, manaThreshold);
     const top = opponents[0];
     const take = top ? Math.min(top.premio, 10) : 0;
-    simNote = t(`Massimo furto sul 1° (${characters.find((c) => c.id === top?.character_id)?.short_name ?? '—'}): +${take} 🎁.`, `Max steal from #1: +${take} 🎁.`);
+    simNote = t(`Massimo furto sul 1° (${characters.find((c) => c.id === top?.character_id)?.short_name ?? '—'}): +${take} 🎁 (+${r5} ⚡ MANA).`, `Max steal from #1: +${take} 🎁 (+${r5} ⚡ MANA).`);
   } else if (ch.id === 'roberto') {
+    const r5 = scaledManaRefund(5, manaThreshold);
     const hit = opponents.slice(0, 3).reduce((acc, o) => acc + Math.min(o.premio, 10), 0);
-    simNote = t(`Puoi cancellare fino a ${hit} 🎁 ai primi 3 rivali (+5 🎁 per te).`, `Can erase up to ${hit} 🎁 across top 3 rivals (+5 🎁 self).`);
+    simNote = t(`Puoi cancellare fino a ${hit} 🎁 ai primi 3 rivali (+5 🎁, +${r5} ⚡ MANA).`, `Can erase up to ${hit} 🎁 across top 3 rivals (+5 🎁, +${r5} ⚡ MANA).`);
   } else if (ch.id === 'giovanni') {
-    simNote = t('Regali +10 🎁 a 1 giocatore e ottieni +5 🎁 + ricarica MANA.', 'Gift +10 🎁 to 1 player and gain +5 🎁 + MANA refund.');
+    const r7 = scaledManaRefund(7, manaThreshold);
+    simNote = t(`Regali +10 🎁 a 1 giocatore e ottieni +5 🎁 + ${r7} ⚡ MANA.`, `Gift +10 🎁 to 1 player and gain +5 🎁 + ${r7} ⚡ MANA.`);
   } else if (ch.id === 'marco') {
+    const r5 = scaledManaRefund(5, manaThreshold);
     const baseSec = game.round_time_sec ?? 10;
-    simNote = t(`Prossima manche: tu avrai ${baseSec + 5}s, gli altri ${Math.max(3, baseSec - 5)}s.`, `Next round: you get ${baseSec + 5}s, rivals get ${Math.max(3, baseSec - 5)}s.`);
+    simNote = t(`Prossima manche: tu ${baseSec + 5}s, gli altri ${Math.max(3, baseSec - 5)}s (+${r5} ⚡ MANA).`, `Next round: you ${baseSec + 5}s, rivals ${Math.max(3, baseSec - 5)}s (+${r5} ⚡ MANA).`);
   } else if (ch.id === 'salvatore') {
-    simNote = t(`Sfidi ${opponents.length} avversari con quiz Extreme (−3 🎁 a chi sbaglia).`, `Challenge ${opponents.length} rivals with Extreme quiz (−3 🎁 on miss).`);
+    simNote = t(`Sfidi ${opponents.length} avversari con quiz Extreme (−3 🎁 a chi sbaglia; chi indovina non perde MANA).`, `Challenge ${opponents.length} rivals with Extreme quiz (−3 🎁 on miss; right answers lose 0 MANA).`);
   } else if (ch.id === 'humberto') {
-    simNote = t('Puoi copiare uno qualsiasi degli altri poteri attivi in partita!', 'Can copy any other active power in the match!');
+    simNote = t('Puoi copiare uno qualsiasi degli altri poteri attivi in partita (inclusi BEPI, ENZO e custom)!', 'Can copy any other active power in the match (including BEPI, ENZO & custom)!');
+  } else if (ch.id.startsWith('custom_')) {
+    const arch = ch.power_archetype ?? 'anti_leader';
+    const param = Math.max(1, Math.min(20, Math.floor(ch.power_param ?? 5)));
+    if (arch === 'steal_one') {
+      const r5 = scaledManaRefund(5, manaThreshold);
+      const take = opponents[0] ? Math.min(opponents[0].premio, param) : 0;
+      simNote = t(`Ruba fino a ${take} 🎁 a 1 bersaglio (+${r5} ⚡ MANA).`, `Steal up to ${take} 🎁 from 1 target (+${r5} ⚡ MANA).`);
+    } else if (arch === 'steal_all') {
+      const r3 = scaledManaRefund(3, manaThreshold);
+      const tot = opponents.reduce((acc, o) => acc + Math.min(o.premio, param), 0);
+      simNote = t(`Ruba fino a ${tot} 🎁 totali da tutti (+${r3} ⚡ MANA).`, `Steal up to ${tot} 🎁 total from everyone (+${r3} ⚡ MANA).`);
+    } else if (arch === 'erase_three') {
+      const r5 = scaledManaRefund(5, manaThreshold);
+      const hit = opponents.slice(0, 3).reduce((acc, o) => acc + Math.min(o.premio, param), 0);
+      simNote = t(`Cancella fino a ${hit} 🎁 a 3 rivali (+4 🎁, +${r5} ⚡ MANA).`, `Erase up to ${hit} 🎁 from 3 rivals (+4 🎁, +${r5} ⚡ MANA).`);
+    } else if (arch === 'gift_ally') {
+      const r6 = scaledManaRefund(6, manaThreshold);
+      simNote = t(`Dona +${param} 🎁 a 1 giocatore (+5 🎁, +${r6} ⚡ MANA per te).`, `Gift +${param} 🎁 to 1 rival (+5 🎁, +${r6} ⚡ MANA to self).`);
+    } else if (arch === 'anti_leader') {
+      const r5 = scaledManaRefund(5, manaThreshold);
+      const tot = opponents.slice(0, 2).reduce((acc, o) => acc + Math.min(o.premio, param), 0);
+      simNote = t(`Preleva fino a ${tot} 🎁 dai primi 2 leader (+${r5} ⚡ MANA).`, `Steal up to ${tot} 🎁 from top 2 leaders (+${r5} ⚡ MANA).`);
+    } else if (arch === 'drain_mana') {
+      const md = opponents.slice(0, 2).reduce((acc, o) => acc + Math.min(o.mana, 3), 0);
+      const gain = Math.min(Math.max(1, manaThreshold - 2), scaledManaRefund(3, manaThreshold) + Math.min(4, md));
+      simNote = t(`Drena fino a ${md} ⚡ e cancella ${param} 🎁 a 2 rivali (+${gain} ⚡ per te).`, `Drain up to ${md} ⚡ & erase ${param} 🎁 from 2 rivals (+${gain} ⚡ to you).`);
+    } else {
+      const r5 = scaledManaRefund(5, manaThreshold);
+      simNote = t(`Bonus tempo +5s per te / −5s agli altri (+${r5} ⚡ MANA).`, `Time boost +5s you / −5s rivals (+${r5} ⚡ MANA).`);
+    }
   }
 
   return (
@@ -140,6 +182,19 @@ export function CharacterSheetModal({ game, players, characters, myPlayer, onClo
           <div className="muted" style={{ fontSize: '0.68rem', marginTop: 6 }}>
             🕒 {t('Attivabile TRA UNA MANCHE E L’ALTRA (Pausa manche / Classifica / Finestra MANA).', 'Can be used BETWEEN ROUNDS (Round Break / Standings / MANA Window).')}
           </div>
+          {onTestPower && (
+            <button
+              type="button"
+              className="toy-btn toy-btn-purple"
+              style={{ inlineSize: '100%', minBlockSize: 40, fontSize: '0.78rem', marginTop: 8 }}
+              onClick={() => {
+                onClose();
+                onTestPower();
+              }}
+            >
+              🧪 {t('TESTA IL TUO POTERE (Anteprima gratis)', 'TEST YOUR POWER (Free preview)')}
+            </button>
+          )}
         </div>
 
         {/* GIFT REVERSE Attacks Breakdown */}
@@ -156,7 +211,7 @@ export function CharacterSheetModal({ game, players, characters, myPlayer, onClo
             <div style={{ background: grTier >= 3 ? '#065F46' : '#1E293B', borderRadius: 8, padding: 4 }}><b>L3 (300%)</b><div>15🎁 / 10⚡</div></div>
           </div>
           <div className="muted" style={{ fontSize: '0.68rem', marginTop: 6 }}>
-            🕒 {t('Attivabile IN QUALSIASI MOMENTO! Congela la partita per tutti.', 'Can be used AT ANY TIME! Freezes the match for everyone.')}
+            🕒 {t('Attivabile in partita (esclusi Opening, Mazzo 6 temi, Guanto di Sfida e animazioni).', 'Usable during play (except Opening, 6-Topic Pool, Gauntlet & animations).')}
           </div>
         </div>
 
