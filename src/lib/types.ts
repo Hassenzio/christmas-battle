@@ -1,11 +1,113 @@
-export type CharacterId =
+export type BuiltInCharacterId =
   | 'giovanni'
   | 'elvira'
   | 'roberto'
   | 'angelo'
   | 'salvatore'
   | 'marco'
-  | 'humberto';
+  | 'humberto'
+  | 'bepi'
+  | 'enzo';
+
+export type CharacterId = string;
+
+export type MilestoneKind = 'one_vs_one' | 'team_vs_team' | 'gold';
+export type GauntletMinigameId = 'topo' | 'wizard' | 'taboo' | 'ostacoli';
+export type PowerArchetype =
+  | 'steal_one'
+  | 'steal_all'
+  | 'erase_three'
+  | 'gift_ally'
+  | 'anti_leader'
+  | 'drain_mana'
+  | 'time_boost';
+
+export interface MilestoneDef {
+  id: string;
+  tile: number;
+  kind: MilestoneKind;
+  triggered: boolean;
+  triggered_by: string | null;
+}
+
+export interface TabooStateView {
+  active_team: 'A' | 'B';
+  clue_giver_idx_a: number;
+  clue_giver_idx_b: number;
+  pos_a: number;
+  pos_b: number;
+  turn_started_at: string | null;
+  turn_deadline: string | null;
+  current_card_id: string;
+  used_card_ids: string[];
+  passes_left: number;
+  guessed_a: number;
+  guessed_b: number;
+  buzzed_a: number;
+  buzzed_b: number;
+}
+
+export interface GauntletAward {
+  player_id: string;
+  character_id: CharacterId;
+  side: 'A' | 'B';
+  score: number;
+  d_premio: number;
+  d_mana: number;
+  is_mvp: boolean;
+}
+
+export interface ActiveGauntlet {
+  milestone_id: string;
+  tile: number;
+  kind: MilestoneKind;
+  is_gold: boolean;
+  resolved_mode: 'one_vs_one' | 'team_vs_team' | null;
+  activator_id: string;
+  opponent_id: string | null;
+  team_a_ids: string[];
+  team_b_ids: string[];
+  minigame: GauntletMinigameId | null;
+  setup_step: 'choose_mode_rivals' | 'choose_game';
+  duration_sec: number;
+  tutorial_deadline: string | null;
+  started_at: string | null;
+  deadline: string | null;
+  return_stage: number;
+  return_round: number;
+  return_final: boolean;
+  taboo_state?: TabooStateView | null;
+  results?: {
+    winner_side: 'A' | 'B' | 'tie';
+    team_a_total: number;
+    team_b_total: number;
+    team_a_norm: number;
+    team_b_norm: number;
+    mvp_player_id: string | null;
+    awards: GauntletAward[];
+  } | null;
+}
+
+export interface GauntletScoreRow {
+  player_id: string;
+  side: 'A' | 'B';
+  score: number;
+  progress: number;
+  leg_index: number;
+  finished_leg: boolean;
+  updated_at: string;
+}
+
+export interface TabooCardView {
+  id: string;
+  hidden_for_guesser: boolean;
+  clue_giver_id: string | null;
+  category?: string;
+  word_it?: string;
+  taboo_it?: [string, string, string, string, string];
+  word_en?: string;
+  taboo_en?: [string, string, string, string, string];
+}
 
 export type GamePhase =
   | 'lobby'
@@ -25,6 +127,10 @@ export type GamePhase =
   | 'gift_reverse'
   | 'overall_reveal'
   | 'final_ceremony'
+  | 'gauntlet_setup'
+  | 'gauntlet_tutorial'
+  | 'gauntlet_live'
+  | 'gauntlet_results'
   | 'finished';
 
 export type QuizLevel = 'basic' | 'medium' | 'advanced';
@@ -39,6 +145,12 @@ export interface Character {
   color: string;
   accent_color: string;
   sort_order: number;
+  is_custom?: boolean;
+  avatar_url?: string | null;
+  portrait_url?: string | null;
+  power_archetype?: PowerArchetype | null;
+  power_param?: number | null;
+  target_count?: number;
 }
 
 export interface Game {
@@ -101,6 +213,12 @@ export interface Game {
   opening_started_at?: string | null;
   opening_deadline?: string | null;
   opening_results?: OpeningResultEntry[] | null;
+  custom_mode?: boolean;
+  declared_players_count?: number;
+  enabled_character_ids?: string[];
+  milestones?: MilestoneDef[];
+  gauntlet_duration_sec?: number;
+  active_gauntlet?: ActiveGauntlet | null;
   slots_per_round?: number;
   total_rounds?: number;
   created_at: string;
@@ -273,6 +391,8 @@ export interface Snapshot {
   role: 'master' | 'player' | 'spectator';
   game: Game;
   characters: Character[];
+  gauntlet_scores?: GauntletScoreRow[];
+  taboo_card?: TabooCardView | null;
   players: Player[];
   live_question: LiveQuestion | null;
   round_stats: RoundStat[];

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { LogoBadge } from '../components/LogoBadge';
+import { DEFAULT_MILESTONE_INPUT, MilestonesEditor } from '../components/MilestonesEditor';
 import { api, sessionStore } from '../lib/api';
 import { LanguageToggle, useLang } from '../lib/i18n';
 import { sfx, unlockAudio } from '../lib/sfx';
+import type { MilestoneKind } from '../lib/types';
 
 const PRESETS = [
   { id: 'fast', labelIt: '⚡ Veloce', labelEn: '⚡ Quick', stages: 2, rounds: 2, quizzes: 3, includeFinal: true, manaThreshold: 7 },
@@ -26,6 +28,11 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
   const [grStepPct, setGrStepPct] = useState(25);
   const [roundTimeSec, setRoundTimeSec] = useState(10);
   const [includeMinigame, setIncludeMinigame] = useState(true);
+  const [customMode, setCustomMode] = useState(false);
+  const [declaredPlayersCount, setDeclaredPlayersCount] = useState(9);
+  const [milestones, setMilestones] = useState<Array<{ id: string; tile: number; kind: MilestoneKind }>>(
+    DEFAULT_MILESTONE_INPUT.map((m) => ({ ...m })),
+  );
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -53,6 +60,10 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
               giftReverseThreshold,
               giftReverseT2,
               giftReverseT3,
+              customMode,
+              declaredPlayersCount,
+              milestones,
+              gauntletDurationSec: 120,
             })
           : await api.masterLogin(code, pin);
       sessionStore.setMaster({
@@ -256,6 +267,38 @@ export function MasterLoginRoute({ onNavigate }: { onNavigate: (hash: string) =>
                   {includeFinal ? 'ON' : 'OFF'}
                 </span>
               </button>
+
+              {/* v6.0 Custom Mode & Declared Players */}
+              <button
+                type="button"
+                className="stepper-row"
+                style={{ cursor: 'pointer', textAlign: 'left', inlineSize: '100%' }}
+                onClick={() => setCustomMode((v) => !v)}
+                aria-pressed={customMode}
+              >
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{t('🧸 Versione Custom (2–12 giocatori)', '🧸 Custom Mode (2–12 players)')}</div>
+                  <div className="muted" style={{ fontSize: '0.7rem' }}>{t('Scala punteggi/pista e sblocca pedine da foto in lobby', 'Scales scoring/track & unlocks photo pawns in lobby')}</div>
+                </div>
+                <span className="pill" style={{ background: customMode ? '#8B5CF6' : '#334155', fontSize: '0.72rem' }}>
+                  {customMode ? 'ON' : 'OFF'}
+                </span>
+              </button>
+
+              {customMode && (
+                <div className="stepper-row">
+                  <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>{t('Numero giocatori', 'Player count')}</span>
+                  <div className="row" style={{ gap: 6 }}>
+                    <button type="button" className="pill" style={{ minInlineSize: 32, justifyContent: 'center', background: '#1E293B', color: '#fff' }} onClick={() => setDeclaredPlayersCount((n) => Math.max(2, n - 1))}>−</button>
+                    <strong style={{ minInlineSize: 28, textAlign: 'center', color: '#FFE98A' }}>{declaredPlayersCount}</strong>
+                    <button type="button" className="pill" style={{ minInlineSize: 32, justifyContent: 'center', background: '#1E293B', color: '#fff' }} onClick={() => setDeclaredPlayersCount((n) => Math.min(12, n + 1))}>+</button>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ background: 'rgba(10,20,40,0.5)', borderRadius: 12, padding: 8, border: '1px solid rgba(255,255,255,0.12)' }}>
+                <MilestonesEditor value={milestones} onChange={setMilestones} compact />
+              </div>
 
               <div className="center muted" style={{ fontSize: '0.76rem' }}>
                 {t('Totale:', 'Total:')} <strong>{totalRounds} {t('manche', 'rounds')}</strong> · <strong>{totalQuizzes} {t('quiz', 'quizzes')}</strong>

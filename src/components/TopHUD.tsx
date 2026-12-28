@@ -31,6 +31,10 @@ const PHASE_LABEL_IT: Record<Game['phase'], string> = {
   gift_reverse: 'GIFT REV!',
   overall_reveal: 'GENERALE',
   final_ceremony: 'PODIO!',
+  gauntlet_setup: 'GUANTO!',
+  gauntlet_tutorial: 'SFIDA!',
+  gauntlet_live: 'SFIDA LIVE',
+  gauntlet_results: 'ESITO!',
   finished: 'FINALE',
 };
 
@@ -52,6 +56,10 @@ const PHASE_LABEL_EN: Record<Game['phase'], string> = {
   gift_reverse: 'GIFT REV!',
   overall_reveal: 'OVERALL',
   final_ceremony: 'PODIUM!',
+  gauntlet_setup: 'GAUNTLET!',
+  gauntlet_tutorial: 'DUEL!',
+  gauntlet_live: 'LIVE DUEL',
+  gauntlet_results: 'RESULT!',
   finished: 'FINAL',
 };
 
@@ -92,7 +100,7 @@ export function TopHUD({ game, me, character, myRoundStat: _myRoundStat, connSta
         className="hud-avatar-wrap"
         style={{ background: character ? `radial-gradient(circle at 30% 25%, #fff, ${character.color})` : undefined }}
       >
-        <img src={portraitUrl(me.character_id)} alt={character?.short_name ?? me.character_id} />
+        <img src={portraitUrl(me.character_id, character)} alt={character?.short_name ?? me.character_id} />
         <span
           className="hud-turn-dot"
           style={{

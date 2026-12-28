@@ -204,7 +204,7 @@ export function locLevel(lvl: QuizLevel, lang: Lang) {
   return base;
 }
 
-const CHAR_EN: Record<CharacterId, { power_name: string; power_desc: string }> = {
+const CHAR_EN: Record<string, { power_name: string; power_desc: string }> = {
   giovanni: {
     power_name: 'Spirit of Celestial Fire: Vortex of Total Sangiovanniarchism',
     power_desc: 'Gifts 10 PRIZE points to 1 chosen player and restores 5 PRIZE + 7 MANA to himself.',
@@ -231,7 +231,15 @@ const CHAR_EN: Record<CharacterId, { power_name: string; power_desc: string }> =
   },
   humberto: {
     power_name: 'Caribbean Conversion of the Swaying Hip of the Bearded Cuban',
-    power_desc: 'Duplicates any of the other 6 powers and applies all of its bonuses to himself.',
+    power_desc: 'Duplicates any other active power in the match and applies all of its bonuses to himself.',
+  },
+  bepi: {
+    power_name: 'Global Deterioration of Alchemical Tolerance: Erosion of Mariamangiafagiolinelbarattolo',
+    power_desc: 'Steals up to 4 PRIZE points each from the top 2 opponents in standings (up to +8 🎁) and restores 5 MANA.',
+  },
+  enzo: {
+    power_name: 'Total Apotheosis of Extreme Nitpicking: Final Denial of the Desperate Waiter. Universal Erasure',
+    power_desc: 'Erases 14 PRIZE from #1 opponent and proportionally by % from all others, drains up to 6 MANA from 3 chosen rivals (up to +4 ⚡) + 3 MANA base recharge.',
   },
 };
 
@@ -243,23 +251,28 @@ export function scaledManaRefund(base: number, threshold = 10): number {
 export function locCharacter(ch: Character, lang: Lang, manaThreshold = 10): Character {
   const r7 = scaledManaRefund(7, manaThreshold);
   const r5 = scaledManaRefund(5, manaThreshold);
-  const itDesc: Record<CharacterId, string> = {
+  const r3 = scaledManaRefund(3, manaThreshold);
+  const itDesc: Record<string, string> = {
     giovanni: `Regala 10 punti PREMIO a 1 giocatore a scelta e ricarica 5 PREMIO + ${r7} MANA a sé stesso.`,
     elvira: `Ruba fino a 10 punti PREMIO a 1 giocatore a scelta e ricarica ${r5} MANA a sé stessa.`,
     roberto: `Cancella fino a 10 punti PREMIO a 3 giocatori a scelta (o tutti gli avversari se meno) e guadagna 5 PREMIO + ${r5} MANA.`,
     angelo: 'Ruba fino a 2 punti PREMIO da ciascuno degli altri giocatori.',
     salvatore: 'Lancia un quiz single-shot difficilissimo: chi sbaglia perde fino a 3 PREMIO a favore di Salvatore; chi risponde giusto si difende senza perdere MANA (+1 MANA a Salvatore per sfidante corretto).',
     marco: `Nella manche corrente o successiva gli altri hanno −5 s per domanda e Marco +5 s. Inoltre ricarica ${r5} MANA.`,
-    humberto: 'Duplica a scelta uno degli altri 6 poteri applicando a sé tutti i bonus del potere copiato.',
+    humberto: 'Duplica a scelta uno degli altri poteri in partita applicando a sé tutti i bonus del potere copiato.',
+    bepi: `Preleva fino a 4 punti PREMIO ciascuno dai primi 2 avversari in classifica (fino a +8 🎁) e ricarica ${r5} MANA.`,
+    enzo: `Cancella 14 PREMIO al 1° avversario in classifica e a scalare in percentuale agli altri, drena fino a 6 MANA da 3 avversari a scelta (fino a +4 ⚡) + ${r3} MANA base.`,
   };
-  const enDesc: Record<CharacterId, string> = {
+  const enDesc: Record<string, string> = {
     giovanni: `Gifts 10 PRIZE points to 1 chosen player and restores 5 PRIZE + ${r7} MANA to himself.`,
     elvira: `Steals up to 10 PRIZE points from 1 chosen player and restores ${r5} MANA to herself.`,
     roberto: `Erases up to 10 PRIZE points from 3 chosen players (or all opponents) and gains 5 PRIZE + ${r5} MANA.`,
     angelo: 'Steals up to 2 PRIZE points from every other player.',
     salvatore: 'Launches an extreme single-shot quiz: wrong answers give up to 3 PRIZE to Salvatore; right answers defend with 0 MANA lost (+1 MANA to Salvatore per correct rival).',
     marco: `In the current or next round others get −5s per question and Marco gets +5s. Also restores ${r5} MANA.`,
-    humberto: 'Duplicates any of the other 6 powers and applies all of its bonuses to himself.',
+    humberto: 'Duplicates any other active power in the match and applies all of its bonuses to himself.',
+    bepi: `Steals up to 4 PRIZE points each from the top 2 opponents (up to +8 🎁) and restores ${r5} MANA.`,
+    enzo: `Erases 14 PRIZE from #1 opponent and proportionally by % from all others, drains up to 6 MANA from 3 chosen rivals (up to +4 ⚡) + ${r3} MANA base.`,
   };
   if (lang === 'en' && CHAR_EN[ch.id]) {
     return { ...ch, power_name: CHAR_EN[ch.id].power_name, power_desc: enDesc[ch.id] };
@@ -267,7 +280,7 @@ export function locCharacter(ch: Character, lang: Lang, manaThreshold = 10): Cha
   return { ...ch, power_desc: itDesc[ch.id] ?? ch.power_desc };
 }
 
-const MANGA_EN: Record<CharacterId, { cry: string; subCry: string; tagline: string }> = {
+const MANGA_EN: Record<string, { cry: string; subCry: string; tagline: string }> = {
   giovanni: {
     cry: '🔥 LET THE CELESTIAL FIRE BURN!! 🔥',
     subCry: 'VORTEX FOOOOM!!',
@@ -303,10 +316,31 @@ const MANGA_EN: Record<CharacterId, { cry: string; subCry: string; tagline: stri
     subCry: 'SALSA CHA-CHA!!',
     tagline: 'CARIBBEAN COPY',
   },
+  bepi: {
+    cry: '🧪 ALCHEMICAL EROSION… BEAN JAR OVERFLOW!! ✨',
+    subCry: 'EROSION FZZZ!!',
+    tagline: 'ALCHEMICAL EROSION',
+  },
+  enzo: {
+    cry: '🍽️ DESPERATE WAITER… UNIVERSAL ERASURE!! 💥',
+    subCry: 'ERASE BAAAANG!!',
+    tagline: 'UNIVERSAL ERASURE',
+  },
 };
 
 export function locMangaSpec(id: CharacterId, lang: Lang): MangaPowerSpec {
-  const base = MANGA_SPECS[id];
+  const base = MANGA_SPECS[id] ?? {
+    kanji: '特別',
+    onomatopoeia: 'BOOM!!',
+    cry: lang === 'en' ? '⚡ CUSTOM POWER UNLEASHED!! ⚡' : '⚡ POTERE SPECIALE SCATENATO!! ⚡',
+    subCry: 'POWER BOOM!!',
+    accentA: '#8B5CF6',
+    accentB: '#FDE047',
+    bgDark: '#1E1B4B',
+    motif: 'cosmic' as const,
+    targetCount: 0,
+    tagline: lang === 'en' ? 'CUSTOM POWER' : 'POTERE CUSTOM',
+  };
   if (lang === 'en' && MANGA_EN[id]) {
     return { ...base, ...MANGA_EN[id] };
   }

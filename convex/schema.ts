@@ -22,6 +22,10 @@ export default defineSchema({
       v.literal('gift_reverse'),
       v.literal('overall_reveal'),
       v.literal('final_ceremony'),
+      v.literal('gauntlet_setup'),
+      v.literal('gauntlet_tutorial'),
+      v.literal('gauntlet_live'),
+      v.literal('gauntlet_results'),
       v.literal('finished'),
     ),
     stage: v.number(),
@@ -90,6 +94,22 @@ export default defineSchema({
     opening_started_at: v.optional(v.union(v.number(), v.null())),
     opening_deadline: v.optional(v.union(v.number(), v.null())),
     opening_results: v.optional(v.any()),
+    custom_mode: v.optional(v.boolean()),
+    declared_players_count: v.optional(v.number()),
+    enabled_character_ids: v.optional(v.array(v.string())),
+    milestones: v.optional(
+      v.array(
+        v.object({
+          id: v.string(),
+          tile: v.number(),
+          kind: v.union(v.literal('one_vs_one'), v.literal('team_vs_team'), v.literal('gold')),
+          triggered: v.boolean(),
+          triggered_by: v.union(v.string(), v.null()),
+        }),
+      ),
+    ),
+    gauntlet_duration_sec: v.optional(v.number()),
+    active_gauntlet: v.optional(v.any()),
     created_at: v.number(),
     updated_at: v.number(),
     // Campi server-only: MAI restituiti dalle query pubbliche
@@ -246,4 +266,46 @@ export default defineSchema({
   })
     .index('by_game', ['game_id'])
     .index('by_game_player', ['game_id', 'player_id']),
+
+  custom_characters: defineTable({
+    game_id: v.id('games'),
+    char_id: v.string(),
+    name: v.string(),
+    short_name: v.string(),
+    power_name: v.string(),
+    power_desc: v.string(),
+    color: v.string(),
+    accent_color: v.string(),
+    avatar_storage_id: v.optional(v.union(v.id('_storage'), v.null())),
+    portrait_storage_id: v.optional(v.union(v.id('_storage'), v.null())),
+    avatar_data_url: v.optional(v.union(v.string(), v.null())),
+    power_archetype: v.union(
+      v.literal('steal_one'),
+      v.literal('steal_all'),
+      v.literal('erase_three'),
+      v.literal('gift_ally'),
+      v.literal('anti_leader'),
+      v.literal('drain_mana'),
+      v.literal('time_boost'),
+    ),
+    power_param: v.number(),
+    sort_order: v.number(),
+    created_at: v.number(),
+  })
+    .index('by_game', ['game_id'])
+    .index('by_game_char', ['game_id', 'char_id']),
+
+  gauntlet_scores: defineTable({
+    game_id: v.id('games'),
+    milestone_id: v.string(),
+    player_id: v.id('players'),
+    side: v.union(v.literal('A'), v.literal('B')),
+    score: v.number(),
+    progress: v.number(),
+    leg_index: v.number(),
+    finished_leg: v.boolean(),
+    updated_at: v.number(),
+  })
+    .index('by_game_milestone', ['game_id', 'milestone_id'])
+    .index('by_game_milestone_player', ['game_id', 'milestone_id', 'player_id']),
 });

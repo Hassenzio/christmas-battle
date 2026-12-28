@@ -70,4 +70,18 @@ export const fnRef = {
   masterResetGame: makeFunctionReference<'mutation'>('game:masterResetGame'),
   masterEndGame: makeFunctionReference<'mutation'>('game:masterEndGame'),
   masterExport: makeFunctionReference<'mutation'>('game:masterExport'),
+  // v6.0 Custom Mode, Milestones & Guanto di Sfida
+  generateCustomUploadUrl: makeFunctionReference<'mutation'>('game:generateCustomUploadUrl'),
+  masterCreateCustomCharacter: makeFunctionReference<'mutation'>('game:masterCreateCustomCharacter'),
+  masterDeleteCustomCharacter: makeFunctionReference<'mutation'>('game:masterDeleteCustomCharacter'),
+  masterConfigureCustomMode: makeFunctionReference<'mutation'>('game:masterConfigureCustomMode'),
+  masterSetMilestones: makeFunctionReference<'mutation'>('game:masterSetMilestones'),
+  masterSetGauntletDuration: makeFunctionReference<'mutation'>('game:masterSetGauntletDuration'),
+  gauntletSelectRivals: makeFunctionReference<'mutation'>('game:gauntletSelectRivals'),
+  gauntletSelectMinigame: makeFunctionReference<'mutation'>('game:gauntletSelectMinigame'),
+  masterStartGauntlet: makeFunctionReference<'mutation'>('game:masterStartGauntlet'),
+  gauntletSyncScore: makeFunctionReference<'mutation'>('game:gauntletSyncScore'),
+  gauntletTabooAction: makeFunctionReference<'mutation'>('game:gauntletTabooAction'),
+  masterFinishGauntlet: makeFunctionReference<'mutation'>('game:masterFinishGauntlet'),
+  masterCloseGauntlet: makeFunctionReference<'mutation'>('game:masterCloseGauntlet'),
 };

@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { computeBoardPositions, lanePathD, TOTAL_ROUNDS, TOTAL_TILES, trackPoint } from '../lib/board';
 import { remainingMs } from '../lib/clock';
-import { assetUrl, portraitUrl, STAGES, THEME_META } from '../lib/constants';
+import { assetUrl, MILESTONE_KIND_META, portraitUrl, STAGES, THEME_META } from '../lib/constants';
 import { haptics } from '../lib/haptics';
 import { locStage, locTheme, useLang } from '../lib/i18n';
 import { sfx } from '../lib/sfx';
-import type { Character, Player } from '../lib/types';
+import type { Character, MilestoneDef, Player } from '../lib/types';
 
 export interface TopicPickConfig {
   kind: 'normal' | 'minigame';
@@ -60,9 +60,14 @@ interface BoardProps {
   onClose?: () => void;
   topicPick?: TopicPickConfig | null;
   giftReversePick?: GiftReversePickConfig | null;
+  milestones?: MilestoneDef[];
+  laneCount?: number;
 }
 
-const LANE_COLORS = ['#FF4D5A', '#D08CFF', '#4E73FF', '#00C4A7', '#00B4F0', '#FFA01C', '#34D399'];
+const LANE_COLORS = [
+  '#FF4D5A', '#D08CFF', '#4E73FF', '#00C4A7', '#00B4F0', '#FFA01C', '#34D399',
+  '#10B981', '#DC2626', '#EC4899', '#FACC15', '#818CF8',
+];
 
 export function MiniTrack({
   players,
@@ -70,6 +75,7 @@ export function MiniTrack({
   completedRounds,
   totalRounds = TOTAL_ROUNDS,
   myPlayerId,
+  milestones = [],
   onOpenBoard,
 }: {
   players: Player[];
@@ -77,6 +83,7 @@ export function MiniTrack({
   completedRounds: number;
   totalRounds?: number;
   myPlayerId?: string | null;
+  milestones?: MilestoneDef[];
   onOpenBoard: () => void;
 }) {
   const { t } = useLang();
@@ -107,6 +114,27 @@ export function MiniTrack({
         >
           🏁
         </span>
+        {milestones.map((m) => {
+          const pct = Math.min(92, Math.max(7, (m.tile / (TOTAL_TILES - 1)) * 88 + 5));
+          const meta = MILESTONE_KIND_META[m.kind];
+          return (
+            <span
+              key={m.id}
+              title={`#${m.tile} ${meta.labelIt}`}
+              style={{
+                position: 'absolute',
+                left: `${pct}%`,
+                top: '50%',
+                transform: 'translate(-50%, -50%)',
+                fontSize: '0.62rem',
+                opacity: m.triggered ? 0.35 : 0.92,
+                filter: m.triggered ? 'grayscale(1)' : 'drop-shadow(0 1px 2px #000)',
+              }}
+            >
+              {m.triggered ? '✓' : meta.emoji}
+            </span>
+          );
+        })}
         {players.map((p) => {
           const ch = characters.find((c) => c.id === p.character_id);
           const pct = Math.min(94, Math.max(5, ((positions[p.id] ?? 0) / (TOTAL_TILES - 1)) * 90 + 5));
@@ -122,7 +150,7 @@ export function MiniTrack({
               title={ch?.short_name}
             >
               <img
-                src={portraitUrl(p.character_id)}
+                src={portraitUrl(p.character_id, ch)}
                 alt=""
                 style={{ inlineSize: '100%', blockSize: '100%', objectFit: 'cover' }}
               />
@@ -146,7 +174,10 @@ export function Board({
   onClose,
   topicPick = null,
   giftReversePick = null,
+  milestones = [],
+  laneCount: laneCountProp,
 }: BoardProps) {
+  const effectiveLaneCount = Math.max(2, Math.min(12, laneCountProp ?? Math.max(7, players.length)));
   const positions = useMemo(
     () => computeBoardPositions(players, completedRounds, totalRounds),
     [players, completedRounds, totalRounds],
@@ -180,12 +211,30 @@ export function Board({
   const prevPosRef = useRef<Record<string, number>>({});
   const pawnElsRef = useRef<Record<string, HTMLDivElement | null>>({});
 
-  const lanePaths = useMemo(() => Array.from({ length: 7 }, (_, i) => lanePathD(i, 96)), []);
+  const lanePaths = useMemo(
+    () => Array.from({ length: effectiveLaneCount }, (_, i) => lanePathD(i, 96, effectiveLaneCount)),
+    [effectiveLaneCount],
+  );
   const tileTicks = useMemo(() => {
-    const out: Array<{ i: number; x1: number; y1: number; x2: number; y2: number; color: string; major: boolean }> = [];
+    const out: Array<{
+      i: number;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      lx: number;
+      ly: number;
+      color: string;
+      major: boolean;
+      fifth: boolean;
+    }> = [];
     for (let i = 0; i < TOTAL_TILES; i++) {
-      const inner = trackPoint(i, -0.5);
-      const outer = trackPoint(i, 6.5);
+      const inner = trackPoint(i, -0.5, effectiveLaneCount);
+      const outer = trackPoint(i, effectiveLaneCount - 0.5, effectiveLaneCount);
+      // Place crisp tile index numbers alternating slightly along outer/inner curb for zero overlap
+      const labelPos = i % 2 === 0
+        ? trackPoint(i, effectiveLaneCount + 0.9, effectiveLaneCount)
+        : trackPoint(i, -1.75, effectiveLaneCount);
       const stageIdx = Math.floor(i / 10);
       out.push({
         i,
@@ -193,33 +242,44 @@ export function Board({
         y1: inner.y,
         x2: outer.x,
         y2: outer.y,
+        lx: labelPos.x,
+        ly: labelPos.y,
         color: STAGES[stageIdx]?.color ?? '#fff',
         major: i % 10 === 0,
+        fifth: i % 5 === 0,
       });
     }
     return out;
-  }, []);
+  }, [effectiveLaneCount]);
+
+  const milestoneMarkers = useMemo(() => {
+    return milestones.map((m) => {
+      const pt = trackPoint(m.tile, (effectiveLaneCount - 1) / 2, effectiveLaneCount);
+      const meta = MILESTONE_KIND_META[m.kind];
+      return { ...m, x: pt.x, y: pt.y, meta };
+    });
+  }, [milestones, effectiveLaneCount]);
 
   const cornerHubs = useMemo(
     () =>
       STAGES.map((st, idx) => {
-        const pt = trackPoint(idx * 10, 7.4);
+        const pt = trackPoint(idx * 10, effectiveLaneCount + 1.5, effectiveLaneCount);
         return { ...st, x: pt.x, y: pt.y };
       }),
-    [],
+    [effectiveLaneCount],
   );
 
-  const startPt = useMemo(() => trackPoint(0, 3), []);
+  const startPt = useMemo(() => trackPoint(0, (effectiveLaneCount - 1) / 2, effectiveLaneCount), [effectiveLaneCount]);
 
   // 24 twinkling Christmas fairy-light bulbs evenly distributed along the outer gold rail
   const fairyBulbs = useMemo(() => {
     const colors = ['#FFE98A', '#FF4D5A', '#42C97D', '#7BDFF2'];
     return Array.from({ length: 24 }, (_, idx) => {
       const tile = (idx / 24) * TOTAL_TILES;
-      const pt = trackPoint(tile, 6.95);
+      const pt = trackPoint(tile, effectiveLaneCount + 0.1, effectiveLaneCount);
       return { idx, x: pt.x, y: pt.y, color: colors[idx % colors.length] };
     });
-  }, []);
+  }, [effectiveLaneCount]);
 
   // 8 subtle drifting snowflakes inside the stadium diorama
   const boardFlakes = useMemo(
@@ -249,12 +309,12 @@ export function Board({
       if (!el) return;
       const targetTile = positions[p.id] ?? 0;
       const prevTile = prevPosRef.current[p.id];
-      const pt = trackPoint(targetTile, laneIdx);
+      const pt = trackPoint(targetTile, laneIdx % effectiveLaneCount, effectiveLaneCount);
       const xPct = (pt.x / 380) * 100;
       const yPct = (pt.y / 600) * 100;
 
       if (prevTile === undefined && completedRounds === 0 && targetTile > 0 && !reduce) {
-        const startPt0 = trackPoint(0, laneIdx);
+        const startPt0 = trackPoint(0, laneIdx % effectiveLaneCount, effectiveLaneCount);
         gsap.set(el, {
           left: `${(startPt0.x / 380) * 100}%`,
           top: `${(startPt0.y / 600) * 100}%`,
@@ -267,7 +327,7 @@ export function Board({
         timelines.push(tl);
         for (let s = 1; s <= steps; s++) {
           const tile = Math.round((targetTile * s) / steps);
-          const spt = trackPoint(tile, laneIdx);
+          const spt = trackPoint(tile, laneIdx % effectiveLaneCount, effectiveLaneCount);
           tl.to(el, {
             scaleX: 1.28,
             scaleY: 0.75,
@@ -302,7 +362,7 @@ export function Board({
         timelines.push(tl);
         for (let s = 1; s <= steps; s++) {
           const tile = Math.round(prevTile + (diff * s) / steps);
-          const spt = trackPoint(tile, laneIdx);
+          const spt = trackPoint(tile, laneIdx % effectiveLaneCount, effectiveLaneCount);
           tl.to(el, {
             scaleX: 1.28,
             scaleY: 0.75,
@@ -334,7 +394,7 @@ export function Board({
     return () => {
       timelines.forEach((tl) => tl.kill());
     };
-  }, [players, characters, positions]);
+  }, [players, characters, positions, effectiveLaneCount]);
 
   // Pulse my pawn when user taps "Pista" while already on the board
   useEffect(() => {
@@ -465,21 +525,21 @@ export function Board({
           </defs>
 
           {/* Recessed translucent dark-ice track bed (lets 3D diorama shine through!) */}
-          <path d={lanePathD(3, 96)} fill="none" stroke="rgba(6, 18, 36, 0.44)" strokeWidth="44" filter="url(#cb-track-shadow)" />
+          <path d={lanePathD((effectiveLaneCount - 1) / 2, 96, effectiveLaneCount)} fill="none" stroke="rgba(6, 18, 36, 0.44)" strokeWidth="46" filter="url(#cb-track-shadow)" />
 
           {/* Frosted-gold beveled outer & inner rails */}
-          <path d={lanePathD(6.6, 96)} fill="none" stroke="url(#cb-rim-gold)" strokeWidth="2.4" opacity="0.92" />
-          <path d={lanePathD(-0.6, 96)} fill="none" stroke="url(#cb-rim-gold)" strokeWidth="2.4" opacity="0.92" />
+          <path d={lanePathD(effectiveLaneCount - 0.35, 96, effectiveLaneCount)} fill="none" stroke="url(#cb-rim-gold)" strokeWidth="2.4" opacity="0.92" />
+          <path d={lanePathD(-0.65, 96, effectiveLaneCount)} fill="none" stroke="url(#cb-rim-gold)" strokeWidth="2.4" opacity="0.92" />
 
-          {/* 7 Refined Translucent Jewel-Toned Athletics Lanes */}
+          {/* Dynamic N Jewel-Toned Athletics Lanes (2..12 players!) */}
           {lanePaths.map((d, i) => (
             <path
               key={i}
               d={d}
               fill="none"
-              stroke={LANE_COLORS[i]}
-              strokeWidth="4.4"
-              opacity="0.74"
+              stroke={LANE_COLORS[i % LANE_COLORS.length]}
+              strokeWidth={effectiveLaneCount >= 9 ? '3.1' : effectiveLaneCount <= 4 ? '6.2' : '4.4'}
+              opacity="0.76"
             />
           ))}
           {lanePaths.map((d, i) => (
@@ -493,18 +553,70 @@ export function Board({
             />
           ))}
 
-          {/* Gold-beveled Monopoly tile dividers across track */}
+          {/* Gold-beveled Monopoly tile dividers + numbered caselle (0..59) */}
           {tileTicks.map((t) => (
-            <line
-              key={t.i}
-              x1={t.x1}
-              y1={t.y1}
-              x2={t.x2}
-              y2={t.y2}
-              stroke={t.major ? 'url(#cb-rim-gold)' : 'rgba(255,255,255,0.48)'}
-              strokeWidth={t.major ? 3.2 : 0.9}
-              strokeLinecap="round"
-            />
+            <g key={t.i}>
+              <line
+                x1={t.x1}
+                y1={t.y1}
+                x2={t.x2}
+                y2={t.y2}
+                stroke={t.major ? 'url(#cb-rim-gold)' : 'rgba(255,255,255,0.48)'}
+                strokeWidth={t.major ? 3.2 : 0.9}
+                strokeLinecap="round"
+              />
+              {t.i > 0 && (
+                <text
+                  x={t.lx}
+                  y={t.ly}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={t.fifth ? 6.8 : 5.1}
+                  fontWeight={t.fifth ? 900 : 700}
+                  fill={t.fifth ? '#FFE98A' : 'rgba(226,240,255,0.88)'}
+                  stroke="#040B18"
+                  strokeWidth={t.fifth ? 2.4 : 1.7}
+                  paintOrder="stroke fill"
+                >
+                  {t.i}
+                </text>
+              )}
+            </g>
+          ))}
+
+          {/* 6 Glowing GUANTO DI SFIDA Milestone Shields */}
+          {milestoneMarkers.map((m) => (
+            <g
+              key={m.id}
+              transform={`translate(${m.x}, ${m.y})`}
+              filter="url(#cb-medallion-shadow)"
+              opacity={m.triggered ? 0.52 : 1}
+            >
+              {!m.triggered && (
+                <circle r="12.5" fill="none" stroke={m.meta.color} strokeWidth="1.8" className="cb-stage-halo" />
+              )}
+              <circle
+                r="9.8"
+                fill={m.triggered ? '#1E293B' : m.meta.bg}
+                stroke={m.triggered ? '#64748B' : m.meta.color}
+                strokeWidth="2.2"
+              />
+              <text textAnchor="middle" y="-0.6" dominantBaseline="central" fontSize="8.8">
+                {m.triggered ? '✓' : m.meta.emoji}
+              </text>
+              <text
+                textAnchor="middle"
+                y="13.2"
+                fontSize="5.4"
+                fontWeight="900"
+                fill={m.triggered ? '#94A3B8' : m.meta.color}
+                stroke="#040B18"
+                strokeWidth="2"
+                paintOrder="stroke fill"
+              >
+                #{m.tile}
+              </text>
+            </g>
           ))}
 
           {/* 24 Warm Twinkling Christmas Fairy-Light Bulbs along outer gold rail */}
@@ -659,7 +771,7 @@ export function Board({
                 }}
               >
                 <img
-                  src={portraitUrl(p.character_id)}
+                  src={portraitUrl(p.character_id, ch)}
                   alt={ch?.short_name ?? p.character_id}
                   style={{ inlineSize: '100%', blockSize: '100%', objectFit: 'cover' }}
                 />

@@ -1,21 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../components/Board';
 import { Feed } from '../components/Feed';
+import { FunkoCustomModal } from '../components/FunkoCustomModal';
+import { GauntletHost } from '../components/gauntlet/GauntletHost';
 import { GiftReverseSequence } from '../components/GiftReverseSequence';
 import { Leaderboard } from '../components/Leaderboard';
 import { MangaSequence } from '../components/MangaSequence';
+import { MilestonesEditor, normalizeMilestonesForEditor } from '../components/MilestonesEditor';
 import { OpeningSequence } from '../components/OpeningSequence';
 import { OpeningSleighPhase } from '../components/OpeningSleighPhase';
 import { QrPanel } from '../components/QrPanel';
 import { RevealCeremony } from '../components/RevealCeremony';
 import { TopicPoolSelector } from '../components/TopicPoolSelector';
 import { api, sessionStore } from '../lib/api';
-import { portraitUrl } from '../lib/constants';
+import { portraitUrl, registerCustomCharacterUrls } from '../lib/constants';
 import { remainingMs } from '../lib/clock';
 import { LanguageToggle, locTheme, useLang } from '../lib/i18n';
 import { isMuted, sfx, toggleMute, unlockAudio } from '../lib/sfx';
 import { useGameSnapshot } from '../lib/store';
-import type { CharacterId, Snapshot } from '../lib/types';
+import type { CharacterId, MilestoneKind, Snapshot } from '../lib/types';
 
 interface MasterRouteProps {
   code: string;
@@ -39,6 +42,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
   const [rem, setRem] = useState(0);
   const [dismissedPowerId, setDismissedPowerId] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<'reset' | 'end' | 'new' | null>(null);
+  const [customModalOpen, setCustomModalOpen] = useState(false);
+  const [draftMilestones, setDraftMilestones] = useState<Array<{ id: string; tile: number; kind: MilestoneKind; triggered?: boolean }> | null>(null);
   const inFlightRef = useRef(false);
   const autoKeyRef = useRef<string | null>(null);
   const activePowerCtxRef = useRef<{ gameId: string; eventId: string } | null>(null);
@@ -76,6 +81,9 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
   // FIX A3: callback stabile per MangaSequence (chiusura automatica idempotente per tutti i client!)
   useEffect(() => {
+    if (snapshot?.characters) {
+      registerCustomCharacterUrls(snapshot.characters);
+    }
     const g = snapshot?.game;
     if (
       g &&
@@ -150,6 +158,9 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
 
   // Independent Master watchdog: never allow power_playing to stay stuck even if GSAP/tab is throttled
   useEffect(() => {
+    if (snapshot?.characters) {
+      registerCustomCharacterUrls(snapshot.characters);
+    }
     const g = snapshot?.game;
     const isPowerPhase =
       g && (g.phase === 'power_playing' || (g.phase === 'question_closed' && g.q_kind === 'shot'));
@@ -331,6 +342,32 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
       }, delay);
       return () => window.clearTimeout(id);
     }
+
+    if (game.phase === 'gauntlet_tutorial' && game.active_gauntlet?.tutorial_deadline) {
+      const delay = Math.max(250, remainingMs(game.active_gauntlet.tutorial_deadline) + 250);
+      const id = window.setTimeout(() => fireOnce(api.masterStartGauntlet), delay);
+      return () => window.clearTimeout(id);
+    }
+
+    if (game.phase === 'gauntlet_live' && game.active_gauntlet?.deadline) {
+      const matchLeft = remainingMs(game.active_gauntlet.deadline);
+      if (
+        game.active_gauntlet.minigame === 'taboo' &&
+        game.active_gauntlet.taboo_state?.turn_deadline &&
+        matchLeft > 2000
+      ) {
+        const turnLeft = remainingMs(game.active_gauntlet.taboo_state.turn_deadline);
+        if (turnLeft <= matchLeft - 1000) {
+          const id = window.setTimeout(
+            () => fireOnce((tok) => api.gauntletTabooAction({ masterToken: tok }, 'next_turn')),
+            Math.max(250, turnLeft + 150),
+          );
+          return () => window.clearTimeout(id);
+        }
+      }
+      const id = window.setTimeout(() => fireOnce(api.masterFinishGauntlet), Math.max(300, matchLeft + 800));
+      return () => window.clearTimeout(id);
+    }
   }, [
     autoPilot,
     snapshot?.game.phase,
@@ -343,6 +380,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
     snapshot?.game.q_prep_deadline,
     snapshot?.game.q_deadline,
     snapshot?.game.q_closed_deadline,
+    snapshot?.game.active_gauntlet?.tutorial_deadline,
+    snapshot?.game.active_gauntlet?.deadline,
+    snapshot?.game.active_gauntlet?.minigame,
+    snapshot?.game.active_gauntlet?.taboo_state?.turn_deadline,
     snapshot?.game.paused,
     snapshot?.game.quizzes_per_round,
     snapshot?.game.slots_per_round,
@@ -760,6 +801,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
             totalRounds={totalRounds}
             boostPlayerId={activeBoostId}
             currentStage={game.stage}
+            milestones={game.milestones}
+            laneCount={game.custom_mode ? game.declared_players_count : Math.max(7, characters.length)}
           />
         )}
         {panel === 'feed' && <Feed events={events} characters={characters} />}
@@ -829,6 +872,99 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* v6.0 Master Custom Mode, Photo Funko Creator & 6-Milestone Tile Editor */}
+            <div className="toy-card col" style={{ gap: 10, borderColor: '#8B5CF6' }}>
+              <h2 className="txt-outline" style={{ fontSize: '1.1rem', color: '#C4B5FD' }}>
+                {t('🧸 Modalità Custom & Pedine', '🧸 Custom Mode & Pawns')}
+              </h2>
+              <div className="row-between">
+                <div style={{ fontSize: '0.78rem' }}>
+                  <b>{t('Versione Custom', 'Custom Mode')}</b>
+                  <div className="muted" style={{ fontSize: '0.68rem' }}>
+                    {game.custom_mode
+                      ? t(`Attiva · max ${game.declared_players_count ?? 9} giocatori`, `Active · max ${game.declared_players_count ?? 9} players`)
+                      : t('Disattiva (roster completo)', 'Off (full roster)')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="pill"
+                  disabled={busy}
+                  style={{
+                    background: game.custom_mode ? '#8B5CF6' : '#334155',
+                    color: '#fff',
+                    minBlockSize: 36,
+                    paddingInline: 12,
+                  }}
+                  onClick={() =>
+                    run((tok) =>
+                      api.masterConfigureCustomMode(tok, !game.custom_mode, game.declared_players_count ?? 9),
+                    )
+                  }
+                >
+                  {game.custom_mode ? 'ON' : 'OFF'}
+                </button>
+              </div>
+              {game.custom_mode && (
+                <div className="stepper-row">
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700 }}>{t('Giocatori dichiarati', 'Declared players')}</span>
+                  <div className="row" style={{ gap: 6 }}>
+                    <button
+                      type="button"
+                      className="pill"
+                      disabled={busy || (game.declared_players_count ?? 9) <= 2}
+                      style={{ minInlineSize: 32, justifyContent: 'center', background: '#1E293B', color: '#fff' }}
+                      onClick={() =>
+                        run((tok) =>
+                          api.masterConfigureCustomMode(tok, true, Math.max(2, (game.declared_players_count ?? 9) - 1)),
+                        )
+                      }
+                    >
+                      −
+                    </button>
+                    <strong style={{ color: '#FFE98A', minInlineSize: 28, textAlign: 'center' }}>
+                      {game.declared_players_count ?? 9}
+                    </strong>
+                    <button
+                      type="button"
+                      className="pill"
+                      disabled={busy || (game.declared_players_count ?? 9) >= 12}
+                      style={{ minInlineSize: 32, justifyContent: 'center', background: '#1E293B', color: '#fff' }}
+                      onClick={() =>
+                        run((tok) =>
+                          api.masterConfigureCustomMode(tok, true, Math.min(12, (game.declared_players_count ?? 9) + 1)),
+                        )
+                      }
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              )}
+              <button
+                type="button"
+                className="toy-btn toy-btn-purple"
+                style={{ minBlockSize: 42, fontSize: '0.82rem' }}
+                onClick={() => setCustomModalOpen(true)}
+              >
+                ➕ {t('CREA NUOVA PEDINA DA FOTO (FUNKO)', 'CREATE PHOTO FUNKO PAWN')}
+              </button>
+              <MilestonesEditor
+                value={draftMilestones ?? normalizeMilestonesForEditor(game.milestones)}
+                onChange={(next) => setDraftMilestones(next)}
+                busy={busy}
+                onSave={() => {
+                  const list = draftMilestones ?? normalizeMilestonesForEditor(game.milestones);
+                  void run((tok) =>
+                    api.masterSetMilestones(
+                      tok,
+                      list.map((m) => ({ id: m.id, tile: m.tile, kind: m.kind })),
+                    ),
+                  ).then(() => setDraftMilestones(null));
+                }}
+              />
             </div>
 
             <div className="toy-card col" style={{ gap: 8 }}>
@@ -1039,7 +1175,10 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                 <div className="toy-card col" style={{ gap: 8 }}>
                   <div className="row-between">
                     <h2 className="txt-outline" style={{ fontSize: '1.1rem', color: '#FFE98A' }}>
-                      {t(`Giocatori pronti (${players.length}/7)`, `Players ready (${players.length}/7)`)}
+                      {t(
+                        `Giocatori pronti (${players.length}/${game.custom_mode ? (game.declared_players_count ?? characters.length) : characters.length})`,
+                        `Players ready (${players.length}/${game.custom_mode ? (game.declared_players_count ?? characters.length) : characters.length})`,
+                      )}
                     </h2>
                     <span className="pill" style={{ fontSize: '0.68rem' }}>
                       {totalRounds} {t('manche', 'rounds')} · {quizzesPerRound} {t('quiz', 'quizzes')}
@@ -1050,8 +1189,8 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                       const p = players.find((x) => x.character_id === c.id);
                       return (
                         <div key={c.id} className="row" style={{ background: 'rgba(6,15,34,0.72)', borderRadius: 12, padding: '6px 10px' }}>
-                          <img src={portraitUrl(c.id)} alt="" style={{ inlineSize: 32, blockSize: 32, borderRadius: '50%', background: c.color }} />
-                          <span className="grow" style={{ fontWeight: 700 }}>{c.short_name}</span>
+                          <img src={portraitUrl(c.id, c)} alt="" style={{ inlineSize: 32, blockSize: 32, borderRadius: '50%', background: c.color, objectFit: 'cover' }} />
+                          <span className="grow" style={{ fontWeight: 700 }}>{c.short_name}{c.is_custom ? ' ✨' : ''}</span>
                           {p ? (
                             <>
                               <span className="pill" style={{ background: p.connected ? '#2A9D5C' : '#FFB300', color: p.connected ? '#FFFFFF' : '#0A1428', fontSize: '0.68rem' }}>
@@ -1067,12 +1206,33 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
                               </button>
                             </>
                           ) : (
-                            <span className="muted" style={{ fontSize: '0.78rem' }}>{t('Libera', 'Open')}</span>
+                            <div className="row" style={{ gap: 4 }}>
+                              <span className="muted" style={{ fontSize: '0.78rem' }}>{t('Libera', 'Open')}</span>
+                              {c.is_custom && (
+                                <button
+                                  type="button"
+                                  className="pill"
+                                  style={{ background: '#7F1D1D', color: '#fff', fontSize: '0.68rem', minBlockSize: 30, paddingInline: 7 }}
+                                  onClick={() => run((tok) => api.masterDeleteCustomCharacter(tok, c.id))}
+                                  aria-label={t('Elimina pedina custom', 'Delete custom pawn')}
+                                >
+                                  🗑️
+                                </button>
+                              )}
+                            </div>
                           )}
                         </div>
                       );
                     })}
                   </div>
+                  <button
+                    type="button"
+                    className="toy-btn toy-btn-purple"
+                    style={{ inlineSize: '100%', minBlockSize: 40, fontSize: '0.8rem' }}
+                    onClick={() => setCustomModalOpen(true)}
+                  >
+                    ➕ {t('Crea Pedina Funko da Foto', 'Create Photo Funko Pawn')}
+                  </button>
                   <button
                     type="button"
                     className="toy-btn toy-btn-green pulse-ready"
@@ -1688,6 +1848,16 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
               </div>
             )}
 
+            {/* v6.0 GUANTO DI SFIDA (Regia Master) */}
+            {['gauntlet_setup', 'gauntlet_tutorial', 'gauntlet_live', 'gauntlet_results'].includes(game.phase) && (
+              <GauntletHost
+                snapshot={snapshot}
+                isMaster
+                myToken={null}
+                masterToken={session?.masterToken ?? null}
+              />
+            )}
+
             {/* FINISHED */}
             {game.phase === 'finished' && (
               <div className="col cb-phase-enter" style={{ gap: 10 }}>
@@ -1787,6 +1957,14 @@ export function MasterRoute({ code, onNavigate, demoSnapshot }: MasterRouteProps
           isMaster
           busy={busy}
           onMasterContinue={() => run(api.masterFinishOpening)}
+        />
+      )}
+
+      {customModalOpen && session && (
+        <FunkoCustomModal
+          masterToken={session.masterToken}
+          onClose={() => setCustomModalOpen(false)}
+          onCreated={() => void refresh()}
         />
       )}
 

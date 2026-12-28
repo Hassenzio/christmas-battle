@@ -38,17 +38,22 @@ export function computeBoardPositions(
 }
 
 /**
- * Restituisce le coordinate (x, y) su una pista ovale (viewBox 0 0 380 560)
- * parametrizzate per indice casella (0..59) e indice corsia (0..6, 0=interna, 6=esterna).
- * Il giro procede in senso orario partendo dal basso a sinistra.
+ * Restituisce le coordinate (x, y) su una pista ovale (viewBox 0 0 380 600)
+ * parametrizzate per indice casella (0..59), indice corsia (0..N-1) e numero corsie (default 7).
+ * Con laneCount = 7 mantiene la geometria esatta v5.0.1; in modalità custom si adatta a 2..12 corsie!
  */
-export function trackPoint(tileIndex: number, laneIndex: number): { x: number; y: number; angle: number } {
+export function trackPoint(tileIndex: number, laneIndex: number, laneCount = 7): { x: number; y: number; angle: number } {
   const cx = 190;
   const cy = 302;
-  // Slender oval calibrated to maximize vertical display height (380x600)
-  // while leaving all 4 miniature corner worlds 100% uncovered and visible!
-  const laneSpacing = 5.4;
-  const laneOffset = (laneIndex - 3) * laneSpacing;
+  const n = Math.max(1, Math.min(12, Math.floor(laneCount)));
+  const laneOffset =
+    n <= 1
+      ? 0
+      : (() => {
+          const totalSpan = Math.min(36, Math.max(14, (n - 1) * 5.4));
+          const laneSpacing = totalSpan / (n - 1);
+          return (laneIndex - (n - 1) / 2) * laneSpacing;
+        })();
   const rx = 114 + laneOffset;
   const ry = 196 + laneOffset * 1.05;
   // Start at bottom-left, go clockwise around the stadium track
@@ -66,11 +71,11 @@ export function trackPoint(tileIndex: number, laneIndex: number): { x: number; y
   return { x, y, angle };
 }
 
-export function lanePathD(laneIndex: number, steps = 96): string {
+export function lanePathD(laneIndex: number, steps = 96, laneCount = 7): string {
   const pts: string[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * TOTAL_TILES;
-    const { x, y } = trackPoint(t % TOTAL_TILES, laneIndex);
+    const { x, y } = trackPoint(t % TOTAL_TILES, laneIndex, laneCount);
     pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`);
   }
   return pts.join(' ') + ' Z';

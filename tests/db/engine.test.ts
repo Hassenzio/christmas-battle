@@ -63,6 +63,17 @@ const fn = {
   masterResetGame: makeFunctionReference<'mutation'>('game:masterResetGame'),
   masterEndGame: makeFunctionReference<'mutation'>('game:masterEndGame'),
   masterExport: makeFunctionReference<'mutation'>('game:masterExport'),
+  masterCreateCustomCharacter: makeFunctionReference<'mutation'>('game:masterCreateCustomCharacter'),
+  masterDeleteCustomCharacter: makeFunctionReference<'mutation'>('game:masterDeleteCustomCharacter'),
+  masterConfigureCustomMode: makeFunctionReference<'mutation'>('game:masterConfigureCustomMode'),
+  masterSetMilestones: makeFunctionReference<'mutation'>('game:masterSetMilestones'),
+  gauntletSelectRivals: makeFunctionReference<'mutation'>('game:gauntletSelectRivals'),
+  gauntletSelectMinigame: makeFunctionReference<'mutation'>('game:gauntletSelectMinigame'),
+  masterStartGauntlet: makeFunctionReference<'mutation'>('game:masterStartGauntlet'),
+  gauntletSyncScore: makeFunctionReference<'mutation'>('game:gauntletSyncScore'),
+  gauntletTabooAction: makeFunctionReference<'mutation'>('game:gauntletTabooAction'),
+  masterFinishGauntlet: makeFunctionReference<'mutation'>('game:masterFinishGauntlet'),
+  masterCloseGauntlet: makeFunctionReference<'mutation'>('game:masterCloseGauntlet'),
 };
 
 const CHARS = ['giovanni', 'elvira', 'roberto', 'angelo', 'salvatore', 'marco', 'humberto'] as const;
@@ -511,6 +522,14 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       p_quizzes_per_round: 3,
       p_include_final: true,
       p_include_minigame: false,
+      p_milestones: [
+        { id: 'm1', tile: 53, kind: 'one_vs_one' },
+        { id: 'm2', tile: 54, kind: 'team_vs_team' },
+        { id: 'm3', tile: 55, kind: 'gold' },
+        { id: 'm4', tile: 56, kind: 'one_vs_one' },
+        { id: 'm5', tile: 57, kind: 'team_vs_team' },
+        { id: 'm6', tile: 58, kind: 'gold' },
+      ],
     })) as any;
 
     const plans = await t.run(async (ctx: any) =>
@@ -798,6 +817,14 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       p_include_final: false,
       p_include_minigame: true,
       p_gr_step_pct: 50,
+      p_milestones: [
+        { id: 'm1', tile: 53, kind: 'one_vs_one' },
+        { id: 'm2', tile: 54, kind: 'team_vs_team' },
+        { id: 'm3', tile: 55, kind: 'gold' },
+        { id: 'm4', tile: 56, kind: 'one_vs_one' },
+        { id: 'm5', tile: 57, kind: 'team_vs_team' },
+        { id: 'm6', tile: 58, kind: 'gold' },
+      ],
     })) as any;
 
     const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
@@ -1146,6 +1173,14 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
       p_include_final: false,
       p_include_minigame: false,
       p_gr_step_pct: 33,
+      p_milestones: [
+        { id: 'm1', tile: 53, kind: 'one_vs_one' },
+        { id: 'm2', tile: 54, kind: 'team_vs_team' },
+        { id: 'm3', tile: 55, kind: 'gold' },
+        { id: 'm4', tile: 56, kind: 'one_vs_one' },
+        { id: 'm5', tile: 57, kind: 'team_vs_team' },
+        { id: 'm6', tile: 58, kind: 'gold' },
+      ],
     })) as any;
 
     const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
@@ -1263,5 +1298,173 @@ describe('CHRISTMAS BATTLE — Motore Convex (convex-test + QA fixes)', () => {
     expect(pool2Res.picker_id).toBe(p1.player_id);
     const chosenQ1R2 = (await t.mutation(fn.chooseTopic, { p_token: p1.token, p_choice: 'cartoni_tristi' })) as any;
     expect(chosenQ1R2.theme).toBe('cartoni_tristi');
+  });
+
+  it('v6.0: poteri BEPI e ENZO + copia HUMBERTO + Modalità Custom & pedina personalizzata', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 2,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 2,
+      p_include_final: false,
+      p_include_minigame: false,
+      p_mana_threshold: 10,
+      p_custom_mode: true,
+      p_declared_players_count: 10,
+    })) as any;
+
+    // Crea pedina custom (archetipo anti_leader, param=5)
+    const customChar = (await t.mutation(fn.masterCreateCustomCharacter, {
+      p_master_token: master_token,
+      p_name: 'Giulia',
+      p_power_name: 'Sberla Natalizia',
+      p_power_desc: 'Ruba 5 PREMIO ai primi 2 leader.',
+      p_color: '#EC4899',
+      p_accent_color: '#FDE047',
+      p_power_archetype: 'anti_leader',
+      p_power_param: 5,
+    })) as any;
+    expect(customChar.char_id).toMatch(/^custom_/);
+
+    const bepi = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'bepi', p_token: null })) as any;
+    const enzo = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'enzo', p_token: null })) as any;
+    const gio = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    const elv = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null })) as any;
+    const hum = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'humberto', p_token: null })) as any;
+    const giu = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: customChar.char_id, p_token: null })) as any;
+
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+
+    // Imposta punteggi iniziali per verificare BEPI (top 2 leader) ed ENZO (14 al #1 + % a scalare + drain MANA)
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: bepi.player_id, p_d_premio: 2, p_d_mana: 10 });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: enzo.player_id, p_d_premio: 5, p_d_mana: 10 });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: gio.player_id, p_d_premio: 20, p_d_mana: 6 });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: elv.player_id, p_d_premio: 10, p_d_mana: 4 });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: hum.player_id, p_d_premio: 6, p_d_mana: 10 });
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: giu.player_id, p_d_premio: 4, p_d_mana: 10 });
+
+    // 1) BEPI: ruba fino a 4 PREMIO ciascuno ai primi 2 avversari (gio 20->16, elv 10->6) => +8 PREMIO, +5 MANA
+    const bepiEv = (await t.mutation(fn.usePower, { p_token: bepi.token, p_targets: [], p_copied_power: null })) as any;
+    expect(bepiEv.ok).toBe(true);
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: bepiEv.event_id });
+    let snap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(snap.players.find((p: any) => p.id === bepi.player_id).premio).toBe(10); // 2 + 8
+    expect(snap.players.find((p: any) => p.id === bepi.player_id).mana).toBe(5); // 10 - 10 + 5
+    expect(snap.players.find((p: any) => p.id === gio.player_id).premio).toBe(16);
+    expect(snap.players.find((p: any) => p.id === elv.player_id).premio).toBe(6);
+
+    // 2) ENZO: leader avversario = gio (16 PREMIO). Cancella 14 a gio (16->2), % a scalare agli altri (bepi 10->1), drena 2 MANA da gio/elv/hum (tot 6 drained -> Enzo +4 + 3 = 7 MANA!)
+    const enzoEv = (await t.mutation(fn.usePower, {
+      p_token: enzo.token,
+      p_targets: [gio.player_id, elv.player_id, hum.player_id],
+      p_copied_power: null,
+    })) as any;
+    expect(enzoEv.ok).toBe(true);
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: enzoEv.event_id });
+    snap = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(snap.players.find((p: any) => p.id === gio.player_id).premio).toBe(2); // 16 - 14
+    expect(snap.players.find((p: any) => p.id === gio.player_id).mana).toBe(4); // 6 - 2
+    expect(snap.players.find((p: any) => p.id === elv.player_id).mana).toBe(2); // 4 - 2
+    expect(snap.players.find((p: any) => p.id === enzo.player_id).mana).toBe(7); // 10 - 10 + min(8, 3+4)
+
+    // 3) HUMBERTO copia BEPI (ripristina i 2 MANA drenati da ENZO)!
+    await t.mutation(fn.masterAdjust, { p_master_token: master_token, p_player_id: hum.player_id, p_d_premio: 0, p_d_mana: 2 });
+    const humEv = (await t.mutation(fn.usePower, {
+      p_token: hum.token,
+      p_targets: [],
+      p_copied_power: 'bepi',
+    })) as any;
+    expect(humEv.ok).toBe(true);
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: humEv.event_id });
+
+    // 4) Pedina custom Giulia usa il suo potere anti_leader!
+    const giuEv = (await t.mutation(fn.usePower, {
+      p_token: giu.token,
+      p_targets: [],
+      p_copied_power: null,
+    })) as any;
+    expect(giuEv.ok).toBe(true);
+    await t.mutation(fn.finishPowerAnimation, { p_game_id: game_id, p_event_id: giuEv.event_id });
+  });
+
+  it('v6.0: 6 traguardi Guanto di Sfida (1v1, Team uneven + MVP, Gold, Tabù card redaction & Relay)', async () => {
+    const { game_id, code, master_token } = (await t.mutation(fn.createGame, {
+      p_pin: '2512',
+      p_stages_count: 2,
+      p_rounds_per_stage: 2,
+      p_quizzes_per_round: 1,
+      p_include_final: false,
+      p_include_minigame: false,
+      p_milestones: [
+        { id: 'm1', tile: 5, kind: 'team_vs_team' },
+        { id: 'm2', tile: 18, kind: 'one_vs_one' },
+        { id: 'm3', tile: 26, kind: 'gold' },
+        { id: 'm4', tile: 34, kind: 'one_vs_one' },
+        { id: 'm5', tile: 42, kind: 'team_vs_team' },
+        { id: 'm6', tile: 50, kind: 'gold' },
+      ],
+    })) as any;
+
+    const p1 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'bepi', p_token: null })) as any;
+    const p2 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'enzo', p_token: null })) as any;
+    const p3 = (await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'giovanni', p_token: null })) as any;
+    await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'elvira', p_token: null });
+    await t.mutation(fn.joinGame, { p_code: code, p_character_id: 'roberto', p_token: null });
+
+    await t.mutation(fn.masterStart, { p_master_token: master_token });
+    // Completa rapidamente manche 1 così leader è alla casella >= 14 (> traguardo 5!)
+    const prep = (await t.mutation(fn.masterPrepare, { p_master_token: master_token })) as any;
+    if (prep.phase === 'round_topic_pool') await t.mutation(fn.masterResolveTopicPool, { p_master_token: master_token });
+    await t.mutation(fn.masterGo, { p_master_token: master_token });
+    const ms = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    await t.mutation(fn.submitAnswer, { p_token: p1.token, p_choice: ms.master_preview.correct.basic });
+    await t.mutation(fn.masterClose, { p_master_token: master_token });
+    await t.mutation(fn.masterFinishRound, { p_master_token: master_token });
+
+    const triggerRes = (await t.mutation(fn.masterNext, { p_master_token: master_token })) as any;
+    expect(triggerRes.phase).toBe('gauntlet_setup');
+    expect(triggerRes.milestone).toBe('m1');
+
+    // Team vs Team sbilanciato: 2 (Team A: p1 + p2) vs 3 (Team B: p3 + p4 + p5)
+    await t.mutation(fn.gauntletSelectRivals, {
+      p_token: p1.token,
+      p_selected_ids: [p2.player_id],
+    });
+    await t.mutation(fn.gauntletSelectMinigame, {
+      p_token: p1.token,
+      p_minigame: 'taboo',
+    });
+    await t.mutation(fn.masterStartGauntlet, { p_master_token: master_token });
+
+    // Verifica redazione carta Tabù per il compagno indovinatore p2 (stessa squadra attiva A, non suggeritore!)
+    const clueSnap = (await t.query(fn.getSnapshot, { game_id, token: p1.token })) as any;
+    const guesserSnap = (await t.query(fn.getSnapshot, { game_id, token: p2.token })) as any;
+    const watcherSnap = (await t.query(fn.getSnapshot, { game_id, token: p3.token })) as any;
+    expect(clueSnap.taboo_card.hidden_for_guesser).toBe(false);
+    expect(guesserSnap.taboo_card.hidden_for_guesser).toBe(true);
+    expect(watcherSnap.taboo_card.hidden_for_guesser).toBe(false);
+
+    // Indovina +1 casella, poi avversario Buzzer -1 casella
+    await t.mutation(fn.gauntletTabooAction, { p_token: p1.token, p_action: 'guessed' });
+    let sTab = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(sTab.game.active_gauntlet.taboo_state.pos_a).toBe(1);
+    await t.mutation(fn.gauntletTabooAction, { p_token: p3.token, p_action: 'buzz' });
+    sTab = (await t.query(fn.getSnapshot, { game_id, token: master_token })) as any;
+    expect(sTab.game.active_gauntlet.taboo_state.pos_a).toBe(0);
+
+    // Altre 2 indovinate per far vincere Team A (+2 caselle)
+    await t.mutation(fn.gauntletTabooAction, { p_token: p1.token, p_action: 'guessed' });
+    await t.mutation(fn.gauntletTabooAction, { p_token: p1.token, p_action: 'guessed' });
+    const finG = (await t.mutation(fn.masterFinishGauntlet, { p_master_token: master_token })) as any;
+    expect(finG.results.winner_side).toBe('A');
+    expect(finG.results.mvp_player_id).toBe(p1.player_id);
+    const p1Aw = finG.results.awards.find((a: any) => a.player_id === p1.player_id);
+    expect(p1Aw.d_premio).toBe(13); // 10 team win + 3 MVP!
+    const p3Aw = finG.results.awards.find((a: any) => a.player_id === p3.player_id);
+    expect(p3Aw.d_mana).toBe(1); // consolation mana for losing team
+
+    const closedG = (await t.mutation(fn.masterCloseGauntlet, { p_master_token: master_token })) as any;
+    expect(closedG.stage).toBe(1);
+    expect(closedG.round).toBe(2);
   });
 });

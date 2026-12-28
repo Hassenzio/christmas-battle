@@ -27,4 +27,11 @@ export const haptics = {
       /* ignore */
     }
   },
+  success: () => {
+    try {
+      navigator.vibrate?.([24, 30, 60]);
+    } catch {
+      /* ignore */
+    }
+  },
 };

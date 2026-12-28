@@ -245,7 +245,7 @@ export const sfx = {
     tone(1046.5, 0.48, 'triangle', 0.34, 0.56);
     tone(659.25, 0.45, 'sine', 0.22, 0.56);
   },
-  powerSignature: (motif: 'fire' | 'koala' | 'arrow' | 'ribbon' | 'digital' | 'sun' | 'tropical') => {
+  powerSignature: (motif: 'fire' | 'koala' | 'arrow' | 'ribbon' | 'digital' | 'sun' | 'tropical' | 'alchemy' | 'cosmic') => {
     if (motif === 'fire') {
       tone(110, 0.55, 'sawtooth', 0.26, 0, 420);
       tone(220, 0.4, 'triangle', 0.22, 0.14, 880);
@@ -271,6 +271,16 @@ export const sfx = {
       tone(220, 0.38, 'triangle', 0.28, 0, 560);
       tone(560, 0.52, 'sine', 0.28, 0.22, 310);
       tone(440, 0.35, 'triangle', 0.2, 0.45, 220);
+    } else if (motif === 'alchemy') {
+      tone(320, 0.16, 'sine', 0.24, 0, 740);
+      tone(480, 0.18, 'triangle', 0.22, 0.12, 980);
+      tone(720, 0.32, 'sine', 0.26, 0.24, 1420);
+      tone(180, 0.28, 'sawtooth', 0.14, 0.36, 90);
+    } else if (motif === 'cosmic') {
+      tone(140, 0.48, 'sawtooth', 0.3, 0, 42);
+      tone(880, 0.22, 'square', 0.2, 0.06, 180);
+      tone(1320, 0.34, 'triangle', 0.24, 0.18, 220);
+      tone(65, 0.52, 'sine', 0.34, 0.28, 28);
     } else {
       // tropical cha-cha-cha
       tone(392, 0.11, 'triangle', 0.26, 0);
@@ -279,5 +289,30 @@ export const sfx = {
       tone(659.25, 0.14, 'triangle', 0.28, 0.34);
       tone(783.99, 0.28, 'sine', 0.28, 0.46);
     }
+  },
+  manaThresholdReady: () => {
+    // Bright heroic charge chime indicating MANAPOWER is unlocked!
+    tone(440, 0.12, 'triangle', 0.28, 0);
+    tone(554.37, 0.12, 'triangle', 0.28, 0.08);
+    tone(659.25, 0.14, 'triangle', 0.3, 0.16);
+    tone(880, 0.36, 'sine', 0.34, 0.24);
+    tone(1318.5, 0.34, 'sine', 0.2, 0.26);
+  },
+  giftReverseTierReady: (tier: number) => {
+    const base = tier >= 3 ? 659.25 : tier === 2 ? 587.33 : 523.25;
+    tone(base, 0.11, 'square', 0.18, 0);
+    tone(base * 1.25, 0.12, 'triangle', 0.28, 0.09);
+    tone(base * 1.5, 0.15, 'triangle', 0.3, 0.18);
+    tone(base * 2, 0.42, 'sine', 0.32, 0.27);
+  },
+  tabooBuzz: () => {
+    // Classic loud Taboo game-show buzzer!
+    tone(145, 0.45, 'sawtooth', 0.38, 0, 128);
+    tone(152, 0.45, 'square', 0.28, 0, 134);
+  },
+  batonPass: () => {
+    tone(587.33, 0.1, 'triangle', 0.26, 0);
+    tone(880, 0.12, 'triangle', 0.28, 0.08);
+    tone(1174.66, 0.28, 'sine', 0.32, 0.16);
   },
 };

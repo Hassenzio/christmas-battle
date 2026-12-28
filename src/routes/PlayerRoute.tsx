@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, MiniTrack } from '../components/Board';
 import { BottomHUD } from '../components/BottomHUD';
+import { CharacterSheetModal } from '../components/CharacterSheetModal';
 import { Feed } from '../components/Feed';
+import { GauntletHost } from '../components/gauntlet/GauntletHost';
 import { GiftReverseSequence } from '../components/GiftReverseSequence';
 import { LevelPicker } from '../components/LevelPicker';
 import { MangaSequence } from '../components/MangaSequence';
@@ -12,11 +14,12 @@ import { PowerCard } from '../components/PowerCard';
 import { QuizCard } from '../components/QuizCard';
 import { RevealCeremony } from '../components/RevealCeremony';
 import { RulesGuide } from '../components/RulesGuide';
+import { ThresholdAlertBanner } from '../components/ThresholdAlertBanner';
 import { TopHUD } from '../components/TopHUD';
 import { TopicPoolSelector } from '../components/TopicPoolSelector';
 import { ALL_MINIGAMES, localizeMinigame } from '../data/minigames';
 import { api, sessionStore } from '../lib/api';
-import { avatarUrl } from '../lib/constants';
+import { avatarUrl, registerCustomCharacterUrls } from '../lib/constants';
 import { haptics } from '../lib/haptics';
 import { useLang } from '../lib/i18n';
 import { sfx, unlockAudio } from '../lib/sfx';
@@ -45,6 +48,10 @@ export function PlayerRoute({
   );
   const [boardSheetOpen, setBoardSheetOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [charSheetOpen, setCharSheetOpen] = useState(false);
+  const [thresholdAlert, setThresholdAlert] = useState<{ kind: 'mana' | 'gr'; grTier?: number } | null>(null);
+  const prevManaReadyRef = useRef(false);
+  const prevGrTierRef = useRef(0);
   const [pulseMeKey, setPulseMeKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -80,10 +87,30 @@ export function PlayerRoute({
     };
   }, []);
 
-  // Audio feedback on phase transitions + quiz answer outcome
+  // Audio feedback on phase transitions + quiz answer outcome + v6.0 threshold alerts
   useEffect(() => {
     if (!snapshot) return;
+    registerCustomCharacterUrls(snapshot.characters);
     const { game, me } = snapshot;
+    if (me) {
+      const mTh = Math.max(6, Math.min(25, game.mana_threshold ?? 10));
+      const isManaReadyNow = me.mana >= mTh;
+      if (isManaReadyNow && !prevManaReadyRef.current) {
+        sfx.manaThresholdReady();
+        haptics.success();
+        setThresholdAlert({ kind: 'mana' });
+      }
+      prevManaReadyRef.current = isManaReadyNow;
+
+      const curGr = me.gift_reverse ?? 0;
+      const curGrTier = curGr >= 300 ? 3 : curGr >= 200 ? 2 : curGr >= 100 ? 1 : 0;
+      if (curGrTier > prevGrTierRef.current) {
+        sfx.giftReverseTierReady(curGrTier);
+        haptics.success();
+        setThresholdAlert({ kind: 'gr', grTier: curGrTier });
+      }
+      prevGrTierRef.current = curGrTier;
+    }
     const pKey = `${game.phase}:${game.qkey ?? ''}`;
     if (lastPhaseRef.current && lastPhaseRef.current !== pKey) {
       if (game.phase === 'round_intro') sfx.roundStart();
@@ -502,6 +529,81 @@ export function PlayerRoute({
       />
 
       <main className="cb-content with-hud" style={{ gap: 8 }}>
+        {/* v6.0 Player UI Character & Powers Sheet quick access text link */}
+        <div className="row-between" style={{ paddingInline: 2 }}>
+          <button
+            type="button"
+            onClick={() => {
+              unlockAudio();
+              sfx.tap();
+              setCharSheetOpen(true);
+            }}
+            style={{
+              background: 'rgba(10,20,40,0.72)',
+              border: '1.5px solid rgba(255,233,138,0.55)',
+              borderRadius: 999,
+              color: '#FFE98A',
+              fontSize: '0.72rem',
+              fontWeight: 800,
+              padding: '4px 10px',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+            }}
+          >
+            👤 {t('Caratteristiche & Poteri del personaggio', 'Character Stats & Powers')}
+          </button>
+          <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#7BDFF2' }}>
+            {myChar?.short_name}
+          </span>
+        </div>
+
+        {/* v6.0 High-Visibility MANA / GIFT REVERSE Threshold Alert Banner + Strategic Tip */}
+        {thresholdAlert && (
+          <ThresholdAlertBanner
+            kind={thresholdAlert.kind}
+            grTier={thresholdAlert.grTier}
+            game={game}
+            players={players}
+            me={players.find((p) => p.id === me.id) ?? {
+              id: me.id,
+              game_id: game.id,
+              character_id: me.character_id,
+              premio: me.premio,
+              mana: me.mana,
+              gift_reverse: me.gift_reverse,
+              connected: true,
+              last_seen: '',
+              power_used_window: null,
+              answered_qkey: null,
+              chosen_level_qkey: null,
+            }}
+            onAction={() => {
+              const kind = thresholdAlert.kind;
+              setThresholdAlert(null);
+              if (kind === 'mana') {
+                setTab('power');
+              } else if (canLaunchGiftReverse) {
+                void handleLaunchGiftReverse();
+              } else {
+                setCharSheetOpen(true);
+              }
+            }}
+            onDismiss={() => setThresholdAlert(null)}
+          />
+        )}
+
+        {/* v6.0 GUANTO DI SFIDA (4 physical 2-minute mini-games!) */}
+        {['gauntlet_setup', 'gauntlet_tutorial', 'gauntlet_live', 'gauntlet_results'].includes(game.phase) && (
+          <GauntletHost
+            snapshot={snapshot}
+            isMaster={false}
+            myToken={session?.token ?? null}
+            masterToken={null}
+          />
+        )}
+
         {game.paused && (
           <div
             className="toy-card center"
@@ -560,6 +662,8 @@ export function PlayerRoute({
               boostPlayerId={activeBoostId}
               currentStage={game.stage}
               pulseMeKey={pulseMeKey}
+              milestones={game.milestones}
+              laneCount={game.custom_mode ? game.declared_players_count : undefined}
               giftReversePick={{
                 casterId: game.gift_reverse_caster_id ?? null,
                 tier: grActiveTier,
@@ -715,6 +819,8 @@ export function PlayerRoute({
                 boostPlayerId={activeBoostId}
                 currentStage={game.stage}
                 pulseMeKey={pulseMeKey}
+                milestones={game.milestones}
+                laneCount={game.custom_mode ? game.declared_players_count : undefined}
               />
             </div>
           </div>
@@ -728,6 +834,7 @@ export function PlayerRoute({
             completedRounds={game.completed_rounds}
             totalRounds={totalRounds}
             myPlayerId={me.id}
+            milestones={game.milestones}
             onOpenBoard={handleOpenBoard}
           />
         )}
@@ -933,6 +1040,28 @@ export function PlayerRoute({
             )}
           </div>
         </div>
+      )}
+
+      {charSheetOpen && (
+        <CharacterSheetModal
+          game={game}
+          players={players}
+          characters={characters}
+          myPlayer={players.find((p) => p.id === me.id) ?? {
+            id: me.id,
+            game_id: game.id,
+            character_id: me.character_id,
+            premio: me.premio,
+            mana: me.mana,
+            gift_reverse: me.gift_reverse,
+            connected: true,
+            last_seen: '',
+            power_used_window: null,
+            answered_qkey: null,
+            chosen_level_qkey: null,
+          }}
+          onClose={() => setCharSheetOpen(false)}
+        />
       )}
 
       {rulesOpen && (

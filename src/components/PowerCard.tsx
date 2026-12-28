@@ -37,9 +37,15 @@ export function PowerCard({
   const isHumberto = me.character_id === 'humberto';
   const effPower: CharacterId | null = isHumberto ? copiedPower : me.character_id;
   const effSpec = effPower ? locMangaSpec(effPower, lang) : null;
-  const rawNeedTargets = effSpec?.targetCount ?? 0;
-  // FIX A6: per Roberto adatta il numero bersagli agli avversari reali in partite da 2-3 giocatori
-  const needTargets = effPower === 'roberto' ? Math.min(3, others.length) : rawNeedTargets;
+  const rawNeedTargets =
+    effPower && effPower.startsWith('custom_')
+      ? (characters.find((c) => c.id === effPower)?.target_count ?? 0)
+      : (effSpec?.targetCount ?? 0);
+  // Per Roberto ed Enzo adatta il numero bersagli agli avversari reali in partite da 2-3 giocatori
+  const needTargets =
+    effPower === 'roberto' || effPower === 'enzo'
+      ? Math.min(3, others.length)
+      : Math.min(rawNeedTargets, others.length);
   const myPlayerObj = players.find((p) => p.id === me.id);
   const curRoundKey = `break-${game.completed_rounds}`;
   const usedThisBreak = myPlayerObj?.power_used_round_key === curRoundKey;
@@ -177,9 +183,9 @@ export function PowerCard({
                     }}
                   >
                     <img
-                      src={portraitUrl(c.id)}
+                      src={portraitUrl(c.id, c)}
                       alt={c.short_name}
-                      style={{ inlineSize: 40, blockSize: 40, borderRadius: '50%', border: '2px solid #0A1428' }}
+                      style={{ inlineSize: 40, blockSize: 40, borderRadius: '50%', border: '2px solid #0A1428', objectFit: 'cover' }}
                     />
                     <span>{c.short_name}</span>
                   </button>
@@ -222,7 +228,7 @@ export function PowerCard({
                   }}
                 >
                   <img
-                    src={portraitUrl(p.character_id)}
+                    src={portraitUrl(p.character_id, ch)}
                     alt={ch?.short_name ?? p.character_id}
                     style={{
                       inlineSize: 46,
@@ -230,6 +236,7 @@ export function PowerCard({
                       borderRadius: '50%',
                       border: '2px solid #0A1428',
                       background: ch?.color,
+                      objectFit: 'cover',
                     }}
                   />
                   <span>{ch?.short_name}</span>

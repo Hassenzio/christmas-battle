@@ -117,6 +117,8 @@ export const CHARACTER_ORDER: CharacterId[] = [
   'salvatore',
   'marco',
   'humberto',
+  'bepi',
+  'enzo',
 ];
 
 export interface MangaPowerSpec {
@@ -127,12 +129,12 @@ export interface MangaPowerSpec {
   accentA: string;
   accentB: string;
   bgDark: string;
-  motif: 'fire' | 'koala' | 'arrow' | 'ribbon' | 'digital' | 'sun' | 'tropical';
+  motif: 'fire' | 'koala' | 'arrow' | 'ribbon' | 'digital' | 'sun' | 'tropical' | 'alchemy' | 'cosmic';
   targetCount: number;
   tagline: string;
 }
 
-export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
+export const MANGA_SPECS: Record<string, MangaPowerSpec> = {
   giovanni: {
     kanji: '炎龍',
     onomatopoeia: 'FOOOOM!!',
@@ -217,12 +219,103 @@ export const MANGA_SPECS: Record<CharacterId, MangaPowerSpec> = {
     targetCount: 0,
     tagline: 'COPIA CARAIBICA',
   },
+  bepi: {
+    kanji: '錬金',
+    onomatopoeia: 'GLUB-FZZZ!!',
+    cry: '🧪 EROSIONE ALCHEMICA… MARIAMANGIAFAGIOLINELBARATTOLO!! ✨',
+    subCry: 'EROSION FZZZ!!',
+    accentA: '#10B981',
+    accentB: '#E2E8F0',
+    bgDark: '#022C22',
+    motif: 'alchemy',
+    targetCount: 0,
+    tagline: 'EROSIONE ALCHEMICA',
+  },
+  enzo: {
+    kanji: '消去',
+    onomatopoeia: 'BAAAANG!!',
+    cry: '🍽️ CAMERIERE DISPERATO… CANCELLAZIONE UNIVERSALE!! 💥',
+    subCry: 'ERASE BAAAANG!!',
+    accentA: '#DC2626',
+    accentB: '#FBBF24',
+    bgDark: '#2B0606',
+    motif: 'cosmic',
+    targetCount: 3,
+    tagline: 'CANCELLAZIONE UNIVERSALE',
+  },
 };
 
-export const avatarUrl = (id: CharacterId) => assetUrl(`avatars/${id}.webp`);
-export const portraitUrl = (id: CharacterId) => assetUrl(`portraits/${id}.webp`);
-export const splashUrl = (id: CharacterId) => assetUrl(`splash/${id}.webp`);
+const CUSTOM_AVATAR_CACHE = new Map<string, string>();
+const CUSTOM_PORTRAIT_CACHE = new Map<string, string>();
+
+export function registerCustomCharacterUrls(
+  chars: Array<{ id: string; avatar_url?: string | null; portrait_url?: string | null }>,
+) {
+  for (const c of chars) {
+    if (c.avatar_url) CUSTOM_AVATAR_CACHE.set(c.id, c.avatar_url);
+    if (c.portrait_url) CUSTOM_PORTRAIT_CACHE.set(c.id, c.portrait_url);
+    else if (c.avatar_url) CUSTOM_PORTRAIT_CACHE.set(c.id, c.avatar_url);
+  }
+}
+
+export const avatarUrl = (id: CharacterId, char?: { avatar_url?: string | null }) =>
+  char?.avatar_url ?? CUSTOM_AVATAR_CACHE.get(id) ?? assetUrl(`avatars/${id}.webp`);
+export const portraitUrl = (id: CharacterId, char?: { portrait_url?: string | null; avatar_url?: string | null }) =>
+  char?.portrait_url ??
+  char?.avatar_url ??
+  CUSTOM_PORTRAIT_CACHE.get(id) ??
+  CUSTOM_AVATAR_CACHE.get(id) ??
+  assetUrl(`portraits/${id}.webp`);
+export const splashUrl = (id: CharacterId, char?: { avatar_url?: string | null }) =>
+  id.startsWith('custom_') ? avatarUrl(id, char) : assetUrl(`splash/${id}.webp`);
 export const logoUrl = () => assetUrl('logo.webp');
+
+export const MILESTONE_KIND_META: Record<
+  'one_vs_one' | 'team_vs_team' | 'gold',
+  { emoji: string; labelIt: string; labelEn: string; color: string; bg: string }
+> = {
+  one_vs_one: { emoji: '🥊', labelIt: '1 VS 1', labelEn: '1 VS 1', color: '#FF6B6B', bg: '#7F1D1D' },
+  team_vs_team: { emoji: '🛡️', labelIt: 'TEAM', labelEn: 'TEAM', color: '#38BDF8', bg: '#0C4A6E' },
+  gold: { emoji: '👑', labelIt: 'GOLD', labelEn: 'GOLD', color: '#FDE047', bg: '#713F12' },
+};
+
+export const GAUNTLET_GAME_META: Record<
+  'topo' | 'wizard' | 'taboo' | 'ostacoli',
+  { emoji: string; nameIt: string; nameEn: string; descIt: string; descEn: string; color: string }
+> = {
+  topo: {
+    emoji: '🐭',
+    nameIt: 'Cattura il Topo',
+    nameEn: 'Catch the Mouse',
+    descIt: 'Colpisci i topi dalla gruviera! Ritmo crescente, topi d’oro +3 e trappole −2.',
+    descEn: 'Tap mice popping from Swiss cheese! Rising speed, golden mice +3 & traps −2.',
+    color: '#F59E0B',
+  },
+  wizard: {
+    emoji: '🪄',
+    nameIt: 'HP Funky Wizard',
+    nameEn: 'HP Funky Wizard',
+    descIt: 'Traccia col dito le rune magiche nel castello innevato per lanciare incantesimi!',
+    descEn: 'Trace magical spell runes with your finger in the snowy castle to attack!',
+    color: '#8B5CF6',
+  },
+  taboo: {
+    emoji: '🚨',
+    nameIt: 'Tabù Time',
+    nameEn: 'Taboo Time',
+    descIt: 'Tabellone 8 caselle, clessidra digitale, buzzer avversario e carte Tabù bilingue!',
+    descEn: '8-tile gameboard, digital hourglass, rival buzzer & bilingual Taboo cards!',
+    color: '#EF4444',
+  },
+  ostacoli: {
+    emoji: '🏃',
+    nameIt: 'Corsa ad Ostacoli / Staffetta',
+    nameEn: 'Hurdle Race / Relay',
+    descIt: 'Tap rapido per correre e salta gli ostacoli! In Team si gioca a STAFFETTA.',
+    descEn: 'Tap fast to run & jump hurdles! Team mode becomes a baton RELAY RACE.',
+    color: '#10B981',
+  },
+};
 
 export const buildJoinUrl = (code: string): string => {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://hassenzio.github.io';

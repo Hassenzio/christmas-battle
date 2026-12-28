@@ -4,7 +4,7 @@ import { Confetti } from '../components/Confetti';
 import { LogoBadge } from '../components/LogoBadge';
 import { RulesGuide } from '../components/RulesGuide';
 import { api, sessionStore } from '../lib/api';
-import { avatarUrl, portraitUrl } from '../lib/constants';
+import { avatarUrl, portraitUrl, registerCustomCharacterUrls } from '../lib/constants';
 import { haptics } from '../lib/haptics';
 import { LanguageToggle, locCharacter, useLang } from '../lib/i18n';
 import { isMuted, sfx, toggleMute, unlockAudio } from '../lib/sfx';
@@ -17,7 +17,7 @@ interface JoinRouteProps {
   demoSnapshot?: Snapshot | null;
 }
 
-const FIGHTER_STATS: Record<CharacterId, { power: number; style: number; chaos: number }> = {
+const FIGHTER_STATS: Record<string, { power: number; style: number; chaos: number }> = {
   giovanni: { power: 88, style: 92, chaos: 96 },
   elvira: { power: 94, style: 86, chaos: 90 },
   roberto: { power: 98, style: 80, chaos: 95 },
@@ -25,6 +25,8 @@ const FIGHTER_STATS: Record<CharacterId, { power: number; style: number; chaos: 
   salvatore: { power: 92, style: 84, chaos: 98 },
   marco: { power: 86, style: 90, chaos: 88 },
   humberto: { power: 96, style: 98, chaos: 94 },
+  bepi: { power: 93, style: 95, chaos: 91 },
+  enzo: { power: 99, style: 97, chaos: 100 },
 };
 
 export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
@@ -62,7 +64,9 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
   });
 
   useEffect(() => {
-    if (!snapshot || selectedId) return;
+    if (!snapshot) return;
+    registerCustomCharacterUrls(snapshot.characters);
+    if (selectedId) return;
     const mine = existing?.characterId;
     if (mine && snapshot.characters.some((c) => c.id === mine)) {
       setSelectedId(mine);
@@ -275,7 +279,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
                 {locking ? '✨ READY! ✨' : 'P1 SELECT'}
               </span>
               <span className="pill" style={{ fontSize: '0.68rem', background: 'rgba(10,20,40,0.75)' }}>
-                {snapshot.players.length}/7 {t('IN PISTA', 'ON TRACK')}
+                {snapshot.players.length}/{snapshot.game.custom_mode ? (snapshot.game.declared_players_count ?? snapshot.characters.length) : snapshot.characters.length} {t('IN PISTA', 'ON TRACK')}
               </span>
             </div>
 
@@ -295,7 +299,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
               />
               <img
                 ref={fighterImgRef}
-                src={avatarUrl(activeChar.id)}
+                src={avatarUrl(activeChar.id, activeChar)}
                 alt={activeChar.name}
                 className="arcade-fighter-img"
               />
@@ -354,7 +358,12 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
             </div>
           </div>
 
-          <div className="arcade-roster" role="listbox" aria-label="Scegli il tuo personaggio">
+          <div
+            className="arcade-roster"
+            style={{ gridTemplateColumns: snapshot.characters.length === 9 ? 'repeat(3, 1fr)' : undefined }}
+            role="listbox"
+            aria-label="Scegli il tuo personaggio"
+          >
             {snapshot.characters.map((c) => {
               const taken = snapshot.players.some((p) => p.character_id === c.id);
               const isMine = existing?.characterId === c.id;
@@ -378,7 +387,7 @@ export function JoinRoute({ code, onNavigate, demoSnapshot }: JoinRouteProps) {
                   {isSel && <span className="arcade-p1-tag">P1</span>}
                   {locked && <span className="arcade-taken-tag">{t('PRESO', 'TAKEN')}</span>}
                   <img
-                    src={portraitUrl(c.id)}
+                    src={portraitUrl(c.id, c)}
                     alt={c.short_name}
                     style={{
                       inlineSize: 54,

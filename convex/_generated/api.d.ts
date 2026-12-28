@@ -13,6 +13,7 @@ import type * as game from "../game.js";
 import type * as minigameCatalog from "../minigameCatalog.js";
 import type * as openingCatalog from "../openingCatalog.js";
 import type * as quizBank from "../quizBank.js";
+import type * as tabooCatalog from "../tabooCatalog.js";
 
 import type {
   ApiFromModules,
@@ -26,6 +27,7 @@ declare const fullApi: ApiFromModules<{
   minigameCatalog: typeof minigameCatalog;
   openingCatalog: typeof openingCatalog;
   quizBank: typeof quizBank;
+  tabooCatalog: typeof tabooCatalog;
 }>;
 
 /**

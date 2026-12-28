@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets-src"
 OUT = ROOT / "public" / "assets"
 
-CHARS = ["giovanni", "elvira", "roberto", "angelo", "salvatore", "marco", "humberto"]
+CHARS = ["giovanni", "elvira", "roberto", "angelo", "salvatore", "marco", "humberto", "bepi", "enzo"]
 
 
 def chroma_key_magenta(img: Image.Image, lo: float = 75.0, hi: float = 175.0) -> Image.Image:

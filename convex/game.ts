@@ -1,9 +1,10 @@
 import { mutationGeneric, queryGeneric, type GenericMutationCtx, type GenericQueryCtx } from 'convex/server';
 import { ConvexError, v, type GenericId } from 'convex/values';
-import { CHARACTERS, CHARACTER_MAP } from './characters';
+import { CHARACTERS, CHARACTER_MAP, targetCountForArchetype, type CharacterDef } from './characters';
 import { MINIGAME_BY_ID, MINIGAME_CATALOG, MINIGAME_TYPES } from './minigameCatalog';
 import { OPENING_PUZZLES, OPENING_PUZZLE_BY_ID } from './openingCatalog';
 import { QUIZ_BANK, QUIZ_BY_ID, type QuizQuestion } from './quizBank';
+import { TABOO_BY_ID, TABOO_CATALOG } from './tabooCatalog';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyDoc = Record<string, any>;
@@ -180,18 +181,224 @@ function basePremioForLevel(level: string): number {
   return 0;
 }
 
-function speedBonusPremio(speedRank: number): number {
-  if (speedRank === 1) return 3;
-  if (speedRank === 2) return 2;
-  if (speedRank === 3) return 1;
-  return 0;
+function speedBonusPremio(speedRank: number, effectivePlayers = 7, customMode = false): number {
+  if (!customMode && effectivePlayers <= 7) {
+    if (speedRank === 1) return 3;
+    if (speedRank === 2) return 2;
+    if (speedRank === 3) return 1;
+    return 0;
+  }
+  if (effectivePlayers <= 3) {
+    if (speedRank === 1) return 3;
+    if (speedRank === 2) return 1;
+    return 0;
+  }
+  const podium = Math.max(3, Math.round(effectivePlayers * 0.45));
+  if (speedRank > podium) return 0;
+  if (speedRank === 1) return effectivePlayers >= 9 ? 4 : 3;
+  if (speedRank === 2) return effectivePlayers >= 9 ? 3 : 2;
+  if (speedRank === 3) return effectivePlayers >= 9 ? 2 : 1;
+  return 1;
 }
 
-function manaForSpeedRank(speedRank: number): number {
-  if (speedRank === 1) return 4;
-  if (speedRank === 2) return 3;
-  if (speedRank === 3) return 2;
+function manaForSpeedRank(speedRank: number, effectivePlayers = 7, customMode = false): number {
+  if (!customMode && effectivePlayers <= 7) {
+    if (speedRank === 1) return 4;
+    if (speedRank === 2) return 3;
+    if (speedRank === 3) return 2;
+    return 1;
+  }
+  if (effectivePlayers <= 3) {
+    if (speedRank === 1) return 4;
+    if (speedRank === 2) return 2;
+    return 1;
+  }
+  const podium = Math.max(3, Math.round(effectivePlayers * 0.45));
+  if (speedRank === 1) return effectivePlayers >= 9 ? 5 : 4;
+  if (speedRank === 2) return effectivePlayers >= 9 ? 4 : 3;
+  if (speedRank === 3) return effectivePlayers >= 9 ? 3 : 2;
+  if (speedRank <= podium) return 2;
   return 1;
+}
+
+// ===================== v6.0 MILESTONES, TRACK & CUSTOM ROSTER =====================
+
+export type MilestoneKind = 'one_vs_one' | 'team_vs_team' | 'gold';
+export interface MilestoneDef {
+  id: string;
+  tile: number;
+  kind: MilestoneKind;
+  triggered: boolean;
+  triggered_by: string | null;
+}
+
+const DEFAULT_MILESTONES: MilestoneDef[] = [
+  { id: 'm1', tile: 10, kind: 'one_vs_one', triggered: false, triggered_by: null },
+  { id: 'm2', tile: 18, kind: 'team_vs_team', triggered: false, triggered_by: null },
+  { id: 'm3', tile: 26, kind: 'gold', triggered: false, triggered_by: null },
+  { id: 'm4', tile: 34, kind: 'one_vs_one', triggered: false, triggered_by: null },
+  { id: 'm5', tile: 42, kind: 'team_vs_team', triggered: false, triggered_by: null },
+  { id: 'm6', tile: 50, kind: 'gold', triggered: false, triggered_by: null },
+];
+
+function getMilestones(g: Doc<'games'>): MilestoneDef[] {
+  if (Array.isArray(g.milestones) && g.milestones.length === 6) {
+    return g.milestones.map((m: AnyDoc) => ({
+      id: String(m.id),
+      tile: Math.max(1, Math.min(58, Math.floor(Number(m.tile)))),
+      kind: (m.kind === 'team_vs_team' || m.kind === 'gold' ? m.kind : 'one_vs_one') as MilestoneKind,
+      triggered: Boolean(m.triggered),
+      triggered_by: m.triggered_by ? String(m.triggered_by) : null,
+    }));
+  }
+  return DEFAULT_MILESTONES.map((m) => ({ ...m }));
+}
+
+function validateMilestonesInput(
+  input: Array<{ id: string; tile: number; kind: MilestoneKind }>,
+  existing?: MilestoneDef[],
+): MilestoneDef[] {
+  if (input.length !== 6) throw new ConvexError('Servono esattamente 6 traguardi intermedi');
+  const counts: Record<MilestoneKind, number> = { one_vs_one: 0, team_vs_team: 0, gold: 0 };
+  const tiles = new Set<number>();
+  const existingMap = new Map<string, MilestoneDef>((existing ?? []).map((m) => [m.id, m]));
+  const out: MilestoneDef[] = [];
+  for (const m of input) {
+    const tile = Math.floor(Number(m.tile));
+    if (!Number.isFinite(tile) || tile < 1 || tile > 58) {
+      throw new ConvexError('Ogni traguardo deve essere tra la casella 1 e la 58');
+    }
+    if (tiles.has(tile)) {
+      throw new ConvexError(`Casella ${tile} duplicata: ogni traguardo deve essere su una casella diversa`);
+    }
+    tiles.add(tile);
+    counts[m.kind] += 1;
+    const prev = existingMap.get(m.id);
+    out.push({
+      id: m.id,
+      tile,
+      kind: m.kind,
+      triggered: prev ? prev.triggered : false,
+      triggered_by: prev ? prev.triggered_by : null,
+    });
+  }
+  if (counts.one_vs_one !== 2 || counts.team_vs_team !== 2 || counts.gold !== 2) {
+    throw new ConvexError('Servono 2 traguardi 1v1, 2 Team vs Team e 2 Gold Challenge');
+  }
+  return out.sort((a, b) => a.tile - b.tile);
+}
+
+const TOTAL_TILES_SERVER = 60;
+function computeBoardPositionsServer(
+  players: Doc<'players'>[],
+  completedRounds: number,
+  totalRounds: number,
+): Record<string, number> {
+  const result: Record<string, number> = {};
+  if (players.length === 0) return result;
+  const maxPremio = Math.max(0, ...players.map((p) => p.premio));
+  const safeTotal = Math.max(1, totalRounds);
+  const leaderTile =
+    completedRounds > 0
+      ? Math.min(TOTAL_TILES_SERVER - 1, Math.max(5, Math.round((completedRounds / safeTotal) * (TOTAL_TILES_SERVER - 1))))
+      : maxPremio > 0
+        ? Math.min(4, Math.max(1, Math.round(maxPremio)))
+        : 0;
+  for (const p of players) {
+    if (maxPremio <= 0 || p.premio <= 0) {
+      result[p._id] = 0;
+    } else {
+      const rawTile = Math.round(leaderTile * (p.premio / maxPremio));
+      result[p._id] = Math.min(TOTAL_TILES_SERVER - 1, Math.max(1, rawTile));
+    }
+  }
+  return result;
+}
+
+async function getGameRoster(ctx: QCtx | MCtx, game: Doc<'games'>, includeAllCustom = false): Promise<CharacterDef[]> {
+  const customRows = await ctx.db
+    .query('custom_characters')
+    .withIndex('by_game', (q: any) => q.eq('game_id', game._id))
+    .collect();
+  const customDefs: CharacterDef[] = [];
+  for (const row of customRows) {
+    let avatarUrl: string | null = row.avatar_data_url ?? null;
+    let portraitUrl: string | null = row.avatar_data_url ?? null;
+    if (row.avatar_storage_id) {
+      try {
+        avatarUrl = await ctx.storage.getUrl(row.avatar_storage_id);
+      } catch {
+        /* keep fallback */
+      }
+    }
+    if (row.portrait_storage_id) {
+      try {
+        portraitUrl = await ctx.storage.getUrl(row.portrait_storage_id);
+      } catch {
+        portraitUrl = avatarUrl;
+      }
+    } else {
+      portraitUrl = avatarUrl;
+    }
+    customDefs.push({
+      id: row.char_id,
+      name: row.name,
+      short_name: row.short_name,
+      power_name: row.power_name,
+      power_desc: row.power_desc,
+      color: row.color,
+      accent_color: row.accent_color,
+      sort_order: row.sort_order,
+      is_custom: true,
+      avatar_url: avatarUrl,
+      portrait_url: portraitUrl,
+      power_archetype: row.power_archetype,
+      power_param: row.power_param,
+      target_count: targetCountForArchetype(row.power_archetype),
+    });
+  }
+  customDefs.sort((a, b) => a.sort_order - b.sort_order);
+  const fullRoster: CharacterDef[] = [...CHARACTERS, ...customDefs];
+  if (
+    !includeAllCustom &&
+    game.custom_mode &&
+    Array.isArray(game.enabled_character_ids) &&
+    game.enabled_character_ids.length >= 2
+  ) {
+    const enabled = new Set<string>(game.enabled_character_ids);
+    const joined = await ctx.db
+      .query('players')
+      .withIndex('by_game', (q: any) => q.eq('game_id', game._id))
+      .collect();
+    for (const p of joined) enabled.add(p.character_id);
+    const filtered = fullRoster.filter((c) => enabled.has(c.id));
+    if (filtered.length >= 2) return filtered;
+  }
+  return fullRoster;
+}
+
+function pickNextTabooCard(usedIds: string[]): string {
+  const used = new Set(usedIds);
+  const pool = TABOO_CATALOG.filter((c) => !used.has(c.id));
+  const list = pool.length > 0 ? pool : TABOO_CATALOG;
+  return list[Math.floor(Math.random() * list.length)].id;
+}
+
+function sanitizeActiveGauntlet(ag: AnyDoc | null | undefined) {
+  if (!ag) return null;
+  return {
+    ...ag,
+    tutorial_deadline: ag.tutorial_deadline ? new Date(ag.tutorial_deadline).toISOString() : null,
+    started_at: ag.started_at ? new Date(ag.started_at).toISOString() : null,
+    deadline: ag.deadline ? new Date(ag.deadline).toISOString() : null,
+    taboo_state: ag.taboo_state
+      ? {
+          ...ag.taboo_state,
+          turn_started_at: ag.taboo_state.turn_started_at ? new Date(ag.taboo_state.turn_started_at).toISOString() : null,
+          turn_deadline: ag.taboo_state.turn_deadline ? new Date(ag.taboo_state.turn_deadline).toISOString() : null,
+        }
+      : null,
+  };
 }
 
 function giftReverseMaxSteal(tier: number, resource: 'premio' | 'mana'): number {
@@ -296,6 +503,12 @@ function sanitizeGame(g: Doc<'games'>) {
     opening_started_at: g.opening_started_at ? new Date(g.opening_started_at).toISOString() : null,
     opening_deadline: g.opening_deadline ? new Date(g.opening_deadline).toISOString() : null,
     opening_results: g.opening_results ?? null,
+    custom_mode: Boolean(g.custom_mode),
+    declared_players_count: g.declared_players_count ?? 9,
+    enabled_character_ids: Array.isArray(g.enabled_character_ids) ? g.enabled_character_ids : CHARACTERS.map((c) => c.id),
+    milestones: getMilestones(g),
+    gauntlet_duration_sec: Math.max(30, Math.min(300, Math.floor(g.gauntlet_duration_sec ?? 120))),
+    active_gauntlet: sanitizeActiveGauntlet(g.active_gauntlet),
     slots_per_round: cfg.slotsPerRound,
     total_rounds: cfg.totalRounds,
     created_at: new Date(g.created_at).toISOString(),
@@ -716,8 +929,10 @@ export const getSnapshot = queryGeneric({
       }
     }
 
+    const roster = await getGameRoster(ctx, game);
+    const rosterMap = new Map<string, CharacterDef>(roster.map((c) => [c.id, c]));
     const rawPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game_id)).collect();
-    rawPlayers.sort((a, b) => (CHARACTER_MAP.get(a.character_id)?.sort_order ?? 99) - (CHARACTER_MAP.get(b.character_id)?.sort_order ?? 99));
+    rawPlayers.sort((a, b) => (rosterMap.get(a.character_id)?.sort_order ?? CHARACTER_MAP.get(a.character_id)?.sort_order ?? 99) - (rosterMap.get(b.character_id)?.sort_order ?? CHARACTER_MAP.get(b.character_id)?.sort_order ?? 99));
 
     const rawStats = await ctx.db
       .query('round_stats')
@@ -760,11 +975,60 @@ export const getSnapshot = queryGeneric({
         }
       : null;
 
+    // v6.0: dati Guanto di Sfida + Taboo card (oscurata ai compagni indovinatori della squadra attiva!)
+    const ag = game.active_gauntlet as AnyDoc | null | undefined;
+    let gauntletScores: AnyDoc[] = [];
+    let tabooCardView: AnyDoc | null = null;
+    if (ag?.milestone_id && ['gauntlet_tutorial', 'gauntlet_live', 'gauntlet_results'].includes(game.phase)) {
+      const gsRows = await ctx.db
+        .query('gauntlet_scores')
+        .withIndex('by_game_milestone', (q: any) => q.eq('game_id', game_id).eq('milestone_id', ag.milestone_id))
+        .collect();
+      gauntletScores = gsRows.map((row: AnyDoc) => ({
+        player_id: row.player_id,
+        side: row.side,
+        score: row.score,
+        progress: row.progress,
+        leg_index: row.leg_index,
+        finished_leg: row.finished_leg,
+        updated_at: new Date(row.updated_at).toISOString(),
+      }));
+      if (ag.minigame === 'taboo' && ag.taboo_state?.current_card_id && game.phase === 'gauntlet_live') {
+        const ts = ag.taboo_state;
+        const activeTeamIds: string[] = ts.active_team === 'A' ? ag.team_a_ids ?? [] : ag.team_b_ids ?? [];
+        const clueIdx = ts.active_team === 'A' ? ts.clue_giver_idx_a ?? 0 : ts.clue_giver_idx_b ?? 0;
+        const clueGiverId = activeTeamIds.length > 0 ? activeTeamIds[clueIdx % activeTeamIds.length] : null;
+        const hideForGuesser =
+          !isMaster &&
+          Boolean(me) &&
+          activeTeamIds.length >= 2 &&
+          activeTeamIds.includes(me!._id) &&
+          me!._id !== clueGiverId;
+        const card = TABOO_BY_ID[ts.current_card_id];
+        if (card) {
+          tabooCardView = hideForGuesser
+            ? { id: card.id, hidden_for_guesser: true, clue_giver_id: clueGiverId }
+            : {
+                id: card.id,
+                hidden_for_guesser: false,
+                clue_giver_id: clueGiverId,
+                category: card.category,
+                word_it: card.word_it,
+                taboo_it: card.taboo_it,
+                word_en: card.word_en,
+                taboo_en: card.taboo_en,
+              };
+        }
+      }
+    }
+
     return {
       server_time: new Date(now).toISOString(),
       role: isMaster ? 'master' : me ? 'player' : 'spectator',
       game: sanitizeGame(game),
-      characters: CHARACTERS,
+      characters: roster,
+      gauntlet_scores: gauntletScores,
+      taboo_card: tabooCardView,
       players: rawPlayers.map((p) => sanitizePlayer(p, now)),
       live_question: liveQ
         ? {
@@ -872,6 +1136,19 @@ export const createGame = mutationGeneric({
     p_gift_reverse_t2: v.optional(v.number()),
     p_gift_reverse_t3: v.optional(v.number()),
     p_gr_step_pct: v.optional(v.number()),
+    p_custom_mode: v.optional(v.boolean()),
+    p_declared_players_count: v.optional(v.number()),
+    p_enabled_character_ids: v.optional(v.array(v.string())),
+    p_milestones: v.optional(
+      v.array(
+        v.object({
+          id: v.string(),
+          tile: v.number(),
+          kind: v.union(v.literal('one_vs_one'), v.literal('team_vs_team'), v.literal('gold')),
+        }),
+      ),
+    ),
+    p_gauntlet_duration_sec: v.optional(v.number()),
   },
   handler: async (
     ctx,
@@ -888,6 +1165,11 @@ export const createGame = mutationGeneric({
       p_gift_reverse_t2,
       p_gift_reverse_t3,
       p_gr_step_pct,
+      p_custom_mode,
+      p_declared_players_count,
+      p_enabled_character_ids,
+      p_milestones,
+      p_gauntlet_duration_sec,
     },
   ) => {
     const cleanPin = p_pin.trim();
@@ -977,6 +1259,21 @@ export const createGame = mutationGeneric({
       gift_reverse_stolen: null,
       gr_step_pct: grStepPct,
       opening_winner_id: null,
+      custom_mode: Boolean(p_custom_mode),
+      declared_players_count: p_declared_players_count
+        ? Math.max(2, Math.min(12, Math.floor(p_declared_players_count)))
+        : 9,
+      enabled_character_ids:
+        Array.isArray(p_enabled_character_ids) && p_enabled_character_ids.length >= 2
+          ? p_enabled_character_ids
+          : CHARACTERS.map((c) => c.id),
+      milestones: p_milestones
+        ? validateMilestonesInput(p_milestones)
+        : DEFAULT_MILESTONES.map((m) => ({ ...m })),
+      gauntlet_duration_sec: p_gauntlet_duration_sec
+        ? Math.max(30, Math.min(300, Math.floor(p_gauntlet_duration_sec)))
+        : 120,
+      active_gauntlet: null,
       created_at: now,
       updated_at: now,
       master_token: masterToken,
@@ -1038,7 +1335,10 @@ export const joinGame = mutationGeneric({
     const cleanCode = p_code.trim().toUpperCase();
     const game = await ctx.db.query('games').withIndex('by_code', (q: any) => q.eq('code', cleanCode)).unique();
     if (!game) throw new ConvexError('Partita non trovata');
-    if (!CHARACTER_MAP.has(p_character_id)) throw new ConvexError('Personaggio non valido');
+    const roster = await getGameRoster(ctx, game);
+    if (!roster.some((c) => c.id === p_character_id)) {
+      throw new ConvexError('Personaggio non valido o non abilitato in questa partita');
+    }
 
     const now = Date.now();
     if (p_token) {
@@ -1058,6 +1358,13 @@ export const joinGame = mutationGeneric({
     // FIX M3: blocca nuovi ingressi dopo la lobby
     if (game.phase !== 'lobby') {
       throw new ConvexError('La partita è già iniziata');
+    }
+
+    if (game.custom_mode && game.declared_players_count) {
+      const joinedNow = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+      if (joinedNow.length >= game.declared_players_count) {
+        throw new ConvexError(`Numero massimo di ${game.declared_players_count} giocatori raggiunto`);
+      }
     }
 
     const existing = await ctx.db
@@ -2281,11 +2588,15 @@ export const masterClose = mutationGeneric({
       .filter((a: Doc<'answers'>) => a.correct)
       .sort((a: Doc<'answers'>, b: Doc<'answers'>) => a.elapsed_ms - b.elapsed_ms || a.answered_at - b.answered_at);
 
+    const effectiveN = game.custom_mode
+      ? Math.max(2, Math.min(12, Math.floor(game.declared_players_count ?? players.length)))
+      : players.length;
+    const isCustomMode = Boolean(game.custom_mode);
     for (let i = 0; i < correctBySpeed.length; i++) {
       const a = correctBySpeed[i];
       const spdRank = i + 1;
-      const premioAwarded = (basePremioForLevel(a.level) + speedBonusPremio(spdRank)) * mult;
-      const manaAwarded = manaForSpeedRank(spdRank);
+      const premioAwarded = (basePremioForLevel(a.level) + speedBonusPremio(spdRank, effectiveN, isCustomMode)) * mult;
+      const manaAwarded = manaForSpeedRank(spdRank, effectiveN, isCustomMode);
       const pl = playerById.get(a.player_id as string);
       const grBefore = pl ? (pl.gift_reverse ?? 0) : 0;
       const streakBefore = pl ? (pl.gr_streak ?? 0) : 0;
@@ -3007,6 +3318,63 @@ async function executePowerEvent(
     });
     const baseSec = getGameConfig(game).roundTimeSec;
     summary = `Bonus tempo attivo (${baseSec + 5}s per te vs ${Math.max(3, baseSec - 5)}s per gli altri) e +${mRefund} MANA!`;
+  } else if (effPower === 'bepi') {
+    // BEPI: preleva fino a 4 PREMIO ciascuno dai primi 2 avversari in classifica (fino a +8) + ricarica scalata +5 MANA
+    const mRefund = scaledManaRefund(5, threshold);
+    const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const topOpps = allPlayers
+      .filter((p) => p._id !== caster._id)
+      .sort((a, b) => b.premio - a.premio || b.mana - a.mana)
+      .slice(0, 2);
+    let totalStolen = 0;
+    for (const opp of topOpps) {
+      const taken = Math.min(opp.premio, 4);
+      pushImpact(opp, 'target', -taken, 0);
+      await ctx.db.patch(opp._id, { premio: opp.premio - taken });
+      addDelta(deltas, opp._id, -taken, 0);
+      totalStolen += taken;
+    }
+    pushImpact(caster, 'caster', totalStolen, mRefund);
+    await ctx.db.patch(caster._id, { premio: caster.premio + totalStolen, mana: caster.mana + mRefund });
+    addDelta(deltas, caster._id, totalStolen, mRefund);
+    summary = `Erosione Alchemica: preleva ${totalStolen} PREMIO dai primi ${topOpps.length} leader e ricarica +${mRefund} MANA!`;
+  } else if (effPower === 'enzo') {
+    // ENZO: cancella 14 PREMIO al 1° avversario e a scalare in percentuale agli altri + drena fino a 6 MANA da 3 avversari (fino a +4 MANA) + ricarica base scalata +3 MANA
+    const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const opponents = allPlayers.filter((p) => p._id !== caster._id);
+    const leaderPremio = Math.max(0, ...opponents.map((o) => o.premio));
+    const chosenManaTargets = new Set<string>(ev.targets);
+    const dPremioMap = new Map<string, number>();
+    const dManaMap = new Map<string, number>();
+    let totalErased = 0;
+    let totalManaDrained = 0;
+
+    for (const opp of opponents) {
+      let pLoss = 0;
+      if (leaderPremio > 0 && opp.premio > 0) {
+        const raw = opp.premio >= leaderPremio ? 14 : Math.max(1, Math.round(14 * (opp.premio / leaderPremio)));
+        pLoss = Math.min(opp.premio, raw);
+      }
+      const mLoss = chosenManaTargets.has(opp._id) ? Math.min(opp.mana, 2) : 0;
+      if (pLoss > 0 || mLoss > 0 || chosenManaTargets.has(opp._id)) {
+        dPremioMap.set(opp._id, -pLoss);
+        dManaMap.set(opp._id, -mLoss);
+        totalErased += pLoss;
+        totalManaDrained += mLoss;
+        await ctx.db.patch(opp._id, { premio: opp.premio - pLoss, mana: opp.mana - mLoss });
+        addDelta(deltas, opp._id, -pLoss, -mLoss);
+        pushImpact(opp, 'target', -pLoss, -mLoss);
+      }
+    }
+
+    const baseRefund = scaledManaRefund(3, threshold);
+    const stolenManaGain = Math.min(4, totalManaDrained);
+    const maxManaCap = Math.max(1, threshold - 2);
+    const totalCasterMana = Math.min(maxManaCap, baseRefund + stolenManaGain);
+    pushImpact(caster, 'caster', 0, totalCasterMana);
+    await ctx.db.patch(caster._id, { mana: caster.mana + totalCasterMana });
+    addDelta(deltas, caster._id, 0, totalCasterMana);
+    summary = `Cancellazione Universale: annulla ${totalErased} PREMIO (14 al 1° e % a scalare), drena ${totalManaDrained} MANA e assorbe +${totalCasterMana} MANA!`;
   } else if (effPower === 'salvatore') {
     const usedShots = await ctx.db.query('used_shots').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
     const usedIds = new Set(usedShots.map((u: Doc<'used_shots'>) => u.question_id));
@@ -3056,6 +3424,133 @@ async function executePowerEvent(
       qkey,
     });
     return { ok: true, empty: false, event_id: ev._id, shot: true, qkey };
+  } else if (effPower.startsWith('custom_')) {
+    const customRow = await ctx.db
+      .query('custom_characters')
+      .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('char_id', effPower))
+      .unique();
+    if (!customRow) throw new ConvexError('Pedina custom non trovata');
+    const arch = customRow.power_archetype as string;
+    const param = Math.max(1, Math.min(20, Math.floor(customRow.power_param ?? 5)));
+    const allPlayers = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+
+    if (arch === 'steal_one') {
+      const mRefund = scaledManaRefund(5, threshold);
+      const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
+      let taken = 0;
+      if (target) {
+        taken = Math.min(target.premio, param);
+        pushImpact(target, 'target', -taken, 0);
+        await ctx.db.patch(target._id, { premio: target.premio - taken });
+        addDelta(deltas, target._id, -taken, 0);
+      }
+      pushImpact(caster, 'caster', taken, mRefund);
+      await ctx.db.patch(caster._id, { premio: caster.premio + taken, mana: caster.mana + mRefund });
+      addDelta(deltas, caster._id, taken, mRefund);
+      summary = `${customRow.short_name}: ruba ${taken} PREMIO e ricarica +${mRefund} MANA!`;
+    } else if (arch === 'steal_all') {
+      const mRefund = scaledManaRefund(3, threshold);
+      let total = 0;
+      for (const opp of allPlayers.filter((p) => p._id !== caster._id)) {
+        const taken = Math.min(opp.premio, param);
+        pushImpact(opp, 'target', -taken, 0);
+        await ctx.db.patch(opp._id, { premio: opp.premio - taken });
+        addDelta(deltas, opp._id, -taken, 0);
+        total += taken;
+      }
+      pushImpact(caster, 'caster', total, mRefund);
+      await ctx.db.patch(caster._id, { premio: caster.premio + total, mana: caster.mana + mRefund });
+      addDelta(deltas, caster._id, total, mRefund);
+      summary = `${customRow.short_name}: sottrae ${total} PREMIO a tutti e ricarica +${mRefund} MANA!`;
+    } else if (arch === 'erase_three') {
+      const mRefund = scaledManaRefund(5, threshold);
+      let erased = 0;
+      for (const tid of ev.targets) {
+        const t = await ctx.db.get(tid as Id<'players'>);
+        if (t) {
+          const loss = Math.min(t.premio, param);
+          pushImpact(t, 'target', -loss, 0);
+          await ctx.db.patch(t._id, { premio: t.premio - loss });
+          addDelta(deltas, t._id, -loss, 0);
+          erased += loss;
+        }
+      }
+      pushImpact(caster, 'caster', 4, mRefund);
+      await ctx.db.patch(caster._id, { premio: caster.premio + 4, mana: caster.mana + mRefund });
+      addDelta(deltas, caster._id, 4, mRefund);
+      summary = `${customRow.short_name}: cancella ${erased} PREMIO e guadagna +4 PREMIO +${mRefund} MANA!`;
+    } else if (arch === 'gift_ally') {
+      const mRefund = scaledManaRefund(6, threshold);
+      const target = await ctx.db.get(ev.targets[0] as Id<'players'>);
+      if (target) {
+        pushImpact(target, 'target', param, 0);
+        await ctx.db.patch(target._id, { premio: target.premio + param });
+        addDelta(deltas, target._id, param, 0);
+      }
+      pushImpact(caster, 'caster', 5, mRefund);
+      await ctx.db.patch(caster._id, { premio: caster.premio + 5, mana: caster.mana + mRefund });
+      addDelta(deltas, caster._id, 5, mRefund);
+      summary = `${customRow.short_name}: dona +${param} PREMIO e ricarica +5 PREMIO +${mRefund} MANA!`;
+    } else if (arch === 'anti_leader') {
+      const mRefund = scaledManaRefund(5, threshold);
+      const tops = allPlayers
+        .filter((p) => p._id !== caster._id)
+        .sort((a, b) => b.premio - a.premio || b.mana - a.mana)
+        .slice(0, 2);
+      let stolen = 0;
+      for (const opp of tops) {
+        const take = Math.min(opp.premio, param);
+        pushImpact(opp, 'target', -take, 0);
+        await ctx.db.patch(opp._id, { premio: opp.premio - take });
+        addDelta(deltas, opp._id, -take, 0);
+        stolen += take;
+      }
+      pushImpact(caster, 'caster', stolen, mRefund);
+      await ctx.db.patch(caster._id, { premio: caster.premio + stolen, mana: caster.mana + mRefund });
+      addDelta(deltas, caster._id, stolen, mRefund);
+      summary = `${customRow.short_name}: colpisce i leader (${stolen} PREMIO) e ricarica +${mRefund} MANA!`;
+    } else if (arch === 'drain_mana') {
+      let mDrained = 0;
+      for (const tid of ev.targets) {
+        const t = await ctx.db.get(tid as Id<'players'>);
+        if (t) {
+          const mLoss = Math.min(t.mana, 3);
+          const pLoss = Math.min(t.premio, param);
+          pushImpact(t, 'target', -pLoss, -mLoss);
+          await ctx.db.patch(t._id, { premio: t.premio - pLoss, mana: t.mana - mLoss });
+          addDelta(deltas, t._id, -pLoss, -mLoss);
+          mDrained += mLoss;
+        }
+      }
+      const cap = Math.max(1, threshold - 2);
+      const gain = Math.min(cap, scaledManaRefund(3, threshold) + Math.min(4, mDrained));
+      pushImpact(caster, 'caster', 0, gain);
+      await ctx.db.patch(caster._id, { mana: caster.mana + gain });
+      addDelta(deltas, caster._id, 0, gain);
+      summary = `${customRow.short_name}: drena ${mDrained} MANA e assorbe +${gain} MANA!`;
+    } else {
+      // time_boost
+      const mRefund = scaledManaRefund(5, threshold);
+      const targetRk = game.q_index === 0 ? roundKey(game.stage, game.round) : nextRoundKey(game);
+      const prevBoostIds: string[] =
+        game.boost_round_key === targetRk
+          ? Array.isArray(game.boost_player_ids) && game.boost_player_ids.length > 0
+            ? [...game.boost_player_ids]
+            : game.boost_player_id
+              ? [game.boost_player_id]
+              : []
+          : [];
+      if (!prevBoostIds.includes(caster._id)) prevBoostIds.push(caster._id);
+      pushImpact(caster, 'caster', 0, mRefund);
+      await ctx.db.patch(caster._id, { mana: caster.mana + mRefund });
+      addDelta(deltas, caster._id, 0, mRefund);
+      await ctx.db.patch(game._id, {
+        boost_player_id: caster._id,
+        boost_player_ids: prevBoostIds,
+        boost_round_key: targetRk,
+      });
+      summary = `${customRow.short_name}: ottiene +5s/-5s nella prossima manche e +${mRefund} MANA!`;
+    }
   }
 
   await ctx.db.patch(ev._id, {
@@ -3134,13 +3629,12 @@ export const usePower = mutationGeneric({
       throw new ConvexError(`Servono almeno ${threshold} punti MANA per attivare il potere`);
     }
 
+    const roster = await getGameRoster(ctx, game);
     let effPower = player.character_id;
     let copied: string | null = null;
     if (player.character_id === 'humberto') {
-      if (
-        !p_copied_power ||
-        !['giovanni', 'elvira', 'roberto', 'angelo', 'salvatore', 'marco'].includes(p_copied_power)
-      ) {
+      const copyableIds = roster.filter((c) => c.id !== 'humberto').map((c) => c.id);
+      if (!p_copied_power || !copyableIds.includes(p_copied_power)) {
         throw new ConvexError('Scegli un potere valido da duplicare');
       }
       effPower = p_copied_power;
@@ -3157,13 +3651,21 @@ export const usePower = mutationGeneric({
       if (!opponentIds.has(tid)) throw new ConvexError('Uno o più bersagli non sono validi');
     }
 
-    // FIX A6: Roberto richiede min(3, avversari disponibili) bersagli
-    if (effPower === 'giovanni' || effPower === 'elvira') {
+    // Determina il numero esatto di bersagli (inclusi BEPI, ENZO e pedine custom!)
+    const effCharDef = roster.find((c) => c.id === effPower);
+    let reqTargets = 0;
+    if (effPower === 'giovanni' || effPower === 'elvira') reqTargets = 1;
+    else if (effPower === 'roberto' || effPower === 'enzo') reqTargets = Math.min(3, opponentIds.size);
+    else if (effPower.startsWith('custom_') && effCharDef) {
+      const tc = effCharDef.target_count ?? targetCountForArchetype(effCharDef.power_archetype);
+      reqTargets = tc === 0 ? 0 : Math.min(tc, opponentIds.size);
+    }
+
+    if (reqTargets === 1) {
       if (targets.length !== 1) throw new ConvexError('Devi scegliere esattamente 1 giocatore bersaglio');
-    } else if (effPower === 'roberto') {
-      const req = Math.min(3, opponentIds.size);
-      if (targets.length !== req) {
-        throw new ConvexError(`Devi scegliere esattamente ${req} giocatori bersaglio`);
+    } else if (reqTargets > 1) {
+      if (targets.length !== reqTargets) {
+        throw new ConvexError(`Devi scegliere esattamente ${reqTargets} giocatori bersaglio`);
       }
     } else {
       targets = [];
@@ -3468,6 +3970,7 @@ export const masterNext = mutationGeneric({
     const cfg = getGameConfig(game);
     let nextStage = game.stage;
     let nextRound = game.round;
+    let goFinal = false;
     if (nextRound < cfg.roundsPerStage) nextRound += 1;
     else if (nextStage < cfg.stagesCount) {
       nextStage += 1;
@@ -3476,6 +3979,72 @@ export const masterNext = mutationGeneric({
       nextStage = 6;
       nextRound = 1;
     } else {
+      goFinal = true;
+    }
+
+    // v6.0: controlla se almeno un giocatore ha superato un traguardo intermedio GUANTO DI SFIDA non ancora attivato!
+    const playersForMilestones = await ctx.db
+      .query('players')
+      .withIndex('by_game', (q: any) => q.eq('game_id', game._id))
+      .collect();
+    if (playersForMilestones.length >= 2) {
+      const milestones = getMilestones(game);
+      const posMap = computeBoardPositionsServer(playersForMilestones, game.completed_rounds, cfg.totalRounds);
+      const crossed = milestones
+        .filter((m) => !m.triggered && playersForMilestones.some((p) => (posMap[p._id] ?? 0) >= m.tile))
+        .sort((a, b) => a.tile - b.tile)[0];
+      if (crossed) {
+        const eligible = playersForMilestones
+          .filter((p) => (posMap[p._id] ?? 0) >= crossed.tile)
+          .sort((a, b) => b.premio - a.premio || b.mana - a.mana || String(a._id).localeCompare(String(b._id)));
+        const activator = eligible[0];
+        const updatedMilestones = milestones.map((m) =>
+          m.id === crossed.id ? { ...m, triggered: true, triggered_by: activator._id } : m,
+        );
+        const liveQClear = await ctx.db.query('live_question').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).unique();
+        if (liveQClear) await ctx.db.delete(liveQClear._id);
+        const durSec = Math.max(30, Math.min(300, Math.floor(game.gauntlet_duration_sec ?? 120)));
+        const ag = {
+          milestone_id: crossed.id,
+          tile: crossed.tile,
+          kind: crossed.kind,
+          is_gold: crossed.kind === 'gold',
+          resolved_mode: crossed.kind === 'gold' ? null : crossed.kind,
+          activator_id: activator._id,
+          opponent_id: null,
+          team_a_ids: [activator._id],
+          team_b_ids: [],
+          minigame: null,
+          setup_step: 'choose_mode_rivals',
+          duration_sec: durSec,
+          tutorial_deadline: null,
+          started_at: null,
+          deadline: null,
+          return_stage: nextStage,
+          return_round: nextRound,
+          return_final: goFinal,
+          taboo_state: null,
+          results: null,
+        };
+        await ctx.db.patch(game._id, {
+          phase: 'gauntlet_setup',
+          milestones: updatedMilestones,
+          active_gauntlet: ag,
+          current_power_event_id: null,
+          q_closed_deadline: null,
+          updated_at: Date.now(),
+        });
+        await logEvent(ctx, game._id, 'gauntlet_triggered', {
+          milestone_id: crossed.id,
+          tile: crossed.tile,
+          kind: crossed.kind,
+          activator_character: activator.character_id,
+        });
+        return { ok: true, phase: 'gauntlet_setup', milestone: crossed.id, tile: crossed.tile };
+      }
+    }
+
+    if (goFinal) {
       await ctx.db.patch(game._id, {
         phase: 'final_ceremony',
         reveal_kind: 'final',
@@ -3584,6 +4153,36 @@ export const masterTogglePause = mutationGeneric({
           ? game.opening_deadline + dur
           : game.opening_deadline,
       mana_window_until: game.phase === 'mana_window' && game.mana_window_until ? game.mana_window_until + dur : game.mana_window_until,
+      active_gauntlet:
+        game.active_gauntlet && ['gauntlet_tutorial', 'gauntlet_live'].includes(game.phase)
+          ? {
+              ...game.active_gauntlet,
+              tutorial_deadline:
+                game.phase === 'gauntlet_tutorial' && game.active_gauntlet.tutorial_deadline
+                  ? game.active_gauntlet.tutorial_deadline + dur
+                  : game.active_gauntlet.tutorial_deadline,
+              started_at:
+                game.phase === 'gauntlet_live' && game.active_gauntlet.started_at
+                  ? game.active_gauntlet.started_at + dur
+                  : game.active_gauntlet.started_at,
+              deadline:
+                game.phase === 'gauntlet_live' && game.active_gauntlet.deadline
+                  ? game.active_gauntlet.deadline + dur
+                  : game.active_gauntlet.deadline,
+              taboo_state:
+                game.phase === 'gauntlet_live' && game.active_gauntlet.taboo_state
+                  ? {
+                      ...game.active_gauntlet.taboo_state,
+                      turn_started_at: game.active_gauntlet.taboo_state.turn_started_at
+                        ? game.active_gauntlet.taboo_state.turn_started_at + dur
+                        : game.active_gauntlet.taboo_state.turn_started_at,
+                      turn_deadline: game.active_gauntlet.taboo_state.turn_deadline
+                        ? game.active_gauntlet.taboo_state.turn_deadline + dur
+                        : game.active_gauntlet.taboo_state.turn_deadline,
+                    }
+                  : game.active_gauntlet.taboo_state,
+            }
+          : game.active_gauntlet,
       updated_at: now,
     });
     return { ok: true, paused: false };
@@ -3620,6 +4219,7 @@ export const masterResetGame = mutationGeneric({
       ['round_plan', 'by_game'],
       ['minigame_plan', 'by_game'],
       ['opening_submissions', 'by_game'],
+      ['gauntlet_scores', 'by_game_milestone'],
     ];
     for (const [tbl, idx] of tablesToClear) {
       const docs = await ctx.db.query(tbl).withIndex(idx, (q: any) => q.eq('game_id', game._id)).collect();
@@ -3695,6 +4295,8 @@ export const masterResetGame = mutationGeneric({
       opening_started_at: null,
       opening_deadline: null,
       opening_results: null,
+      milestones: getMilestones(game).map((m) => ({ ...m, triggered: false, triggered_by: null })),
+      active_gauntlet: null,
       paused: false,
       paused_at: null,
       completed_rounds: 0,
@@ -3757,5 +4359,749 @@ export const masterExport = mutationGeneric({
       power_events: powerEvents.map((pe) => ({ ...pe, id: pe._id })),
       event_log: events.map((el) => ({ ...el, id: el._id })),
     };
+  },
+});
+
+// ===================== v6.0 CUSTOM MODE, MILESTONES & GUANTO DI SFIDA =====================
+
+export const generateCustomUploadUrl = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    await assertMaster(ctx, p_master_token);
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+export const masterCreateCustomCharacter = mutationGeneric({
+  args: {
+    p_master_token: v.string(),
+    p_name: v.string(),
+    p_power_name: v.string(),
+    p_power_desc: v.string(),
+    p_color: v.string(),
+    p_accent_color: v.string(),
+    p_power_archetype: v.union(
+      v.literal('steal_one'),
+      v.literal('steal_all'),
+      v.literal('erase_three'),
+      v.literal('gift_ally'),
+      v.literal('anti_leader'),
+      v.literal('drain_mana'),
+      v.literal('time_boost'),
+    ),
+    p_power_param: v.number(),
+    p_avatar_storage_id: v.optional(v.union(v.id('_storage'), v.null())),
+    p_portrait_storage_id: v.optional(v.union(v.id('_storage'), v.null())),
+    p_avatar_data_url: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, args) => {
+    const game = await assertMaster(ctx, args.p_master_token);
+    const cleanName = args.p_name.trim().slice(0, 20);
+    if (cleanName.length < 2) throw new ConvexError('Inserisci un nome valido (min 2 caratteri)');
+    const existing = await ctx.db
+      .query('custom_characters')
+      .withIndex('by_game', (q: any) => q.eq('game_id', game._id))
+      .collect();
+    if (existing.length >= 10) throw new ConvexError('Massimo 10 pedine personalizzate per partita');
+    const charId = `custom_${Date.now().toString(36)}_${existing.length + 1}`;
+    const shortName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1).toLowerCase();
+    const powerParam = Math.max(1, Math.min(20, Math.floor(args.p_power_param)));
+
+    await ctx.db.insert('custom_characters', {
+      game_id: game._id,
+      char_id: charId,
+      name: cleanName.toUpperCase(),
+      short_name: shortName,
+      power_name: args.p_power_name.trim().slice(0, 120) || 'Potere Natalizio Custom',
+      power_desc: args.p_power_desc.trim().slice(0, 260) || 'Un potere speciale creato dal Master.',
+      color: args.p_color.trim() || '#8B5CF6',
+      accent_color: args.p_accent_color.trim() || '#FDE047',
+      avatar_storage_id: args.p_avatar_storage_id ?? null,
+      portrait_storage_id: args.p_portrait_storage_id ?? null,
+      avatar_data_url: args.p_avatar_data_url ?? null,
+      power_archetype: args.p_power_archetype,
+      power_param: powerParam,
+      sort_order: 20 + existing.length,
+      created_at: Date.now(),
+    });
+
+    const enabled = Array.isArray(game.enabled_character_ids)
+      ? [...game.enabled_character_ids]
+      : CHARACTERS.map((c) => c.id);
+    if (!enabled.includes(charId)) enabled.push(charId);
+    await ctx.db.patch(game._id, {
+      enabled_character_ids: enabled,
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'custom_character_created', { char_id: charId, name: shortName });
+    return { ok: true, char_id: charId };
+  },
+});
+
+export const masterDeleteCustomCharacter = mutationGeneric({
+  args: { p_master_token: v.string(), p_char_id: v.string() },
+  handler: async (ctx, { p_master_token, p_char_id }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const inUse = await ctx.db
+      .query('players')
+      .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('character_id', p_char_id))
+      .unique();
+    if (inUse) throw new ConvexError('Impossibile eliminare: pedina già scelta da un giocatore');
+    const row = await ctx.db
+      .query('custom_characters')
+      .withIndex('by_game_char', (q: any) => q.eq('game_id', game._id).eq('char_id', p_char_id))
+      .unique();
+    if (!row) throw new ConvexError('Pedina custom non trovata');
+    await ctx.db.delete(row._id);
+    const enabled = (game.enabled_character_ids ?? []).filter((id: string) => id !== p_char_id);
+    await ctx.db.patch(game._id, { enabled_character_ids: enabled, updated_at: Date.now() });
+    return { ok: true };
+  },
+});
+
+export const masterConfigureCustomMode = mutationGeneric({
+  args: {
+    p_master_token: v.string(),
+    p_custom_mode: v.boolean(),
+    p_declared_players_count: v.optional(v.number()),
+    p_enabled_character_ids: v.optional(v.array(v.string())),
+  },
+  handler: async (ctx, { p_master_token, p_custom_mode, p_declared_players_count, p_enabled_character_ids }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const count = p_declared_players_count
+      ? Math.max(2, Math.min(12, Math.floor(p_declared_players_count)))
+      : Math.max(2, Math.min(12, Math.floor(game.declared_players_count ?? 9)));
+    const nextEnabled =
+      Array.isArray(p_enabled_character_ids) && p_enabled_character_ids.length >= 2
+        ? p_enabled_character_ids
+        : Array.isArray(game.enabled_character_ids)
+          ? game.enabled_character_ids
+          : CHARACTERS.map((c) => c.id);
+    await ctx.db.patch(game._id, {
+      custom_mode: p_custom_mode,
+      declared_players_count: count,
+      enabled_character_ids: nextEnabled,
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'custom_mode_updated', {
+      custom_mode: p_custom_mode,
+      declared_players_count: count,
+      enabled_count: nextEnabled.length,
+    });
+    return { ok: true, custom_mode: p_custom_mode, declared_players_count: count };
+  },
+});
+
+export const masterSetMilestones = mutationGeneric({
+  args: {
+    p_master_token: v.string(),
+    p_milestones: v.array(
+      v.object({
+        id: v.string(),
+        tile: v.number(),
+        kind: v.union(v.literal('one_vs_one'), v.literal('team_vs_team'), v.literal('gold')),
+      }),
+    ),
+  },
+  handler: async (ctx, { p_master_token, p_milestones }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const validated = validateMilestonesInput(p_milestones, getMilestones(game));
+    await ctx.db.patch(game._id, { milestones: validated, updated_at: Date.now() });
+    await logEvent(ctx, game._id, 'milestones_updated', { tiles: validated.map((m) => m.tile) });
+    return { ok: true, milestones: validated };
+  },
+});
+
+export const masterSetGauntletDuration = mutationGeneric({
+  args: { p_master_token: v.string(), p_seconds: v.number() },
+  handler: async (ctx, { p_master_token, p_seconds }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    const secs = Math.max(30, Math.min(300, Math.floor(p_seconds)));
+    const ag = game.active_gauntlet as AnyDoc | null | undefined;
+    await ctx.db.patch(game._id, {
+      gauntlet_duration_sec: secs,
+      active_gauntlet: ag && game.phase !== 'gauntlet_live' ? { ...ag, duration_sec: secs } : ag,
+      updated_at: Date.now(),
+    });
+    return { ok: true, gauntlet_duration_sec: secs };
+  },
+});
+
+export const gauntletSelectRivals = mutationGeneric({
+  args: {
+    p_token: v.optional(v.union(v.string(), v.null())),
+    p_master_token: v.optional(v.union(v.string(), v.null())),
+    p_mode: v.optional(v.union(v.literal('one_vs_one'), v.literal('team_vs_team'))),
+    p_selected_ids: v.array(v.string()),
+  },
+  handler: async (ctx, { p_token, p_master_token, p_mode, p_selected_ids }) => {
+    let game: Doc<'games'> | null = null;
+    let isMaster = false;
+    let callerPlayer: Doc<'players'> | null = null;
+    if (p_master_token) {
+      game = await assertMaster(ctx, p_master_token);
+      isMaster = true;
+    } else if (p_token) {
+      callerPlayer = await assertPlayer(ctx, p_token);
+      game = await ctx.db.get(callerPlayer.game_id);
+    }
+    if (!game) throw new ConvexError('Sessione non valida');
+    if (game.phase !== 'gauntlet_setup' || !game.active_gauntlet) {
+      throw new ConvexError('Nessun Guanto di Sfida in preparazione');
+    }
+    const ag = game.active_gauntlet as AnyDoc;
+    if (!isMaster && callerPlayer?._id !== ag.activator_id) {
+      throw new ConvexError('Solo chi ha superato il traguardo (o il Master) può scegliere la sfida');
+    }
+
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+    const validIds = new Set(players.map((p) => p._id as string));
+    const others = players.filter((p) => p._id !== ag.activator_id).map((p) => p._id as string);
+    if (others.length === 0) throw new ConvexError('Servono almeno 2 giocatori');
+
+    const resolvedMode: 'one_vs_one' | 'team_vs_team' =
+      ag.kind === 'gold'
+        ? (p_mode ?? 'one_vs_one')
+        : (ag.kind as 'one_vs_one' | 'team_vs_team');
+
+    const uniqueSel = Array.from(new Set(p_selected_ids)).filter((id) => validIds.has(id) && id !== ag.activator_id);
+    let teamA: string[] = [ag.activator_id];
+    let teamB: string[] = [];
+    let opponentId: string | null = null;
+
+    if (resolvedMode === 'one_vs_one') {
+      if (uniqueSel.length !== 1) throw new ConvexError('Scegli esattamente 1 avversario per la sfida 1 vs 1');
+      opponentId = uniqueSel[0];
+      teamB = [opponentId];
+    } else {
+      if (others.length === 1) {
+        // Caso limite 2 giocatori: 1 contro 1
+        teamB = [others[0]];
+        opponentId = others[0];
+      } else {
+        if (uniqueSel.length < 1 || uniqueSel.length >= others.length) {
+          throw new ConvexError('Scegli almeno 1 compagno lasciando almeno 1 avversario nel Team B');
+        }
+        teamA = [ag.activator_id, ...uniqueSel];
+        const teamASet = new Set(teamA);
+        teamB = others.filter((id) => !teamASet.has(id));
+      }
+    }
+
+    await ctx.db.patch(game._id, {
+      active_gauntlet: {
+        ...ag,
+        resolved_mode: resolvedMode,
+        opponent_id: opponentId,
+        team_a_ids: teamA,
+        team_b_ids: teamB,
+        setup_step: 'choose_game',
+      },
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'gauntlet_teams_set', { mode: resolvedMode, team_a: teamA.length, team_b: teamB.length });
+    return { ok: true, resolved_mode: resolvedMode, team_a_ids: teamA, team_b_ids: teamB };
+  },
+});
+
+export const gauntletSelectMinigame = mutationGeneric({
+  args: {
+    p_token: v.optional(v.union(v.string(), v.null())),
+    p_master_token: v.optional(v.union(v.string(), v.null())),
+    p_minigame: v.union(v.literal('topo'), v.literal('wizard'), v.literal('taboo'), v.literal('ostacoli')),
+  },
+  handler: async (ctx, { p_token, p_master_token, p_minigame }) => {
+    let game: Doc<'games'> | null = null;
+    let isMaster = false;
+    let callerPlayer: Doc<'players'> | null = null;
+    if (p_master_token) {
+      game = await assertMaster(ctx, p_master_token);
+      isMaster = true;
+    } else if (p_token) {
+      callerPlayer = await assertPlayer(ctx, p_token);
+      game = await ctx.db.get(callerPlayer.game_id);
+    }
+    if (!game) throw new ConvexError('Sessione non valida');
+    if (game.phase !== 'gauntlet_setup' || !game.active_gauntlet) {
+      throw new ConvexError('Nessun Guanto di Sfida in preparazione');
+    }
+    const ag = game.active_gauntlet as AnyDoc;
+    if (!isMaster && callerPlayer?._id !== ag.activator_id) {
+      throw new ConvexError('Solo chi ha superato il traguardo (o il Master) può scegliere il mini-game');
+    }
+    if (!ag.resolved_mode || ag.team_a_ids.length === 0 || ag.team_b_ids.length === 0) {
+      throw new ConvexError('Definisci prima avversari e squadre');
+    }
+
+    // Pulisce eventuali righe precedenti per questo traguardo e inizializza gauntlet_scores
+    const oldRows = await ctx.db
+      .query('gauntlet_scores')
+      .withIndex('by_game_milestone', (q: any) => q.eq('game_id', game._id).eq('milestone_id', ag.milestone_id))
+      .collect();
+    for (const r of oldRows) await ctx.db.delete(r._id);
+
+    const now = Date.now();
+    for (let i = 0; i < ag.team_a_ids.length; i++) {
+      await ctx.db.insert('gauntlet_scores', {
+        game_id: game._id,
+        milestone_id: ag.milestone_id,
+        player_id: ag.team_a_ids[i] as Id<'players'>,
+        side: 'A',
+        score: 0,
+        progress: 0,
+        leg_index: i,
+        finished_leg: false,
+        updated_at: now,
+      });
+    }
+    for (let i = 0; i < ag.team_b_ids.length; i++) {
+      await ctx.db.insert('gauntlet_scores', {
+        game_id: game._id,
+        milestone_id: ag.milestone_id,
+        player_id: ag.team_b_ids[i] as Id<'players'>,
+        side: 'B',
+        score: 0,
+        progress: 0,
+        leg_index: i,
+        finished_leg: false,
+        updated_at: now,
+      });
+    }
+
+    await ctx.db.patch(game._id, {
+      phase: 'gauntlet_tutorial',
+      active_gauntlet: {
+        ...ag,
+        minigame: p_minigame,
+        tutorial_deadline: now + 8000,
+        taboo_state: null,
+        results: null,
+      },
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'gauntlet_game_chosen', { minigame: p_minigame });
+    return { ok: true, minigame: p_minigame };
+  },
+});
+
+export const masterStartGauntlet = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase === 'gauntlet_live') return { ok: true, already_live: true };
+    if (game.phase !== 'gauntlet_tutorial' || !game.active_gauntlet) {
+      throw new ConvexError('Nessun tutorial Guanto di Sfida pronto');
+    }
+    const ag = game.active_gauntlet as AnyDoc;
+    const now = Date.now();
+    const durSec = Math.max(30, Math.min(300, Math.floor(ag.duration_sec ?? game.gauntlet_duration_sec ?? 120)));
+    const deadline = now + durSec * 1000;
+    let tabooState = null;
+    if (ag.minigame === 'taboo') {
+      const firstCard = pickNextTabooCard([]);
+      tabooState = {
+        active_team: 'A',
+        clue_giver_idx_a: 0,
+        clue_giver_idx_b: 0,
+        pos_a: 0,
+        pos_b: 0,
+        turn_started_at: now,
+        turn_deadline: Math.min(deadline, now + 30000),
+        current_card_id: firstCard,
+        used_card_ids: [firstCard],
+        passes_left: 3,
+        guessed_a: 0,
+        guessed_b: 0,
+        buzzed_a: 0,
+        buzzed_b: 0,
+      };
+    }
+
+    await ctx.db.patch(game._id, {
+      phase: 'gauntlet_live',
+      paused: false,
+      paused_at: null,
+      active_gauntlet: {
+        ...ag,
+        duration_sec: durSec,
+        tutorial_deadline: null,
+        started_at: now,
+        deadline,
+        taboo_state: tabooState,
+      },
+      updated_at: now,
+    });
+    await logEvent(ctx, game._id, 'gauntlet_started', { minigame: ag.minigame, duration_sec: durSec });
+    return { ok: true, duration_sec: durSec };
+  },
+});
+
+export const gauntletSyncScore = mutationGeneric({
+  args: {
+    p_token: v.string(),
+    p_score: v.number(),
+    p_progress: v.optional(v.number()),
+    p_finished_leg: v.optional(v.boolean()),
+  },
+  handler: async (ctx, { p_token, p_score, p_progress, p_finished_leg }) => {
+    const player = await assertPlayer(ctx, p_token);
+    const game = await ctx.db.get(player.game_id);
+    if (!game || game.phase !== 'gauntlet_live' || !game.active_gauntlet) {
+      return { ok: false, reason: 'not_live' };
+    }
+    const ag = game.active_gauntlet as AnyDoc;
+    const row = await ctx.db
+      .query('gauntlet_scores')
+      .withIndex('by_game_milestone_player', (q: any) =>
+        q.eq('game_id', game._id).eq('milestone_id', ag.milestone_id).eq('player_id', player._id),
+      )
+      .unique();
+    if (!row) return { ok: false, reason: 'not_participant' };
+
+    const safeScore = Math.max(0, Math.min(2000, Math.round(p_score)));
+    const safeProgress =
+      p_progress !== undefined ? Math.max(0, Math.min(100, Math.round(p_progress))) : row.progress;
+    const finishedLeg = Boolean(p_finished_leg || safeProgress >= 100 || row.finished_leg);
+    await ctx.db.patch(row._id, {
+      score: Math.max(row.score, safeScore),
+      progress: Math.max(row.progress, safeProgress),
+      finished_leg: finishedLeg,
+      updated_at: Date.now(),
+    });
+    return { ok: true, score: Math.max(row.score, safeScore), progress: Math.max(row.progress, safeProgress), finished_leg: finishedLeg };
+  },
+});
+
+export const gauntletTabooAction = mutationGeneric({
+  args: {
+    p_token: v.optional(v.union(v.string(), v.null())),
+    p_master_token: v.optional(v.union(v.string(), v.null())),
+    p_action: v.union(v.literal('guessed'), v.literal('buzz'), v.literal('pass'), v.literal('next_turn')),
+  },
+  handler: async (ctx, { p_token, p_master_token, p_action }) => {
+    let game: Doc<'games'> | null = null;
+    let isMaster = false;
+    let callerPlayer: Doc<'players'> | null = null;
+    if (p_master_token) {
+      game = await assertMaster(ctx, p_master_token);
+      isMaster = true;
+    } else if (p_token) {
+      callerPlayer = await assertPlayer(ctx, p_token);
+      game = await ctx.db.get(callerPlayer.game_id);
+    }
+    if (!game || game.phase !== 'gauntlet_live' || !game.active_gauntlet?.taboo_state) {
+      throw new ConvexError('Partita Tabù non attiva');
+    }
+    if (game.paused) throw new ConvexError('Partita in pausa');
+
+    const ag = game.active_gauntlet as AnyDoc;
+    const ts = { ...ag.taboo_state };
+    const activeIds: string[] = ts.active_team === 'A' ? ag.team_a_ids : ag.team_b_ids;
+    const oppIds: string[] = ts.active_team === 'A' ? ag.team_b_ids : ag.team_a_ids;
+    const clueIdx = ts.active_team === 'A' ? ts.clue_giver_idx_a : ts.clue_giver_idx_b;
+    const clueGiverId = activeIds[clueIdx % Math.max(1, activeIds.length)];
+    const now = Date.now();
+
+    if (p_action === 'buzz') {
+      if (!isMaster && (!callerPlayer || !oppIds.includes(callerPlayer._id))) {
+        throw new ConvexError('Solo la squadra avversaria (o il Master) può premere il Buzzer Tabù!');
+      }
+      if (ts.active_team === 'A') {
+        ts.pos_a = Math.max(0, ts.pos_a - 1);
+        ts.buzzed_a += 1;
+      } else {
+        ts.pos_b = Math.max(0, ts.pos_b - 1);
+        ts.buzzed_b += 1;
+      }
+      const nextCard = pickNextTabooCard(ts.used_card_ids);
+      ts.current_card_id = nextCard;
+      ts.used_card_ids = [...ts.used_card_ids.slice(-80), nextCard];
+      await logEvent(ctx, game._id, 'taboo_buzz', { team: ts.active_team });
+    } else if (p_action === 'guessed') {
+      if (!isMaster && callerPlayer?._id !== clueGiverId) {
+        throw new ConvexError('Solo il suggeritore attivo (o il Master) può confermare la parola indovinata');
+      }
+      if (ts.active_team === 'A') {
+        ts.pos_a = Math.min(7, ts.pos_a + 1);
+        ts.guessed_a += 1;
+      } else {
+        ts.pos_b = Math.min(7, ts.pos_b + 1);
+        ts.guessed_b += 1;
+      }
+      if (clueGiverId) {
+        const gsRow = await ctx.db
+          .query('gauntlet_scores')
+          .withIndex('by_game_milestone_player', (q: any) =>
+            q.eq('game_id', game._id).eq('milestone_id', ag.milestone_id).eq('player_id', clueGiverId as Id<'players'>),
+          )
+          .unique();
+        if (gsRow) {
+          await ctx.db.patch(gsRow._id, { score: gsRow.score + 10, updated_at: now });
+        }
+      }
+      const nextCard = pickNextTabooCard(ts.used_card_ids);
+      ts.current_card_id = nextCard;
+      ts.used_card_ids = [...ts.used_card_ids.slice(-80), nextCard];
+    } else if (p_action === 'pass') {
+      if (!isMaster && callerPlayer?._id !== clueGiverId) {
+        throw new ConvexError('Solo il suggeritore attivo può passare la carta');
+      }
+      if (ts.passes_left <= 0) throw new ConvexError('Nessun passa rimasto in questo turno');
+      ts.passes_left -= 1;
+      const nextCard = pickNextTabooCard(ts.used_card_ids);
+      ts.current_card_id = nextCard;
+      ts.used_card_ids = [...ts.used_card_ids.slice(-80), nextCard];
+    } else if (p_action === 'next_turn') {
+      if (ts.active_team === 'A') {
+        ts.clue_giver_idx_a = (ts.clue_giver_idx_a + 1) % Math.max(1, ag.team_a_ids.length);
+        ts.active_team = 'B';
+      } else {
+        ts.clue_giver_idx_b = (ts.clue_giver_idx_b + 1) % Math.max(1, ag.team_b_ids.length);
+        ts.active_team = 'A';
+      }
+      ts.passes_left = 3;
+      ts.turn_started_at = now;
+      ts.turn_deadline = Math.min(ag.deadline ?? now + 30000, now + 30000);
+      const nextCard = pickNextTabooCard(ts.used_card_ids);
+      ts.current_card_id = nextCard;
+      ts.used_card_ids = [...ts.used_card_ids.slice(-80), nextCard];
+    }
+
+    await ctx.db.patch(game._id, {
+      active_gauntlet: { ...ag, taboo_state: ts },
+      updated_at: now,
+    });
+    return { ok: true, action: p_action, pos_a: ts.pos_a, pos_b: ts.pos_b, active_team: ts.active_team };
+  },
+});
+
+export const masterFinishGauntlet = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase !== 'gauntlet_live' || !game.active_gauntlet) {
+      throw new ConvexError('Nessun Guanto di Sfida live da chiudere');
+    }
+    const ag = game.active_gauntlet as AnyDoc;
+    const isGold = Boolean(ag.is_gold);
+    const isTeam = ag.resolved_mode === 'team_vs_team';
+    const rows = await ctx.db
+      .query('gauntlet_scores')
+      .withIndex('by_game_milestone', (q: any) => q.eq('game_id', game._id).eq('milestone_id', ag.milestone_id))
+      .collect();
+    const rowByPlayer = new Map<string, AnyDoc>();
+    for (const r of rows) rowByPlayer.set(r.player_id as string, r);
+
+    const aIds: string[] = ag.team_a_ids ?? [];
+    const bIds: string[] = ag.team_b_ids ?? [];
+    let teamATotal = 0;
+    let teamBTotal = 0;
+    let teamANorm = 0;
+    let teamBNorm = 0;
+
+    if (ag.minigame === 'taboo' && ag.taboo_state) {
+      const ts = ag.taboo_state;
+      teamATotal = ts.pos_a * 10 + ts.guessed_a;
+      teamBTotal = ts.pos_b * 10 + ts.guessed_b;
+      teamANorm = teamATotal;
+      teamBNorm = teamBTotal;
+    } else if (ag.minigame === 'ostacoli') {
+      const sumProgA = aIds.reduce((acc, id) => acc + (rowByPlayer.get(id)?.progress ?? 0), 0);
+      const sumProgB = bIds.reduce((acc, id) => acc + (rowByPlayer.get(id)?.progress ?? 0), 0);
+      teamATotal = Math.round(sumProgA + aIds.reduce((acc, id) => acc + (rowByPlayer.get(id)?.score ?? 0), 0));
+      teamBTotal = Math.round(sumProgB + bIds.reduce((acc, id) => acc + (rowByPlayer.get(id)?.score ?? 0), 0));
+      teamANorm = Math.round((sumProgA / Math.max(1, aIds.length)) * 10) / 10;
+      teamBNorm = Math.round((sumProgB / Math.max(1, bIds.length)) * 10) / 10;
+    } else {
+      teamATotal = aIds.reduce((acc, id) => acc + (rowByPlayer.get(id)?.score ?? 0), 0);
+      teamBTotal = bIds.reduce((acc, id) => acc + (rowByPlayer.get(id)?.score ?? 0), 0);
+      teamANorm = Math.round((teamATotal / Math.max(1, aIds.length)) * 10) / 10;
+      teamBNorm = Math.round((teamBTotal / Math.max(1, bIds.length)) * 10) / 10;
+    }
+
+    const winnerSide: 'A' | 'B' | 'tie' =
+      teamANorm > teamBNorm ? 'A' : teamBNorm > teamANorm ? 'B' : teamATotal > teamBTotal ? 'A' : teamBTotal > teamATotal ? 'B' : 'tie';
+
+    const winIds = winnerSide === 'A' ? aIds : winnerSide === 'B' ? bIds : [];
+    let mvpPlayerId: string | null = null;
+    if (isTeam && winIds.length > 0) {
+      mvpPlayerId = [...winIds].sort((id1, id2) => (rowByPlayer.get(id2)?.score ?? 0) - (rowByPlayer.get(id1)?.score ?? 0))[0] ?? null;
+    }
+
+    const awards: Array<{
+      player_id: string;
+      character_id: string;
+      side: 'A' | 'B';
+      score: number;
+      d_premio: number;
+      d_mana: number;
+      is_mvp: boolean;
+    }> = [];
+
+    const allParticipants: Array<{ id: string; side: 'A' | 'B' }> = [
+      ...aIds.map((id) => ({ id, side: 'A' as const })),
+      ...bIds.map((id) => ({ id, side: 'B' as const })),
+    ];
+
+    for (const part of allParticipants) {
+      const p = await ctx.db.get(part.id as Id<'players'>);
+      if (!p) continue;
+      const sc = rowByPlayer.get(part.id)?.score ?? 0;
+      let dPremio = 0;
+      let dMana = 0;
+      const isMvp = isTeam && part.id === mvpPlayerId;
+      if (winnerSide === 'tie') {
+        dPremio = isTeam ? (isGold ? 7 : 5) : isGold ? 9 : 6;
+        dMana = 3;
+      } else if (part.side === winnerSide) {
+        if (isTeam) {
+          dPremio = (isGold ? 15 : 10) + (isMvp ? (isGold ? 4 : 3) : 0);
+          dMana = isGold ? 6 : 4;
+        } else {
+          dPremio = isGold ? 18 : 12;
+          dMana = isGold ? 7 : 5;
+        }
+      } else {
+        dPremio = 0;
+        dMana = isTeam ? 1 : 2;
+      }
+      await ctx.db.patch(p._id, { premio: p.premio + dPremio, mana: p.mana + dMana });
+      awards.push({
+        player_id: p._id,
+        character_id: p.character_id,
+        side: part.side,
+        score: sc,
+        d_premio: dPremio,
+        d_mana: dMana,
+        is_mvp: isMvp,
+      });
+    }
+
+    const results = {
+      winner_side: winnerSide,
+      team_a_total: teamATotal,
+      team_b_total: teamBTotal,
+      team_a_norm: teamANorm,
+      team_b_norm: teamBNorm,
+      mvp_player_id: mvpPlayerId,
+      awards,
+    };
+
+    await ctx.db.patch(game._id, {
+      paused: false,
+      paused_at: null,
+      phase: 'gauntlet_results',
+      active_gauntlet: { ...ag, results },
+      updated_at: Date.now(),
+    });
+    await logEvent(ctx, game._id, 'gauntlet_finished', {
+      milestone_id: ag.milestone_id,
+      minigame: ag.minigame,
+      winner_side: winnerSide,
+      is_gold: isGold,
+    });
+    return { ok: true, results };
+  },
+});
+
+export const masterCloseGauntlet = mutationGeneric({
+  args: { p_master_token: v.string() },
+  handler: async (ctx, { p_master_token }) => {
+    const game = await assertMaster(ctx, p_master_token);
+    if (game.phase !== 'gauntlet_results' || !game.active_gauntlet) {
+      throw new ConvexError('Nessun risultato Guanto di Sfida da chiudere');
+    }
+    const ag = game.active_gauntlet as AnyDoc;
+    const cfg = getGameConfig(game);
+    const players = await ctx.db.query('players').withIndex('by_game', (q: any) => q.eq('game_id', game._id)).collect();
+
+    // Verifica se è stato superato un altro traguardo intermedio non ancora attivato
+    if (players.length >= 2) {
+      const milestones = getMilestones(game);
+      const posMap = computeBoardPositionsServer(players, game.completed_rounds, cfg.totalRounds);
+      const nextCrossed = milestones
+        .filter((m) => !m.triggered && players.some((p) => (posMap[p._id] ?? 0) >= m.tile))
+        .sort((a, b) => a.tile - b.tile)[0];
+      if (nextCrossed) {
+        const eligible = players
+          .filter((p) => (posMap[p._id] ?? 0) >= nextCrossed.tile)
+          .sort((a, b) => b.premio - a.premio || b.mana - a.mana);
+        const activator = eligible[0];
+        const updatedMilestones = milestones.map((m) =>
+          m.id === nextCrossed.id ? { ...m, triggered: true, triggered_by: activator._id } : m,
+        );
+        await ctx.db.patch(game._id, {
+          phase: 'gauntlet_setup',
+          milestones: updatedMilestones,
+          active_gauntlet: {
+            milestone_id: nextCrossed.id,
+            tile: nextCrossed.tile,
+            kind: nextCrossed.kind,
+            is_gold: nextCrossed.kind === 'gold',
+            resolved_mode: nextCrossed.kind === 'gold' ? null : nextCrossed.kind,
+            activator_id: activator._id,
+            opponent_id: null,
+            team_a_ids: [activator._id],
+            team_b_ids: [],
+            minigame: null,
+            setup_step: 'choose_mode_rivals',
+            duration_sec: Math.max(30, Math.min(300, Math.floor(game.gauntlet_duration_sec ?? 120))),
+            tutorial_deadline: null,
+            started_at: null,
+            deadline: null,
+            return_stage: ag.return_stage,
+            return_round: ag.return_round,
+            return_final: ag.return_final,
+            taboo_state: null,
+            results: null,
+          },
+          updated_at: Date.now(),
+        });
+        return { ok: true, phase: 'gauntlet_setup', milestone: nextCrossed.id };
+      }
+    }
+
+    if (ag.return_final) {
+      await ctx.db.patch(game._id, {
+        phase: 'final_ceremony',
+        active_gauntlet: null,
+        reveal_kind: 'final',
+        reveal_step: 0,
+        revealed_player_ids: [],
+        prev_phase: null,
+        prev_reveal_kind: null,
+        prev_reveal_step: null,
+        prev_revealed_player_ids: [],
+        updated_at: Date.now(),
+      });
+      return { ok: true, phase: 'final_ceremony' };
+    }
+
+    await ctx.db.patch(game._id, {
+      phase: 'round_intro',
+      stage: ag.return_stage,
+      round: ag.return_round,
+      active_gauntlet: null,
+      q_index: 0,
+      q_kind: 'normal',
+      qkey: null,
+      q_prep_deadline: null,
+      q_opened_at: null,
+      q_deadline: null,
+      q_closed_deadline: null,
+      round_topic_pool: [],
+      round_used_topics: [],
+      pool_picker_player_id: null,
+      pool_pick_deadline: null,
+      minigame_tutorial_deadline: null,
+      reveal_kind: null,
+      reveal_step: 0,
+      prev_phase: null,
+      prev_reveal_kind: null,
+      prev_reveal_step: null,
+      current_power_event_id: null,
+      updated_at: Date.now(),
+    });
+    return { ok: true, stage: ag.return_stage, round: ag.return_round };
   },
 });

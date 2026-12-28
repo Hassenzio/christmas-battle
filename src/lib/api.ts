@@ -57,6 +57,11 @@ export const api = {
       giftReverseT2?: number;
       giftReverseT3?: number;
       grStepPct?: number;
+      customMode?: boolean;
+      declaredPlayersCount?: number;
+      enabledCharacterIds?: string[];
+      milestones?: Array<{ id: string; tile: number; kind: 'one_vs_one' | 'team_vs_team' | 'gold' }>;
+      gauntletDurationSec?: number;
     },
   ) =>
     callMutation<{ game_id: string; code: string; master_token: string }>(fnRef.createGame, {
@@ -72,6 +77,11 @@ export const api = {
       p_gift_reverse_t2: config?.giftReverseT2,
       p_gift_reverse_t3: config?.giftReverseT3,
       p_gr_step_pct: config?.grStepPct,
+      p_custom_mode: config?.customMode,
+      p_declared_players_count: config?.declaredPlayersCount,
+      p_enabled_character_ids: config?.enabledCharacterIds,
+      p_milestones: config?.milestones,
+      p_gauntlet_duration_sec: config?.gauntletDurationSec,
     }),
   masterLogin: async (code: string, pin: string) => {
     const res = await callMutation<
@@ -297,6 +307,119 @@ export const api = {
     callMutation<{ ok: boolean; phase: string }>(fnRef.masterEndGame, { p_master_token: masterToken }),
   masterExport: (masterToken: string) =>
     callMutation<Record<string, unknown>>(fnRef.masterExport, { p_master_token: masterToken }),
+  // v6.0 Custom Mode, Milestones & Guanto di Sfida
+  generateCustomUploadUrl: (masterToken: string) =>
+    callMutation<string>(fnRef.generateCustomUploadUrl, { p_master_token: masterToken }),
+  masterCreateCustomCharacter: (
+    masterToken: string,
+    data: {
+      name: string;
+      powerName: string;
+      powerDesc: string;
+      color: string;
+      accentColor: string;
+      powerArchetype: 'steal_one' | 'steal_all' | 'erase_three' | 'gift_ally' | 'anti_leader' | 'drain_mana' | 'time_boost';
+      powerParam: number;
+      avatarStorageId?: string | null;
+      portraitStorageId?: string | null;
+      avatarDataUrl?: string | null;
+    },
+  ) =>
+    callMutation<{ ok: boolean; char_id: string }>(fnRef.masterCreateCustomCharacter, {
+      p_master_token: masterToken,
+      p_name: data.name,
+      p_power_name: data.powerName,
+      p_power_desc: data.powerDesc,
+      p_color: data.color,
+      p_accent_color: data.accentColor,
+      p_power_archetype: data.powerArchetype,
+      p_power_param: data.powerParam,
+      p_avatar_storage_id: data.avatarStorageId ?? null,
+      p_portrait_storage_id: data.portraitStorageId ?? null,
+      p_avatar_data_url: data.avatarDataUrl ?? null,
+    }),
+  masterDeleteCustomCharacter: (masterToken: string, charId: string) =>
+    callMutation<{ ok: boolean }>(fnRef.masterDeleteCustomCharacter, {
+      p_master_token: masterToken,
+      p_char_id: charId,
+    }),
+  masterConfigureCustomMode: (
+    masterToken: string,
+    customMode: boolean,
+    declaredPlayersCount?: number,
+    enabledCharacterIds?: string[],
+  ) =>
+    callMutation<{ ok: boolean; custom_mode: boolean; declared_players_count: number }>(fnRef.masterConfigureCustomMode, {
+      p_master_token: masterToken,
+      p_custom_mode: customMode,
+      p_declared_players_count: declaredPlayersCount,
+      p_enabled_character_ids: enabledCharacterIds,
+    }),
+  masterSetMilestones: (
+    masterToken: string,
+    milestones: Array<{ id: string; tile: number; kind: 'one_vs_one' | 'team_vs_team' | 'gold' }>,
+  ) =>
+    callMutation<{ ok: boolean; milestones: unknown[] }>(fnRef.masterSetMilestones, {
+      p_master_token: masterToken,
+      p_milestones: milestones,
+    }),
+  masterSetGauntletDuration: (masterToken: string, seconds: number) =>
+    callMutation<{ ok: boolean; gauntlet_duration_sec: number }>(fnRef.masterSetGauntletDuration, {
+      p_master_token: masterToken,
+      p_seconds: seconds,
+    }),
+  gauntletSelectRivals: (
+    auth: { token?: string | null; masterToken?: string | null },
+    mode: 'one_vs_one' | 'team_vs_team' | undefined,
+    selectedIds: string[],
+  ) =>
+    callMutation<{ ok: boolean; resolved_mode: string; team_a_ids: string[]; team_b_ids: string[] }>(
+      fnRef.gauntletSelectRivals,
+      {
+        p_token: auth.token ?? null,
+        p_master_token: auth.masterToken ?? null,
+        p_mode: mode,
+        p_selected_ids: selectedIds,
+      },
+    ),
+  gauntletSelectMinigame: (
+    auth: { token?: string | null; masterToken?: string | null },
+    minigame: 'topo' | 'wizard' | 'taboo' | 'ostacoli',
+  ) =>
+    callMutation<{ ok: boolean; minigame: string }>(fnRef.gauntletSelectMinigame, {
+      p_token: auth.token ?? null,
+      p_master_token: auth.masterToken ?? null,
+      p_minigame: minigame,
+    }),
+  masterStartGauntlet: (masterToken: string) =>
+    callMutation<{ ok: boolean; duration_sec?: number; already_live?: boolean }>(fnRef.masterStartGauntlet, {
+      p_master_token: masterToken,
+    }),
+  gauntletSyncScore: (token: string, score: number, progress?: number, finishedLeg?: boolean) =>
+    callMutation<{ ok: boolean; score?: number; progress?: number; finished_leg?: boolean }>(fnRef.gauntletSyncScore, {
+      p_token: token,
+      p_score: score,
+      p_progress: progress,
+      p_finished_leg: finishedLeg,
+    }),
+  gauntletTabooAction: (
+    auth: { token?: string | null; masterToken?: string | null },
+    action: 'guessed' | 'buzz' | 'pass' | 'next_turn',
+  ) =>
+    callMutation<{ ok: boolean; action: string; pos_a: number; pos_b: number; active_team: string }>(
+      fnRef.gauntletTabooAction,
+      {
+        p_token: auth.token ?? null,
+        p_master_token: auth.masterToken ?? null,
+        p_action: action,
+      },
+    ),
+  masterFinishGauntlet: (masterToken: string) =>
+    callMutation<{ ok: boolean; results: unknown }>(fnRef.masterFinishGauntlet, { p_master_token: masterToken }),
+  masterCloseGauntlet: (masterToken: string) =>
+    callMutation<{ ok: boolean; phase?: string; stage?: number; round?: number }>(fnRef.masterCloseGauntlet, {
+      p_master_token: masterToken,
+    }),
 };
 
 export interface PlayerSession {
